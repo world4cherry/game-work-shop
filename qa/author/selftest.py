@@ -51,11 +51,12 @@ class OfflineChecks(unittest.TestCase):
     def test_private_controls(self):
         lock = self.plan.lock
         self.assertEqual(set(lock['matrix']), {f'AU{i:02}' for i in range(1, 31)})
-        self.assertEqual(len({(q['term'], q['category']) for q in lock['terms']}), 69)
+        self.assertEqual(len({(q['term'], q['category']) for q in lock['terms']}), 77)
         self.assertEqual(sum(q['source'] == 'P2.control' for q in lock['terms']), 10)
+        self.assertEqual(sum(q['source'] == 'P3.signals' for q in lock['terms']), 8)
         self.assertEqual(sum(q['source'].startswith('A09.') for q in lock['terms']), 12)
         self.assertEqual(len(lock['sources']), 8)
-        self.assertEqual(baseline.check(), {'queries': 69, 'origins': 2, 'revisions': 2})
+        self.assertEqual(baseline.check(), {'queries': 77, 'origins': 2, 'revisions': 2})
 
     def test_wrong_pins(self):
         for f in [REGISTRY, LOCK, FIXTURE / transfer.SOURCES[0]]:
@@ -66,10 +67,10 @@ class OfflineChecks(unittest.TestCase):
 
     def test_catalog_plan(self):
         catalog.catalog(self.plan)
-        self.assertEqual(sum(k.startswith('q-') for k in self.plan.calls), 69)
+        self.assertEqual(sum(k.startswith('q-') for k in self.plan.calls), 77)
         self.assertIn('asset-as-ref', self.plan.calls)
-        self.assertEqual(sum(k.startswith('exact-') for k in self.plan.calls), 34)
-        self.assertEqual(sum(k.startswith('q-') for k, *_ in self.plan.api), 69)
+        self.assertEqual(sum(k.startswith('exact-') for k in self.plan.calls), 38)
+        self.assertEqual(sum(k.startswith('q-') for k, *_ in self.plan.api), 77)
         for k in ('legacy-all', 'list-all', 'exact-studio', 'exact-snap', 'inspect-snap'):
             self.assertIn(k, self.plan.calls)
         old = deepcopy(self.plan.registry)

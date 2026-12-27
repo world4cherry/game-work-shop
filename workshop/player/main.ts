@@ -8,6 +8,8 @@ import {ControlledTime,controlledSession} from './controlled'
 import {placementGoals} from './placement'
 import {controlFeedback,playerFeedback} from './feedback'
 import {buildEffects} from './effects'
+import {mountSignalPanel,readOutputs,signalLevels,type Reading} from './signal-outputs'
+import './signal-outputs.css'
 import {controls} from './input'
 import {bindRestart} from './restart'
 import {initial,resource} from './resources'
@@ -75,6 +77,13 @@ function run(level:Level,goals:ReturnType<typeof placementGoals>,sim:Sim,ui:Retu
   const clock=new PlayClock(performance.now(),dt,Math.max(.35,win.motion?.seconds??0))
   const time=import.meta.env.MODE==='observe'&&import.meta.env.CT_INTERNAL===true?new ControlledTime():undefined
   const input=controls(canvas,signal,sim,ui,effects,()=>clock.paused||!!sim.hold.events,time)
+  const outputSpecs=level.outputs??[]
+  const panel=outputSpecs.length?mountSignalPanel(outputSpecs,status,signal):undefined
+  let outputs:Reading[]=[]
+  const outputEvidence=()=>({
+    ...(level.signals?.length?{signals:{...sim.signals.values}}:{}),
+    ...(level.signals?.length||outputSpecs.length?{outputs,signalAudio:effects.audioState()}:{})
+  })
   const previousPartEnd=priorPart
   priorPart=null
   const {clearance}=goals
@@ -109,7 +118,8 @@ function run(level:Level,goals:ReturnType<typeof placementGoals>,sim:Sim,ui:Retu
   let rendered=0
   let ready=false
   let readyAt:number|undefined
-  const draws:(ReturnType<typeof drawSample>&{startedAt:number,units?:number,capture?:typeof input.capture})[]=[]
+  const draws:(ReturnType<typeof drawSample>&ReturnType<typeof outputEvidence>&{
+    startedAt:number,units?:number,capture?:typeof input.capture})[]=[]
   const switches=import.meta.env.MODE==='observe'?sim.items.filter(o=>o.click?.action==='toggle'):[]
   const history:{tick:number,time:number,elapsed:number,pageShown:boolean,units?:number}[]=[]
   const pauses:{tick:number,time:number,paused:boolean}[]=[]
@@ -143,8 +153,15 @@ function run(level:Level,goals:ReturnType<typeof placementGoals>,sim:Sim,ui:Retu
     input.cancelStale()
     frameHeading(ui.orbit?.read())
     const startedAt=import.meta.env.MODE==='observe'?performance.now():0
-    const pose=ui.render(clock.presenting?win.motion:undefined,clock.elapsed,input.pressed,input.carryPointer,input.activePart)
+    const readings=panel?readOutputs(outputSpecs,sim.signals.values):undefined
+    const pose=ui.render(clock.presenting?win.motion:undefined,clock.elapsed,input.pressed,input.carryPointer,input.activePart,readings)
     if(ui.framing&&!ui.viewReady())return false
+    if(panel&&readings){
+      outputs=readings
+      panel(outputs)
+      const levels=signalLevels(outputs)
+      effects.signal(clock.presenting?0:levels.gain,clock.presenting?0:levels.noise)
+    }
     overlay?.()
     if(import.meta.env.MODE==='observe' && clock.presenting){
       history.push({tick:sim.tick,time:performance.now(),elapsed:clock.elapsed,pageShown:false,...pose,...(time?{units:time.units}:{})})
@@ -166,6 +183,7 @@ function run(level:Level,goals:ReturnType<typeof placementGoals>,sim:Sim,ui:Retu
     if(import.meta.env.MODE==='observe'){
       const eliminated=sim.items.filter(o=>o.click?.action==='eliminate'&&!o.alive).length
       const draw={...drawSample(ui,switches,input.pressed,rendered,sim.tick,input.received),
+        ...outputEvidence(),
         ...(ui.hasParts?{capture:input.capture}:{}),
         startedAt,...(time?{units:time.units}:{}),
         eliminated,status:hint,
@@ -287,6 +305,7 @@ function run(level:Level,goals:ReturnType<typeof placementGoals>,sim:Sim,ui:Retu
           ({seq,tick,time,startedAt,screen,visible,...(parts?{parts,capture,received}:{})}))})
     }
     const observe=(since=0,afterDraw=0,afterInput=0)=>since===-3?drawWindow(afterDraw):structuredClone({...ui.observe!(),
+      ...outputEvidence(),
       ...(sim.hasControls?{controls:sim.controls.snapshot()}:{}),
       ...(ui.hasParts?{capture:input.capture,lastPartEnd:input.lastPartEnd,previousPartEnd}:{}),
       raw:{schemaVersion:1,id:level.id,revision:level.revision,subjects,received:input.received},

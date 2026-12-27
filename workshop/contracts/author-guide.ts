@@ -2,6 +2,7 @@ declare const __AUTHOR_KIT__:boolean
 import {capabilities, ContractError} from './validate'
 import level from './Level.schema.json'
 import {permittedSource} from './parts'
+import {installedSignalCapabilities} from './assembly'
 
 type RecordOfCapability = ReturnType<typeof capabilities>[number]
 const scene=level.properties.scene.properties
@@ -42,6 +43,21 @@ explain('toggle@1','开关 拨动开关 拨杆 两态 切换 开启 关闭 switc
 explain('rotate@1','旋转 旋钮 转盘 阀门 调节 旋转角度 knob dial valve rotation turn',control+'以度设置有限范围。用 arcDrag 绕中心拖调或 horizontalDrag 水平拖调。机身姿态与相机转镜分开检查。')
 explain('slide@1','滑动 滑块 滑轨 推杆 拉杆 抽屉 slider drawer linear',control+'以米设置直线行程。axisDrag 沿投影轴操作，投影退化时按配置回退。')
 explain('hinge@1','铰链 开合 转轴 箱盖 提手 炉门 合页 hinge lid door handle',control+'以度设置开合范围。snap 是本控件的端点阈值，整物吸附另查 snap@1。')
+explain('link@1','联动 连动 驱动 映射 使能 计数 锁存 翻转 记忆 稳定窗口 事件 触发 控制灯光 link drive enable counter stable increment latch signal',
+  '在 links 用控件事件写入 signals 中的 flag 或 counter。也可用布尔信号 enable，或将 0–1 的无量纲信号 drive 到 driver=link 的控件。每个端口只能有一个写入者。')
+explain('state@1','状态 信号判定 状态判断 信号比较 通关 达标 判定 目标区间 保持 确认 stable state compare condition',
+  '在 winCondition 用 source 引用 signals 中的信号 ID。布尔只用 == 或 !=，数值比较须核对单位。保持后再确认用 stable 和 link 的 when。')
+explain('indicator@1','指示灯 亮灯 发光 局部高亮 亮度 文字 提示 进度 进度条 仪表 刻度 lamp light progress text indicator',
+  '在 outputs 用 source 引用 signals。lamp 指定单个 object 和 control，progress 或 text 指定 label。数值信号须提供 range，布尔信号省略。')
+explain('signalAudio@1','音量 声音 音效 连续增益 程序噪声 噪音 静音 音频 gain noise audio sound volume',
+  '在 outputs 用 source 引用 signals。gain 和 noise 各最多一个，均要 label。数值信号须提供 range。保留无声提示，音频不参与判定。')
+
+const separationGap='当前未装配 detach 或 attach。真实拆装缺少部件分离、独立刚体转换和安装插槽对准。显隐、消灭与整物拖动都不能证明拆装成功。'
+function requiresSeparation(text:string){
+  return text.split(/[。！？；，,;\n]/).some(s=>
+    !/(?:不(?:要求|支持|涉及|需要|做|含|用|允许)|无须|无需|禁止|排除|without|no\s+)(?:真实|真|实际|物理)?/i.test(s)&&
+    /拆[卸下装解]|卸下|拧下|取下|拔出|装回|重新安装|(?:部件|零件|配件|螺丝|电池|插头).{0,10}(?:分离|取走|取出|装入)|(?:分离|取出|取走|安装)(?:部件|零件|配件|螺丝|电池|插头)|\b(?:detach|attach|unscrew|disassemble|reassemble)\b/i.test(s))
+}
 
 // Search for concepts, never map a particular prompt to a level or solution.
 const groups=[
@@ -77,6 +93,9 @@ function match(c:RecordOfCapability,word:string){
 // Only literal values accepted by this Level schema get a field correction.
 // An unrecognised spelling or major must never resolve through a synonym.
 function referenceProblem(rows:RecordOfCapability[],ref:string,category?:string){
+  if(/^(?:detach|attach)@/i.test(ref))return separationGap+' 请记录缺口并交给维护者。'
+  if(/^(?:flag|counter|stable|input|signals?)@/.test(ref))
+    return '这是 signals 的字段或类型。请查 '+command('inspect link@1 state@1')+'。'
   const profile=scene.framing.properties.profile.enum.includes(ref)
   if(profile||ref===scene.art.const){
     const parents=rows.filter(c=>isScene(c)&&Object.hasOwn(c.parameters,profile?'framing':'art')).map(key)
@@ -196,6 +215,10 @@ export function searchCapabilities(category='*',term=''){
       (topic.fields.includes(control)?'，查旋钮用 '+command('search control rotate@1'):'')
   }
   if(!results.length)reason='“缺失”只表示本次检索未命中。'+reason
+  if(valid&&requiresSeparation(word)&&!results.length){
+    reason=separationGap
+    next='记录玩家需要的分离与装回方式，向维护者报告能力缺口。'
+  }
   return {category,term,results,categories,
     check:'author refs 检查完整 Level，再执行双输入自检。组合候选需要核对实际状态和反馈。',
     ...(!results.length&&{status:'缺失'}),reason,related,fieldHints:topic?.fields??[],next}
@@ -227,8 +250,12 @@ export function inspectCombination(refs:string[], declarations: string[]=[]){
     for(const conflict of entry.conflicts)if(selected.has(conflict))
       issues.add('E_CONFLICT '+[ref,conflict].sort().join(' 与 '))
   }
-  return {refs,closure:[...selected],issues:[...issues],status:issues.size?'受限':'需验证',
-    constraints:[...selected].flatMap(ref=>guide[ref]?[guide[ref].note]:[]),
+  const constraints=[...selected].flatMap(ref=>guide[ref]?[guide[ref].note]:[])
+  if(selected.has('press@1')&&selected.has('toggle@1'))
+    constraints.push('分配到不同部件时两者可以共存。同一部件只能有一个控件。需要按下回弹并切换状态时，用 press 的 activate 事件经 link 翻转 flag。')
+  if(installedSignalCapabilities.some(ref=>selected.has(ref)))
+    constraints.push('信号 ID、机身对象 ID 和控件 ID 分字段引用，不能用点拼路径。执行 author refs 并组合布局以核对来源、单位和绑定。')
+  return {refs,closure:[...selected],issues:[...issues],status:issues.size?'受限':'需验证',constraints,
     next:'同对象检查才合并行为。依赖清单不自动补全配置。请用 author refs 检验实际引用与跨字段前提。'}
 }
 
@@ -258,6 +285,13 @@ export function assessDesign(value:unknown){
   if(value.permission!=='verified')issues.push('权限需核定')
   const seen=new Set<string>()
   let category='A'
+  const gaps:{path:string,reason:string}[]=[]
+  function gap(path:string){
+    gaps.push({path,reason:separationGap})
+    issues.push(path+' '+separationGap)
+    category='C'
+  }
+  for(const key of ['task','controls'])if(requiresSeparation(value[key] as string))gap('/'+key)
   const goals=value.goals.map((goal:unknown,i:number)=>{
     const at='/goals/'+i
     fields(goal,['id','requirement','scope','basis','positive','negative','measure','feedback'],at)
@@ -265,6 +299,7 @@ export function assessDesign(value:unknown){
     if(!text(id)||seen.has(id))throw new ContractError('Capability',at+'/id','E_DESIGN','编号重复')
     seen.add(id)
     strings(refs,at+'/refs')
+    if(requiresSeparation(goal.requirement as string)||refs.some(r=>/^(?:detach|attach)@/i.test(r)))gap(at)
     if(scope==='core')category='C'
     else if(scope==='extension'){if(category!=='C')category='B'}
     else if(scope!=='data')throw new ContractError('Capability',at+'/scope','E_DESIGN','data | extension | core')
@@ -276,7 +311,7 @@ export function assessDesign(value:unknown){
   })
   const advice=category==='C'?'停止并报告核心变更':category==='B'?(typeof __AUTHOR_KIT__!=='undefined'&&__AUTHOR_KIT__?'记录能力缺口，向维护者反馈':'提交基座组另审通用扩展'):
     issues.length?'先澄清或补证':(typeof __AUTHOR_KIT__!=='undefined'&&__AUTHOR_KIT__?'可开始数据制关，交付前完成画面检查和双端自测':'纯数据候选，仍需集成者核定')
-  return {task:value.task,key:value.key,catalog:value.catalog,goals,
+  return {task:value.task,key:value.key,catalog:value.catalog,goals,...(gaps.length?{gaps}:{}),
     proposal:category==='A'&&issues.length?'待核定':category,issues,
     advice:advice+'。仅核对设计声明与能力引用，实际预算、许可、画面和操作仍须另验。'}
 }

@@ -26,7 +26,7 @@ node --import tsx contracts/author.ts refs contracts/examples/level.json
 node --import tsx contracts/author.ts list rule hold@2
 ```
 
-前三条成功退出。最后一条是未知版本反例，预期退出 1 并报 `E_CAPABILITY`。关键词允许模糊匹配，完整 `ID@主版本` 按大小写精确查找。八类为 scene、object、material、behavior、interaction、rule、feedback、control。空单位表示无单位，空状态或事件列表表示未单独声明。对象的 ID、标签、刚体类型和行为列表由 Level 结构定义，颜色归 solid。单独校验 Capability 描述符只证明格式和引用合法，不能安装代码。
+前三条成功退出。最后一条是未知版本反例，预期退出 1 并报 `E_CAPABILITY`。关键词允许模糊匹配，完整 `ID@主版本` 按大小写精确查找。九类为 scene、object、material、behavior、interaction、rule、feedback、control、link。空单位表示无单位，空状态或事件列表表示未单独声明。对象的 ID、标签、刚体类型和行为列表由 Level 结构定义，颜色归 solid。单独校验 Capability 描述符只证明格式和引用合法，不能安装代码。
 
 `refs` 先完成 Level 校验，返回 ref、category 和引用路径 paths，依赖沿用引入它的路径。例中 rock@1 经 ball@1 使用 solid@1，drag@1 使用 pointer@1。缺省组件版本沿用 1，场景和模板始终写完整引用。冲突按同一对象检查，另一个对象可以使用其他手势。此表仅说明已装配和引用情况，完整交付还须另验美术许可、资源、实际输入和画面。
 
@@ -117,7 +117,7 @@ node --import tsx contracts/cli.ts Level $third
 
 `validate(name: string, data: any, level?: any): void` 成功不改输入，失败抛 `ContractError`（`protocol`、JSON Pointer `path`、`code`）。`name` 大小写敏感。主版本均必填 `schemaVersion: 1`。`default` 为作者和引擎提供约定，不会填补缺失的必填字段或静默迁移。未知主版本 `E_VERSION`：保留原文，建立新修订，按已批准映射显式迁移再复测，禁止单改版本号跳过迁移。结构错误码为 `E_` 加 Schema 关键字大写，如 `E_REQUIRED / E_TYPE / E_ENUM / E_MINIMUM / E_ADDITIONALPROPERTIES`；引用、重复、依赖与冲突分别为 `E_REF / E_DUPLICATE / E_DEPENDENCY / E_CONFLICT`；文件错误 `E_FILE`。
 
-- **Capability** 支持单条和目录解析，数组作为封闭目录检查重复、未知引用、依赖环和冲突。描述符不能注册可执行代码。`parameters` 记录类型、单位、默认值及范围，`default:null` 表示无固定默认值。必填项以 Level Schema 为准。八类内置能力及程序化几何来源见 `registry.json`，内部使用标识不授予第三方发布权。`railway@1` 和 `rock@1` 是产品示例的 `studio@1` 和 `ball@1` 兼容别名，不含专关行为。
+- **Capability** 支持单条和目录解析，数组作为封闭目录检查重复、未知引用、依赖环和冲突。描述符不能注册可执行代码。`parameters` 记录类型、单位、默认值及范围，`default:null` 表示无固定默认值。必填项以 Level Schema 为准。九类内置能力及程序化几何来源见 `registry.json`，内部使用标识不授予第三方发布权。`railway@1` 和 `rock@1` 是产品示例的 `studio@1` 和 `ball@1` 兼容别名，不含专关行为。
 - **Level** 使用米、千克、秒，Y 向上、XZ 拖动，全尺寸三元组、球等径。初始内置能力省略 `version` 表示 1。默认尺寸见模板 `geometry.size`，书本为 `[1,0.2,1.4]`，其余为 `[1,1,1]`。默认颜色 `#ff784e`、质量 1、摩擦 0.6、弹性 0.2、阻尼 1。默认锁旋转，`pushLift` 默认开放旋转。对象与区域共用 ID 空间。固定 1/60 秒，物理后先标记失效和复位，再采样、判条件、连续计时、单次结算和反馈。暂停冻结，中断清零。检测按碰撞体相交、按对象去重，不以中心点代替。运行行为还需要实测。
 - **Solution**：与后两种文档一样，必须提供第三参 Level（`E_CONTEXT`），核对 `levelId/revision/seed`。按顺序 `click/down/move/up/wait`，等待不带位置，其他动作可给对象 `target`、屏幕 CSS px 的 `x,y` 或世界坐标 `world`，点击还可用 `repeat: true` 重用上次按下点。按下后方可移动、抬起；标准解不留悬空按压。`durationMs`、单步和全局 `timeoutMs` 都显式填写。预算不足是可执行的超时负例，不能判 Schema 错；执行器必须按真实时钟判超时失败。连续移动由输入端插值，T02 的实际轨迹、时长和命中另行留证。
 - **Acceptance**：单文件只有一种 `source`（`author` 或 `independent`），`initial:reset`，可空步骤或保持按下，`observeMs` 观察；`expected.raw` 为原始数值/布尔量，数值按绝对容差、布尔量精确匹配，另验 `settlements`。缺量不可通过。该标记不能代替独立仓库权限隔离。

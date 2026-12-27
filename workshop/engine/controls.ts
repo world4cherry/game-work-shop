@@ -4,6 +4,7 @@ const clamp=(v:number)=>Math.max(0,Math.min(1,v))
 const clean=(v:number)=>v===0?0:v
 const mix=(a:number,b:number,t:number)=>clean(t===0?a:t===1?b:a+(b-a)*t)
 export type ControlEvent={object:string,control:string,kind:'activate'|'changed'|'released'}
+export type ControlChange=(phase:'down'|'drag'|'up'|'cancel',object:string,state:ControlState,events:ControlEvent[])=>void
 export type ControlState={
   spec:Control,q:number,committed:number,active:boolean,enabled:boolean,
   ratio:number,value:number,on:boolean,index:number,activations:number
@@ -81,19 +82,38 @@ export function createControls(level:Pick<Level,'objects'>){
     return [o.id,{roles:new Map(own.map(r=>[r.state.spec.part,r])),ids:new Map(own.map(r=>[r.state.spec.id,r]))}]
   }))
   const events:ControlEvent[]=[]
+  let listener:ControlChange|undefined
+  const publish=(phase:Parameters<ControlChange>[0],row:typeof rows[number],from=events.length)=>{
+    listener?.(phase,row.object,row.state,events.slice(from))
+  }
   const find=(id:string,part:string)=>bodies.get(id)?.roles.get(part)
   const cancel=(id?:string,part?:string)=>{
     for(const row of rows)if((id===undefined||row.object===id)&&(part===undefined||row.state.spec.part===part))
-      row.finish(false,true,()=>{})
+      if(row.state.active){row.finish(false,true,()=>{});publish('cancel',row)}
   }
   return {
     get:(id:string,part:string)=>find(id,part)?.state,
     byId:(id:string,key:string)=>bodies.get(id)?.ids.get(key)?.state,
-    down:(id:string,part:string)=>find(id,part)?.down()??false,
-    drag(id:string,part:string,delta:number){find(id,part)?.drag(delta)},
+    listen(fn:ControlChange){listener=fn},
+    active:()=>rows.filter(r=>r.state.active).map(r=>({object:r.object,control:r.state.spec.id})),
+    down(id:string,part:string){
+      const row=find(id,part)
+      if(!row?.down())return false
+      publish('down',row)
+      return row.state.active
+    },
+    drag(id:string,part:string,delta:number){
+      const row=find(id,part)
+      if(!row?.state.active)return
+      row.drag(delta)
+      publish('drag',row)
+    },
     up(id:string,part:string,inside:boolean){
       const row=find(id,part)
-      if(row)row.finish(inside,false,kind=>events.push({object:id,control:row.state.spec.id,kind}))
+      if(!row?.state.active)return
+      const from=events.length
+      row.finish(inside,false,kind=>events.push({object:id,control:row.state.spec.id,kind}))
+      publish('up',row,from)
     },
     cancel,
     drive:(id:string,key:string,t:number)=>bodies.get(id)?.ids.get(key)?.drive(t)??false,
@@ -103,6 +123,6 @@ export function createControls(level:Pick<Level,'objects'>){
         Array.from(b.ids,([key,r])=>{const {spec,...data}=r.state;return [key,data] as const})
       )]))
     },
-    dispose(){cancel();rows.length=events.length=0;bodies.clear()}
+    dispose(){listener=undefined;cancel();rows.length=events.length=0;bodies.clear()}
   }
 }

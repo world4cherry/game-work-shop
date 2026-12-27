@@ -14,6 +14,9 @@ node tools/level.mjs author list control
 node tools/level.mjs author search control 按压
 node tools/level.mjs author search control knob
 node tools/level.mjs author inspect drag@1 press@1
+node tools/level.mjs author search link 联动
+node tools/level.mjs author inspect press@1 toggle@1
+node tools/level.mjs author inspect link@1 state@1 indicator@1 signalAudio@1
 node tools/level.mjs assets 厨房
 ```
 
@@ -29,10 +32,12 @@ node tools/level.mjs assets 厨房
 | interaction | pointer、orbit | 鼠标、单指及视角控制 |
 | behavior | drag、snap、click、wander | 拖动和推提、吸附、切换和消灭、自主移动 |
 | control | press、toggle、rotate、slide、hinge | [单个部件](PARTS.md)按压、切换、旋转、滑动或开合 |
+| link | link | [信号与联动](PARTS.md#信号与联动)，写入记忆、驱动或使能 |
+| rule | state | 读取信号判胜 |
 | rule | all、any、not、hold | 组合、取反、连续保持 |
 | rule | targetsValid、allReleased、still | 有效性、松手及稳定性 |
 | rule | at、angle、compare、eliminated、countInZone、stack、row | 位姿、属性、计数、叠放及排列 |
-| feedback | showSuccess、impact | 结算呈现、碰撞音效 |
+| feedback | showSuccess、impact、indicator、signalAudio | 结算、碰撞音效、指示和声音 |
 
 ## 如何使用查询结果
 
@@ -61,6 +66,8 @@ node tools/level.mjs author inspect art@1
 ```
 
 ## 核对实际引用
+
+有信号时，`author refs` 结果中一个条目包含 `signalPlan`。其中 `signals` 按计算顺序列出路径和解析后的单位，另列出控件、联动、输出。信号种类是字段值，例如 `stable` 不能写成能力引用。按[联动说明](PARTS.md#信号与联动)配置和检查。
 
 以下命令需把 `my-game`、修订号及路径换成实际值。先写完 `level.json`，对照 `author refs` 中的 `ref`、`category`、`paths`，核对直接引用及引入依赖的位置。用 `validate Level` 检查协议。启用美术时按[布局指南](LAYOUT.md)先组合，解法和反例齐备后再做 `draft`。
 

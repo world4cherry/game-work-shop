@@ -8,13 +8,13 @@
     "schemaVersion":{"const":1,"default":1},
     "id":{"$ref":"Solution.schema.json#/definitions/id"},
     "version":{"type":"integer","minimum":1,"maximum":2147483647,"default":1},
-    "category":{"enum":["scene","object","material","behavior","interaction","rule","feedback","control"]},
+    "category":{"enum":["scene","object","material","behavior","interaction","rule","feedback","control","link"]},
     "description":{"$ref":"#/definitions/text"},
     "requires":{"$ref":"#/definitions/refs"},"conflicts":{"$ref":"#/definitions/refs"},
     "parameters":{"type":"object","propertyNames":{"$ref":"Solution.schema.json#/definitions/id"},"additionalProperties":{
       "type":"object","additionalProperties":false,"required":["type","unit","default","range"],
       "properties":{
-        "type":{"enum":["number","boolean","string","pair","vec3","id","tag","condition","conditions","axes","collider","colliders","motion","comparisonValue","orbit","framing"]},
+        "type":{"enum":["number","boolean","string","pair","vec3","id","tag","condition","conditions","axes","collider","colliders","motion","comparisonValue","controlRef","eventRef","orbit","framing"]},
         "unit":{"type":"string"},"default":{},"range":{"$ref":"#/definitions/text"}
       }
     }},

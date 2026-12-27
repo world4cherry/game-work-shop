@@ -5,7 +5,7 @@ import {inspectGuides,publicNames,publicSource,verifySnippets} from './author-do
 it('checks both entry routes and the actual catalogue, protocol and geometry fragments',()=>{
   const r=inspectGuides(publicSource,publicNames)
   expect(r.routes).toHaveLength(6)
-  expect(r.capabilities).toHaveLength(34)
+  expect(r.capabilities).toHaveLength(38)
   expect(r.examples.some(x=>x.inline&&x.kind==='player-site')).toBe(true)
   expect(r.samples['docs/LAYOUT.md#inline']).toHaveLength(6)
   const assets=JSON.parse(readFileSync('../art-review/catalog/assets.json','utf8'))

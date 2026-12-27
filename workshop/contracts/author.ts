@@ -8,6 +8,7 @@ export {capabilityReferences, findCapabilities, inspectCombination, searchAssets
 import type { Level, Spec } from '../engine/types'
 import {queryParts} from './parts'
 import {approvedCatalog} from '../tools/intake-assets'
+import {compileSignals} from './signals'
 
 type Fields = Partial<Omit<Spec, 'id' | 'physics'>> & {physics?: Partial<Spec['physics']>}
 export type Edit =
@@ -20,6 +21,24 @@ function error(path:string, message:string):never {
   throw new ContractError('Level', path, 'E_EDIT', message)
 }
 const record = (v:unknown) => !!v && typeof v === 'object' && !Array.isArray(v)
+
+// Keep the existing array of versioned capabilities. Signal declarations
+// have no standalone major. Publish their resolved inputs and units once,
+// alongside the first capability consuming the graph.
+export function authorReferences(level:Level){
+  const rows=capabilityReferences(level)
+  if(!level.signals?.length)return rows
+  const {order,info}=compileSignals(level)
+  const plan={
+    signals:order.map(s=>({...s,path:'/signals/'+level.signals!.indexOf(s),resolvedUnit:info.get(s.id)!.unit})),
+    controls:level.objects.flatMap((o,i)=>o.controls?.map((c,j)=>({object:o.id,control:c.id,part:c.part,
+      path:'/objects/'+i+'/controls/'+j,driver:c.driver??'input',range:[c.min,c.max]}))??[]),
+    links:level.links?.map((l,i)=>({...l,path:'/links/'+i}))??[],
+    outputs:level.outputs?.map((out,i)=>({...out,path:'/outputs/'+i}))??[]
+  }
+  const owner=rows.find(row=>['link@1','state@1','indicator@1','signalAudio@1'].includes(row.ref))??rows[0]
+  return rows.map(row=>row===owner?{...row,signalPlan:plan}:row)
+}
 
 /** Apply the entire batch to a copy. References and selectors are checked before it can be saved. */
 export function editObjects(source:Level, edits:Edit[]):Level {
@@ -106,7 +125,7 @@ if (/\/author\.(ts|mjs|js)$/.test(import.meta.url) && process.argv[1] && pathToF
       console.log(JSON.stringify(report,null,2))
       if(report.proposal!=='A')process.exitCode=1
     }
-    else if(op==='refs' && a)console.log(JSON.stringify(capabilityReferences(json(a)),null,2))
+    else if(op==='refs' && a)console.log(JSON.stringify(authorReferences(json(a)),null,2))
     else if (op === 'edit' && a && b && out) {
       const result = editObjects(json(a), json(b))
       writeFileSync(out, JSON.stringify(result,null,2)+'\n', {flag:'wx'})

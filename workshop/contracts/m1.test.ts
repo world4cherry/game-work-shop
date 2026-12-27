@@ -40,9 +40,9 @@ it('rejects invalid finish planes, directions and destinations before loading',(
 })
 
 describe('M1 authoring',()=>{
-  it('matches the executable schema and all eight catalog categories',()=>{
+  it('matches the executable schema and all nine catalog categories',()=>{
     const all=findCapabilities()
-    expect(new Set(all.map(c=>c.category)).size).toBe(8)
+    expect(new Set(all.map(c=>c.category)).size).toBe(9)
     expect(findCapabilities('object','书本').map(c=>c.id)).toEqual(['book'])
     expect(findCapabilities('object','ghost')).toEqual([])
     const definitions = schema.definitions

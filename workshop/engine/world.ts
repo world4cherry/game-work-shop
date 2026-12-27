@@ -1,3 +1,4 @@
+import {createSignals} from './signals'
 import R from '@dimforge/rapier3d-compat'
 import {Box3, Euler, MathUtils, Matrix4, Quaternion, Vector3} from 'three'
 import {interactions} from './interaction'
@@ -463,6 +464,7 @@ function session(world:R.World,level:Level) {
       o.body.setNextKinematicRotation(o.body.rotation())
       move(o,o.start,undefined,o.start[1])
     }else move(o,o.start)
+    if(hasSignals)signals.refresh(sample())
     record('grab',o)
     return true
   }
@@ -476,6 +478,7 @@ function session(world:R.World,level:Level) {
     o.dragging=true
     interaction.block()
     pushing=interaction.pointDriver(o,point)
+    if(hasSignals)signals.refresh(sample())
     record('push',o)
     return true
   }
@@ -585,6 +588,7 @@ function session(world:R.World,level:Level) {
     // Pointer release and undo can both arrive before the next fixed step.
     // Refresh the HUD from sensor membership without advancing the hold.
     inZone=count(sample())
+    if(hasSignals)signals.refresh(sample())
   }
   function undoRail(){
     const last=railMoves.at(-1)
@@ -610,6 +614,7 @@ function session(world:R.World,level:Level) {
       // A driven object never left dynamics. Keep the solver's actual linear
       // and angular velocities, including on cancellation or loss of capture.
       pushing=undefined
+      if(hasSignals)signals.refresh(sample())
       return
     }
     if(!o.body.isValid()) return
@@ -669,6 +674,7 @@ function session(world:R.World,level:Level) {
     stop(o)
     if(!cancel&&!o.locked&&!o.escaped&&o.drag?.gesture==='pushLift'&&tick-lastMotion<=4&&carryVelocity.lengthSq())
       o.body.setLinvel(carryVelocity,true)
+    if(hasSignals)signals.refresh(sample())
   }
   function click(o:Item) {
     if(!canInteract(o) || !o.click) return false
@@ -680,6 +686,7 @@ function session(world:R.World,level:Level) {
     } else o.on = !o.on
     if(before)inputs.push({type:'toggle',id:o.s.id,before,after:switches()})
     else record(o.click.action,o)
+    if(hasSignals)signals.refresh(sample())
     hold.recheck(sample(),contacts())
     return true
   }
@@ -728,6 +735,13 @@ function session(world:R.World,level:Level) {
       throw error
     }
   }
+  const hasSignals=!!level.signals?.length
+  const signals=createSignals(level,controls,hasSignals?sample():[],()=>{
+    feedback=undefined
+    hold.recheck(sample(),hold.needsContacts?contacts():undefined)
+  })
+  hold.values=signals.values
+  if(hasControls)hold.activeParts=controls.active
   const count = (objects:RuleObject[]) => query ?
     objects.filter(o=>targetIds.has(o.id)&&o.zones.includes(query.zone)).length : 0
   function snapshot(events=0,objects=sample(),pairs=contacts()) {
@@ -748,6 +762,7 @@ function session(world:R.World,level:Level) {
       contacts:pairs,contactCount:pairs.length,inputs:inputs.slice(),actionCount:inputs.length,
       ...(partInputs.length?{partInputs:partInputs.slice()}:{}),
       ...(hasControls?{controls:controls.snapshot(),controlEvents}:{}),
+      ...(hasSignals?signals.snapshot():{}),
       impacts:interaction.impacts,pushes:interaction.pushes,
       sensors:sensors.map(({zone,collider})=>{
         const q=collider.rotation(),h=collider.halfExtents()
@@ -781,6 +796,7 @@ function session(world:R.World,level:Level) {
     const pairs=contacts()
     interaction.finish(pairs)
     if(hasControls)controlEvents=controls.step()
+    if(hasSignals)signals.advance(objects)
     const event = hold.step(objects,pairs)
     feedback={objects,detail:hold.detail!}
     if(observe) {
@@ -799,7 +815,7 @@ function session(world:R.World,level:Level) {
     world.free()
   }
   return {world,items,frames,step,grab,move,beginPush,push,release,canPlace,carryBlocked,click,hold,targets,contacts,snapshot,dispose,
-    hasControls,controls,
+    hasControls,controls,signals,
     ...(observe?{pendingActionCount:()=>inputs.length,recordPart:(input:PartInput)=>{
       if(!disposed)partInputs.push(input)
     }}:{}),

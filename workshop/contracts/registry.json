@@ -1652,5 +1652,88 @@
     "events": ["changed","released"],
     "source": "workshop:procedural",
     "license": "LicenseRef-Workshop-Internal"
+  },
+  {
+    "schemaVersion": 1,
+    "id": "link",
+    "version": 1,
+    "category": "link",
+    "description": "事件写入记忆信号，或用布尔量使能控件、用归一化数值驱动只读控件",
+    "requires": [],
+    "conflicts": [],
+    "parameters": {
+      "on": {"type":"eventRef","unit":"","default":null,"range":"事件源 {object,control,event}，event 选 activate、changed 或 released"},
+      "write": {"type":"id","unit":"","default":null,"range":"写入一个 flag 或 counter 信号，由唯一事件联动负责"},
+      "op": {"type":"string","unit":"","default":null,"range":"事件选 set、clear、toggle、increment，连续联动选 drive 或 enable"},
+      "by": {"type":"number","unit":"","default":1,"range":"仅 increment，正整数"},
+      "when": {"type":"id","unit":"","default":null,"range":"可选布尔信号 ID，按下时和提交时检查资格"},
+      "source": {"type":"id","unit":"","default":null,"range":"引用 signals 中的信号 ID"},
+      "target": {"type":"controlRef","unit":"","default":null,"range":"连续联动的目标 {object,control}。drive 使用 driver=link 的控件，enable 控制可操作性"}
+    },
+    "states": ["signals","windows","writes"],
+    "events": [],
+    "source": "workshop:procedural",
+    "license": "LicenseRef-Workshop-Internal"
+  },
+  {
+    "schemaVersion": 1,
+    "id": "state",
+    "version": 1,
+    "category": "rule",
+    "description": "将布尔或有单位的数值信号用于胜利条件，支持与已有规则组合",
+    "requires": [],
+    "conflicts": [],
+    "parameters": {
+      "source": {"type":"id","unit":"","default":null,"range":"引用 signals 中的信号 ID"},
+      "op": {"type":"string","unit":"","default":null,"range":"布尔只用 == 或 !=，数值另可用 <、<=、>、>=、between、approx"},
+      "value": {"type":"comparisonValue","unit":"","default":null,"range":"与来源同类型的布尔或有限数值，between 用 [下限,上限]"},
+      "tolerance": {"type":"number","unit":"","default":null,"range":"仅 approx，填非负容差"},
+      "unit": {"type":"string","unit":"","default":null,"range":"可选，与数值信号单位相同"}
+    },
+    "states": ["signals"],
+    "events": [],
+    "source": "workshop:procedural",
+    "license": "LicenseRef-Workshop-Internal"
+  },
+  {
+    "schemaVersion": 1,
+    "id": "indicator",
+    "version": 1,
+    "category": "feedback",
+    "description": "局部指示灯、进度条或文字显示，提供可见状态反馈",
+    "requires": [],
+    "conflicts": [],
+    "parameters": {
+      "source": {"type":"id","unit":"","default":null,"range":"引用 signals 中的信号 ID"},
+      "mode": {"type":"string","unit":"","default":null,"range":"lamp 指定机身和控件，progress、text 填 label"},
+      "object": {"type":"id","unit":"","default":null,"range":"lamp 的机身对象 ID"},
+      "control": {"type":"id","unit":"","default":null,"range":"lamp 的控件 ID"},
+      "label": {"type":"string","unit":"","default":null,"range":"可见提示名"},
+      "color": {"type":"string","unit":"","default":null,"range":"十六进制颜色 #RRGGBB"},
+      "range": {"type":"pair","unit":"","default":null,"range":"数值信号必填上下限 [低,高]，布尔信号省略"}
+    },
+    "states": [],
+    "events": [],
+    "source": "workshop:procedural",
+    "license": "LicenseRef-Workshop-Internal"
+  },
+  {
+    "schemaVersion": 1,
+    "id": "signalAudio",
+    "version": 1,
+    "category": "feedback",
+    "description": "随信号变化的增益或程序噪声，保留静音时的可见反馈",
+    "requires": [],
+    "conflicts": [],
+    "parameters": {
+      "source": {"type":"id","unit":"","default":null,"range":"引用 signals 中的信号 ID"},
+      "mode": {"type":"string","unit":"","default":null,"range":"gain 或 noise，每种模式最多一项"},
+      "range": {"type":"pair","unit":"","default":null,"range":"数值信号必填上下限 [低,高]，布尔信号省略"},
+      "label": {"type":"string","unit":"","default":null,"range":"可见提示名"}
+    },
+    "states": [],
+    "events": [],
+    "source": "workshop:procedural",
+    "license": "LicenseRef-Workshop-Internal"
   }
 ]

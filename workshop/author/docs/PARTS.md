@@ -50,11 +50,66 @@ node tools/level.mjs author parts nvidia-simready/appliance-radio-old-a01@1
 | slide | 设置直线行程，可水平拖动或按轴拖动，禁止弧形拖动 |
 | hinge | 设置开合角度。可选 `snap` 为 0–0.5，松开时按行程比例吸附到邻近端点。默认 0 |
 
-后三类默认 `gesture` 为 `horizontalDrag`。使用 `axisDrag` 或 `arcDrag` 时，可指定 `fallback` 为 `horizontalDrag` 处理投影退化。用 `travel` 调整拖满全程所需的画布短边比例，默认 0.5，范围 0.01–4。可选 `steps` 为 1–10000 的整数，等分全程，两端都算档位，初值须在档位上。`driver` 默认 `input`，填 `link` 时只读，省略手势、回退、行程比例和吸附字段。当前版本尚未提供联动写入。
+后三类默认 `gesture` 为 `horizontalDrag`。使用 `axisDrag` 或 `arcDrag` 时，可指定 `fallback` 为 `horizontalDrag` 处理投影退化。水平和沿轴拖动用 `travel` 调整拖满全程所需的画布短边比例，默认 0.5，范围 0.01–4。绕中心拖动按实际转角计算。可选 `steps` 为 1–10000 的整数，等分全程，两端都算档位，初值须在档位上。`driver` 默认 `input`，填 `link` 时只读，省略手势、回退、行程比例和吸附字段，并配置下述 drive 联动。
 
 所有动作均可填 `map` 指定两个输出端点，例如 `[0,100]`，默认使用关节范围。可选 `unit` 为 1–16 字符的单位说明。`reverse` 设为真只颠倒数值映射，保持机械方向。
 
 对照观测帧中的 `controls[机身ID][控件ID]`，检查实时位置 `q`、提交位置 `committed`、比例 `ratio`、输出 `value`、档位 `index`、操作状态 `active` 和可用状态 `enabled`。有效点按让按键或开关的 `activations` 增加一次。`controlEvents` 中的 `activate` 表示激活，`changed` 表示提交了不同位置，`released` 表示有效释放。取消时不发这些事件，拖动预览回到上次提交的位置。
+
+## 信号与联动
+
+先区分三种名字。布局用 `partBindings` 把角色绑定到稳定部件，控件的 `part` 和回放步骤的 `part` 都填角色。信号和联动引用控件时，`object` 填对象 ID，`control` 填该对象内的控件 ID。所有引用都用独立字段。ID 内可以有点，不要用点拼接路径。
+
+假设上文按键所在对象叫 `panel`，希望按两次并显示进度。下面片段的三个数组与 `objects` 同级。将对象、控件、计数上限及提示替换为本次所需。
+
+```json
+{
+  "signals":[{"id":"hits","kind":"counter","min":0,"max":2,"initial":0,"unit":"count"}],
+  "links":[{"type":"link","on":{"object":"panel","control":"ring","event":"activate"},"op":"increment","write":"hits"}],
+  "outputs":[{"type":"indicator","source":"hits","mode":"progress","range":[0,2],"label":"已按次数"}]
+}
+```
+
+将以下单个条件放进 `winCondition`，或作为 `all` 等条件的子项。保留 `onWin` 的 `showSuccess`。只按一次时应看到进度一半但不能通关，反例检查 `signals/hits` 等于 1。
+
+```json
+{"type":"state","source":"hits","op":"==","value":2,"unit":"count"}
+```
+
+### 选择信号
+
+每个 `signals` 项填唯一 `id` 与 `kind`。布尔量省略单位，数值输入明确写 `unit`。派生信号用 `sources` 数组按顺序列信号 ID。图中不能有环。
+
+| kind | 需要的字段与语义 |
+|---|---|
+| flag、counter、constant | flag 的 `initial` 为布尔。counter 需要整数 `min`、`max`、`initial` 和单位 `count`。常量填 `initial`，数值常量另填单位 |
+| input | 填 `object` 和 `property`。整物位置 x、y、z 用 m，alive、dragging 和整物开关 on 是布尔。读取部件时另填 `control`，见下表 |
+| map、clamp、between | 一个数值源和二元 `range`。map 另填二元 `map` 和输出单位，按严格递增的输入区间映射，越界取端点。clamp 保持单位并限幅。between 返回是否在区间内，含端点 |
+| difference、product | 两个数值源。difference 取同单位数值的差的绝对值。product 至少一方单位为 `1` |
+| select | 三个源，依次为布尔条件、真时取值、假时取值。两项取值须同类型同单位 |
+| and、or、not | 与、或接 2–16 个布尔源，非接一个 |
+| stable | 一个布尔源和 `seconds`，大于 0 且不超过 600。可加 `released` 数组，每项填 `object` 和 `control`，要求指定控件均已松手 |
+
+| 控件 property | 类型、单位及限制 |
+|---|---|
+| q、committed | 实时位置、提交位置，直线用 `m`，转动用 `deg` |
+| ratio、index | 无量纲，单位为字符串 `1`。ratio 在 0–1，index 需配置分档 |
+| value | 映射结果，单位同控件的 `unit`，控件未填单位时用字符串 `1` |
+| active、on | 布尔。active 表示正在操作，on 只用于 toggle |
+| activations | 单位 `count`，只用于 press 或 toggle |
+
+### 事件、时序与驱动
+
+每项 `links` 都填 `type` 为 `link`，版本可省略或填 1。在下列两种方式中选一种。
+
+1. **记忆一次操作**。按上方片段填写 `on` 和 `write`。press 和 toggle 的有效点按产生 `activate`，非 press 的提交位置改变产生 `changed`，有效释放产生 `released`。写 flag 时 `op` 用 set、clear 或 toggle。写 counter 用 increment，可填正整数 `by`，默认 1，到达上限后保持。每个记忆信号仅能有一个写入者。弹起式电源键用 press 的 activate 翻转 flag。
+2. **持续控制**。填 `source` 为信号 ID，`target` 为带 object、control 的对象。用 `op` 为 enable 的布尔来源允许或禁止手动输入。不要让启用条件依赖自身预览。用 drive 将单位为字符串 `1` 且范围不超出 0–1 的信号映射到 `driver` 为 link 的控件。每个这样的控件都要有且仅有一条 drive。
+
+要求连续满足后直接获胜可用 hold。若达标后还要确认，将调节量经 between 转为布尔，再交给 stable，并把调节控件列入 released。确认键的事件联动用 `when` 指向 stable 的 ID，写入 flag，最终由 state 判定这个 flag。保持 1 秒需 60 个完整合格步。中断清零，提前按住再等到达标无效，必须在就绪后重新按下并在同一窗口释放。确认键本身不要列入该窗口的 released。
+
+### 让玩家读懂反馈
+
+每项 `outputs` 填 `source` 为信号 ID。数值源必须填严格递增的二元 `range`，布尔源不能填。指示用 `type` 为 indicator，`mode` 为 lamp 时指定 object 和 control，灯只作用于该实例的该部件。progress、text 要填 `label`。可选 `color` 如 `#39B775`。声音用 signalAudio，模式 gain 或 noise 各最多一个，均要填 label。标签 1–28 字。让静音玩家也能读出进度，勿把声音作为判定依据。
 
 ## 部件输入
 

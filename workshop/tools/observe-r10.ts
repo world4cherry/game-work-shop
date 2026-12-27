@@ -1,4 +1,5 @@
 import type {Level} from '../engine/types'
+import {compileSignals} from '../contracts/signals'
 
 // Public structural checks only. No condition tree, derived progress or QA expectations.
 function check(ok:unknown,path:string):asserts ok{
@@ -207,8 +208,55 @@ export function verifyControlTrace(frames:any[],input:any[],level:Pick<Level,'ob
           [s.active,s.enabled,s.on].every(bool)&&finite(s.value)&&finite(s.ratio)&&s.ratio>=0&&s.ratio<=1&&
           Number.isSafeInteger(s.index)&&s.index>=0&&s.index<=(spec.steps??1),path)
         check(s.activations===(before?.activations??0)+(counts.get(body.id+'/'+spec.part)??0),path+'/activations')
-        if(!f.tick)check(s.q===spec.initial&&s.committed===spec.initial&&!s.active,path+'/initial')
+        if(!f.tick)check(!s.active&&(spec.driver==='link'||s.q===spec.initial&&s.committed===spec.initial),path+'/initial')
       }
+    }
+  }
+}
+
+// Reconcile the public port identities, primitive types and write receipts.
+// The independent assessment additionally recomputes values and timing.
+export function verifySignalTrace(frames:any[],level:Level){
+  if(!level.signals?.length)return
+  const {info,drives,enables}=compileSignals(level)
+  const timers=level.signals.filter(s=>s.kind==='stable')
+  const ports=level.objects.flatMap(o=>o.controls?.map(c=>({id:o.id,c}))??[])
+  for(const f of frames){
+    const p='/frames/'+f.tick
+    check(f.signals&&Object.keys(f.signals).length===info.size,p+'/signals')
+    check(f.windows&&Object.keys(f.windows).length===timers.length,p+'/windows')
+    for(const [id,meta] of info){
+      const value=f.signals[id]
+      check(Object.hasOwn(f.signals,id)&&(meta.unit===null?bool(value):finite(value)),p+'/signals/'+id)
+    }
+    for(const timer of timers){
+      const w=f.windows[timer.id]
+      check(w&&Number.isSafeInteger(w.ticks)&&w.ticks>=0&&Number.isSafeInteger(w.epoch)&&w.epoch>=0&&
+        bool(w.qualified)&&w.ready===f.signals[timer.id]&&typeof w.reason==='string',p+'/windows/'+timer.id)
+    }
+    for(const {id,c} of ports){
+      const s=f.controls[id][c.id],source=drives.get(c),enabled=enables.get(c)
+      const path=p+'/controls/'+id+'/'+c.id
+      if(enabled)check(s.enabled===f.signals[enabled]&&(s.enabled||!s.active),path+'/enabled')
+      if(source){
+        const t=f.signals[source]
+        const target=c.steps?Math.round(t*c.steps)/c.steps:t
+        const q=c.min+target*(c.max-c.min)
+        check(!s.active&&s.committed===s.q&&Math.abs(s.q-q)<=1e-9*Math.max(1,Math.abs(q)),path+'/drive')
+      }
+    }
+    check(Array.isArray(f.writes),p+'/writes')
+    const seen=new Set<string>()
+    for(const [i,w] of f.writes.entries()){
+      const link=level.links?.[w?.index],path=p+'/writes/'+i
+      check(link&&'on' in link&&Number.isSafeInteger(w.index)&&link.write===w.write&&
+        Number.isSafeInteger(w.sequence)&&w.sequence>0&&bool(w.qualifiedOnDown)&&bool(w.accepted)&&
+        (w.accepted?w.qualifiedOnDown&&w.reason==='committed':
+          w.before===w.after&&w.reason===(w.qualifiedOnDown?'interrupted':'early')),path)
+      const key=w.index+'/'+w.sequence
+      check(!seen.has(key)&&f.controlEvents?.some((e:any)=>e.object===link.on.object&&
+        e.control===link.on.control&&e.kind===link.on.event),path+'/source')
+      seen.add(key)
     }
   }
 }
@@ -265,6 +313,7 @@ export function verifyObservation(state:any,level:Level,dispatch?:{type:string}[
   check(draws.at(-1).received===input.length,'/draws/received')
   verifyPartTrace(input,frames,draws,ids)
   verifyControlTrace(frames,input,level)
+  verifySignalTrace(frames,level)
   let prior=0
   for(const {tick,id,after} of toggles){
     const up=input.find((e:any)=>e.seq>prior&&e.tick===tick-1&&e.type==='pointerup'&&e.capturedId===id&&e.hitId===id)

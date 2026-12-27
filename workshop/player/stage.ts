@@ -6,6 +6,7 @@ import {presentationLens} from './camera-presentation'
 import {paintedCamera} from './camera-frame'
 import {clipProjector} from './clip'
 import {partDirection,partProjection,type PartProjections,type PartTarget,type Surface} from './part-targets'
+import {displayedPosition,type Reading} from './signal-outputs'
 import {landingOverlay,predictLanding,type CarryGuide} from './landing'
 import type {Level, Sim} from '../engine/world'
 import type {Motion} from '../engine/types'
@@ -202,7 +203,8 @@ export function bindView(stage:Stage,sim:Sim,bodies:T.Object3D[],visuals:T.Objec
       targets.map(t=>{
         const state=sim.controls.get(t.objectId,t.part)
         return [t===highlighted,partOwners.get(t.objectId)?.locked,state?.q,state?.committed,
-          state?.enabled,state?.active,state?.activations]
+          state?.enabled,state?.active,state?.activations,t.visualQ,t.lamp?.ratio,
+          [...t.lamps].map(m=>m.emissive.getHex())]
       })])
     if(changed||key!==previous)projected=undefined
     previous=key
@@ -370,7 +372,7 @@ export function bindView(stage:Stage,sim:Sim,bodies:T.Object3D[],visuals:T.Objec
   marker.visible=false
   scene.add(marker)
   function render(motion?:Motion,elapsed=0,pressed?:Item,carryPointer?:{clientX:number,clientY:number,suspended?:boolean},
-                  activePart?:PartTarget){
+                  activePart?:PartTarget,outputs?:Reading[]){
     if(!drawable())return
     const {camera}=stage
     let gripVisible=false
@@ -424,7 +426,17 @@ export function bindView(stage:Stage,sim:Sim,bodies:T.Object3D[],visuals:T.Objec
     // ancestors in scene order in the following world-matrix update.
     for(const target of targets)if(target.motion){
       const state=sim.controls.get(target.objectId,target.part)
-      if(state)target.motion.apply(state.q)
+      if(!state)continue
+      target.visualQ=displayedPosition(state,elapsed)
+      target.motion.apply(target.visualQ)
+      const lamp=outputs?.find(row=>row.type==='indicator'&&row.mode==='lamp'&&
+        row.object===target.objectId&&row.control===state.spec.id)
+      if(lamp?.type==='indicator'){
+        const color=lamp.color!,ratio=lamp.ratio
+        target.lamp={color,ratio}
+        const emission=new T.Color(color).multiplyScalar(ratio)
+        for(const material of target.lamps)material.emissive.add(emission)
+      }else target.lamp=undefined
     }
     const lens=stage.framing?.read()
     if(lens){

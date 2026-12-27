@@ -14,6 +14,7 @@ type PoseInfo={
 export type PartTarget={
   objectId:string,part:string,partId:string,node:Object3D,descriptor:Part,lamps:Set<MeshStandardMaterial>
   motion?:ReturnType<typeof jointMotion>,descendants:Map<string,Object3D>
+  visualQ?:number,lamp?:{color:string,ratio:number}
 }
 export type Surface={target?:PartTarget,mesh:string,faceIndex:number|null,background:boolean,distance:number}
 type Pixel=[number,number]
@@ -22,6 +23,7 @@ export type PartProjection=Partial<PoseInfo>&{
   reason:'occluded'|'stale'|'outside'|null,locked:boolean,highlighted:boolean,
   world:number[],matrix:number[],pivot:Pixel|null,axisWorld:number[],axisDirection:Pixel|null,
   axisDegraded:boolean,touch44:boolean,perimeter:boolean[]
+  visualQ?:number,emissive:number[],lamp?:{color:string,ratio:number,emissive:number[]}
 }
 export type PartProjections=Record<string,Record<string,PartProjection>>
 
@@ -119,7 +121,9 @@ export function partProjection(target:PartTarget,project:ClipProjector,ready:boo
     pivotWorld:pivot.toArray(),localMatrix:node.matrix.toArray(),restMatrix:target.motion.rest,
     descendants:Object.fromEntries([...target.descendants].map(([id,child])=>[id,{matrix:child.matrixWorld.toArray()}]))
   }:undefined
+  const emissive=[...target.lamps].map(m=>m.emissive.getHex())
   return {...pose,partId,nodePath:descriptor.path,center:pixel,visible,reason,anchors:visible?{center:pixel}:{},
+    visualQ:target.visualQ,emissive,...(target.lamp?{lamp:{...target.lamp,emissive}}:{}),
     world:point.toArray(),matrix:matrix.toArray(),pivot:project.point(pivot),axisWorld:axis.toArray(),
     axisDirection,axisDegraded:axisDirection===null,locked,highlighted,touch44:visible&&perimeter.every(Boolean),perimeter}
 }

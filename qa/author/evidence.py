@@ -18,7 +18,7 @@ HERE = Path(__file__).resolve().parent
 MAIN = HERE.parents[1]
 CACHE = MAIN / '.cache'
 LOCK = HERE / 'expectations/author.json'
-LOCK_SHA = '61cae00f4c7b3c36abbcc065488007823432cee8418464112730f5abb2478433'
+LOCK_SHA = '4258ba4f1eac88fc0e1de45cee79eb7199a866b93b82bbd36fd881584b812189'
 BASE = HERE / 'fixtures'
 FIXTURE = BASE / 'projects/lens-probe'
 REGISTRY = MAIN / 'workshop/contracts/registry.json'
@@ -175,7 +175,7 @@ class Run:
         self.registry_path = REGISTRY
         self.registry = read(REGISTRY)
         require(read(self.root / 'runtime/contracts/registry.json') == self.registry,
-                'Candidate catalog differs from 34 frozen descriptors')
+                'Candidate catalog differs from 38 frozen descriptors')
         write(self.out / 'identity.json', self.metadata)
         self.steps = self.out / 'steps'
         self.steps.mkdir()

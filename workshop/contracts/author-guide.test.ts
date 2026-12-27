@@ -17,7 +17,7 @@ it.each([
 
 it('covers each installed entry including aliases and exact majors without granting new ones',()=>{
   const assembled=findCapabilities()
-  expect(new Set(assembled.map(c=>c.category)).size).toBe(8)
+  expect(new Set(assembled.map(c=>c.category)).size).toBe(9)
   for(const row of assembled){
     const ref=row.id+'@'+row.version
     const result=searchCapabilities(row.category,ref)

@@ -25,7 +25,7 @@ const design={task:'核对视野',key:'demo@1',catalog:'本地',budget:'within',
 
 it('preserves ordered lists, existing keyword filters and the original empty search semantics',()=>{
   expect(capabilities()).toEqual(registry)
-  expect(registry).toHaveLength(34)
+  expect(registry).toHaveLength(38)
   for(const category of ['*',...new Set(registry.map(row=>row.category))]){
     const listed=registry.filter(row=>category==='*'||category===row.category)
     expect(findCapabilities(category)).toEqual(listed)

@@ -7,6 +7,15 @@ const profiles:Record<Material,[number,number,OscillatorType]>={
   metal:[862,.38,'sine'], plastic:[520,.073,'triangle'], stone:[105,.12,'triangle'], rubber:[205,.16,'sine']
 }
 
+// A bounded, repeatable broadband hiss. No recording or network resource.
+export function noiseSamples(samples:Float32Array){
+  let seed=0x735af
+  for(let i=0;i<samples.length;i++){
+    seed^=seed<<13;seed^=seed>>>17;seed^=seed<<5
+    samples[i]=(seed>>>0)/2147483648-1
+  }
+}
+
 export function impactTone(a:Material|undefined,b:Material|undefined,speed:number){
   if((!a&&!b)||!Number.isFinite(speed)||speed<.12)return
   const left=profiles[a??'wood'],right=profiles[b??'wood']
@@ -22,7 +31,54 @@ export function buildEffects(mute:HTMLButtonElement,layer:HTMLElement){
   let enabled=false
   let paused=false
   const ringing=new Set<OscillatorNode>()
+  let generation=0
+  let gainValue=0,noiseValue=0
+  let buffer:AudioBuffer|undefined
+  let loop:{voice:AudioBufferSourceNode,volume:GainNode,level:number}|undefined
+  function stopSignal(){
+    if(!loop)return
+    const {voice,volume}=loop
+    loop=undefined
+    voice.stop()
+    voice.disconnect()
+    volume.disconnect()
+  }
+  function syncSignal(){
+    const level=.08*gainValue*noiseValue
+    if(!enabled||paused||!audio||audio.state!=='running'||!Number.isFinite(level)||level<=0)return stopSignal()
+    if(loop?.level===level)return
+    try{
+      const now=audio.currentTime
+      if(!loop){
+        if(!buffer){
+          buffer=audio.createBuffer(1,audio.sampleRate,audio.sampleRate)
+          noiseSamples(buffer.getChannelData(0))
+        }
+        const voice=audio.createBufferSource(),volume=audio.createGain()
+        voice.buffer=buffer
+        voice.loop=true
+        volume.gain.setValueAtTime(0,now)
+        voice.connect(volume).connect(audio.destination)
+        voice.start(now)
+        loop={voice,volume,level}
+      }
+      loop.volume.gain.setTargetAtTime(level,now,.015)
+      loop.level=level
+    }catch{unavailable()}
+  }
+  function signal(gain:number,noise:number){
+    gainValue=Math.max(0,Math.min(1,gain))
+    noiseValue=Math.max(0,Math.min(1,noise))
+    syncSignal()
+  }
+  function audioState(){
+    const sources=Number(!!loop),voices=Number(!!tone)+ringing.size
+    return {enabled,paused,playing:!!loop,sources,voices,totalSources:sources+voices,
+      gain:gainValue,noise:noiseValue,level:loop?.level??0}
+  }
   function stop(){
+    generation++
+    stopSignal()
     tone?.stop()
     tone=undefined
     for(const voice of ringing)voice.stop()
@@ -70,6 +126,7 @@ export function buildEffects(mute:HTMLButtonElement,layer:HTMLElement){
     mute.setAttribute('aria-pressed',String(enabled))
   }
   function unavailable(){
+    stop()
     enabled=false
     update()
     mute.disabled=true
@@ -81,7 +138,10 @@ export function buildEffects(mute:HTMLButtonElement,layer:HTMLElement){
     if(!enabled){stop();return}
     try{
       audio??=new AudioContext()
-      void audio.resume().then(()=>play('hit')).catch(unavailable)
+      const ticket=++generation
+      void audio.resume().then(()=>{
+        if(ticket===generation&&enabled&&!paused){syncSignal();play('hit')}
+      }).catch(()=>{if(ticket===generation)unavailable()})
     }catch{unavailable()}
   }
   update()
@@ -103,11 +163,12 @@ export function buildEffects(mute:HTMLButtonElement,layer:HTMLElement){
     stop()
     layer.classList.add('frozen')
   }
-  function resume(){paused=false;layer.classList.remove('frozen')}
+  function resume(){paused=false;layer.classList.remove('frozen');syncSignal()}
   function reset(){
     stop()
+    gainValue=noiseValue=0
     resume()
     layer.replaceChildren()
   }
-  return {play,impact,burst,pause,resume,reset}
+  return {play,impact,burst,pause,resume,reset,signal,audioState}
 }

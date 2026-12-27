@@ -1,4 +1,5 @@
 import {validatePartSteps} from '../contracts/step-parts'
+import {rawValidator} from './replay-core'
 declare const __AUTHOR_KIT__:boolean
 import {createHash} from 'node:crypto'
 import {lstatSync,mkdirSync,readdirSync,readFileSync,realpathSync,writeFileSync} from 'node:fs'
@@ -136,13 +137,9 @@ function snapshot(dir:string,options?:Verification){
     if(!acceptance.cases.some((c:{expected:{settlements:number}})=>c.expected.settlements===0))
       fail('E_NEGATIVE','acceptance.json/cases','at least one author case must expect zero settlements')
   }else if(acceptance.cases[0].source!=='author')fail('E_SOURCE','acceptance.json/cases/0/source','author only')
-  const ids=new Set(level.objects.map(o=>o.id))
-  for(const [i,c] of acceptance.cases.entries()){
-    for(const key of Object.keys(c.expected.raw)){
-      if(key.startsWith('objects/')&&!ids.has(key.split('/')[1]))
-        fail('E_REF','acceptance.json/cases/'+i+'/expected/raw',key)
-    }
-  }
+  const checkRaw=rawValidator(level)
+  for(const [i,c] of acceptance.cases.entries())
+    check('acceptance.json',()=>checkRaw(c.expected.raw,'/cases/'+i+'/expected/raw'))
   const models=new Map<string,Buffer>()
   const externalAssets:ReturnType<ReturnType<typeof approvedCatalog>['verify']>[]=[]
   let parts=0

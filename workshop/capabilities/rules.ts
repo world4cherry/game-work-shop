@@ -64,6 +64,8 @@ export class RuleEngine {
   private readonly root: Condition
   readonly needsContacts:boolean
 
+  values:Record<string,number|boolean>=Object.create(null)
+  activeParts:()=>{object:string,control:string}[]=()=>[]
   constructor(level:Level) {
     this.root = level.winCondition
     this.ticks = this.root.type === 'hold' ? ticksFor(this.root.seconds) : 1
@@ -166,6 +168,10 @@ export class RuleEngine {
       const compare = (value:number|boolean, rule:Comparison) =>
         result(matches(value,rule), value, {op:rule.op,value:rule.value,tolerance:rule.tolerance}, '实测值不满足比较条件')
       switch (node.type) {
+        case 'state':{
+          if(!Object.hasOwn(this.values,node.source))throw Error('E_REF '+node.source)
+          return {...compare(this.values[node.source],node),target:node.source}
+        }
         case 'predicate': {
           const {ok,actual,expected}=this.predicates.get(node)!(byId.get(node.target)!)
           return result(ok,actual,expected,'目标状态不满足 '+expected.ref)
@@ -247,8 +253,9 @@ export class RuleEngine {
       }
     }
     const detail = inspect(this.root,'')
-    return held.length
-      ? {type:'release',ok:false,actual:held.map(o=>o.id),expected:[],reason:'请松手',children:[detail]}
+    const captures=[...held.map(o=>o.id),...this.activeParts().map(p=>p.object+'/'+p.control)]
+    return captures.length
+      ? {type:'release',ok:false,actual:captures,expected:[],reason:'请松手',children:[detail]}
       : detail
   }
 }

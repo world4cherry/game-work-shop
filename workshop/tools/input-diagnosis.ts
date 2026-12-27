@@ -342,6 +342,8 @@ export function diagnoseInput(trace:any,test:Test,viewport:Viewport,failure?:str
         degraded:group.some(g=>g.degraded),fallback:group.some(g=>g.fallback),
         controlBefore:frames[e.tick]?.controls?.[e.hitId]?.[e.controlId],
         releaseTick:release?.tick,controlAtRelease:release?.controls?.[e.hitId]?.[e.controlId],
+        ...(release?.signals?{signalsAtRelease:release.signals,windowsAtRelease:release.windows,
+          releaseTickWrites:release.writes}:{}),
         releaseTickEvents:release?.controlEvents?.filter((a:any)=>a.object===e.hitId&&a.control===e.controlId)}:{}),
       ...(role||e.hitPart?{expectedPart:role??null,partId:surface?.partId,hitPart:e.hitPart,hitPartId:e.hitPartId,
         capturedPart:e.capturedPart,capturedPartId:e.capturedPartId,termination:group.at(-1)?.termination}:{}),
@@ -425,5 +427,14 @@ export function diagnoseInput(trace:any,test:Test,viewport:Viewport,failure?:str
   const context=tick==null?null:{
     frames:frames.slice(Math.max(0,tick-1),tick+2).map(f=>({tick:f.tick,events:f.events,inputs:f.inputs,time:f.time})),
     draws:draws.filter(d=>Math.abs(d.tick-tick)<=1).map(d=>({seq:d.seq,tick:d.tick,received:d.received,time:d.time}))}
-  return {schemaVersion:1,viewport,firstError:first?{...first,context}:null,events,gestures,issues,risks,pending,window}
+  const end=frames.at(-1)
+  const blocked=end?.signals&&frames.find(f=>f.writes?.some((w:any)=>!w.accepted))
+  const rejected=blocked?.writes?.find((w:any)=>!w.accepted)
+  const signalReview=end?.signals?{signalReview:{
+    tick:end.tick,signals:end.signals,windows:end.windows,
+    firstRejected:rejected?{...rejected,tick:blocked.tick,path:'/links/'+rejected.index,
+      next:rejected.reason==='early'?'按下时尚未满足 when。查看稳定窗口并在就绪后重新按下。':
+        '按下到释放之间资格中断。检查窗口 epoch、条件和 released 释放列表。'}:null
+  }}:{}
+  return {schemaVersion:1,viewport,firstError:first?{...first,context}:null,events,gestures,issues,risks,pending,window,...signalReview}
 }

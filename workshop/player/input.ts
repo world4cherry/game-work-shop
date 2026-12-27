@@ -288,6 +288,7 @@ export function controls(canvas:HTMLCanvasElement, signal:AbortSignal, sim:Sim,
       press={item,id:e.pointerId,x:e.clientX,y:e.clientY,part:grip}
       record(e,item,ray,actionIndex)
       try{canvas.setPointerCapture(e.pointerId)}catch{cancel(undefined,'lostpointercapture')}
+      if(press?.part)invalidPart(press)
       return
     }
     if(camera?.active || !item || item.locked || !(item.drag||item.click)){
@@ -462,6 +463,7 @@ export function controls(canvas:HTMLCanvasElement, signal:AbortSignal, sim:Sim,
       if(invalidPart(press))return
       updatePart(press,e)
       record(e,press.item)
+      invalidPart(press)
       return
     }
     choose(press,e)
@@ -479,8 +481,11 @@ export function controls(canvas:HTMLCanvasElement, signal:AbortSignal, sim:Sim,
   function invalidPart(p:Press){
     if(!p.part)return false
     if(!canvas.hasPointerCapture(p.id)){cancel(undefined,'lostpointercapture');return true}
+    const state=p.part.controlId?sim.controls.get(p.item.s.id,p.part.target.part):undefined
+    // Disabling a control cancels its logical grip. An enable in the same
+    // step may restore eligibility but cannot revive that old grip.
     if(!p.item.alive||p.item.locked||p.item.resetting||p.item.escaped||
-      p.part.controlId&&sim.controls.get(p.item.s.id,p.part.target.part)?.enabled!==true){
+      p.part.controlId&&(!state?.enabled||!state.active)){
       noticeUntil=now()+1250
       cancel(undefined,'locked')
       return true
@@ -513,6 +518,7 @@ export function controls(canvas:HTMLCanvasElement, signal:AbortSignal, sim:Sim,
     if(press.part){
       if(invalidPart(press))return
       updatePart(press,e)
+      if(invalidPart(press))return
       const grip=press.part
       if(grip.controlId){
         const target=grip.target
@@ -522,7 +528,12 @@ export function controls(canvas:HTMLCanvasElement, signal:AbortSignal, sim:Sim,
         grip.restRelease=state.spec.type==='press'&&!grip.moved&&!hit?.target&&(!owner||owner===press.item)&&
           ui.releaseAtRest(target,e,state.spec.initial,hit?.distance??Infinity)
         grip.inside=grip.restRelease||hit?.target===target&&(state.spec.type!=='toggle'||!grip.moved)
+        const prior=state.activations
         sim.controls.up(target.objectId,target.part,grip.inside)
+        if(state.activations>prior){
+          effects.play?.('hit')
+          effects.burst?.(e.clientX,e.clientY)
+        }
         gaugeUntil=now()+1050
       }
       record(e,press.item,undefined,undefined,'pointerup')

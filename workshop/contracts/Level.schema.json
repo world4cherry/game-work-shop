@@ -9,6 +9,9 @@
     "schemaVersion": {"const":1,"default":1},
     "id": {"$ref":"Solution.schema.json#/definitions/id"},
     "revision": {"$ref":"Solution.schema.json#/properties/revision"},
+    "signals": {"type":"array","items":{"$ref":"#/definitions/signal"},"minItems":1,"maxItems":128},
+    "links": {"type":"array","items":{"$ref":"#/definitions/link"},"minItems":1,"maxItems":128},
+    "outputs": {"type":"array","items":{"$ref":"#/definitions/output"},"minItems":1,"maxItems":16},
     "seed": {"$ref":"Solution.schema.json#/properties/seed"},
     "scene": {
       "type": "object",
@@ -171,6 +174,52 @@
     "id": {"$ref":"Solution.schema.json#/definitions/id"},
     "short": {"type":"string","minLength":1,"maxLength":80,"pattern":"^[^<>\\u0000-\\u001F]+$"},
     "axes": {"type":"array","minItems":3,"maxItems":3,"items":{"type":"boolean"}},
+    "port": {"type":"object","additionalProperties":false,"required":["object","control"],"properties":{
+        "object":{"$ref":"Solution.schema.json#/definitions/id"},
+        "control":{"$ref":"Solution.schema.json#/definitions/id"}
+      }
+    },
+    "signal": {"type":"object","additionalProperties":false,"required":["id","kind"],"properties":{
+        "id":{"$ref":"Solution.schema.json#/definitions/id"},
+        "kind":{"enum":["counter","flag","constant","input","map","clamp","difference","product","between","select","and","or","not","stable"]},
+        "unit":{"type":"string","minLength":1,"maxLength":16,"pattern":"^[^<>\\u0000-\\u001F]+$"},
+        "initial":{"anyOf":[{"type":"number","minimum":-1000000,"maximum":1000000},{"type":"boolean"}]},
+        "min":{"type":"number","minimum":-1000000,"maximum":1000000},
+        "max":{"type":"number","minimum":-1000000,"maximum":1000000},
+        "object":{"$ref":"Solution.schema.json#/definitions/id"},
+        "control":{"$ref":"Solution.schema.json#/definitions/id"},
+        "property":{"enum":["x","y","z","on","alive","dragging","q","committed","ratio","value","active","index","activations"]},
+        "sources":{"type":"array","items":{"$ref":"Solution.schema.json#/definitions/id"},"minItems":1,"maxItems":16},
+        "range":{"type":"array","items":{"type":"number","minimum":-1000000,"maximum":1000000},"minItems":2,"maxItems":2},
+        "map":{"type":"array","items":{"type":"number","minimum":-1000000,"maximum":1000000},"minItems":2,"maxItems":2},
+        "seconds":{"type":"number","exclusiveMinimum":0,"maximum":600},
+        "released":{"type":"array","items":{"$ref":"#/definitions/port"},"minItems":1,"maxItems":64}
+      }
+    },
+    "link": {"type":"object","additionalProperties":false,"required":["type","op"],"properties":{
+        "type":{"const":"link"},
+        "version":{"const":1},
+        "op":{"enum":["increment","set","clear","toggle","drive","enable"]},
+        "on":{"type":"object","additionalProperties":false,"required":["object","control","event"],"properties":{"object":{"$ref":"Solution.schema.json#/definitions/id"},"control":{"$ref":"Solution.schema.json#/definitions/id"},"event":{"enum":["activate","changed","released"]}}},
+        "write":{"$ref":"Solution.schema.json#/definitions/id"},
+        "by":{"type":"integer","minimum":1,"maximum":1000000},
+        "when":{"$ref":"Solution.schema.json#/definitions/id"},
+        "source":{"$ref":"Solution.schema.json#/definitions/id"},
+        "target":{"$ref":"#/definitions/port"}
+      }
+    },
+    "output": {"type":"object","additionalProperties":false,"required":["type","source","mode"],"properties":{
+        "type":{"enum":["indicator","signalAudio"]},
+        "version":{"const":1},
+        "source":{"$ref":"Solution.schema.json#/definitions/id"},
+        "mode":{"enum":["lamp","progress","text","gain","noise"]},
+        "object":{"$ref":"Solution.schema.json#/definitions/id"},
+        "control":{"$ref":"Solution.schema.json#/definitions/id"},
+        "label":{"type":"string","minLength":1,"maxLength":28,"pattern":"^[^<>\\u0000-\\u001F]+$"},
+        "color":{"type":"string","pattern":"^#[a-fA-F0-9]{6}$"},
+        "range":{"type":"array","items":{"type":"number","minimum":-1000000,"maximum":1000000},"minItems":2,"maxItems":2}
+      }
+    },
     "control": {
       "type":"object","additionalProperties":false,
       "required":["type","id","part","min","max","initial"],
@@ -285,9 +334,13 @@
       "type": "object",
       "required": ["type"],
       "properties": {
-        "type": {"enum":["all","any","not","hold","targetsValid","allReleased","still","stack","row","at","angle","compare","eliminated","countInZone","predicate"]}
+        "type": {"enum":["all","any","not","hold","targetsValid","allReleased","still","stack","row","at","angle","compare","eliminated","countInZone","predicate","state"]}
       },
       "allOf": [
+        {
+          "if": {"properties":{"type":{"const":"state"}}},
+          "then": {"type":"object","additionalProperties":false,"required":["type","source","op","value"],"properties":{"type":{"const":"state"},"version":{"const":1},"source":{"$ref":"Solution.schema.json#/definitions/id"},"op":{"enum":["==","!=","<","<=",">",">=","between","approx"]},"value":{"anyOf":[{"type":"number","minimum":-1000000,"maximum":1000000},{"type":"array","items":{"type":"number","minimum":-1000000,"maximum":1000000},"minItems":2,"maxItems":2},{"type":"boolean"}]},"unit":{"type":"string","minLength":1,"maxLength":16,"pattern":"^[^<>\\u0000-\\u001F]+$"},"tolerance":{"type":"number","minimum":0}}}
+        },
         {
           "if": {"properties":{"type":{"const":"predicate"}}},
           "then": {

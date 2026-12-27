@@ -1,4 +1,4 @@
-import type {Control} from '../engine/types'
+import type {Control,Signal} from '../engine/types'
 import Ajv from 'ajv'
 import {sha256} from '@noble/hashes/sha2.js'
 import {bytesToHex} from '@noble/hashes/utils.js'
@@ -169,7 +169,7 @@ export function checkPartBindings(placements:Placement[],assets:Asset[]){
   }
 }
 
-export function checkControlBindings(placements:Placement[],objects:{id:string,controls?:Control[]}[]){
+export function checkControlBindings(placements:Placement[],objects:{id:string,controls?:Control[]}[],signals?:Signal[]){
   for(const [i,o] of objects.entries()){
     if(!o.controls?.length)continue
     const p=placements.find(r=>r.bind===o.id)
@@ -186,6 +186,10 @@ export function checkControlBindings(placements:Placement[],objects:{id:string,c
       if(!p?.partBindings||!Object.hasOwn(p.partBindings,c.part)||!part)reject('part','E_PART_ROLE','在同一对象布局的 partBindings 绑定角色')
       if(!part?.supports.includes(action)||p?.partRequirements&&Object.hasOwn(p.partRequirements,c.part)&&p.partRequirements[c.part]!==action)
         reject('type','E_PART_MOTION','核对动作和 partRequirements')
+      signals?.forEach((s,k)=>{
+        if(s.kind==='input'&&s.object===o.id&&s.control===c.id&&(s.property==='q'||s.property==='committed')&&s.unit!==part?.joint?.unit)
+          throw Error('Level /signals/'+k+'/unit E_UNIT '+o.id+'/'+c.id+' 需要 '+part?.joint?.unit)
+      })
       const range=part?.joint?.range
       if(Array.isArray(range)){
         if(c.min<range[0])reject('min','E_PART_RANGE','低于机械下限')

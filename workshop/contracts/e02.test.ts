@@ -11,7 +11,7 @@ import schema from './Level.schema.json'
 
 const fixture=()=>structuredClone(sample) as Level
 
-it('E02 checks every production record against the eight installed families and protocol inputs',()=>{
+it('E02 checks every production record against the nine installed families and protocol inputs',()=>{
   const {scene,objects,onWin}=schema.properties
   const {behavior,condition}=schema.definitions
   const builtin={
@@ -19,10 +19,11 @@ it('E02 checks every production record against the eight installed families and 
     object:objects.items.properties.prefab.enum,
     material:['solid@1'],
     behavior:behavior.properties.type.enum.map(id=>id+'@1'),
-    control:['press@1','toggle@1','rotate@1','slide@1','hinge@1'],
+    control:schema.definitions.control.properties.type.enum.map(id=>id+'@1'),
+    link:[schema.definitions.link.properties.type.const+'@1'],
     interaction:['pointer@1','orbit@1'],
     rule:condition.properties.type.enum.filter(id=>id!=='predicate').map(id=>id+'@1'),
-    feedback:[onWin.items.properties.type.const+'@1','impact@1']
+    feedback:[onWin.items.properties.type.const+'@1','impact@1',...schema.definitions.output.properties.type.enum.map(id=>id+'@1')]
   }
   expect(findCapabilities()).toEqual(registry)
   for(const [category,refs] of Object.entries(builtin)){
@@ -68,6 +69,9 @@ it('E02 checks each exposed parameter name and all explicit schema defaults agai
   fields('pointer',{})
   fields('impact',{material:object.physics.properties.material})
   fields('showSuccess',onWin.items.properties,['type','version'])
+  fields('link',schema.definitions.link.properties,['type','version'])
+  fields('indicator',schema.definitions.output.properties,['type','version'])
+  fields('signalAudio',schema.definitions.output.properties,['type','version','object','control','color'])
 })
 
 it('E02 traces explicit and default versions, scoped conflicts and shared dependencies',()=>{

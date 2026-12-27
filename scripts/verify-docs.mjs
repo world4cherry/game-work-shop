@@ -36,8 +36,8 @@ for(const id of indices(11)){
 for(const id of indices(20))assert(accept.includes('| N'+id+' |'),'missing N'+id)
 const matrix=accept.split('\n').filter(s=>/^\| \w+ \| \x60\w+@\d+\x60 \| /.test(s))
 const registry=json('workshop/contracts/registry.json')
-assert.equal(matrix.length,34)
-assert.equal(new Set(registry.map(row=>row.category)).size,8)
+assert.equal(matrix.length,38)
+assert.equal(new Set(registry.map(row=>row.category)).size,9)
 assert.deepEqual(matrix.map(line=>{
   const [,cat,ref,source,test,rule]=line.split('|').map(s=>s.trim())
   assert(source.startsWith('[')&&test.startsWith('[')&&rule,ref)

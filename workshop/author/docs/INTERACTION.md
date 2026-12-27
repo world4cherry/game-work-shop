@@ -29,6 +29,12 @@
 
 `observeMs` 从动作结束后开始。末帧的 `expected.raw` 用斜杠分隔路径，不加开头斜杠。如 `objects/item/position/0` 对应对象 item 的 X 坐标，`objects/item/alive` 对应存活状态。布尔值精确比较，数值用绝对误差 `expected.tolerance`。末帧断言无法说明中途是否抖动，必要时查看连续物理帧。
 
+对于[部件联动](PARTS.md#信号与联动)，写 `signals/信号ID` 或 `controls/机身ID/控件ID/字段`。控件布尔字段为 active、enabled、on，数值字段为 q、committed、ratio、value、index、activations。控件 ID 和回放角色可能不同。反例应同时证明操作确实发生且目标尚未达成，例如期待 `controls/panel/ring/activations` 为 1 和 `signals/hits` 为 1。错误操作应具备有效的按下、捕获和释放。仅有空白点击、点击只读件或命中失败不能证明防误胜。
+
+水平拖动时，将预期的行程变化比例乘以 `travel`，作为 move 和 up 的 `deltaView` 水平分量。比如从中点到上限，travel 为 0.5 时用 `[0.25,0]`。为反例与正解都留出按下、移动、松手和完整稳定窗口所需时间。
+
+在 `diagnose … --review` 的输入诊断中查 `signalReview`，按 `firstRejected` 的路径对照 `author refs` 的 `signalPlan`。early 说明按下时资格尚未满足，interrupted 说明期间中断。检查窗口步数、每次释放所在步的信号和写入记录。一次有意过早的确认可作为反例，不一定是输入错误。
+
 ## 声明输入意图（可选）
 
 项目内的 `selfcheck/<id>@<revision>.input.json` 独立于关卡目录。旧项目可以不建。若使用 `world` 或屏幕坐标并且明确要抓某物，建议声明对象，便于在首次误抓时定位。没有预期对象且原步骤没有 `target` 时，工具仅列出实际命中和风险，不根据最近的中心点猜测对象。两端使用同一套意图，意图只能增加检查。修改或删除后须重新 `check`。修订后请重新核对步骤编号。

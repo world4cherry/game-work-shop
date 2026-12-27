@@ -3,6 +3,7 @@ import {parseArgs} from 'node:util'
 import {readdirSync} from 'node:fs'
 import {resolve} from 'node:path'
 import {validate} from '../contracts/validate'
+import {compileSignals} from '../contracts/signals'
 import type {Level} from '../engine/types'
 
 export type Step = {
@@ -116,6 +117,35 @@ export function requireInteraction(frames:any[],samples:any[],settled:number|nul
   throw Error('E_INTERACTION /steps no accepted input before first settlement at tick '+settled)
 }
 
+const fields=new Set(['q','committed','ratio','value','index','activations','active','enabled','on'])
+const booleanFields=new Set(['active','enabled','on'])
+function signalPath(parts:string[]){
+  return parts.length===2&&idPattern.test(parts[1])
+}
+function controlPath(parts:string[]){
+  return parts.length===4&&idPattern.test(parts[1])&&idPattern.test(parts[2])&&fields.has(parts[3])
+}
+
+// Check names against the validated Level, never against the last observed
+// frame. Dots are ordinary ID characters. A role cannot stand in for a control.
+export function rawValidator(level:Level){
+  const objects=new Map(level.objects.map(o=>[o.id,new Set(o.controls?.map(c=>c.id))]))
+  const signals=level.signals&&compileSignals(level).info
+  return (raw:Raw,path:string)=>{
+    for(const [key,value] of Object.entries(raw)){
+      const parts=key.split('/')
+      const [group,id,control,field]=parts
+      const at=path+'/'+key.replaceAll('~','~0').replaceAll('/','~1')
+      if(group==='objects'&&!objects.has(id))throw Error('E_REF '+at+' '+key)
+      if(group!=='signals'&&group!=='controls')continue
+      if(group==='signals'?(!signalPath(parts)||!signals?.has(id)):(!controlPath(parts)||!objects.get(id)?.has(control)))
+        throw Error('E_REF '+at+' '+key+' 核对 signals/信号ID 或 controls/机身ID/控件ID/字段')
+      const boolean=group==='signals'?signals?.get(id)?.unit===null:booleanFields.has(field)
+      if(typeof value!==(boolean?'boolean':'number'))throw Error('E_TYPE '+at+' '+key+' 预期'+(boolean?'布尔值':'数值'))
+    }
+  }
+}
+
 // Cross-validate the supplied documents before creating the per-run seeded copies.
 export function plan(selection:Selection,opts:Options,source:Level,solution?:any,acceptance?:any){
   validate('Level',source)
@@ -128,11 +158,9 @@ export function plan(selection:Selection,opts:Options,source:Level,solution?:any
     validate('Acceptance',acceptance,source)
     if(acceptance.cases[0].source!=='author') throw Error('E_SOURCE Acceptance /cases/0/source author only')
     documents.acceptance={...acceptance,seed}
+    const checkRaw=rawValidator(source)
     for(const [i,c] of acceptance.cases.entries()){
-      for(const key of Object.keys(c.expected.raw)){
-        if(key.startsWith('objects/')&&!source.objects.some(o=>o.id===key.split('/')[1]))
-          throw Error('E_REF Acceptance /cases/'+i+'/expected/raw '+key)
-      }
+      checkRaw(c.expected.raw,'Acceptance /cases/'+i+'/expected/raw')
       const budget=c.steps.reduce((sum:number,s:Step)=>sum+s.timeoutMs,c.observeMs+1000)
       trials.push({...c,kind:'author',timeoutMs:Math.min(opts.timeout??budget,budget)})
     }
@@ -154,6 +182,7 @@ export function plan(selection:Selection,opts:Options,source:Level,solution?:any
 function scalar(frame:any,key:string){
   let value=frame
   const parts=key.split('/')
+  if(parts[0]==='signals'&&!signalPath(parts)||parts[0]==='controls'&&!controlPath(parts))return
   if(parts[0]==='objects'){
     parts.shift()
     const id=parts.shift()

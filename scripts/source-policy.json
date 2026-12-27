@@ -4,8 +4,8 @@
     "workshop/author/package-lock.json": "47c6e059fd09c5ed2e848e877d19190ac6056f0f1d5f6f12a068d11b56ebf70d",
     "workshop/package-lock.json": "ee3a34e7a7d75f49358a15629968bae78186c3c6680644a77398f738c1c430ad"
   },
-  "capabilities": 34,
-  "categories": 8,
+  "capabilities": 38,
+  "categories": 9,
   "models": 500,
   "bytes": 358738936,
   "deployed": 40,

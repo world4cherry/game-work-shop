@@ -78,6 +78,7 @@ export function reviewReplay(doc:Doc,proposal:any,kitHash:string,players:Record<
     const {firstError,risks,pending,window}=diagnosis
     const history=trace.presentation?.history
     return {mode,viewport,kind,caseId,report:base+'.json',trace:tracePath,
+      ...(diagnosis.signalReview?{signalReview:diagnosis.signalReview}:{}),
       seed:row.seed,actionMs:report.actual.actionMs,expectedSettlements:test.expected.settlements,
       firstError,risks,pending,window,gestures:gestureEvidence(diagnosis,trace.input),
       presentation:Array.isArray(history)&&history.length?{

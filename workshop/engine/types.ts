@@ -17,6 +17,19 @@ export type Control = {
   travel?:number, reverse?:boolean, steps?:number, map?:[number,number], unit?:string,
   snap?:number, driver?:'input'|'link'
 }
+export type Port = {object:string,control:string}
+export type Signal = {
+  id:string,kind:'counter'|'flag'|'constant'|'input'|'map'|'clamp'|'difference'|'product'|'between'|'select'|'and'|'or'|'not'|'stable',
+  unit?:string,initial?:boolean|number,min?:number,max?:number,object?:string,control?:string,
+  property?:'x'|'y'|'z'|'on'|'alive'|'dragging'|'q'|'committed'|'ratio'|'value'|'active'|'index'|'activations',
+  sources?:string[],range?:[number,number],map?:[number,number],seconds?:number,released?:Port[]
+}
+export type Link = Versioned & {type:'link'} & (
+  | {op:'increment'|'set'|'clear'|'toggle',on:Port & {event:'activate'|'changed'|'released'},write:string,by?:number,when?:string}
+  | {op:'drive'|'enable',source:string,target:Port})
+export type Output = Versioned & {source:string,range?:[number,number]} & (
+  | {type:'indicator',mode:'lamp'|'progress'|'text',object?:string,control?:string,label?:string,color?:string}
+  | {type:'signalAudio',mode:'gain'|'noise',label:string})
 export type Spec = {
   id:string, prefab:string, color?:string, size?:XYZ, position:XYZ, rotation?:XYZ,
   tags?:string[], behaviors?:Behavior[], controls?:Control[],
@@ -34,6 +47,7 @@ export type Comparison = {
   value:number|boolean|[number, number], tolerance?:number
 }
 export type Condition = Versioned & (
+  | ({type:'state',source:string,unit?:string} & Comparison)
   | {type:'predicate', id:string, version:number, target:string, params:Record<string,number|boolean>}
   | {type:'hold', seconds:number, child:Condition}
   | {type:'all'|'any', children:Condition[]}
@@ -62,6 +76,7 @@ export type Level = {
   schemaVersion:number, id:string, revision:number, seed:number,
   scene:{template:string, gravity:XYZ, art?:string, title?:string, task?:string, camera?:'perspective'|'orthographic',framing?:Framing,
     orbit?:{center?:XYZ,minPitch?:number,maxPitch?:number,minZoom?:number,maxZoom?:number,yawLimit?:number}},
+  signals?:Signal[],links?:Link[],outputs?:Output[],
   objects:Spec[], zones:Zone[], winCondition:Condition,
   onWin:(Versioned & {type:'showSuccess', message?:string, motion?:Motion})[]
 }

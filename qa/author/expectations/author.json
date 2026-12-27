@@ -396,7 +396,15 @@
     {"source":"P2.control","category":"control","term":"滑块","intent":"mechanical","ref":"slide@1"},
     {"source":"P2.control","category":"control","term":"slider","intent":"mechanical","ref":"slide@1"},
     {"source":"P2.control","category":"control","term":"铰链","intent":"mechanical","ref":"hinge@1"},
-    {"source":"P2.control","category":"control","term":"hinge","intent":"mechanical","ref":"hinge@1"}
+    {"source":"P2.control","category":"control","term":"hinge","intent":"mechanical","ref":"hinge@1"},
+    {"source":"P3.signals","category":"link","term":"联动","intent":"signals","ref":"link@1"},
+    {"source":"P3.signals","category":"link","term":"drive","intent":"signals","ref":"link@1"},
+    {"source":"P3.signals","category":"rule","term":"信号判定","intent":"signals","ref":"state@1"},
+    {"source":"P3.signals","category":"rule","term":"state","intent":"signals","ref":"state@1"},
+    {"source":"P3.signals","category":"feedback","term":"指示灯","intent":"signals","ref":"indicator@1"},
+    {"source":"P3.signals","category":"feedback","term":"lamp","intent":"signals","ref":"indicator@1"},
+    {"source":"P3.signals","category":"feedback","term":"噪声","intent":"signals","ref":"signalAudio@1"},
+    {"source":"P3.signals","category":"feedback","term":"gain","intent":"signals","ref":"signalAudio@1"}
   ],
   "boundary": {
     "extra": [
@@ -420,7 +428,7 @@
       "Drag@1"
     ]
   },
-  "registry": "2b675eecb4cebfea2a2eeaaadc923fc212fc627a54d98ba211973f0eec452ddb",
+  "registry": "5413240d0e1a1cc9daf9ada3079fcafc7c099fe93ea2fb52c832c789e0016b0d",
   "sources": {
     "projects/lens-probe/data/levels/lens-probe/1/acceptance.json": "d4625cc24664a7df8343ff6b2a12ffda3b3810beb7fb6402c7d3f07d8f5e0afa",
     "projects/lens-probe/data/levels/lens-probe/1/level.json": "1dc4a0c93231a1012606799b7b42b5872b0ac0e18b6a78a5ceb724e20f4374ea",

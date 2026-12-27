@@ -1,3 +1,4 @@
+import {compileSignals} from './signals'
 import Ajv from 'ajv'
 import Level from './Level.schema.json'
 import Capability from './Capability.schema.json'
@@ -360,7 +361,7 @@ function levelRefs(data: LevelData,references?:Map<string,Reference>) {
     }
     if ('op' in c) {
       if (Array.isArray(c.value) && c.value[0] > c.value[1]) fail('Level',path+'/value','E_RANGE','min must not exceed max')
-      if (c.type!=='compare' && [c.value].flat().some(n=>typeof n!=='number'||!Number.isSafeInteger(n)||n<0))
+      if (c.type!=='compare' && c.type!=='state' && [c.value].flat().some(n=>typeof n!=='number'||!Number.isSafeInteger(n)||n<0))
         fail('Level',path+'/value','E_RANGE','count requires nonnegative integers')
     }
     if (c.type==='compare' && c.property==='on' && !toggleIds.has(c.target)) {
@@ -385,6 +386,9 @@ function levelRefs(data: LevelData,references?:Map<string,Reference>) {
       }
     }
   }
+  data.links?.forEach((l,i)=>component(l,'link','/links/'+i))
+  data.outputs?.forEach((out,i)=>component(out,'feedback','/outputs/'+i))
+  compileSignals(data)
   rule(data.winCondition,'/winCondition')
   component(data.onWin[0], 'feedback', '/onWin/0')
   for(const pkg of extensions){

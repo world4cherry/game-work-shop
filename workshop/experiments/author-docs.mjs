@@ -23,6 +23,7 @@ const direct=new Set(['doctor','doctor --static','environment','environment --st
   'list','capabilities scene','capabilities rule','author search scene 取景',
   'assets doorbell','author parts cozy-home/doorbell@1','author parts nvidia-simready/appliance-radio-old-a01@1',
   'author list control','author search control 按压','author search control knob','author inspect drag@1 press@1',
+  'author search link 联动','author inspect press@1 toggle@1','author inspect link@1 state@1 indicator@1 signalAudio@1',
   'author search "*" 旋转视角','author inspect studio@1 orbit@1','author search "*" 开关',
   'author list behavior drag@1','author inspect drag@1 snap@1','assets 家具','assets chair','assets 厨房'])
 const rejects=new Set(['author search scene natural@1','author inspect art@1'])
@@ -98,10 +99,10 @@ export function inspectGuides(get,names){
   const refs=get('docs/CAPABILITIES.md').split('\n').filter(l=>/^\| [a-z]+ \|/.test(l))
     .flatMap(l=>l.split('|')[2].trim().split('、').map(id=>l.split('|')[1].trim()+'/'+id+'@1'))
   const registry=JSON.parse(get('runtime/contracts/registry.json'))
-  assert.equal(registry.length,34)
+  assert.equal(registry.length,38)
   assert.deepEqual(refs.sort(),registry.map(c=>c.category+'/'+c.id+'@'+c.version).sort(),'E_GUIDE_CAPABILITIES')
   assert.equal(examples.filter(x=>x.kind==='expected-rejection').length,2)
-  assert.equal(Object.values(samples).flat().length,18,'unreviewed JSON example')
+  assert.equal(Object.values(samples).flat().length,20,'unreviewed JSON example')
   return {routes,links,examples,samples,documents:delivery,capabilities:refs}
 }
 
@@ -117,6 +118,10 @@ export function verifySnippets(samples,assets){
   const probe=structuredClone(level)
   probe.scene.art='art@1'
   probe.objects.find(o=>o.id==='orb').controls=samples['docs/PARTS.md'][0].controls
+  validate('Level',probe)
+  const [,graph,state]=samples['docs/PARTS.md']
+  probe.objects.find(o=>o.id==='orb').id='panel'
+  Object.assign(probe,graph,{winCondition:state})
   validate('Level',probe)
   const [fit,plan]=samples['docs/VISUAL-QUALITY.md']
   assert(fitMaterials(assets,fit).candidates.length)

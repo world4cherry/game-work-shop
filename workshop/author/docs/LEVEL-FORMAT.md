@@ -81,6 +81,8 @@
 
 ## 胜利条件与反馈
 
+在 `level.json` 顶层按需加 `signals`、`links`、`outputs` 数组。分别允许 1–128、1–128、1–16 项，未用时省略。按[信号与联动](PARTS.md#信号与联动)选择输入、写入动作和反馈。持续反馈放在 `outputs`，成功呈现仍填 `onWin`。
+
 `winCondition` 是单个带 `type` 的条件对象，最多 32 层、1024 个节点。引用的 `target` 为对象 ID，`tag` 必须出现在至少一个对象上。单个规则片段如下，具体对象和容差由设计决定。
 
 ```json
@@ -95,6 +97,7 @@
 | allReleased、still | 各含 `tag`。still 可填 `linear`、`angular` 两个速度上限 |
 | at、angle | 各含 `target` 和 `tolerance`。at 填 `position`，angle 填 `axis`（x、y、z、up）和 `value`，up 表示与世界竖直方向的夹角，取 0–180° |
 | compare | `target`、`property`、`op`、`value`。属性为 x、y、z、speed、angularSpeed、on、alive、locked 或 dragging。on 需要 toggle |
+| state | `source` 填信号 ID，另填 `op`、`value`。布尔只用 == 或 !=。数值可选同信号的 `unit`，between 用两元素区间，approx 必填非负 `tolerance`，其余省略容差 |
 | eliminated | `tag`、`op`、`value`。组内至少一个对象应支持点击消灭 |
 | countInZone | `tag`、`zone`、`op`、`value`。区域 ID 必须存在 |
 | row | `tag`、`centerY`、`tolerance`、`angle`、`maxGap`。至少两个有尺寸、无吸附的动态体。可选 `assist` 启用时要求根条件 hold 包裹 all，成员均可竖直提起且只属于一个辅助组 |

@@ -121,6 +121,11 @@ def match_query(q, lookup, data):
         same(hit['requires'], ['pointer@1'])
         same(hit['conflicts'], ['click@1'])
         mentions(hit['constraints'], 'partBindings', 'controls', '角色')
+    elif intent == 'signals':
+        require(q['ref'] in refs, 'Missing signal capability')
+        hit = next(row for row in data['results'] if row['ref'] == q['ref'])
+        mentions(hit['constraints'], 'signals',
+                 {'link': 'links', 'rule': 'winCondition', 'feedback': 'outputs'}[category])
     elif intent == 'desk':
         require('studio@1' in refs, 'Missing studio')
     elif intent == 'both':
@@ -207,7 +212,7 @@ def catalog(run):
     registry = run.registry
     lookup = {ref(row): row for row in registry}
     categories = list(dict.fromkeys(e['category'] for e in registry))
-    require(len(lookup) == 34 and len(categories) == 8, 'Wrong frozen catalog')
+    require(len(lookup) == 38 and len(categories) == 9, 'Wrong frozen catalog')
     for row in registry:
         require(row['license'] and row['source'] and row['version'] == 1, 'Base descriptor')
         require(all(dep in lookup for dep in row['requires'] + row['conflicts']), 'Unknown link')
@@ -233,7 +238,7 @@ def catalog(run):
 
     # The original 34, original A11.2 and private cases are counted once each.
     keywords = run.lock['terms']
-    require(len(keywords) == 69 and len({(q['category'], q['term']) for q in keywords}) == 69,
+    require(len(keywords) == 77 and len({(q['category'], q['term']) for q in keywords}) == 77,
             'Changed query matrix')
     for i, q in enumerate(keywords, 1):
         failure = q['intent'] == 'field'

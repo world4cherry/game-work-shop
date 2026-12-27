@@ -34,6 +34,8 @@
 
 ## 可选的设计检查
 
+设计单中的 `controls` 是操作说明文字。实际关卡中，各机身的 `controls` 是控件数组。对[部件联动](PARTS.md#信号与联动)写明角色、控件 ID、输入单位、信号目标、按下资格及近失误反例。若要求真正拧下并取走部件，记录拆装需求和核心能力缺口，检查 `gaps` 与 `issues`。
+
 如需机器检查设计记录，将 UTF-8 JSON 放在 `projects/my-game/selfcheck/design.json`。它独立于关卡源文件，常规制关不要求提交设计单。
 
 - 顶层用非空字符串填写 `task`（需求）、`key`（修订键）、`catalog`（所用目录版本或摘要）、`challenge`、`controls`、`recovery`、`observation`。用 `questions` 数组列出未决问题，无问题填空数组。

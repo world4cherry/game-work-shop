@@ -33,6 +33,7 @@ switch (task) {
     break
   case 'check':
     verify()
+    node(root, 'scripts/verify-docs.mjs')
     worker('check')
     run(art, 'check')
     node(root, 'production/gallery.mjs')

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { readFileSync, existsSync } from 'node:fs'
+import { readFileSync } from 'node:fs'
 import { validate, validateCaseReport } from './validate'
 import level from './examples/level.json'
 import solution from './examples/solution.json'
@@ -30,14 +30,11 @@ for (const [name, data, field, bad] of samples) {
   })
 }
 
-it('validates the exact §5 example, not a corrected variant', () => {
-  const doc = new URL('../../01-产品需求.md', import.meta.url)
-  // The isolated workshop distribution includes a verbatim local fixture.
+it('validates the exact example in the protocol guide', () => {
+  const doc = new URL('../../docs/05-数据协议设计.md', import.meta.url)
   const sample = readFileSync(new URL('./examples/level.json', import.meta.url), 'utf8').replace(/\r/g, '')
-  if (existsSync(doc)) {
-    const source = readFileSync(doc, 'utf8').replace(/\r/g, '')
-    expect(source.split('## 5.')[1].split('```json\n')[1].split('```')[0]).toEqual(sample)
-  }
+  const source = readFileSync(doc, 'utf8').replace(/\r/g, '')
+  expect(source.split('## 最小关卡示例')[1].split('```json\n')[1].split('```')[0]).toEqual(sample)
   validate('Level', JSON.parse(sample))
 })
 it('validates registry as a closed set', () => {

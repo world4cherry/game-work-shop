@@ -31,7 +31,7 @@ export function requireLive(task:HandoffTask){
 function run(args:string[]){
   const [op,root,taskFile,document,...extra]=args
   if(op==='base'&&root&&!taskFile)return baseFor(root)
-  if(!root||!taskFile||extra.length&&!(op==='issue'&&extra.length===2&&extra[0]==='--return-home'))throw Error('E_ARGS 见 H10.md')
+  if(!root||!taskFile||extra.length&&!(op==='issue'&&extra.length===2&&extra[0]==='--return-home'))throw Error('E_ARGS 见 tools/HANDOFF.md')
   guardOutput(resolve(root))
   const task=readTask(json(file(taskFile)))
   const identity={task:task.task,key:task.key,taskHash:taskHash(task)}
@@ -66,7 +66,7 @@ function run(args:string[]){
     rejectTask(root,task,refusal)
     return {...identity,status:'rejected',refusal}
   }
-  throw Error('E_ARGS 见 H10.md')
+  throw Error('E_ARGS 见 tools/HANDOFF.md')
 }
 if(process.argv[1]&&import.meta.url===pathToFileURL(process.argv[1]).href){
   try{console.log(JSON.stringify(run(process.argv.slice(2)),null,2))}

@@ -1,0 +1,65 @@
+import assert from 'node:assert/strict'
+import {readFileSync,readdirSync,realpathSync,statSync} from 'node:fs'
+import {resolve,dirname,relative,isAbsolute} from 'node:path'
+import {root} from './paths.mjs'
+
+const read=file=>readFileSync(resolve(root,file),'utf8')
+const json=file=>JSON.parse(read(file))
+const docs=readdirSync(resolve(root,'docs')).sort()
+assert.equal(docs.length,11)
+const indices=n=>Array.from({length:n},(_,i)=>String(i+1).padStart(2,'0'))
+assert.deepEqual(docs.map(x=>x.slice(0,2)),indices(11))
+const files=['README.md','AGENTS.md','qa/trials/README.md','qa/author/README.md','qa/camera/README.md',
+  'qa/dual/README.md','art-review/catalog/README.md',...docs.map(x=>'docs/'+x),
+  ...['AUTHOR','REPLAY','ADMISSION','CHANNEL','HANDOFF','HANDOFF-APPROVAL','BATCH-METERING']
+    .map(name=>'workshop/tools/'+name+'.md')]
+const base=realpathSync.native(root)
+let links=0
+for(const file of files){
+  const md=read(file)
+  assert(/^# [^\r\n]+/.test(md)&&!md.includes('\uFFFD'),file)
+  for(const [,url] of md.matchAll(/\[[^\]]+\]\(([^)]+)\)/g)){
+    if(/^https?:\/\//.test(url))continue
+    const name=decodeURIComponent(url.split('#')[0])
+    assert(name&&!isAbsolute(name),'non-portable link in '+file)
+    const to=realpathSync.native(resolve(root,dirname(file),name))
+    const rel=relative(base,to).replaceAll('\\','/')
+    assert(!isAbsolute(rel)&&rel!=='..'&&!rel.startsWith('../')&&!rel.startsWith('.git/'),file+' -> '+url)
+    assert(statSync(to).isFile()||statSync(to).isDirectory())
+    links++
+  }
+}
+const spec=read('docs/'+docs[0]),accept=read('docs/'+docs[1])
+for(const id of indices(11)){
+  assert(spec.includes('| F'+id+' |')&&accept.includes('| F'+id+' |'),'unmapped requirement F'+id)
+}
+for(const id of indices(20))assert(accept.includes('| N'+id+' |'),'missing N'+id)
+const matrix=accept.split('\n').filter(s=>/^\| \w+ \| \x60\w+@\d+\x60 \| /.test(s))
+const registry=json('workshop/contracts/registry.json')
+assert.equal(matrix.length,29)
+assert.equal(new Set(registry.map(row=>row.category)).size,7)
+assert.deepEqual(matrix.map(line=>{
+  const [,cat,ref,source,test,rule]=line.split('|').map(s=>s.trim())
+  assert(source.startsWith('[')&&test.startsWith('[')&&rule,ref)
+  return cat+'/'+ref.replaceAll('\x60','')
+}).sort(),registry.map(r=>r.category+'/'+r.id+'@'+r.version).sort())
+const schemas=readdirSync(resolve(root,'workshop/contracts')).filter(x=>x.endsWith('.schema.json'))
+assert.equal(schemas.length,5)
+const data=read('docs/'+docs[4])
+for(const schema of schemas)assert(data.includes('contracts/'+schema+')'),'missing '+schema)
+const scripts=json('package.json').scripts
+for(const id of ['setup','check','build','test','test:acceptance','verify:author','release:author','workbench','preview']){
+  assert(scripts[id]&&read('README.md').includes('npm '+(id==='test'?'':'run ')+id),'missing command '+id)
+}
+const trials=json('qa/trials/questions.json').tasks
+let specialist=0
+for(const [domain,prefix,count] of [['dual','AT',20],['camera','CA',18],['author','AU',32]]){
+  const keys=read('qa/'+domain+'/README.md').split('\n').filter(row=>row.startsWith('| '+prefix))
+  assert.deepEqual(keys.map(row=>row.split('|')[1].trim()),indices(count).map(n=>prefix+n))
+  assert(keys.every(row=>row.split('|').slice(2,5).every(cell=>cell.trim())))
+  specialist+=count
+}
+assert.deepEqual(trials.map(t=>t.id),['selection','transfer','repair','create','reopen'])
+assert(trials.every(q=>q.text.trim().length>=20))
+console.log(JSON.stringify({documents:docs.length,links,requirements:11,criteria:20,capabilities:matrix.length,
+  schemas:schemas.length,trials:trials.length,specialist}))

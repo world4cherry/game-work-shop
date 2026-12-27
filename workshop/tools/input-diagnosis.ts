@@ -270,6 +270,8 @@ export function diagnoseInput(trace:any,test:Test,viewport:Viewport,failure?:str
     return {...base,...at,status:'received',hitId:e.hitId,capturedId:e.capturedId,gesture:e.gesture,
       ...(e.gesture==='part'||e.hitPart||e.capturedPart?{hitPart:e.hitPart,hitPartId:e.hitPartId,
         capturedPart:e.capturedPart,capturedPartId:e.capturedPartId,termination:e.termination}:{}),
+      ...(e.controlId?{controlId:e.controlId,partGesture:e.partGesture,deltaRatio:e.deltaRatio,
+        degraded:e.degraded,fallback:e.fallback,inside:e.inside,restRelease:e.restRelease}:{}),
       queueMs,deliveryMs,physicsTick:physics?.tick??null,drawSeq:draw?.seq??null,drawTick:draw?.tick??null,
       simulationMs:physics?physics.time-e.receivedAt:null,drawMs:draw?draw.time-e.receivedAt:null}
   })
@@ -333,7 +335,14 @@ export function diagnoseInput(trace:any,test:Test,viewport:Viewport,failure?:str
     const hitDisplacement=!e.hitId?null:e.hitId===selected?displacement:movement(range,e.hitId)
     const role=(step===null?undefined:test.steps[step]?.part)??intend?.part
     const surface=target&&role?draw?.parts?.[target]?.[role]:undefined
+    const up=group.find(g=>g.type==='pointerup'&&g.gestureId===e.gestureId)
+    const release=up?frames[up.tick+1]:undefined
     const detail={expected:target??null,hit:e.hitId,owners,displacement,hitDisplacement,
+      ...(e.controlId?{controlId:e.controlId,partGesture:e.partGesture,
+        degraded:group.some(g=>g.degraded),fallback:group.some(g=>g.fallback),
+        controlBefore:frames[e.tick]?.controls?.[e.hitId]?.[e.controlId],
+        releaseTick:release?.tick,controlAtRelease:release?.controls?.[e.hitId]?.[e.controlId],
+        releaseTickEvents:release?.controlEvents?.filter((a:any)=>a.object===e.hitId&&a.control===e.controlId)}:{}),
       ...(role||e.hitPart?{expectedPart:role??null,partId:surface?.partId,hitPart:e.hitPart,hitPartId:e.hitPartId,
         capturedPart:e.capturedPart,capturedPartId:e.capturedPartId,termination:group.at(-1)?.termination}:{}),
       foreground:ray[0]??null,center:role?surface?.center:target?draw?.screen?.[target]:undefined,

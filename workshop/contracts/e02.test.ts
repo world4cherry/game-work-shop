@@ -11,7 +11,7 @@ import schema from './Level.schema.json'
 
 const fixture=()=>structuredClone(sample) as Level
 
-it('E02 checks every production record against the seven installed families and protocol inputs',()=>{
+it('E02 checks every production record against the eight installed families and protocol inputs',()=>{
   const {scene,objects,onWin}=schema.properties
   const {behavior,condition}=schema.definitions
   const builtin={
@@ -19,6 +19,7 @@ it('E02 checks every production record against the seven installed families and 
     object:objects.items.properties.prefab.enum,
     material:['solid@1'],
     behavior:behavior.properties.type.enum.map(id=>id+'@1'),
+    control:['press@1','toggle@1','rotate@1','slide@1','hinge@1'],
     interaction:['pointer@1','orbit@1'],
     rule:condition.properties.type.enum.filter(id=>id!=='predicate').map(id=>id+'@1'),
     feedback:[onWin.items.properties.type.const+'@1','impact@1']
@@ -58,7 +59,7 @@ it('E02 checks each exposed parameter name and all explicit schema defaults agai
   for(const entry of registry){
     if(entry.category==='scene')fields(entry.id,scene.properties,['template'])
     if(entry.category==='object'){
-      fields(entry.id,{...object,...object.physics.properties},['id','prefab','tags','behaviors','color','physics','type'])
+      fields(entry.id,{...object,...object.physics.properties},['id','prefab','tags','behaviors','controls','color','physics','type'])
       expect(entry.parameters.size?.default).toEqual(entry.geometry?.size)
     }
   }

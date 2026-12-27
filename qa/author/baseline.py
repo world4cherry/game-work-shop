@@ -25,8 +25,10 @@ def coverage():
 def check():
     lock = expectations()
     rows = read(REGISTRY)
-    require(len(rows) == len({row['id'] for row in rows}) == 29, 'Catalog identity')
-    require(len({row['category'] for row in rows}) == 7, 'Category count')
+    require(len(rows) == len({row['id'] for row in rows}) == 34, 'Catalog identity')
+    require(len({row['category'] for row in rows}) == 8, 'Category count')
+    controls = [row['id'] for row in rows if row['category'] == 'control']
+    require(controls == ['press', 'toggle', 'rotate', 'slide', 'hinge'], 'Unexpected installed controls')
     for rev in (1, 2):
         prefix = f'data/levels/lens-probe/{rev}/'
         scene = read(FIXTURE / prefix / 'level.json')['scene']

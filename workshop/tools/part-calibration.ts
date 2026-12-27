@@ -72,8 +72,8 @@ function render(meshes:Mesh[],moved:Set<string>,target:string,view:Matrix4,pose:
 const vec=(p:number[])=>new Vector3().fromArray(p)
 export function samples(p:Part){
   const j=p.joint
-  if(!j||!p.anchor||p.status!=='verified'||!Array.isArray(j.range))throw Error('E_PART_PENDING '+p.partId)
-  const [lo,hi]=j.range,axis=vec(j.axis),origin=vec(j.parentPivot)
+  if(!j||!p.anchor||p.status!=='verified'||j.range==='unknown')throw Error('E_PART_PENDING '+p.partId)
+  const [lo,hi]=j.range==='unbounded'?[-90,90]:j.range,axis=vec(j.axis),origin=vec(j.parentPivot)
   return [lo,(lo+hi)/2,hi].map(value=>{
     const delta=j.kind==='prismatic'?new Matrix4().makeTranslation(axis.clone().multiplyScalar(value)):
       new Matrix4().makeTranslation(origin).multiply(new Matrix4().makeRotationAxis(axis,value*Math.PI/180))
@@ -123,7 +123,7 @@ function panel(meshes:Mesh[],parts:Part[],p:Part){
       '<line x1="'+a.x+'" y1="'+a.y+'" x2="'+b.x+'" y2="'+b.y+'" stroke="#df2060" stroke-width="2.6" marker-end="url(#arrow)"/>'+
       '<circle cx="'+a.x+'" cy="'+a.y+'" r="4" fill="#df2060" stroke="white"/>'+
       '<circle cx="'+hit.x+'" cy="'+hit.y+'" r="5" stroke="#123" fill="#87ffcf" stroke-width="2"/>'+
-      '<text x="170" y="261" font-size="16" text-anchor="middle">'+['下限','中点','上限'][i]+'　'+val+'</text></g>'
+      '<text x="170" y="261" font-size="16" text-anchor="middle">'+(p.joint!.range==='unbounded'?'测试位': ['下限','中点','上限'][i])+'　'+val+'</text></g>'
   })
   return {poses,affected:[...affected],layers:layers.join('')}
 }
@@ -152,7 +152,7 @@ export function calibrate(catalog:string,out:string){
   }
   const svg='<svg xmlns="http://www.w3.org/2000/svg" width="1068" height="'+(112+panels.length*332)+'" font-family="Microsoft YaHei, sans-serif" fill="#142334">'+
     '<defs><marker id="arrow" orient="auto" refX="4" refY="3" markerWidth="6" markerHeight="6"><path d="M0 0L6 3L0 6Z" fill="#df2060"/></marker></defs>'+
-    '<rect width="100%" height="100%" fill="white"/><text x="12" y="35" font-weight="700" font-size="24">P0　部件标定复核</text>'+
+    '<rect width="100%" height="100%" fill="white"/><text x="12" y="35" font-weight="700" font-size="24">部件标定复核　·　无界旋钮采用测试角度</text>'+
     '<text x="12" y="65" font-size="16">蓝色为驱动件，金色为跟随件，红色为轴正向，薄荷绿为局部取点。每组固定视角和比例，读数为关节坐标。</text>'+
     '<text x="12" y="90" font-size="14">由核准 GLB 的三角形离线投影。仅复核几何位置，未验证可玩性、碰撞或实机触控。</text>'+panels.join('')+'</svg>'
   mkdirSync(dirname(out),{recursive:true})

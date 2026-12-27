@@ -59,7 +59,7 @@ export function reviewReplay(doc:Doc,proposal:any,kitHash:string,players:Record<
     const viewport=view.width+'x'+view.height
     verifyObservation(trace,doc.level,trace.dispatch)
     const result=assess(trace.frames,test.expected)
-    if(test.kind==='solution')requireInteraction(trace.frames,trace.input,result.actual.firstSettlementTick)
+    if(test.kind==='solution')requireInteraction(trace.frames,trace.input,result.actual.firstSettlementTick,doc.level)
     checkInput(trace,mode,0,test,report.actual.actionMs,view)
     const diagnosis=diagnoseInput(trace,test,view,undefined,intents)
     if(result.failures.length||diagnosis.firstError||!same(JSON.parse(JSON.stringify(diagnosis)),trace.diagnosis)||

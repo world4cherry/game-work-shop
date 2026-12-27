@@ -6,7 +6,7 @@ import {view} from './view'
 import {PlayClock} from './clock'
 import {ControlledTime,controlledSession} from './controlled'
 import {placementGoals} from './placement'
-import {playerFeedback} from './feedback'
+import {controlFeedback,playerFeedback} from './feedback'
 import {buildEffects} from './effects'
 import {controls} from './input'
 import {bindRestart} from './restart'
@@ -153,7 +153,13 @@ function run(level:Level,goals:ReturnType<typeof placementGoals>,sim:Sim,ui:Retu
     if(undo)undo.disabled=!sim.moves||!!input.pressed||clock.presenting
     const feedback=playerFeedback(goals,sim,{collection,rail,railNotice:input.railNotice,
       guide:ui.guide,gesture:input.gesture,missed:input.missed})
-    const hint=input.partNotice||feedback.hint,progress=feedback.progress
+    const gauge=sim.hasControls&&!sim.hold.events?input.gauge:undefined
+    const reading=gauge&&controlFeedback(gauge)
+    const hint=input.partNotice||reading?.hint||feedback.hint,progress=reading?.progress??feedback.progress
+    if(sim.hasControls){
+      track.parentElement!.classList.toggle('part-meter',!!reading)
+      if(reading)track.parentElement!.style.setProperty('--tick',100/reading.ticks+'%')
+    }
     if(status.textContent!==hint) status.textContent=hint
     track.parentElement!.style.visibility=progress===null?'hidden':''
     track.style.width=100*(progress??0)+'%'
@@ -235,6 +241,10 @@ function run(level:Level,goals:ReturnType<typeof placementGoals>,sim:Sim,ui:Retu
   document.addEventListener('visibilitychange',()=>{if(document.hidden) freeze()},{signal})
   signal.addEventListener('abort',()=>{
     cancelAnimationFrame(raf)
+    if(sim.hasControls){
+      track.parentElement!.classList.remove('part-meter')
+      track.parentElement!.style.removeProperty('--tick')
+    }
     if(import.meta.env.MODE==='observe'&&input.lastPartEnd?.termination==='abort')priorPart=input.lastPartEnd
     effects.reset()
     stepButton?.remove()
@@ -277,6 +287,7 @@ function run(level:Level,goals:ReturnType<typeof placementGoals>,sim:Sim,ui:Retu
           ({seq,tick,time,startedAt,screen,visible,...(parts?{parts,capture,received}:{})}))})
     }
     const observe=(since=0,afterDraw=0,afterInput=0)=>since===-3?drawWindow(afterDraw):structuredClone({...ui.observe!(),
+      ...(sim.hasControls?{controls:sim.controls.snapshot()}:{}),
       ...(ui.hasParts?{capture:input.capture,lastPartEnd:input.lastPartEnd,previousPartEnd}:{}),
       raw:{schemaVersion:1,id:level.id,revision:level.revision,subjects,received:input.received},
       frames:since===-1||since===-2?sim.frames.slice(-1):since>0?sim.frames.filter(f=>f.tick>=since):sim.frames,

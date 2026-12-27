@@ -1,6 +1,7 @@
 import R from '@dimforge/rapier3d-compat'
 import {Box3, Euler, MathUtils, Matrix4, Quaternion, Vector3} from 'three'
 import {interactions} from './interaction'
+import {createControls} from './controls'
 import {RuleEngine,type Detail} from '../capabilities/rules'
 import {upright} from '../capabilities/row'
 import registry from '../contracts/registry.json'
@@ -248,6 +249,8 @@ export function simulate(level:Level) {
 
 function session(world:R.World,level:Level) {
   world.timestep = dt
+  const controls=createControls(level),hasControls=level.objects.some(o=>o.controls?.length)
+  let controlEvents:ReturnType<typeof controls.step>=[]
   const specs = [...level.objects]
   if(!specs.some(s=>s.physics.type==='fixed')) {
     specs.push({id:'$base',position:[0,-.25,0],size:[8,.5,7],physics:{type:'fixed'},prefab:'box@1'})
@@ -744,6 +747,7 @@ function session(world:R.World,level:Level) {
       ...(import.meta.env.MODE==='observe'&&import.meta.env.CT_INTERNAL===true?{randomState:seed,units:tick*50}:{}),
       contacts:pairs,contactCount:pairs.length,inputs:inputs.slice(),actionCount:inputs.length,
       ...(partInputs.length?{partInputs:partInputs.slice()}:{}),
+      ...(hasControls?{controls:controls.snapshot(),controlEvents}:{}),
       impacts:interaction.impacts,pushes:interaction.pushes,
       sensors:sensors.map(({zone,collider})=>{
         const q=collider.rotation(),h=collider.halfExtents()
@@ -776,6 +780,7 @@ function session(world:R.World,level:Level) {
     inZone = count(objects)
     const pairs=contacts()
     interaction.finish(pairs)
+    if(hasControls)controlEvents=controls.step()
     const event = hold.step(objects,pairs)
     feedback={objects,detail:hold.detail!}
     if(observe) {
@@ -790,9 +795,11 @@ function session(world:R.World,level:Level) {
     disposed = true
     held = undefined
     inputs.length = frames.length = partInputs.length = 0
+    controls.dispose()
     world.free()
   }
   return {world,items,frames,step,grab,move,beginPush,push,release,canPlace,carryBlocked,click,hold,targets,contacts,snapshot,dispose,
+    hasControls,controls,
     ...(observe?{pendingActionCount:()=>inputs.length,recordPart:(input:PartInput)=>{
       if(!disposed)partInputs.push(input)
     }}:{}),

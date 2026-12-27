@@ -56,7 +56,12 @@ export async function gallery(sim:Sim,level:Level,canvas:HTMLCanvasElement,signa
   if(signal.aborted){disposeTrees([model]);signal.throwIfAborted()}
   el('#status').textContent='正在加载模型　'+(++loaded)+' / '+art.assets.length
   model.traverse(o=>{if(o instanceof T.Mesh){o.castShadow=true;o.receiveShadow=true}});templates.set(id,model)
-  if(art.placements.some((p:Placement)=>p.asset===id&&p.partBindings))routes.set(id,partRoutes(model,parser.associations))
+  if(art.placements.some((p:Placement)=>p.asset===id&&p.partBindings)){
+    routes.set(id,partRoutes(model,parser.associations))
+    // Three's mesh raycast only uses a local box when one has been computed.
+    // Thin controls otherwise share much of their bounding spheres with the body.
+    model.traverse(node=>{if(node instanceof T.Mesh)node.geometry.computeBoundingBox()})
+  }
  }))
  const stage=setup(canvas,level,signal,[...templates.values()]),{gl,scene}=stage
  signal.removeEventListener('abort',cleanup)
@@ -86,7 +91,8 @@ export async function gallery(sim:Sim,level:Level,canvas:HTMLCanvasElement,signa
     node.material=Array.isArray(node.material)?node.material.map(m=>m.clone()):node.material.clone()
    }
   })
-  if(p.bind&&p.partBindings)targets.push(...bindParts(model,routes.get(p.asset)!,partRecord(p.asset)!,p.bind,p.partBindings))
+  if(p.bind&&p.partBindings)targets.push(...bindParts(model,routes.get(p.asset)!,partRecord(p.asset)!,p.bind,p.partBindings,
+    sim.items.find(o=>o.s.id===p.bind)?.s.controls?.map(c=>c.part)))
   const parent=p.bind?bodies[sim.items.findIndex(o=>o.s.id===p.bind)]:scene;parent.add(holder);visuals.push(holder)
  }
  // Keep the movement direction in the collider frame. The arrows follow

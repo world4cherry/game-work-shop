@@ -24,7 +24,7 @@ it('re-extracts every pinned GLB node, local transform, joint source and visible
   for(const {id} of observations){
     const data=partRecord(id)!
     validatePartRecord(data)
-    expect(queryParts(rows,id)).toMatchObject({status:'verified',installed:[],parts:data.parts})
+    expect(queryParts(rows,id)).toMatchObject({status:'verified',installed:['press@1','toggle@1','rotate@1','slide@1','hinge@1'],parts:data.parts})
     if(id===radio)for(const part of data.parts){
       const node=sim.converter.nodes.find((n:{node:string})=>n.node===part.path)
       expect(node.name).toBe(part.node)
@@ -94,7 +94,8 @@ it('names the failing object, role and recovery, without guessing a binding',()=
   expect(()=>art(door,{a:'upper'},{other:'press@1'})).toThrow('E_PART_ROLE')
   expect(()=>art(oven,{a:'glass'})).toThrow('E_PART_READONLY')
   expect(()=>art(oven,{a:'drawer'})).toThrow('E_PART_PENDING')
-  expect(()=>art(radio,{a:'knob1'})).toThrow('E_PART_PENDING')
+  expect(()=>art(radio,{a:'manipulator'})).toThrow('E_PART_PENDING')
+  expect(()=>art(radio,{a:'knob1'},{a:'rotate@1'})).not.toThrow()
   expect(()=>art(door,{a:'upper'},{a:'slide@1'})).toThrow(/\/placements\/0\/partRequirements\/a E_PART_MOTION.*"object":"unit","role":"a".*author parts cozy-home\/doorbell@1/)
 })
 it('requires a single, uniformly scaled body and its own sealed mesh',()=>{

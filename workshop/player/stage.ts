@@ -5,7 +5,7 @@ import {eyeClearance} from './camera-clearance'
 import {presentationLens} from './camera-presentation'
 import {paintedCamera} from './camera-frame'
 import {clipProjector} from './clip'
-import {partProjection,type PartProjections,type PartTarget,type Surface} from './part-targets'
+import {partDirection,partProjection,type PartProjections,type PartTarget,type Surface} from './part-targets'
 import {landingOverlay,predictLanding,type CarryGuide} from './landing'
 import type {Level, Sim} from '../engine/world'
 import type {Motion} from '../engine/types'
@@ -175,6 +175,38 @@ export function bindView(stage:Stage,sim:Sim,bodies:T.Object3D[],visuals:T.Objec
   // projection for part input. Orbit updates can precede the next render.
   const partBasis=targets.length&&!stage.framing?new T.Matrix4():undefined
   let paintedRect:number[]|undefined,highlighted:PartTarget|undefined,projected:PartProjections|undefined
+  // Observe builds sample the center and four edges per control. Reuse
+  // immutable samples only while the complete painted pick scene is stable.
+  // Keep the cache local to this stage and never reuse a player input ray.
+  const samples: {node:T.Object3D,matrix:T.Matrix4,visible:boolean}[]=[]
+  const materials=new Set<T.Material>()
+  if(import.meta.env.MODE==='observe'&&targets.length)for(const root of visuals)root.traverse(node=>{
+    samples.push({node,matrix:new T.Matrix4(),visible:false})
+    if(node instanceof T.Mesh)for(const material of [node.material].flat())materials.add(material)
+  })
+  let previous:string|undefined
+  function refreshPoints(){
+    let changed=false
+    for(const sample of samples){
+      const {node}=sample
+      if(sample.visible!==node.visible||!sample.matrix.equals(node.matrixWorld)){
+        sample.visible=node.visible
+        sample.matrix.copy(node.matrixWorld)
+        changed=true
+      }
+    }
+    const {camera}=stage
+    const key=JSON.stringify([pixels(),innerWidth,innerHeight,camera.projectionMatrix.elements,
+      camera.matrixWorldInverse.elements,camera.near,camera.far,bodies.map(b=>b.visible),
+      [...materials].map(m=>[m.visible,m.transparent,m.opacity,m.alphaTest,m.side]),
+      targets.map(t=>{
+        const state=sim.controls.get(t.objectId,t.part)
+        return [t===highlighted,partOwners.get(t.objectId)?.locked,state?.q,state?.committed,
+          state?.enabled,state?.active,state?.activations]
+      })])
+    if(changed||key!==previous)projected=undefined
+    previous=key
+  }
   const lights=bodies.map((body,i)=>{
     const lamps=new Map<T.MeshStandardMaterial,T.Color>()
     const toggle=sim.items[i].s.behaviors?.some(b=>b.type==='click' && b.action==='toggle')
@@ -230,6 +262,25 @@ export function bindView(stage:Stage,sim:Sim,bodies:T.Object3D[],visuals:T.Objec
     const direction=new T.Vector2(x1-x0,y1-y0)
     if(direction.lengthSq()>1e-12)return direction.normalize()
   }
+  function partBasisAt(target:PartTarget,contact:T.Vector3){
+    const project=projector(),{axis,axisDirection,pivot}=partDirection(target,project,contact)
+    const {width,height}=viewport(),center=project.point(pivot)
+    const facing=center?-axis.dot(aim({clientX:center[0],clientY:center[1]}).direction):0
+    return {pivot:center,axisDirection,facing,shortSide:Math.min(width,height)}
+  }
+  function drawn(hit:T.Intersection){
+    const {camera}=stage
+    // Raycaster measures along the ray, clipping uses camera depth.
+    const depth=-viewPoint.copy(hit.point).applyMatrix4(camera.matrixWorldInverse).z
+    if(depth<camera.near||depth>camera.far)return false
+    if(hit.object instanceof T.Mesh){
+      const materials=hit.object.material
+      const material=Array.isArray(materials)?materials[hit.face?.materialIndex??0]:materials
+      if(!material?.visible||material.transparent&&material.opacity===0||material.opacity<material.alphaTest)return false
+    }
+    for(let node:T.Object3D|null=hit.object;node;node=node.parent)if(!node.visible)return false
+    return true
+  }
   function pick(point:{clientX:number,clientY:number},out?:T.Vector3,record?:(ray:PickEvidence)=>void,
                 surface?:(value:Surface)=>void){
     const {camera}=stage
@@ -248,16 +299,7 @@ export function bindView(stage:Stage,sim:Sim,bodies:T.Object3D[],visuals:T.Objec
     let first:Item|undefined
     // A visible foreground decoration blocks selection. Hidden/dead items do not.
     for(const hit of ray.intersectObjects(visuals,true)){
-      // Raycaster distances are along the ray. Camera clipping uses view
-      // depth, which differs at the edges of a perspective projection.
-      const depth=-viewPoint.copy(hit.point).applyMatrix4(camera.matrixWorldInverse).z
-      if(depth<camera.near||depth>camera.far)continue
-      if(hit.object instanceof T.Mesh){
-        const materials=hit.object.material
-        const material=Array.isArray(materials)?materials[hit.face?.materialIndex??0]:materials
-        // Cozy glass still blocks the ray. Only skip undrawn surfaces.
-        if(!material?.visible||material.transparent&&material.opacity===0||material.opacity<material.alphaTest)continue
-      }
+      if(!drawn(hit))continue
       let node:T.Object3D|null=hit.object
       let selected:Item|undefined,target:PartTarget|undefined
       while(node?.visible) {
@@ -267,7 +309,7 @@ export function bindView(stage:Stage,sim:Sim,bodies:T.Object3D[],visuals:T.Objec
       }
       if(!node){
         if(!hits?.length){
-          surface?.({target,mesh:hit.object.name,faceIndex:hit.faceIndex??null,
+          surface?.({target,mesh:hit.object.name,faceIndex:hit.faceIndex??null,distance:hit.distance,
             background:!selected&&hit.object.parent===scene&&hit.object.userData.background===true})
           if(selected&&out)out.copy(hit.point)
           if(!hits)return selected
@@ -281,6 +323,25 @@ export function bindView(stage:Stage,sim:Sim,bodies:T.Object3D[],visuals:T.Objec
       }
     }
     return first
+  }
+  // A small key can descend clear of a stationary fingertip. Only a key
+  // acquired on down may use its exact rest surface to qualify a release.
+  // Never change the live scene or override a nearer first intersection.
+  function releaseAtRest(target:PartTarget,point:{clientX:number,clientY:number},initial:number,nearest:number){
+    if(!target.motion||!viewReady()||!inView(point.clientX,point.clientY))return false
+    const center=partDirection(target,projector()).center
+    if(!center)return false
+    let visible=false
+    pick({clientX:center[0],clientY:center[1]},undefined,undefined,s=>{visible=s.target===target})
+    if(!visible)return false
+    const rest=target.node.clone(true)
+    rest.matrixAutoUpdate=false
+    rest.matrix.copy(target.motion.at(initial))
+    if(target.node.parent)rest.matrix.premultiply(target.node.parent.matrixWorld)
+    rest.updateMatrixWorld(true)
+    aim(point)
+    const hit=ray.intersectObject(rest,true).find(drawn)
+    return !!hit&&hit.distance<nearest
   }
   // The physical pose is frozen during a translation-only presentation.
   // Measure all mesh vertices once, including offsets and local scales in the GLB.
@@ -359,6 +420,12 @@ export function bindView(stage:Stage,sim:Sim,bodies:T.Object3D[],visuals:T.Objec
         if(o.dragging||pressed===o&&!activePart||activePart?.lamps.has(material)) material.emissive.addScalar(.16)
       }
     })
+    // Each local pose is rebuilt from its calibrated rest. Three applies
+    // ancestors in scene order in the following world-matrix update.
+    for(const target of targets)if(target.motion){
+      const state=sim.controls.get(target.objectId,target.part)
+      if(state)target.motion.apply(state.q)
+    }
     const lens=stage.framing?.read()
     if(lens){
       let previous=0
@@ -386,7 +453,7 @@ export function bindView(stage:Stage,sim:Sim,bodies:T.Object3D[],visuals:T.Objec
     }
     gl.render(scene,camera)
     highlighted=activePart
-    projected=undefined
+    if(import.meta.env.MODE==='observe'&&targets.length)refreshPoints()
     if(partBasis){
       partBasis.multiplyMatrices(camera.projectionMatrix,camera.matrixWorldInverse)
       paintedRect=pixels()
@@ -428,7 +495,9 @@ export function bindView(stage:Stage,sim:Sim,bodies:T.Object3D[],visuals:T.Objec
     }
     for(const p of targets){
       const object=rows[p.objectId]??=Object.create(null)
-      object[p.part]=partProjection(p,project,ready,hit,!!partOwners.get(p.objectId)?.locked,p===highlighted)
+      const state=sim.controls.get(p.objectId,p.part)
+      object[p.part]=partProjection(p,project,ready,hit,!!partOwners.get(p.objectId)?.locked||
+        state?.enabled===false||state?.spec.driver==='link',p===highlighted,state)
     }
     if(ready)projected=rows
     return rows
@@ -463,7 +532,7 @@ export function bindView(stage:Stage,sim:Sim,bodies:T.Object3D[],visuals:T.Objec
     return {center:[x,y],visible:inView(x,y)&&pick({clientX:x,clientY:y})===item}
   }
   return {aim,railDirection,pick,render,orbit:stage.orbit,framing:stage.framing,viewReady,drawable,hasFrame,setAnchor,get guide(){return guide},
-    hasParts:parts.size>0,
+    hasParts:parts.size>0,partBasisAt,releaseAtRest,
     ...(import.meta.env.MODE==='observe'&&parts.size?{partPoints}:{}),
     ...(import.meta.env.MODE==='observe'?{observe,center,visualSource:()=>({stage,bodies,visuals})}:{})}
 }

@@ -124,13 +124,22 @@ export function debugView(sim:Sim,ui:ReturnType<typeof bindView>,signal:AbortSig
         const [x,y]=p.center
         const color=p.locked||!p.visible?'#b6384d':p.highlighted?'#0560cc':p.touch44?'#087860':'#a45205'
         const note=p.locked?'锁定':!p.visible?'遮挡':!p.touch44?'触区风险':''
-        const label=id+'/'+role+(note?' · '+note:'')+(p.visible&&p.axisDegraded?' · 轴退化':'')
+        const position=(q:number)=>String(Number(q.toFixed(6)))
+        const motion=p.controlId?' '+position(p.q!)+' / '+position(p.committed!):''
+        const label=id+'/'+role+motion+(note?' · '+note:'')+(p.visible&&p.axisDegraded?' · 轴退化':'')
         ctx.fillStyle=ctx.strokeStyle=color
         ctx.lineWidth=2
         ctx.setLineDash(p.highlighted?[]:[3,3])
         ctx.beginPath();ctx.arc(x,y,22,0,Math.PI*2);ctx.stroke()
         ctx.setLineDash([])
         ctx.beginPath();ctx.arc(x,y,4,0,Math.PI*2);ctx.fill()
+        if(p.controlId&&p.pivot){
+          const [u,v]=p.pivot
+          ctx.beginPath()
+          ctx.moveTo(u-6,v);ctx.lineTo(u+6,v)
+          ctx.moveTo(u,v-6);ctx.lineTo(u,v+6)
+          ctx.stroke()
+        }
         if(p.visible&&p.axisDirection){
           const [a,b]=p.axisDirection
           ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(x+28*a,y+28*b)

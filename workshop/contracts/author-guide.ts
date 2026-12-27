@@ -36,6 +36,12 @@ explain('railway@1','取景 相机 镜头','依赖 studio@1，实际场景以 sc
 explain('orbit@1','旋转视角 旋转场景 缩放',orbit)
 explain('impact@1','音效 撞击 碰撞声','由 objects[].physics.material 关联，按材质和法向速度验证并核对持续接触去重。不能填入 onWin，结算用 showSuccess。')
 explain('snap@1','吸附 归位','需要同对象的 drag@1。核对半径、垂直容差和碰撞。')
+const control='在 objects[].controls 填 id 和 part，核对该机身 partBindings、supports 和实际限位。每个角色只允许一个控件。可与机身 drag 分区使用，同机身不允许 click。'
+explain('press@1','按压 按键 按钮 扳机 按下 松手回弹 门铃 pushbutton button trigger spring',control+'initial 为松开位置，pressed 为按下位置，按米或度核对。有效释放只触发一次 activate。')
+explain('toggle@1','开关 拨动开关 拨杆 两态 切换 开启 关闭 switch lever latch',control+'initial 必须是端点之一。部件在两个位置间切换并保持。整物开关另查 click@1 的 action=toggle。')
+explain('rotate@1','旋转 旋钮 转盘 阀门 调节 旋转角度 knob dial valve rotation turn',control+'以度设置有限范围。用 arcDrag 绕中心拖调或 horizontalDrag 水平拖调。机身姿态与相机转镜分开检查。')
+explain('slide@1','滑动 滑块 滑轨 推杆 拉杆 抽屉 slider drawer linear',control+'以米设置直线行程。axisDrag 沿投影轴操作，投影退化时按配置回退。')
+explain('hinge@1','铰链 开合 转轴 箱盖 提手 炉门 合页 hinge lid door handle',control+'以度设置开合范围。snap 是本控件的端点阈值，整物吸附另查 snap@1。')
 
 // Search for concepts, never map a particular prompt to a level or solution.
 const groups=[
@@ -119,7 +125,7 @@ function topicFor(rows:RecordOfCapability[],word:string):Topic|undefined{
   if(/^(?:俯视|俯瞰|鸟瞰|顶视|正上方|垂直俯视|俯拍|俯视角|俯角|俯仰|俯仰角)(?:图|镜头|视角)?$/.test(text))
     return {reason:'先核对俯仰限制。scene.orbit 的 minPitch、maxPitch 均在 5°–89°，不支持 90° 垂直俯视。',aliases:[],related:view,fields:[orbit]}
   if(/^(?:转动|旋转|转向|旋转角度|角度|转一转)$/.test(text))
-    return {reason:'请区分物体旋转与相机转镜。先确定要改变物体姿态，还是让玩家改变视角。',aliases:[],related:[...bodies,'angle@1',...view],fields:[rotation,orbit]}
+    return {reason:'请区分物体旋转、相机转镜与模型部件旋转。旋钮用 control 类别，机身姿态和镜头各自配置。',aliases:[],related:[...bodies,'angle@1',...view,'rotate@1'],fields:[rotation,orbit,control]}
   if(/^(?:(?:物体|物件|物品|模型|对象|刚体|方块)(?:的)?(?:转动|旋转|自转|姿态|朝向)|(?:转动|旋转)(?:物体|物件|物品|模型|对象|刚体|方块)|自转|姿态|朝向|physics\.rotations)$/.test(text))
     return {reason:'核对物体的物理旋转和姿态判定。',aliases:bodies,related:['angle@1'],fields:[rotation]}
   const viewAction=/^(?:可|自由|空白处)?(?:转动|旋转|转|环绕|拖动|拖拽|调整|改变|切换|缩放|拉近|拉远)(?:视角|相机|镜头|场景|画面)$/
@@ -186,7 +192,8 @@ export function searchCapabilities(category='*',term=''){
     const camera=refs.filter(r=>r==='orbit@1'||scene.template.enum.includes(r))
     if(camera.length)next='请查 '+command('inspect '+camera.join(' '))+'。按实际 scene.template 核对场景。'
     if(topic.fields.includes(rotation))next='查物体用 '+command('search object 物体旋转')+'，查姿态判定用 '+command('search rule angle')+
-      (topic.fields.includes(orbit)?'，查镜头用 '+command('search "*" 转镜'):'')
+      (topic.fields.includes(orbit)?'，查镜头用 '+command('search "*" 转镜'):'')+
+      (topic.fields.includes(control)?'，查旋钮用 '+command('search control rotate@1'):'')
   }
   if(!results.length)reason='“缺失”只表示本次检索未命中。'+reason
   return {category,term,results,categories,

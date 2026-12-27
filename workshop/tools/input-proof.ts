@@ -95,8 +95,16 @@ export function checkInput(state:any,mode:string,offset:number,test:Trial,action
   let sent=0,got=0,samples=0,clock=0,previousDraw=0
   let point:number[]|undefined,press:number[]|undefined,down:any,held:PartPress|undefined
   let moves:any[]=[]
-  function finish(end:any){
-    if(moves.length||!same(xy(down),xy(end))){
+  function finish(end:any,index:number){
+    // A moving button's projected anchor can shift between down and up.
+    // Only accept the driver's single, independently verified reprojection.
+    // Explicit moves and offsets must always prove a full drag trajectory.
+    const step=steps[index]
+    const followKey=held&&step.type==='up'&&steps[index-1]?.type==='down'&&
+      !step.deltaView&&down.controlId&&!down.partGesture&&end.controlId===down.controlId&&
+      end.moved===false&&end.inside===true&&end.hitPart===held.part&&moves.length<=1&&
+      moves.every(m=>same(xy(m),xy(end))&&m.moved===false)
+    if(!followKey&&(moves.length||!same(xy(down),xy(end)))){
       const interior=moves.filter(m=>!same(xy(m),xy(down))&&!same(xy(m),xy(end)))
       check(new Set(interior.map(m=>JSON.stringify(xy(m)))).size>=5&&
         end.receivedAt-down.receivedAt>=250&&end.time-down.time>=250,'/input/drag require 5 intermediate points and 250 ms')
@@ -223,7 +231,7 @@ export function checkInput(state:any,mode:string,offset:number,test:Trial,action
         }else{
           if(held)verifyPartReceipt(e,held,path)
           if(event.type==='move')moves.push(e)
-          else finish(e)
+          else finish(e,i)
         }
       }
       if(s.type==='move')check(got>before&&(received(end,input[got-1])||
@@ -236,7 +244,7 @@ export function checkInput(state:any,mode:string,offset:number,test:Trial,action
   }
   if(down){
     check(test.kind==='author','/input/unreleased')
-    finish(input.at(-1))
+    finish(input.at(-1),steps.length-1)
   }
   check(!offset&&got===input.length&&sent===dispatch.length&&samples===timing.length,'/input/incomplete')
   const tail=timeline?.at(-1)

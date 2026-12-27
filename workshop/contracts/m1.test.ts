@@ -40,14 +40,14 @@ it('rejects invalid finish planes, directions and destinations before loading',(
 })
 
 describe('M1 authoring',()=>{
-  it('matches the executable schema and all seven catalog categories',()=>{
+  it('matches the executable schema and all eight catalog categories',()=>{
     const all=findCapabilities()
-    expect(new Set(all.map(c=>c.category)).size).toBe(7)
+    expect(new Set(all.map(c=>c.category)).size).toBe(8)
     expect(findCapabilities('object','书本').map(c=>c.id)).toEqual(['book'])
     expect(findCapabilities('object','ghost')).toEqual([])
     const definitions = schema.definitions
-    for (const name of ['behavior','condition'] as const) {
-      const category=name==='behavior'?'behavior':'rule'
+    for (const name of ['behavior','condition','control'] as const) {
+      const category=name==='condition'?'rule':name
       // The predicate envelope carries a separate capability ID. It has no built-in implementation.
       const wrappers = name==='condition' ? ['predicate'] : []
       expect([...findCapabilities(category).map(c=>c.id),...wrappers].sort()).toEqual([...definitions[name].properties.type.enum].sort())

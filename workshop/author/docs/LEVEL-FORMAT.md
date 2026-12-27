@@ -63,7 +63,9 @@
 
 ## 行为组合
 
-每个对象的 `behaviors` 最多 4 项，每种 `type` 只能出现一次。同一对象的 drag 与 click、wander 均冲突，click 和 wander 可以搭配。行为、规则和反馈的 `version` 默认为 1。用[能力清单](../runtime/contracts/registry.json)核对类别、依赖、冲突和参数单位。以下片段只展示一项行为的字段组合。
+需要操作模型部件时，在对象上单列 `controls`，填 1–128 项。先指定 `scene.art` 为 `art@1`，在对应模型布局里绑定角色，再按[部件指南](PARTS.md)填写行程和操作方式。控件与机身 drag 可共用，和同一机身的 click 冲突。
+
+每个对象的 `behaviors` 最多 4 项，每种 `type` 只能出现一次。同一对象的 drag 与 click、wander 均冲突，click 和 wander 可以搭配。行为、控件、规则和反馈的 `version` 默认为 1。用[能力清单](../runtime/contracts/registry.json)核对类别、依赖、冲突和参数单位。以下片段只展示一项行为的字段组合。
 
 ```json
 {"type":"drag","plane":"XZ","gesture":"pushLift","canPush":true,"carryHeight":0.7,"liftMode":"vertical"}

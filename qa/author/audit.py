@@ -60,9 +60,9 @@ def verify(tag, sha):
             require(argv[1:] == ['author', 'search', query['category'], query['term']], 'Wrong query')
             query_ms[n] = actual['ms']
     if index['suite'] in ('catalog', 'all'):
-        require(set(query_ms) == set(range(1, 60)), 'Wrong query denominator')
-        require(sum(row['id'].startswith('exact-') for row in cli) == 29, 'Missing exact lookup')
-        require(sum(row['id'].startswith('fn-q-') for row in functions) == 59, 'Missing query function')
+        require(set(query_ms) == set(range(1, 70)), 'Wrong query denominator')
+        require(sum(row['id'].startswith('exact-') for row in cli) == 34, 'Missing exact lookup')
+        require(sum(row['id'].startswith('fn-q-') for row in functions) == 69, 'Missing query function')
         batch = read(base / 'functions.json')
         rows = json.loads(batch['stdout'])
         for fn, call, result in zip(functions, batch['calls'], rows, strict=True):

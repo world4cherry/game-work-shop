@@ -1,8 +1,10 @@
+import type {Control} from '../engine/types'
 import Ajv from 'ajv'
 import {sha256} from '@noble/hashes/sha2.js'
 import {bytesToHex} from '@noble/hashes/utils.js'
 import schema from './parts/schema.json'
 import {records,type PartsRecord} from './parts/records'
+import {installedControls} from './assembly'
 export type {Joint,Part,PartsRecord} from './parts/records'
 
 const validate=new Ajv({ownProperties:true}).compile<PartsRecord>(schema)
@@ -61,6 +63,9 @@ export function validatePartRecord(data:unknown):asserts data is PartsRecord{
         const [lo,hi]=joint.range
         if(!(lo<hi)||joint.initial!==p.endpoints.rest||[joint.initial,...Object.values(p.endpoints)].some(q=>q<lo||q>hi))
           throw Error('E_PART_RANGE '+path+'/joint/range')
+      }else if(joint.range==='unbounded'){
+        if(joint.kind!=='revolute'||joint.initial!==p.endpoints.rest||p.supports.some(a=>a!=='rotate@1'))
+          throw Error('E_PART_RANGE '+path+'/joint/range')
       }else if(p.status==='verified'||p.supports.length)throw Error('E_PART_RANGE '+path+'/joint/range')
     }
     if((p.access==='readOnly'&&(joint||p.supports.length))||p.access==='drive'&&
@@ -68,7 +73,7 @@ export function validatePartRecord(data:unknown):asserts data is PartsRecord{
       throw Error('E_PART_MOTION '+path+'/supports')
     if(p.status!=='verified'&&p.supports.length)throw Error('E_PART_REVIEW '+path+'/status')
     if(p.supports.some(action=>action==='press@1'?p.endpoints.pressed===undefined:
-      action==='slide@1'?joint?.kind!=='prismatic':joint?.kind!=='revolute'))
+      action==='toggle@1'?!joint:action==='slide@1'?joint?.kind!=='prismatic':joint?.kind!=='revolute'))
       throw Error('E_PART_MOTION '+path+'/supports')
   }
   // The mesh path and calibration must both match the reviewed, immutable
@@ -95,7 +100,7 @@ export function partRecord(id:string){
 }
 export function queryParts(rows:Source[],id:string){
   const suggestions=rows.filter(r=>r.id.split('@')[0]===id.split('@')[0]).map(r=>r.id)
-  const base={asset:id,schemaVersion:1,installed:[],parts:[],suggestions}
+  const base={asset:id,schemaVersion:1,installed:[...installedControls],parts:[],suggestions}
   const asset=rows.find(r=>r.id===id),record=partRecord(id)
   if(!asset)return {...base,status:'missing',code:suggestions.length?'E_PART_VERSION':'E_PART_MISSING',
     next:suggestions.length?'按已装配的版本查询 '+suggestions.join('、'):'用 assets 检索已安装模型。'}
@@ -106,7 +111,7 @@ export function queryParts(rows:Source[],id:string){
     bytes:asset.bytes,triangles:asset.triangles}
   if(!record)return {...identity,status:'pending',code:'E_PART_PENDING',next:'目录内尚无部件标定，保留整物使用或更换模型。'}
   return {...identity,...record,descriptor:seal(record),status:'verified',
-    next:'按每个部件的 status 和 access 选择 partId。supports 表示几何适配，可按角色验证拾取和捕获，动作以 installed 为准。'}
+    next:'选择 verified 且允许 drive 的 partId，在布局中绑定角色。对象 controls 按角色声明，只选 supports 与 installed 共有的动作。查询 author list control 并核对模型限位。'}
 }
 
 function fail(code:string,index:number,p:Placement,field:string,role:string,reason:string,available:string[]=[]):never{
@@ -161,5 +166,31 @@ export function checkPartBindings(placements:Placement[],assets:Asset[]){
     const expected=used.has(asset.id)?seal(byId.get(asset.id)!):undefined
     if(asset.parts?.version!==expected?.version||asset.parts?.sha256!==expected?.sha256)
       throw Error('Art /assets/'+i+'/parts E_PART_HASH '+asset.id+' 请重新执行 compose。')
+  }
+}
+
+export function checkControlBindings(placements:Placement[],objects:{id:string,controls?:Control[]}[]){
+  for(const [i,o] of objects.entries()){
+    if(!o.controls?.length)continue
+    const p=placements.find(r=>r.bind===o.id)
+    const row=p&&byId.get(p.asset)
+    for(const [j,c] of o.controls.entries()){
+      const path='/objects/'+i+'/controls/'+j
+      const action=c.type+'@'+(c.version??1)
+      const part=row?.parts.find(r=>r.partId===p?.partBindings?.[c.part])
+      function reject(field:string,code:string,reason:string):never{
+        const detail={object:o.id,control:c.id,role:c.part,asset:p?.asset,requested:action,
+          available:part?.supports,range:part?.joint?.range,reason,next:'node tools/level.mjs author parts '+(p?.asset??'<asset>')}
+        throw Error('Level '+path+'/'+field+' '+code+' '+JSON.stringify(detail))
+      }
+      if(!p?.partBindings||!Object.hasOwn(p.partBindings,c.part)||!part)reject('part','E_PART_ROLE','在同一对象布局的 partBindings 绑定角色')
+      if(!part?.supports.includes(action)||p?.partRequirements&&Object.hasOwn(p.partRequirements,c.part)&&p.partRequirements[c.part]!==action)
+        reject('type','E_PART_MOTION','核对动作和 partRequirements')
+      const range=part?.joint?.range
+      if(Array.isArray(range)){
+        if(c.min<range[0])reject('min','E_PART_RANGE','低于机械下限')
+        if(c.max>range[1])reject('max','E_PART_RANGE','超过机械上限')
+      }else if(range!=='unbounded')reject('part','E_PART_PENDING','缺少核准行程')
+    }
   }
 }

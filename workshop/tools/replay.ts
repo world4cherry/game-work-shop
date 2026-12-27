@@ -141,7 +141,7 @@ async function replay(browser:Browser,base:string,suite:ReturnType<typeof prepar
     if(!Array.isArray(state.input)) throw Error('E_TRACE /input missing')
     const result=assess(state.frames,test.expected)
     measured=result.actual
-    if(!code&&test.kind==='solution') requireInteraction(state.frames,state.input,result.actual.firstSettlementTick)
+    if(!code&&test.kind==='solution') requireInteraction(state.frames,state.input,result.actual.firstSettlementTick,level)
     if(!code)checkInput({...state,dispatch:log.input,timing:log.timing,timeline:log.timeline},
       mode,test.kind==='solution'?opts.offset:0,test,actionMs!,viewport)
     if(!code&&result.failures.length){

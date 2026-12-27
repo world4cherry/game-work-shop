@@ -32,7 +32,7 @@ function calibrated(n:Observed):Part{
   function motion(part:Part,kind:Joint['kind'],axis:number[],range:Joint['range'],
                   endpoints:Part['endpoints'],...supports:string[]):Part{
     const initial=endpoints.rest
-    return {...part,access:'drive',status:Array.isArray(range)&&anchor?'verified':'pending',endpoints,supports,
+    return {...part,access:'drive',status:range!=='unknown'&&anchor?'verified':'pending',endpoints,supports,
       joint:{kind,axis,range,unit:kind==='revolute'?'deg':'m',initial,parentPivot:rest,pivot:[0,0,0]}}
   }
   const x=[1,0,0],z=[0,0,1]
@@ -43,7 +43,7 @@ function calibrated(n:Observed):Part{
           'revolute',x,[0,12],{rest:0,pressed:12},'press@1')
       case 'doorbell_push_1': case 'doorbell_push_2':
         return motion(base(node.endsWith('1')?'upper':'lower','按钮','说明给出向墙内 3 mm。两枚按钮正面均朝 +Z。'),
-          'prismatic',[0,0,-1],[0,.003],{rest:0,pressed:.003},'press@1')
+          'prismatic',[0,0,-1],[0,.003],{rest:0,pressed:.003},'press@1','toggle@1')
       case 'pump-bottle_press':
         return motion(base('pumpHead','泵头','说明给出沿瓶身下压约 7 mm。源说明为 Z 向上，成品的竖轴是 Y。'),
           'prismatic',[0,-1,0],[0,.007],{rest:0,pressed:.007},'press@1')
@@ -70,7 +70,7 @@ function calibrated(n:Observed):Part{
   const direction=axis==='x'?x:axis==='y'?[0,1,0]:axis==='z'?z:[]
   if(node.startsWith('knob')&&lo===null&&hi===null)
     return motion(base(node,'旋钮','原始 physics.usda 明确为负无穷到正无穷。没有经过标定的有限操作范围。'),
-      'revolute',direction,'unbounded',{rest:0})
+      'revolute',direction,'unbounded',{rest:0},'rotate@1')
   if(lo==null||hi==null||!Number.isFinite(lo)||!Number.isFinite(hi))throw Error('E_PART_RANGE '+path)
   const basis='组合 USD 的关节局部坐标按 YZX 转入 GLB，保留两端原值。'
   if(node.startsWith('button'))
@@ -80,6 +80,7 @@ function calibrated(n:Observed):Part{
   const label=node.startsWith('switch')?'拨杆':node==='door'?'滑门':node==='antenna'?'天线':node==='handle'?'提手':'指针'
   const part=base(node,label,basis+(anchor?'':'未标定可见取点。'))
   return motion(part,slide?'prismatic':'revolute',direction,[lo,hi],{rest:0,min:lo,max:hi},
+    ...(anchor&&node.startsWith('switch')?['toggle@1']:[]),
     ...(anchor?[slide?'slide@1':node==='handle'?'hinge@1':'rotate@1']:[]))
 }
 

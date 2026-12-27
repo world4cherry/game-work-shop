@@ -69,10 +69,42 @@ export type Options=ReturnType<typeof options>
 
 // A raw pointerdown on the background, or a hit on a decoration, is not a game
 // action. Require an accepted action by the first settlement, on the same object.
-export function requireInteraction(frames:any[],samples:any[],settled:number|null){
+export function requireInteraction(frames:any[],samples:any[],settled:number|null,level?:Pick<Level,'objects'>){
   const hits=new Map<string,number>()
+  let down:any
   for(const e of samples){
-    if(e.type==='pointerdown'&&e.hitId!=null&&!hits.has(e.hitId)) hits.set(e.hitId,e.tick)
+    if(e.gesture!=='part'){
+      if(e.type==='pointerdown'&&e.hitId!=null&&!hits.has(e.hitId))hits.set(e.hitId,e.tick)
+      continue
+    }
+    // Match the actual owner to a configured control. A geometric hit or a
+    // release without a committed change cannot satisfy a solution alone.
+    if(e.type==='pointerdown'){
+      down=e
+      continue
+    }
+    if(!down||e.pointerId!==down.pointerId)continue
+    if(!['gestureId','controlId','capturedId','capturedPart','capturedPartId'].every(k=>down[k]===e[k])||
+      e.type!=='pointermove'&&e.type!=='pointerup'){
+      down=undefined
+      continue
+    }
+    if(e.type!=='pointerup')continue
+    const start=down
+    down=undefined
+    if(settled===null||e.tick+1>settled||start.tick>e.tick||start.seq>=e.seq||e.termination!=='pointerup'||
+       !start.hitPartId||start.hitId!==start.capturedId||start.hitPart!==start.capturedPart||
+       start.hitPartId!==start.capturedPartId)continue
+    const spec=level?.objects.find(o=>o.id===e.capturedId)?.controls?.find(c=>c.id===e.controlId&&c.part===e.capturedPart)
+    if(!spec||spec.driver==='link')continue
+    const consumed=(s:any)=>frames[s.tick+1]?.partInputs?.some((p:any)=>
+      p.seq===s.seq&&p.type===s.type&&p.id===s.capturedId&&p.part===s.capturedPart&&p.partId===s.capturedPartId&&
+      p.gestureId===s.gestureId&&p.pointerId===s.pointerId&&p.termination===s.termination)
+    if(!consumed(start)||!consumed(e))continue
+    const activate=spec.type==='press'||spec.type==='toggle'
+    if(activate&&e.inside!==true)continue
+    if(frames[e.tick+1].controlEvents?.some((a:any)=>a.object===e.capturedId&&a.control===spec.id&&
+      a.kind===(activate?'activate':'changed')))return
   }
   for(const frame of frames){
     if(settled===null||frame.tick>settled) break

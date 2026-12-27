@@ -386,7 +386,17 @@
       "category": "*",
       "term": "云端排位赛",
       "intent": "empty"
-    }
+    },
+    {"source":"P2.control","category":"control","term":"按压","intent":"mechanical","ref":"press@1"},
+    {"source":"P2.control","category":"control","term":"pushbutton","intent":"mechanical","ref":"press@1"},
+    {"source":"P2.control","category":"control","term":"拨杆","intent":"mechanical","ref":"toggle@1"},
+    {"source":"P2.control","category":"control","term":"switch","intent":"mechanical","ref":"toggle@1"},
+    {"source":"P2.control","category":"control","term":"旋钮","intent":"mechanical","ref":"rotate@1"},
+    {"source":"P2.control","category":"control","term":"knob","intent":"mechanical","ref":"rotate@1"},
+    {"source":"P2.control","category":"control","term":"滑块","intent":"mechanical","ref":"slide@1"},
+    {"source":"P2.control","category":"control","term":"slider","intent":"mechanical","ref":"slide@1"},
+    {"source":"P2.control","category":"control","term":"铰链","intent":"mechanical","ref":"hinge@1"},
+    {"source":"P2.control","category":"control","term":"hinge","intent":"mechanical","ref":"hinge@1"}
   ],
   "boundary": {
     "extra": [
@@ -410,7 +420,7 @@
       "Drag@1"
     ]
   },
-  "registry": "8a7941f6d20c0f27c62538e3ee439f9a8f1aa8e7284b373f8cf4dfb3ecd1df23",
+  "registry": "2b675eecb4cebfea2a2eeaaadc923fc212fc627a54d98ba211973f0eec452ddb",
   "sources": {
     "projects/lens-probe/data/levels/lens-probe/1/acceptance.json": "d4625cc24664a7df8343ff6b2a12ffda3b3810beb7fb6402c7d3f07d8f5e0afa",
     "projects/lens-probe/data/levels/lens-probe/1/level.json": "1dc4a0c93231a1012606799b7b42b5872b0ac0e18b6a78a5ceb724e20f4374ea",

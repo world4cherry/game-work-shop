@@ -160,6 +160,59 @@ export function verifyPartTrace(input:any[],frames:any[],draws:any[],ids:string[
   }
 }
 
+// Each committed control event belongs to a particular release in receipt
+// order. Multiple releases and even a new press can share one simulation tick.
+export function verifyControlTrace(frames:any[],input:any[],level:Pick<Level,'objects'>){
+  const bodies=level.objects.filter(o=>o.controls?.length)
+  if(!bodies.length)return
+  const byRole=new Map(bodies.flatMap(o=>o.controls!.map(c=>[o.id+'/'+c.part,c] as const)))
+  for(const e of input){
+    const spec=e.gesture==='part'?byRole.get(e.capturedId+'/'+e.capturedPart):undefined
+    const p='/input/'+(e.seq-1)+'/controlId'
+    check(e.controlId===spec?.id&&spec?.driver!=='link',p)
+    if(spec)check(finite(e.deltaRatio)&&bool(e.fallback)&&bool(e.degraded)&&
+      (e.type!=='pointerup'||bool(e.inside)),p)
+  }
+  for(const f of frames){
+    const p='/frames/'+f.tick+'/controls'
+    check(f.controls&&Object.keys(f.controls).length===bodies.length&&Array.isArray(f.controlEvents),p)
+    let next=0
+    const counts=new Map<string,number>()
+    for(const row of f.partInputs??[]){
+      const key=row.id+'/'+row.part
+      const spec=byRole.get(key)
+      if(!spec||row.type!=='pointerup')continue
+      const tap=spec.type==='press'||spec.type==='toggle'
+      if(tap&&!input[row.seq-1]?.inside)continue
+      const consume=(kind:string)=>{
+        const event=f.controlEvents[next++]
+        check(event?.kind===kind&&event.object===row.id&&event.control===spec.id,
+          '/frames/'+f.tick+'/controlEvents/'+(next-1)+'/'+key)
+      }
+      if(tap){
+        consume('activate')
+        counts.set(key,(counts.get(key)??0)+1)
+      }
+      if(spec.type==='toggle'||!tap&&f.controlEvents[next]?.kind==='changed')consume('changed')
+      consume('released')
+    }
+    check(next===f.controlEvents.length,'/frames/'+f.tick+'/controlEvents')
+    for(const body of bodies){
+      const row=f.controls[body.id]
+      check(row&&Object.keys(row).length===body.controls!.length,p+'/'+body.id)
+      for(const spec of body.controls!){
+        const s=row[spec.id],path=p+'/'+body.id+'/'+spec.id
+        const before=frames[f.tick-1]?.controls?.[body.id]?.[spec.id]
+        check(s&&[s.q,s.committed].every(v=>finite(v)&&v>=spec.min&&v<=spec.max)&&
+          [s.active,s.enabled,s.on].every(bool)&&finite(s.value)&&finite(s.ratio)&&s.ratio>=0&&s.ratio<=1&&
+          Number.isSafeInteger(s.index)&&s.index>=0&&s.index<=(spec.steps??1),path)
+        check(s.activations===(before?.activations??0)+(counts.get(body.id+'/'+spec.part)??0),path+'/activations')
+        if(!f.tick)check(s.q===spec.initial&&s.committed===spec.initial&&!s.active,path+'/initial')
+      }
+    }
+  }
+}
+
 export function verifyObservation(state:any,level:Level,dispatch?:{type:string}[]){
   const {raw,frames,draws,input}=state
   check(raw?.schemaVersion===1&&raw.id===level.id&&raw.revision===level.revision&&
@@ -211,6 +264,7 @@ export function verifyObservation(state:any,level:Level,dispatch?:{type:string}[
   }
   check(draws.at(-1).received===input.length,'/draws/received')
   verifyPartTrace(input,frames,draws,ids)
+  verifyControlTrace(frames,input,level)
   let prior=0
   for(const {tick,id,after} of toggles){
     const up=input.find((e:any)=>e.seq>prior&&e.tick===tick-1&&e.type==='pointerup'&&e.capturedId===id&&e.hitId===id)

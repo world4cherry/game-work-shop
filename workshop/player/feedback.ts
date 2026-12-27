@@ -1,6 +1,23 @@
 import type {Sim} from '../engine/world'
 import type {CarryGuide} from './landing'
 import type {placementGoals} from './placement'
+import type {controls} from './input'
+
+export function controlFeedback(gauge:NonNullable<ReturnType<typeof controls>['gauge']>){
+  const {state,label,unit,gesture,degraded}=gauge
+  const {spec,q,on,value,active}=state
+  const ticks=Math.min(20,spec.steps??10)
+  const progress=(q-spec.min)/(spec.max-spec.min)
+  const number=(v:number)=>String(Number(v.toFixed(2)))
+  const text=spec.type==='toggle'?(on?'开':'关'):spec.map||spec.reverse?number(value)+(spec.unit??''):
+    unit==='m'?number(q*1000)+' mm':number(q)+'°'
+  const atEnd=q===spec.min?'已到下限':q===spec.max?'已到上限':''
+  const action=spec.type==='press'?(active?'按下':q===spec.initial?'已复位':'回弹中'):
+    spec.type==='toggle'?(active?'松手切换':''):atEnd||(!active?'已设定':
+    gesture==='arcDrag'?'绕中心转动':gesture==='axisDrag'?'沿轴拖动':'左右拖动')
+  const hint=degraded?'请避开轴心，调整视角后重试':[label,text,action].filter(Boolean).join('　')
+  return {hint,progress,ticks}
+}
 
 type Input={
   gesture:string

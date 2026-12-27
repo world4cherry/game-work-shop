@@ -139,7 +139,7 @@ export function validate(job,t,png,inputLevels=levels){
   const {actual,failures}=assess(t.frames,job.test.expected)
   equal(failures,[],'E_CT_EXPECTED '+failures.join(','))
   checkSchedule(job,t)
-  if(job.test.kind==='solution')requireInteraction(t.frames,t.input,actual.firstSettlementTick)
+  if(job.test.kind==='solution')requireInteraction(t.frames,t.input,actual.firstSettlementTick,level)
   return actual
 }
 

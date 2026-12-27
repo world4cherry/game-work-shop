@@ -10,9 +10,16 @@ export type Behavior = Versioned & (
   | {type:'click', action:'toggle'|'eliminate', initial?:boolean}
   | {type:'wander', min:XYZ, max:XYZ, speed:number, lastSpeed?:number}
 )
+export type Control = {
+  type:'press'|'toggle'|'rotate'|'slide'|'hinge', id:string, part:string, version?:1,
+  min:number, max:number, initial:number, pressed?:number, returnSteps?:number,
+  gesture?:'horizontalDrag'|'axisDrag'|'arcDrag', fallback?:'horizontalDrag',
+  travel?:number, reverse?:boolean, steps?:number, map?:[number,number], unit?:string,
+  snap?:number, driver?:'input'|'link'
+}
 export type Spec = {
   id:string, prefab:string, color?:string, size?:XYZ, position:XYZ, rotation?:XYZ,
-  tags?:string[], behaviors?:Behavior[],
+  tags?:string[], behaviors?:Behavior[], controls?:Control[],
   physics:{
     type:'dynamic'|'kinematic'|'fixed', mass?:number, friction?:number,
     pushable?:boolean, stackSurface?:boolean, material?:'wood'|'paper'|'ceramic'|'metal'|'plastic'|'stone'|'rubber',

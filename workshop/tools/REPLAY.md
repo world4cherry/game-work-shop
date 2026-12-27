@@ -6,7 +6,7 @@
 node --import tsx tools/replay.ts --id lab --revision 1 --mode both --viewport 390x844
 node --import tsx tools/replay.ts --id lab --revision 1 --mode touch
 node --import tsx tools/replay.ts --id lab --revision 2 --seed 43 --mode touch --case solution
-node node_modules/vitest/vitest.mjs run --exclude '**/.cache/**' tools/replay.test.ts tools/replay-browser.test.ts tools/replay-parts.test.ts tools/input-proof.test.ts
+node node_modules/vitest/vitest.mjs run --exclude '**/.cache/**' tools/replay.test.ts tools/replay-browser.test.ts tools/replay-parts.test.ts tools/replay-controls.test.ts tools/input-proof.test.ts
 ```
 
 - 常规入口按 [目录解析](../../scripts/paths.mjs) 组合正式关卡与夹具。`--levels` 或 `LEVELS` 指向显式关卡目录。使用显式目录时，先核对模型相对位置及全部输入。`--all` 只覆盖所选目录。输入缺项或身份对不上时停止。种子覆盖只写运行副本，范围为 0 至 4294967295，不改变原文和预期。
@@ -21,3 +21,9 @@ node node_modules/vitest/vitest.mjs run --exclude '**/.cache/**' tools/replay.te
 
 - `move`、`up` 可以继续指定原机身和角色，按该步当前画面重新投影。也可以保留原机身和角色、改用 `deltaView: [dx, dy]`，每步坐标都从浏览器实收的按下点加上偏移乘以按下时画布短边得到。正向分别为右和下，每个分量限于 −2 至 2。不得同时指定锚点、屏幕点或世界点。
 - 允许在捕获期间经过其他表面。实收的 `hitPart` 记录当前射线首命中，`capturedPart` 记录手势接收者。按下错中同机身另一部件报 `E_HIT`。错误捕获报 `E_CAPTURE`。遮挡、失效视口或无法取得有效样本报 `E_INPUT`。排查时对照派发步骤、采样绘制序号、实收 `seq` 与下一逻辑帧的 `partInputs`。
+
+## P2 控件回放
+
+按下与松开的 `controlId` 对应机身对象的控件 ID。诊断记录按下前和释放所在逻辑帧的状态、同一控件在该帧的事件及手势退化、回退情况。若同帧有多次操作，按实收序号和 `partInputs` 逐项核对。反例可以断言末帧标量，例如 `controls/left/ring/activations` 或 `controls/left/latch/value`。
+
+实时与受控回放均核对捕获、消费和提交顺序。正解必须在首个结算步或之前发生有效操作。按键和开关需有有效激活，调节控件需提交位置变化。仅命中表面、取消、空释放或操作只读控件都不计入。此阶段专项用独立开关触发胜利，同时检查只按控件时无结算。

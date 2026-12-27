@@ -69,7 +69,7 @@ export function checkObservation(state:any,level:Level,mode:string,offset:number
     const {actual,failures}=assess(state.frames,trial.expected)
     if(failures.length||Object.entries({...actual,raw:{...actual.raw}}).some(([k,v])=>!isDeepStrictEqual(v,report.actual[k])))
       throw Error('原始量或结算次数不符')
-    if(trial.kind==='solution')requireInteraction(state.frames,state.input,actual.firstSettlementTick)
+    if(trial.kind==='solution')requireInteraction(state.frames,state.input,actual.firstSettlementTick,level)
     if(seen){
       const hash=createHash('sha256').update(JSON.stringify([state.frames,state.draws,state.input])).digest('hex')
       if(seen.has(hash))throw Error('重复轨迹')

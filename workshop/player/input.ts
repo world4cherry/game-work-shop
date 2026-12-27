@@ -4,6 +4,7 @@ import './lift.css'
 import type {Sim} from '../engine/world'
 import type {bindView,PickEvidence} from './stage'
 import type {PartTarget,Surface} from './part-targets'
+import {beginPartDrag} from './part-drag'
 import type {buildEffects} from './effects'
 import type {ControlledTime} from './controlled'
 
@@ -16,7 +17,8 @@ type Action=
   | {mode:'carry',start:number,from:number,height:number,at:PointerEvent,raising:boolean,helper?:PointerEvent,stop?:()=>void}
 type End='pointerup'|'pointercancel'|'lostpointercapture'|'blur'|'hidden'|'resize'|'orientation'|'stale'|
   'secondary'|'abort'|'pause'|'locked'|'blocked'
-type Grip={target:PartTarget,gestureId:number,at:PointerEvent,moved:boolean,pose:number[]}
+type Grip={target:PartTarget,gestureId:number,at:PointerEvent,moved:boolean,pose:number[],
+  controlId?:string,drag?:ReturnType<typeof beginPartDrag>,delta?:number,inside?:boolean,restRelease?:boolean}
 type Press={item:Item,id:number,x:number,y:number,drag?:Drag,action?:Action,part?:Grip}
 type Feedback=ReturnType<typeof buildEffects>
 const waitMs=500,riseMs=150
@@ -72,6 +74,7 @@ export function controls(canvas:HTMLCanvasElement, signal:AbortSignal, sim:Sim,
   }
   let press:Press|undefined
   let serial=0,noticeUntil=0
+  let gaugeUntil=0,gauge:Grip|undefined
   let lastPartEnd:{objectId:string,part:string,partId:string,pointerId:number,gestureId:number,termination:End}|null=null
   const cancelledParts=new Set<number>()
   const camera=ui.orbit&&orbitInput(canvas,signal,ui.orbit,()=>blocked()||!!press)
@@ -105,6 +108,7 @@ export function controls(canvas:HTMLCanvasElement, signal:AbortSignal, sim:Sim,
     hitPart?:string|null,hitPartId?:string|null,capturedPart?:string|null,capturedPartId?:string|null,
     hitMesh?:string|null,nodePath?:string|null,partCenter?:number[]|null,partVisible?:boolean,capturedPartCenter?:number[]|null,
     gestureId?:number|null,moved?:boolean,termination?:End|null,tap?:boolean,
+    controlId?:string,partGesture?:string,deltaRatio?:number,degraded?:boolean,fallback?:boolean,inside?:boolean,restRelease?:boolean,
     pointerId:number,pointerType:string,ray?:PickEvidence,actionIndex?:number}[]=[]
   function identity(grip:Grip){
     const {objectId,part,partId}=grip.target
@@ -127,6 +131,8 @@ export function controls(canvas:HTMLCanvasElement, signal:AbortSignal, sim:Sim,
       samples.push({seq,type,tick:sim.tick,time:synthetic?now:e.timeStamp,receivedAt:now,x:e.clientX,y:e.clientY,ray,
         ...(time?{units:time.units}:{}),
         ...(actionIndex!==undefined?{actionIndex}:{}),
+        ...(grip?.controlId?{controlId:grip.controlId,partGesture:grip.drag?.gesture,deltaRatio:grip.delta??0,
+          degraded:!!grip.drag?.degraded,fallback:!!grip.drag?.fallback,inside:grip.inside,restRelease:grip.restRelease}:{}),
         ...(ui.hasParts?{hitPart:head?.part??null,hitPartId:head?.partId??null,
           hitMesh:head?.mesh??null,nodePath:head?.nodePath??null,partCenter:point?.center??null,partVisible:point?.visible??false,
           capturedPart:target?.part??null,capturedPartId:target?.partId??null,capturedPartCenter:captured?.center??null,
@@ -172,6 +178,9 @@ export function controls(canvas:HTMLCanvasElement, signal:AbortSignal, sim:Sim,
     const current=clear(keepPointer)
     if(current?.drag||current?.action?.mode==='push') sim.release(current.item,true)
     if(current?.part){
+      if(current.part.controlId&&!signal.aborted)sim.controls.cancel(current.item.s.id,current.part.target.part)
+      gauge=undefined
+      current.part.delta=0
       cancelledParts.add(current.id)
       record(e??current.part.at,current.item,undefined,undefined,
         e?.type==='lostpointercapture'?'lostpointercapture':e?.type==='pointercancel'?'pointercancel':reason,current.part,!e)
@@ -250,6 +259,7 @@ export function controls(canvas:HTMLCanvasElement, signal:AbortSignal, sim:Sim,
     if(!e.isPrimary&&!camera?.active) return
     if(e.isPrimary)cancelledParts.clear()
     noticeUntil=0
+    gauge=undefined
     missUntil=0
     clearRailNotice()
     const point=new Vector3()
@@ -262,13 +272,20 @@ export function controls(canvas:HTMLCanvasElement, signal:AbortSignal, sim:Sim,
       ui.hasParts?value=>{surface=value}:undefined)
     if(!camera?.active&&item&&surface?.target){
       const target=surface.target
-      if(item.locked||item.resetting||item.escaped){
+      const state=sim.controls.get(item.s.id,target.part)
+      if(item.locked||item.resetting||item.escaped||state&&(!state.enabled||state.spec.driver==='link'||
+        !sim.controls.down(item.s.id,target.part))){
         noticeUntil=now()+1250
         record(e,item,ray,actionIndex,'locked')
         return
       }
-      press={item,id:e.pointerId,x:e.clientX,y:e.clientY,part:{target,at:e,gestureId:++serial,
-        moved:false,pose:target.node.matrixWorld.toArray()}}
+      const grip:Grip={target,at:e,gestureId:++serial,moved:false,pose:target.node.matrixWorld.toArray()}
+      if(state){
+        grip.controlId=state.spec.id
+        grip.drag=beginPartDrag(state.spec,[e.clientX,e.clientY],ui.partBasisAt(target,point))
+        gauge=grip
+      }
+      press={item,id:e.pointerId,x:e.clientX,y:e.clientY,part:grip}
       record(e,item,ray,actionIndex)
       try{canvas.setPointerCapture(e.pointerId)}catch{cancel(undefined,'lostpointercapture')}
       return
@@ -462,7 +479,8 @@ export function controls(canvas:HTMLCanvasElement, signal:AbortSignal, sim:Sim,
   function invalidPart(p:Press){
     if(!p.part)return false
     if(!canvas.hasPointerCapture(p.id)){cancel(undefined,'lostpointercapture');return true}
-    if(!p.item.alive||p.item.locked||p.item.resetting||p.item.escaped){
+    if(!p.item.alive||p.item.locked||p.item.resetting||p.item.escaped||
+      p.part.controlId&&sim.controls.get(p.item.s.id,p.part.target.part)?.enabled!==true){
       noticeUntil=now()+1250
       cancel(undefined,'locked')
       return true
@@ -473,6 +491,11 @@ export function controls(canvas:HTMLCanvasElement, signal:AbortSignal, sim:Sim,
     const grip=p.part!
     grip.at=e
     grip.moved ||= Math.hypot(p.x-e.clientX,p.y-e.clientY)>tolerance(e)
+    if(grip.drag&&grip.moved){
+      const delta=grip.drag.move([e.clientX,e.clientY])
+      grip.delta=Number.isFinite(delta)?delta:0
+      if(grip.delta)sim.controls.drag(p.item.s.id,grip.target.part,grip.delta)
+    }
   }
   function finish(e:PointerEvent){
     if(stale())return cancel(undefined,'stale')
@@ -490,6 +513,18 @@ export function controls(canvas:HTMLCanvasElement, signal:AbortSignal, sim:Sim,
     if(press.part){
       if(invalidPart(press))return
       updatePart(press,e)
+      const grip=press.part
+      if(grip.controlId){
+        const target=grip.target
+        let hit:Surface|undefined
+        const owner=ui.pick(e,undefined,undefined,surface=>{hit=surface})
+        const state=sim.controls.get(target.objectId,target.part)!
+        grip.restRelease=state.spec.type==='press'&&!grip.moved&&!hit?.target&&(!owner||owner===press.item)&&
+          ui.releaseAtRest(target,e,state.spec.initial,hit?.distance??Infinity)
+        grip.inside=grip.restRelease||hit?.target===target&&(state.spec.type!=='toggle'||!grip.moved)
+        sim.controls.up(target.objectId,target.part,grip.inside)
+        gaugeUntil=now()+1050
+      }
       record(e,press.item,undefined,undefined,'pointerup')
       clear()
       return
@@ -578,11 +613,21 @@ export function controls(canvas:HTMLCanvasElement, signal:AbortSignal, sim:Sim,
     get gesture(){return press?.part?'part':press?.action?.mode??'idle'},
     get activePart(){return press?.part?.target},
     get partNotice(){return noticeUntil>now()?'部件已锁定，暂不可操作':''},
+    get gauge(){
+      if(!gauge||(!press?.part&&now()>gaugeUntil))return
+      const {objectId,part,descriptor}=gauge.target
+      const state=sim.controls.get(objectId,part)
+      if(!state)return
+      return {state,label:descriptor.tags[0],unit:descriptor.joint!.unit,gesture:gauge.drag?.gesture,
+        degraded:gauge.drag?.degraded??false}
+    },
     get lastPartEnd(){return lastPartEnd},
     get capture(){
       if(!press?.part)return null
       const p=press.part
-      return {...identity(p),moved:p.moved,start:[press.x,press.y],current:[p.at.clientX,p.at.clientY],pose:p.pose}
+      return {...identity(p),moved:p.moved,start:[press.x,press.y],current:[p.at.clientX,p.at.clientY],pose:p.pose,
+        ...(p.controlId?{controlId:p.controlId,gesture:p.drag?.gesture,degraded:!!p.drag?.degraded,
+          fallback:!!p.drag?.fallback}:{})}
     },
     get carryPointer(){
       const a=press?.action

@@ -208,6 +208,34 @@ function levelRefs(data: LevelData,references?:Map<string,Reference>) {
     const seen = new Set<string>()
     // Two distinct objects can have different gestures. Check incompatibilities per object.
     const behaviors = new Set<string>()
+    const controls=new Set<string>(),roles=new Set<string>()
+    o.controls?.forEach((c,j)=>{
+      const at=path+'/controls/'+j
+      component(c,'control',at,behaviors)
+      if(controls.has(c.id))fail('Level',at+'/id','E_DUPLICATE',c.id)
+      if(roles.has(c.part))fail('Level',at+'/part','E_CONFLICT',c.part+' 每个部件只允许一个驱动')
+      controls.add(c.id);roles.add(c.part)
+      if(data.scene.art!=='art@1')fail('Level',at+'/part','E_DEPENDENCY','需要 scene.art 和布局部件绑定')
+      const {min,max,initial,pressed,steps}=c
+      if(!(min<max))fail('Level',at+'/max','E_RANGE','min < max')
+      if(initial<min||initial>max)fail('Level',at+'/initial','E_RANGE','初值必须在工作范围内')
+      if(c.type==='press'&&(pressed===undefined||pressed<min||pressed>max||pressed===initial))
+        fail('Level',at+'/pressed','E_RANGE','填写范围内且不同于 initial 的按下端')
+      if(c.type==='toggle'&&initial!==min&&initial!==max)
+        fail('Level',at+'/initial','E_RANGE','开关初值必须位于端点')
+      const forbidden:string[]=[]
+      if(c.type!=='press')forbidden.push('pressed','returnSteps')
+      if(c.type!=='hinge')forbidden.push('snap')
+      if(c.type==='toggle'||c.type==='press')forbidden.push('gesture','fallback','steps','travel','driver')
+      if(c.driver==='link')forbidden.push('gesture','fallback','travel','snap')
+      if(!c.gesture||c.gesture==='horizontalDrag')forbidden.push('fallback')
+      if(c.type==='slide'&&c.gesture==='arcDrag')forbidden.push('gesture')
+      for(const key of forbidden)if(Object.hasOwn(c,key))fail('Level',at+'/'+key,'E_CONFLICT',c.type+' / '+key)
+      if(steps){
+        const index=(initial-min)/(max-min)*steps
+        if(Math.abs(index-Math.round(index))>1e-8)fail('Level',at+'/initial','E_RANGE','初值须对齐档位')
+      }
+    })
     const drag = o.behaviors?.some(b=>b.type==='drag')
     o.behaviors?.forEach((b,j) => {
       const at = path+'/behaviors/'+j

@@ -10,6 +10,10 @@ node tools/level.mjs author inspect studio@1 orbit@1
 node tools/level.mjs author search "*" 开关
 node tools/level.mjs author list behavior drag@1
 node tools/level.mjs author inspect drag@1 snap@1
+node tools/level.mjs author list control
+node tools/level.mjs author search control 按压
+node tools/level.mjs author search control knob
+node tools/level.mjs author inspect drag@1 press@1
 node tools/level.mjs assets 厨房
 ```
 
@@ -24,6 +28,7 @@ node tools/level.mjs assets 厨房
 | material | solid | 基础着色 |
 | interaction | pointer、orbit | 鼠标、单指及视角控制 |
 | behavior | drag、snap、click、wander | 拖动和推提、吸附、切换和消灭、自主移动 |
+| control | press、toggle、rotate、slide、hinge | [单个部件](PARTS.md)按压、切换、旋转、滑动或开合 |
 | rule | all、any、not、hold | 组合、取反、连续保持 |
 | rule | targetsValid、allReleased、still | 有效性、松手及稳定性 |
 | rule | at、angle、compare、eliminated、countInZone、stack、row | 位姿、属性、计数、叠放及排列 |
@@ -45,6 +50,7 @@ node tools/level.mjs assets 厨房
 | 玩家转镜 | `scene.orbit` 填对象，固定时省略 | 交互能力是 `orbit@1`。不要把这个字符串写到对象位置。仅转镜可保留原取景 |
 | 模型布局 | `scene.art` 填 `art@1` 并提供 `layout.json` | 这是字段值。模型 ID 在布局中引用，二者均不填能力 `refs` |
 | 对象手势 | `objects[].behaviors` 填行为对象 | `snap@1` 依赖同一对象的 `drag@1`，后者依赖 `pointer@1`。拖动和点击在同一对象上冲突，分属不同对象时分开检查 |
+| 部件操作 | `objects[].controls` 填控件对象 | 每项依赖 `pointer@1`。同一机身可以拖动，不能再用 `click@1`。不同角色可以重复使用同类控件。核对 `author parts` 返回的 `installed` 和各部件的 `supports` |
 | 碰撞与结算 | `objects[].physics.material` 填材质值，`onWin` 配置结算反馈 | 材质关联 `impact@1`。结算项的 `type` 只能是 `showSuccess` |
 
 以下是**预期拒绝**的只读示例。第一条在标准错误流指出取景字段，第二条在标准输出的 `issues` 中指出美术字段，两条都退出 1。按提示查父场景，在[设计单](LEVEL-DESIGN.md)的 `basis` 记录选型。

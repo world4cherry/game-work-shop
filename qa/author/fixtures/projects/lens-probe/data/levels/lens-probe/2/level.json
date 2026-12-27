@@ -1,0 +1,124 @@
+{
+  "schemaVersion": 1,
+  "id": "lens-probe",
+  "revision": 2,
+  "seed": 42,
+  "scene": {
+    "template": "studio@1",
+    "title": "两只方块",
+    "task": "依次点中蓝块和红块",
+    "gravity": [
+      0,
+      -9.81,
+      0
+    ],
+    "camera": "perspective",
+    "orbit": {
+      "center": [
+        0,
+        0.4,
+        0
+      ]
+    },
+    "framing": {
+      "profile": "natural@1",
+      "min": [
+        -0.3,
+        -0.21,
+        -1.6
+      ],
+      "max": [
+        2,
+        1.1,
+        1.6
+      ]
+    }
+  },
+  "objects": [
+    {
+      "id": "floor",
+      "prefab": "box@1",
+      "color": "#DFD9D0",
+      "position": [
+        0,
+        -0.1,
+        0
+      ],
+      "size": [
+        5,
+        0.2,
+        4
+      ],
+      "physics": {
+        "type": "fixed"
+      }
+    },
+    {
+      "id": "blue",
+      "prefab": "box@1",
+      "color": "#297AD5",
+      "position": [
+        -0.85,
+        0.4,
+        0
+      ],
+      "size": [
+        0.8,
+        0.8,
+        0.8
+      ],
+      "physics": {
+        "type": "fixed"
+      },
+      "tags": [
+        "probe"
+      ],
+      "behaviors": [
+        {
+          "type": "click",
+          "action": "eliminate"
+        }
+      ]
+    },
+    {
+      "id": "red",
+      "prefab": "box@1",
+      "color": "#DA535B",
+      "position": [
+        0.85,
+        0.4,
+        0
+      ],
+      "size": [
+        0.8,
+        0.8,
+        0.8
+      ],
+      "physics": {
+        "type": "fixed"
+      },
+      "tags": [
+        "probe"
+      ],
+      "behaviors": [
+        {
+          "type": "click",
+          "action": "eliminate"
+        }
+      ]
+    }
+  ],
+  "zones": [],
+  "winCondition": {
+    "type": "eliminated",
+    "tag": "probe",
+    "op": "==",
+    "value": 2
+  },
+  "onWin": [
+    {
+      "type": "showSuccess",
+      "message": "完成"
+    }
+  ]
+}

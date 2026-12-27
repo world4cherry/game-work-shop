@@ -1,0 +1,30 @@
+{
+  "schemaVersion": 1,
+  "levelId": "lens-probe",
+  "revision": 2,
+  "seed": 42,
+  "cases": [
+    {
+      "id": "only-blue",
+      "source": "author",
+      "initial": "reset",
+      "steps": [
+        {
+          "type": "click",
+          "target": "blue",
+          "durationMs": 0,
+          "timeoutMs": 3555
+        }
+      ],
+      "observeMs": 950,
+      "expected": {
+        "raw": {
+          "objects/blue/alive": false,
+          "objects/red/alive": true
+        },
+        "tolerance": 0,
+        "settlements": 0
+      }
+    }
+  ]
+}

@@ -9,8 +9,10 @@ import {dirname,isAbsolute,join,relative,resolve,sep} from 'node:path'
 import {pathToFileURL} from 'node:url'
 
 const [mode,...args]=process.argv.slice(2)
-const send=mode==='send'
-assert(send&&args.length===4||mode==='receive'&&args.length===5,
+// A same-host rehearsal is deliberately labelled and cannot satisfy AU22.
+const local=mode==='rehearse-send'||mode==='rehearse-receive'
+const send=mode==='send'||mode==='rehearse-send'
+assert(send&&args.length===4||['receive','rehearse-receive'].includes(mode)&&args.length===5,
   'node author-cross.mjs send <kit> <evidenceRoot> <fixturesRoot> <trustedContents> | receive <kit> <evidenceRoot> <trustedContents> <labHash> <galleryHash>')
 const kit=resolve(args[0]),root=resolve(args[1]),fixtures=send?resolve(args[2]):null
 const trusted=args[send?3:2].toLowerCase()
@@ -466,8 +468,9 @@ async function receive(){
 
 try{
   console.log(log)
-  assert.equal(process.platform,send?'linux':'win32','Use Ubuntu for send and Windows Edge for receive')
-  if(send){
+  report.scope=local?'same-host rehearsal':'cross-platform'
+  assert.equal(process.platform,send&&!local?'linux':'win32','Use Ubuntu for send and Windows Edge for receive')
+  if(send&&!local){
     report.os=read('/etc/os-release').split('\n').filter(line=>/^(ID|PRETTY_NAME|VERSION_ID)=/.test(line))
     assert(report.os.some(line=>/^ID="?ubuntu"?$/.test(line)),'E_UBUNTU')
   }

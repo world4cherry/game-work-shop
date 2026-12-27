@@ -1,0 +1,424 @@
+{
+  "schemaVersion": 1,
+  "matrix": {
+    "AU01": "双根构建与实开",
+    "AU02": "双入口三路径",
+    "AU03": "图形与静态预检",
+    "AU04": "修订隔离",
+    "AU05": "装配描述",
+    "AU06": "检索语义",
+    "AU07": "字段误用",
+    "AU08": "依赖与引用",
+    "AU09": "设计判断",
+    "AU10": "取景决策",
+    "AU11": "预设与兼容",
+    "AU12": "取景失败",
+    "AU13": "越界量",
+    "AU14": "移动与支承",
+    "AU15": "复核诊断",
+    "AU16": "视觉阶段",
+    "AU17": "选材预算",
+    "AU18": "四屏与六视图",
+    "AU19": "输入实收",
+    "AU20": "双端通关",
+    "AU21": "失败返修",
+    "AU22": "跨环境交接",
+    "AU23": "移交协议",
+    "AU24": "批量恢复",
+    "AU25": "玩家导出",
+    "AU26": "完整性",
+    "AU27": "公开自测",
+    "AU28": "关联回归",
+    "AU29": "回退隔离",
+    "AU30": "首次试用"
+  },
+  "terms": [
+    {
+      "source": "camera",
+      "category": "scene",
+      "term": "取景",
+      "intent": "scene"
+    },
+    {
+      "source": "camera",
+      "category": "scene",
+      "term": "镜头",
+      "intent": "scene"
+    },
+    {
+      "source": "camera",
+      "category": "scene",
+      "term": "视角",
+      "intent": "scene"
+    },
+    {
+      "source": "camera",
+      "category": "scene",
+      "term": "相机",
+      "intent": "scene"
+    },
+    {
+      "source": "camera",
+      "category": "scene",
+      "term": "正交",
+      "intent": "scene"
+    },
+    {
+      "source": "camera",
+      "category": "scene",
+      "term": "透视",
+      "intent": "scene"
+    },
+    {
+      "source": "camera",
+      "category": "scene",
+      "term": "自然透视",
+      "intent": "scene"
+    },
+    {
+      "source": "camera",
+      "category": "scene",
+      "term": "弱透视",
+      "intent": "scene"
+    },
+    {
+      "source": "camera",
+      "category": "scene",
+      "term": "framing",
+      "intent": "scene"
+    },
+    {
+      "source": "camera",
+      "category": "scene",
+      "term": "camera",
+      "intent": "scene"
+    },
+    {
+      "source": "camera",
+      "category": "scene",
+      "term": "平行",
+      "intent": "parallel"
+    },
+    {
+      "source": "camera",
+      "category": "scene",
+      "term": "旋转",
+      "intent": "rotation"
+    },
+    {
+      "source": "camera",
+      "category": "scene",
+      "term": "旋转视角",
+      "intent": "control"
+    },
+    {
+      "source": "camera",
+      "category": "scene",
+      "term": "桌面",
+      "intent": "desk"
+    },
+    {
+      "source": "camera",
+      "category": "scene",
+      "term": "zoom",
+      "intent": "control"
+    },
+    {
+      "source": "camera",
+      "category": "scene",
+      "term": "orbit",
+      "intent": "control"
+    },
+    {
+      "source": "camera",
+      "category": "scene",
+      "term": "natural@1",
+      "intent": "field"
+    },
+    {
+      "source": "camera",
+      "category": "*",
+      "term": "视角",
+      "intent": "both"
+    },
+    {
+      "source": "camera",
+      "category": "*",
+      "term": "旋转视角",
+      "intent": "both"
+    },
+    {
+      "source": "camera",
+      "category": "*",
+      "term": "相机旋转",
+      "intent": "both"
+    },
+    {
+      "source": "camera",
+      "category": "*",
+      "term": "转动视角",
+      "intent": "both"
+    },
+    {
+      "source": "camera",
+      "category": "*",
+      "term": "缩放",
+      "intent": "both"
+    },
+    {
+      "source": "camera",
+      "category": "*",
+      "term": "透视",
+      "intent": "scene"
+    },
+    {
+      "source": "camera",
+      "category": "*",
+      "term": "相机",
+      "intent": "scene"
+    },
+    {
+      "source": "camera",
+      "category": "*",
+      "term": "镜头",
+      "intent": "scene"
+    },
+    {
+      "source": "camera",
+      "category": "*",
+      "term": "自然透视",
+      "intent": "scene"
+    },
+    {
+      "source": "camera",
+      "category": "*",
+      "term": "近大远小",
+      "intent": "scene"
+    },
+    {
+      "source": "camera",
+      "category": "*",
+      "term": "弱透视",
+      "intent": "scene"
+    },
+    {
+      "source": "camera",
+      "category": "*",
+      "term": "弱透视镜头",
+      "intent": "scene"
+    },
+    {
+      "source": "camera",
+      "category": "*",
+      "term": "正交",
+      "intent": "scene"
+    },
+    {
+      "source": "camera",
+      "category": "*",
+      "term": "变形",
+      "intent": "shape"
+    },
+    {
+      "source": "camera",
+      "category": "*",
+      "term": "桌面变形",
+      "intent": "shape"
+    },
+    {
+      "source": "camera",
+      "category": "*",
+      "term": "广角",
+      "intent": "fov"
+    },
+    {
+      "source": "camera",
+      "category": "*",
+      "term": "俯视",
+      "intent": "pitch"
+    },
+    {
+      "source": "A11.2",
+      "category": "*",
+      "term": "书本",
+      "intent": "book"
+    },
+    {
+      "source": "A11.2",
+      "category": "*",
+      "term": "点击",
+      "intent": "click"
+    },
+    {
+      "source": "A11.2",
+      "category": "*",
+      "term": "拖拽",
+      "intent": "drag"
+    },
+    {
+      "source": "A11.2",
+      "category": "*",
+      "term": "支撑",
+      "intent": "stack"
+    },
+    {
+      "source": "A11.2",
+      "category": "*",
+      "term": "搬运",
+      "intent": "lift"
+    },
+    {
+      "source": "A11.2",
+      "category": "*",
+      "term": "积木",
+      "intent": "box"
+    },
+    {
+      "source": "A11.2",
+      "category": "*",
+      "term": "堆叠",
+      "intent": "stack"
+    },
+    {
+      "source": "A11.2",
+      "category": "*",
+      "term": "对齐",
+      "intent": "row"
+    },
+    {
+      "source": "A11.2",
+      "category": "*",
+      "term": "开关",
+      "intent": "toggle"
+    },
+    {
+      "source": "A11.2",
+      "category": "*",
+      "term": "关灯",
+      "intent": "toggle"
+    },
+    {
+      "source": "A11.2",
+      "category": "*",
+      "term": "toggle",
+      "intent": "toggle"
+    },
+    {
+      "source": "A11.2",
+      "category": "*",
+      "term": "lastSpeed",
+      "intent": "speed"
+    },
+    {
+      "source": "A11.2",
+      "category": "*",
+      "term": "垃圾分类",
+      "intent": "zones"
+    },
+    {
+      "source": "A09.synonym",
+      "category": "*",
+      "term": "单指点选",
+      "intent": "click"
+    },
+    {
+      "source": "A09.synonym",
+      "category": "*",
+      "term": "轻微透视",
+      "intent": "scene"
+    },
+    {
+      "source": "A09.synonym",
+      "category": "*",
+      "term": "摄像机",
+      "intent": "scene"
+    },
+    {
+      "source": "A09.synonym",
+      "category": "*",
+      "term": "鸟瞰",
+      "intent": "pitch"
+    },
+    {
+      "source": "A09.synonym",
+      "category": "*",
+      "term": "长按",
+      "intent": "lift"
+    },
+    {
+      "source": "A09.synonym",
+      "category": "*",
+      "term": "排齐",
+      "intent": "row"
+    },
+    {
+      "source": "A09.ambiguity",
+      "category": "*",
+      "term": "转一转",
+      "intent": "rotation"
+    },
+    {
+      "source": "A09.ambiguity",
+      "category": "*",
+      "term": "拉近",
+      "intent": "both"
+    },
+    {
+      "source": "A09.ambiguity",
+      "category": "*",
+      "term": "画面扭曲",
+      "intent": "shape"
+    },
+    {
+      "source": "A09.unrelated",
+      "category": "*",
+      "term": "潮汐日历",
+      "intent": "empty"
+    },
+    {
+      "source": "A09.unrelated",
+      "category": "*",
+      "term": "声纹翻译",
+      "intent": "empty"
+    },
+    {
+      "source": "A09.unrelated",
+      "category": "*",
+      "term": "云端排位赛",
+      "intent": "empty"
+    }
+  ],
+  "boundary": {
+    "extra": [
+      "物体旋转",
+      "平行投影",
+      "转镜",
+      "玩具分拣",
+      "自然透视相机"
+    ],
+    "fieldAsExactInspectAssess": [
+      "parallel@1",
+      "mild@1",
+      "natural@1",
+      "art@1"
+    ],
+    "reject": [
+      "natural@2",
+      "Natural@1",
+      "drag@1.0",
+      "drag@2",
+      "Drag@1"
+    ]
+  },
+  "registry": "8a7941f6d20c0f27c62538e3ee439f9a8f1aa8e7284b373f8cf4dfb3ecd1df23",
+  "sources": {
+    "projects/lens-probe/data/levels/lens-probe/1/acceptance.json": "d4625cc24664a7df8343ff6b2a12ffda3b3810beb7fb6402c7d3f07d8f5e0afa",
+    "projects/lens-probe/data/levels/lens-probe/1/level.json": "1dc4a0c93231a1012606799b7b42b5872b0ac0e18b6a78a5ceb724e20f4374ea",
+    "projects/lens-probe/data/levels/lens-probe/1/solution.json": "f396660ee4df74c5e3f0172b2ff92a3b74cf9f50409000b0bb5a60d98c06744d",
+    "projects/lens-probe/data/levels/lens-probe/2/acceptance.json": "577849d67986dc9c2348a80635722ffaaf7d4732f8681dfc9a675fe44f89e36e",
+    "projects/lens-probe/data/levels/lens-probe/2/level.json": "4eec36b7fe4b9ae41f2667689076c6aa57539b284464b7572a25fca3de757df6",
+    "projects/lens-probe/data/levels/lens-probe/2/solution.json": "1249f4c4beedbe264da54010f543992bb67d9d686e30e322d0b075a0fe91c415",
+    "projects/lens-probe/selfcheck/lens-probe@1.input.json": "141f9f97fbbc0596e45c7f16fc0aca184627b316fc94f66a613429cb8e882d76",
+    "projects/lens-probe/selfcheck/lens-probe@2.input.json": "fe718d7b1aad9f4e06f20169e2670fb5774b38ab0ab62ba1775d913abdf8a313"
+  }
+}

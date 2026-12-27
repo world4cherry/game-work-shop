@@ -1,0 +1,21 @@
+{
+  "schemaVersion": 1,
+  "levelId": "lens-probe",
+  "revision": 1,
+  "seed": 42,
+  "timeoutMs": 15000,
+  "steps": [
+    {
+      "type": "click",
+      "target": "blue",
+      "durationMs": 0,
+      "timeoutMs": 3555
+    },
+    {
+      "type": "click",
+      "target": "red",
+      "durationMs": 0,
+      "timeoutMs": 3555
+    }
+  ]
+}

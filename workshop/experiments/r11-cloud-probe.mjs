@@ -5,9 +5,9 @@ import {createReadStream,lstatSync,mkdtempSync,readFileSync,readdirSync,realpath
 import {isAbsolute,join,relative,resolve,sep} from 'node:path'
 import {fileURLToPath} from 'node:url'
 
-const name='AI-Level-Authoring-v1.2.0-rc.10'
-const zipPin='9d233146b4eb585541b100e9eff7bf4946a4aac862741139833d1d0d40c40d5c'
-const contentsPin='0379fd0a09853835a30f128fac22f2871d68116c6c33427ee759a091b5dc0a46'
+const [folder,version,zipPin,contentsPin,rawSize,rawCount]=process.argv.slice(2)
+const name='AI-Level-Authoring-v'+version
+const archiveBytes=Number(rawSize),entryCount=Number(rawCount)
 const sha=data=>createHash('sha256').update(data).digest('hex')
 function check(value){if(!value)throw Error()}
 function normal(path,directory=false){
@@ -24,17 +24,19 @@ async function digest(path){
 async function inventory(root){
   normal(root,true)
   const manifest=join(root,'CONTENTS.sha256')
-  check(normal(manifest)===109173)
+  check(normal(manifest)<=1024*1024)
   const content=readFileSync(manifest)
   check(sha(content)===contentsPin)
   const files=new Map(),dirs=new Set()
   for(const row of content.toString().trimEnd().split('\n')){
     const path=row.slice(66)
+    check(/^[a-f0-9]{64}  .+$/.test(row)&&!files.has(path)&&!path.includes('\\'))
+    check(path.split('/').every(p=>p&&p!=='.'&&p!=='..'))
     files.set(path,row.slice(0,64))
     const parts=path.split('/')
     while(parts.pop()&&parts.length)dirs.add(parts.join('/'))
   }
-  check(files.size===753)
+  check(files.size===entryCount-1)
   async function visit(directory){
     for(const item of readdirSync(join(root,directory))){
       const key=directory?directory+'/'+item:item
@@ -45,7 +47,7 @@ async function inventory(root){
         await visit(key)
       }else{
         check(files.has(key))
-        check(normal(path)<=196190917)
+        check(normal(path)<=archiveBytes)
         check(await digest(path)===files.get(key))
         files.delete(key)
       }
@@ -64,8 +66,11 @@ const staticCheck=`
   if(!result.staticReady||result.status!=='static-only'||result.graphicsReady)process.exitCode=1
 `
 async function probe(){
-  check(process.argv.length===3)
-  const parent=resolve(process.argv[2]),kit=join(parent,name)
+  check(process.argv.length===8 && folder && /^(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)(-rc\.[1-9]\d*)?$/.test(version))
+  check([zipPin,contentsPin].every(v=>/^[a-f0-9]{64}$/.test(v)))
+  check([archiveBytes,entryCount].every(v=>Number.isSafeInteger(v)&&v>1))
+  const parent=resolve(folder),kit=join(parent,name)
+  normal(parent,true)
   const rel=relative(kit,realpathSync.native(process.cwd()))
   check(isAbsolute(rel)||rel==='..'||rel.startsWith('..'+sep))
   const output=mkdtempSync('r11-probe-')
@@ -80,7 +85,7 @@ async function probe(){
     check(process.versions.node.startsWith('24.'))
     stage='archive'
     const archive=join(parent,name+'.zip')
-    check(normal(archive)===196190917&&await digest(archive)===zipPin)
+    check(normal(archive)===archiveBytes&&await digest(archive)===zipPin)
     report.archiveVerified=true
     report.zipSha256=zipPin
     stage='installation'
@@ -107,6 +112,6 @@ async function probe(){
   console.log(output+'/report.json '+stage)
 }
 probe().catch(()=>{
-  console.error('E_SETUP Run node r11-cloud-probe.mjs <bundle-directory> from a separate writable directory.')
+  console.error('E_SETUP Run node r11-cloud-probe.mjs <staging-root> <trusted version> <ZIP SHA256> <CONTENTS SHA256> <bytes> <files> from a separate directory.')
   process.exitCode=2
 })

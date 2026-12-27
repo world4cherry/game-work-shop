@@ -1,0 +1,36 @@
+name: Workshop verification
+on:
+  workflow_dispatch:
+  pull_request:
+    branches: [main]
+permissions:
+  contents: read
+
+jobs:
+  portable:
+    runs-on: windows-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: npm run verify:clean -- --pristine
+      - run: npm run setup
+      - run: npm run check
+      - run: npm run build
+      - run: npm test -- --maxWorkers=1
+      - run: npm run test:observe -- --maxWorkers=1
+      - run: npm run test:integration
+      - run: npm run test:dual
+      - run: npm run qa:camera
+      - run: npm run test:author
+      - run: npm run test:release
+      - run: npm run test:clean
+      - if: always()
+        run: npm run verify:clean

@@ -11,11 +11,14 @@ def digest(data):
     return hashlib.sha256(data).hexdigest()
 
 
-def check(folder):
+def check(folder, *, staged=True):
+    if not __debug__:
+        raise RuntimeError('Validation requires assertions')
     report = json.loads((folder / 'build.json').read_bytes())
     name = 'AI-Level-Authoring-v' + report['version'] + '.zip'
     assert Path(name).name == name
     archive = folder / name
+    staged = staged or (folder / archive.stem).exists()
     assert archive.stat().st_size == report['bytes']
     assert digest(archive.read_bytes()) == report['sha256']
     assert (folder / 'SHA256SUMS').read_text().strip() == report['sha256'] + '  ' + name
@@ -40,7 +43,8 @@ def check(folder):
             assert not key.startswith('/') and '\\' not in key and ':' not in key
             assert info.date_time == (1980, 1, 1, 0, 0, 0)
             data = z.read(key)
-            assert data == (folder / archive.stem / key).read_bytes(), key
+            if staged:
+                assert data == (folder / archive.stem / key).read_bytes(), key
             if key != 'CONTENTS.sha256':
                 assert digest(data) == hashes[key], key
             if key in fixed:

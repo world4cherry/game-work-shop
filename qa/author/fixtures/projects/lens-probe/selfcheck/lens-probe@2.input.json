@@ -1,0 +1,14 @@
+{
+  "schemaVersion": 1,
+  "levelId": "lens-probe",
+  "revision": 2,
+  "seed": 42,
+  "intents": [
+    {
+      "kind": "solution",
+      "caseId": "solve",
+      "step": 0,
+      "object": "blue"
+    }
+  ]
+}

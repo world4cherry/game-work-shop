@@ -59,6 +59,10 @@ switch (task) {
     worker('desk:browser')
     node(art, '--test', 'viewer.test.mjs')
     break
+  case 'test:play':
+    node(workshop, '--import', 'tsx', '../qa/play.mjs')
+    node(workshop, '--import', 'tsx', 'tools/restart.mjs', 'L01@6', 'L02@6', 'L03@6')
+    break
   case 'test:handoff':
     node(workshop, '--import', 'tsx', '../qa/workbench/handoff.mjs', ...extra)
     break

@@ -1,0 +1,165 @@
+{
+  "bytes": 1569116,
+  "placements": [
+    {
+      "asset": "cozy-parts/tabletop@1",
+      "position": [
+        0,
+        0,
+        0
+      ],
+      "extent": 8,
+      "pivot": "top",
+      "yaw": 0
+    },
+    {
+      "asset": "cozy-home/apple@1",
+      "position": [
+        -1,
+        0,
+        0
+      ],
+      "extent": 1,
+      "pivot": "base",
+      "yaw": 0
+    },
+    {
+      "asset": "cozy-parts/mug@1",
+      "position": [
+        0,
+        0,
+        0
+      ],
+      "extent": 1,
+      "pivot": "base",
+      "yaw": 0
+    },
+    {
+      "asset": "cozy-home/potted-cactus@1",
+      "position": [
+        1,
+        0,
+        0
+      ],
+      "extent": 1,
+      "pivot": "base",
+      "yaw": 0
+    }
+  ],
+  "matches": [
+    {
+      "asset": "cozy-parts/tabletop@1",
+      "partial": [],
+      "tags": [
+        "拆分部件",
+        "tabletop",
+        "桌面",
+        "桌子",
+        "家具"
+      ],
+      "roles": [
+        "prop",
+        "decoration",
+        "surface"
+      ]
+    },
+    {
+      "asset": "cozy-home/apple@1",
+      "partial": [],
+      "tags": [
+        "家居",
+        "apple",
+        "苹果",
+        "水果"
+      ],
+      "roles": [
+        "prop",
+        "decoration"
+      ]
+    },
+    {
+      "asset": "cozy-parts/mug@1",
+      "partial": [],
+      "tags": [
+        "拆分部件",
+        "mug",
+        "杯子",
+        "咖啡杯"
+      ],
+      "roles": [
+        "prop",
+        "decoration"
+      ]
+    },
+    {
+      "asset": "cozy-home/potted-cactus@1",
+      "partial": [],
+      "tags": [
+        "家居",
+        "potted-cactus",
+        "potted",
+        "cactus",
+        "盆栽",
+        "绿植"
+      ],
+      "roles": [
+        "prop",
+        "decoration"
+      ]
+    }
+  ],
+  "items": [
+    {
+      "id": "cozy-parts/tabletop@1",
+      "source": "https://grab3d.com/models/furniture/kids-desk-and-chair/",
+      "license": "CC0-1.0",
+      "bytes": 89160,
+      "size": [
+        0.72,
+        0.028,
+        0.48
+      ],
+      "sha256": "b0e829a7e984295ad6de49d3fe86c08dbb4211313ce3c3e960d935fe8dd91965",
+      "suggestedCollider": "box"
+    },
+    {
+      "id": "cozy-home/apple@1",
+      "source": "https://grab3d.com/models/food/apple/",
+      "license": "CC0-1.0",
+      "bytes": 398084,
+      "size": [
+        0.0877061,
+        0.0881314,
+        0.0824059
+      ],
+      "sha256": "f94a598eca465b7e368881f59e4230e1f05e9adba0cff87c213e513b136db19b",
+      "suggestedCollider": "box"
+    },
+    {
+      "id": "cozy-parts/mug@1",
+      "source": "https://grab3d.com/models/food/coffee-cup-saucer/",
+      "license": "CC0-1.0",
+      "bytes": 199724,
+      "size": [
+        0.0977306,
+        0.0658346,
+        0.0898981
+      ],
+      "sha256": "a6c6ab58b268c1d864068786cbcec0b9358b020672ba53b7d3ccf85a4ab64361",
+      "suggestedCollider": "box"
+    },
+    {
+      "id": "cozy-home/potted-cactus@1",
+      "source": "https://grab3d.com/models/nature/potted-cactus/",
+      "license": "CC0-1.0",
+      "bytes": 882148,
+      "size": [
+        0.2098391,
+        0.4005218,
+        0.178539
+      ],
+      "sha256": "a8834b16778e2567f4ee11afa6bce8d620581874b449c1c13744fb1c6ee94010",
+      "suggestedCollider": "box"
+    }
+  ]
+}

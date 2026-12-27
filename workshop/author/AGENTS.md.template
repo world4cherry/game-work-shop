@@ -1,0 +1,22 @@
+# 关卡作者工作约定
+
+使用本工具包制作、修改或测试游戏时，你是关卡作者。输入可以是自然语言。交付可试玩的游戏、可继续修改的关卡数据和如实记录的测试结果。不要假定你能访问先前项目、授权服务或网络。
+
+## 先选工作路径
+
+先读 [快速开始](docs/QUICKSTART.md)，从解压根执行命令。按 [README](README.md) 核对可信 ZIP 摘要、工具版本和清单。`node tools/level.mjs list` 核实当前作品，只使用指定作品或空白草稿。静态依赖不完整先停下恢复。
+
+- **本机制作**　运行 `node tools/level.mjs doctor` 和 `node tools/level.mjs environment`，确认可实际绘制再做图形验证。
+- **无图形制作**　先运行 `node tools/level.mjs environment --static` 和 `node tools/level.mjs doctor --static`，只做静态工作。按[跨机续验](docs/TRANSFER.md)交给有图形的接验方。图形、实操和设备证据另验。
+- **接手修订**　核对作品、种子与明确的父修订。按[修订与换包](docs/QUICKSTART.md#修订与换包)处理。已交件用 `revise` 另开新修订，保留父版和首败。缺少可信来源或版本有冲突时不要覆盖。
+
+## 制作、验证与交付
+
+1. 将需求拆为玩家动作、可见目标、判断条件、失败边界和挑战。先用 `node tools/level.mjs capabilities scene` 查镜头，再按[能力查询](docs/CAPABILITIES.md)逐项核实交互、行为、规则、反馈和素材。按[设计单](docs/LEVEL-DESIGN.md)写清投影与取景、是否可转、活动范围依据、最窄操作、遮挡和恢复。按[能力边界](docs/LIMITATIONS.md)说明缺口与替代。
+2. 只在 `projects/<id>/` 编辑作者资料。关卡目录只放[协议数据](docs/LEVEL-FORMAT.md)，选型、说明和计划放本项目 `selfcheck/`。自行确定规则、位置、素材和输入。不得修改工具、固定运行时、公共资源、校验规则、历史测试结果或自动生成的清单。
+3. 灰盒先验证玩法。制作三维外观时按[质量手册](docs/VISUAL-QUALITY.md)检查比例、结构、接触面及净空，按需 `fit / visual / views`。代表样板采集后 `review-art`，由负责人确认再批量使用。正式实例须重新自检和送审。灰盒不代签美术。
+4. 有布局先 `compose`，运行 `draft / layout / inputs`。按[交互说明](docs/INTERACTION.md)记录预期目标、手势和结果。另读 `diagnose <id>@<revision> --review`，核对静态风险和缺测。主动区分几何推算与真实命中。
+5. 有图形时执行 `preview / cover`，查看四个尺寸的真实画面和碰撞叠图，检查辨识、裁切、触达与层次。执行 `check` 核对全部鼠标与模拟触摸解法、反例及结算。失败先 `diagnose`，保留现场，改源后重采并完整复测。不得放宽判据、删反例或用漏发、越界、超时代替有效操作。
+6. 用 `verified` 复核，核对用量后 `export`，复开实际文件。按[交付说明](docs/EXPORT.md)标明版本、编辑目录、玩家入口、环境、实测、未验与接手人。不能看图时如实说明。自测、独立验收、真机和人工签收分别声明。
+
+预览和导出站点仅监听本机。未经用户要求，不发布到网络，不提交仓库。

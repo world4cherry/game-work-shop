@@ -17,7 +17,7 @@
     "desk": "tsx workbench/start.ts",
     "desk:test": "vitest run workbench",
     "desk:browser": "node --import tsx workbench/browser.mjs",
-    "preview": "node tools/serve.mjs",
+    "preview": "node --import tsx ../scripts/preview.mjs",
     "replay": "tsx tools/replay.ts"
   },
   "keywords": [],

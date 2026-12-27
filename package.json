@@ -14,6 +14,7 @@
     "test:observe": "node scripts/run.mjs test:observe",
     "test:integration": "node scripts/run.mjs test:integration",
     "test:browser": "node scripts/run.mjs test:browser",
+    "test:play": "node scripts/run.mjs test:play",
     "test:desk": "node scripts/run.mjs test:desk",
     "test:handoff": "node scripts/run.mjs test:handoff",
     "build": "node scripts/run.mjs build",

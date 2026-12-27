@@ -1,0 +1,54 @@
+{
+  "style": "cozy",
+  "maxBytes": 5000000,
+  "slots": [
+    {
+      "keywords": [
+        "桌面"
+      ],
+      "extent": 8,
+      "position": [
+        0,
+        0,
+        0
+      ],
+      "pivot": "top"
+    },
+    {
+      "keywords": [
+        "苹果"
+      ],
+      "extent": 1,
+      "position": [
+        -1,
+        0,
+        0
+      ],
+      "pivot": "base"
+    },
+    {
+      "keywords": [
+        "咖啡杯"
+      ],
+      "extent": 1,
+      "position": [
+        0,
+        0,
+        0
+      ],
+      "pivot": "base"
+    },
+    {
+      "keywords": [
+        "绿植"
+      ],
+      "extent": 1,
+      "position": [
+        1,
+        0,
+        0
+      ],
+      "pivot": "base"
+    }
+  ]
+}

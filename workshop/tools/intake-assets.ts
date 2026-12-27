@@ -1,6 +1,7 @@
 import {createHash} from 'node:crypto'
 import {lstatSync,readFileSync,readdirSync,realpathSync} from 'node:fs'
 import {resolve} from 'node:path'
+import {isDeepStrictEqual} from 'node:util'
 import pins from './intake-pins.json'
 
 // Hashes belong to the approved catalogue version, outside the author's data.
@@ -11,6 +12,47 @@ type Asset={id:string,sha256:string,license:string,bytes:number}
 type RecordRow=Asset & {
   pack:string,style:string,conversion:string,version:number,inputHash:string,proof:keyof typeof pins,source:string,original:string,
   size:number[],center:number[],units:string,suggestedCollider:string,author:string
+}
+type SimRecord=RecordRow & {
+  revision:string,notice:string,changes:string,packageId:string,packageHash:string,
+  files:{path:string,sha256:string,bytes:number}[],
+  converter:{version:number,nodes:{node:string,name:string,usdBody:string,joint?:string,parent?:string}[]}
+}
+type SimProof={schemaVersion:number,license:string,terms:string,records:SimRecord[]}
+const by='CC-BY-4.0',cc0='CC0-1.0',simPack='nvidia-simready'
+const hashPattern=/^[0-9a-f]{64}$/
+const simRoot='https://huggingface.co/datasets/nvidia/simready-assets/'
+
+// The licence belongs to the pinned source and revision, never to the layout.
+// Converted bytes and their original package are independently identified.
+export function checkSimReady(entries:RecordRow[],proof:SimProof){
+  const fail=(id:string):never=>{throw Error('E_PROOF /catalog/'+id+' inconsistent SimReady provenance')}
+  if(proof.schemaVersion!==1||proof.license!==by||proof.terms!=='https://creativecommons.org/licenses/by/4.0/'||
+     !Array.isArray(proof.records)||proof.records.length!==entries.length)fail('simready.json')
+  const records=new Map(proof.records.map(r=>[r.id,r]))
+  if(records.size!==entries.length||new Set(entries.map(a=>a.id)).size!==entries.length)fail('ids')
+  for(const row of entries){
+    const r=records.get(row.id)??fail(row.id)
+    const slug=row.id.split('/')[1]?.split('@')[0]?.replaceAll('-','_')
+    const usd='simready_usd/sm_'+slug+'_01.usda'
+    if(!/^[a-z0-9_]+$/.test(slug)||row.id!==simPack+'/'+slug.replaceAll('_','-')+'@'+row.version||
+       row.pack!==simPack||row.style!=='realistic'||row.author!=='NVIDIA'||row.license!==by||row.proof!=='simready.json'||
+       !/^[a-f0-9]{40}$/.test(r.revision)||row.source!==simRoot+'tree/'+r.revision+'/'+slug||
+       row.original!==simRoot+'resolve/'+r.revision+'/'+slug+'/'+usd||
+       Object.keys(row).some(k=>!isDeepStrictEqual(row[k as keyof RecordRow],r[k as keyof RecordRow]))||
+       !r.notice?.includes('NVIDIA')||!r.changes?.trim()||!hashPattern.test(r.packageHash)||
+       !r.packageId?.startsWith('simready.hf.nvidia.simready-assets.'+slug+'.')||
+       !Array.isArray(r.files)||r.converter?.version!==1||!r.converter.nodes?.length)fail(row.id)
+    const files=new Map(r.files.map(f=>[f.path,f]))
+    if(files.size!==r.files.length||r.files.some(f=>!hashPattern.test(f.sha256)||!Number.isSafeInteger(f.bytes)||f.bytes<=0)||
+       files.get(usd)?.sha256!==row.inputHash||files.get('.metadata/LICENSE.txt')?.sha256!==pins['CC-BY-4.0.txt']||
+       !files.has('simready_usd/payloads/Physics/physics.usda')||!files.has('com.nvidia.simready.packaging.json'))fail(row.id)
+    const nodes=r.converter.nodes,bodies=new Set(nodes.map(n=>n.usdBody))
+    if(bodies.size!==nodes.length||nodes.some((n,i)=>n.node!=='/nodes/'+i||!n.name||
+       !n.usdBody.startsWith('/RootNode/Geometry/')||n.parent&&(!bodies.has(n.parent)||!n.joint?.startsWith('/RootNode/Joints/'))))
+      fail(row.id)
+  }
+  return records
 }
 export function checkGlb(b:Buffer,id:string){
   const error=(field:string):never=>{throw Error('E_GLB /models/'+id+'/'+field+' expected embedded GLB 2.0')}
@@ -46,29 +88,51 @@ function exact(file:string,expected:string,code:string){
 }
 export function approvedCatalog(root:string){
   const entries:RecordRow[]=JSON.parse(exact(resolve(root,'assets.json'),pins['assets.json'],'E_CATALOG').toString()).assets
-  const checked=new Set<string>()
+  const checked=new Map<string,Buffer>()
+  let sim:ReturnType<typeof checkSimReady>|undefined,grabChecked=false
   function prove(file:keyof typeof pins){
-    if(!checked.has(file)){
-      exact(resolve(root,file),pins[file],'E_PROOF')
-      checked.add(file)
+    if(!checked.has(file))checked.set(file,exact(resolve(root,file),pins[file],'E_PROOF'))
+    return checked.get(file)!
+  }
+  function origin(row:RecordRow){
+    if(row.pack===simPack){
+      if(!sim){
+        const proof=JSON.parse(prove('simready.json').toString())
+        prove('CC-BY-4.0.txt')
+        sim=checkSimReady(entries.filter(e=>e.pack===simPack),proof)
+      }
+      return sim.get(row.id)!
+    }
+    if(!grabChecked){
+      checkOrigins(entries.filter(e=>e.pack!==simPack),JSON.parse(prove('grab3d.json').toString()),
+        JSON.parse(prove('approved.json').toString()))
+      grabChecked=true
     }
   }
   function verify(asset:Asset){
     const row=entries.find(r=>r.id===asset.id)
     if(!row||row.sha256!==asset.sha256||asset.bytes!==row.bytes||asset.license!==row.license||
-       row.license!=='CC0-1.0'||!row.id.endsWith('@'+row.version)||!/^[a-f0-9]{64}$/.test(row.inputHash)||
+       row.license!==(row.pack===simPack?by:cc0)||!row.id.endsWith('@'+row.version)||!hashPattern.test(row.inputHash)||
+       !hashPattern.test(row.sha256)||!Number.isSafeInteger(row.bytes)||row.bytes<1||row.bytes>12000000||
        row.size.length!==3||row.size.some(n=>!Number.isFinite(n)||n<=0)||
        row.center.length!==3||!row.center.every(Number.isFinite)||row.units!=='gltf metres; verify physical scale'||
        !['box','ball'].includes(row.suggestedCollider)||!Object.hasOwn(pins,row.proof))
       throw Error('E_ASSET '+asset.id+' expected approved ID, version, dimensions and digest')
-    prove(row.proof)
-    prove('approved.json')
+    const sourceRecord=origin(row)
     const model=exact(resolve(root,'objects',row.sha256+'.glb'),row.sha256,'E_HASH')
     if(model.length!==row.bytes)throw Error('E_HASH '+row.id+' bytes '+model.length)
     checkGlb(model,row.id)
+    if(sourceRecord){
+      const gltf=JSON.parse(model.toString('utf8',20,20+model.readUInt32LE(12)))
+      const nodes=sourceRecord.converter.nodes
+      if(!gltf.asset.copyright?.includes('NVIDIA')||gltf.nodes?.length!==nodes.length||
+         nodes.some((n,i)=>gltf.nodes[i]?.name!==n.name))throw Error('E_GLB /models/'+row.id+'/nodes')
+    }
     const {id,version,source,author,original,inputHash,sha256,bytes,license,proof,size,center,suggestedCollider}=row
     return {id,version,source,author,original,inputHash,sha256,bytes,license,proof,proofHash:pins[proof],
-      conversion:row.conversion,size,center,suggestedCollider}
+      conversion:row.conversion,size,center,suggestedCollider,
+      ...(sourceRecord?{notice:sourceRecord.notice,revision:sourceRecord.revision,changes:sourceRecord.changes,
+        terms:'https://creativecommons.org/licenses/by/4.0/'}:{})}
   }
   return {entries,verify}
 }
@@ -111,8 +175,6 @@ export function checkOrigins(entries:RecordRow[],proof:{license:string,terms:str
 }
 export function auditCatalog(root:string){
   const {entries,verify}=approvedCatalog(root)
-  const proof=(name:'grab3d.json'|'approved.json')=>JSON.parse(exact(resolve(root,name),pins[name],'E_PROOF').toString())
-  checkOrigins(entries,proof('grab3d.json'),proof('approved.json'))
   const names=readdirSync(resolve(root,'objects'))
   const expected=new Set(entries.map(r=>r.sha256+'.glb'))
   if(expected.size!==entries.length||names.length!==expected.size||names.some(name=>!expected.has(name)))

@@ -1,4 +1,5 @@
 import Ajv from 'ajv'
+import {permittedAsset} from '../contracts/parts'
 import type {Axis,Level,XYZ} from '../engine/types'
 
 type Detail={
@@ -99,7 +100,7 @@ export function fitMaterials(assets:unknown,query:unknown){
     const partial=!fields.includes(term)
     if(partial&&(query.exact||!fields.some(v=>v.includes(term))))reasons.push('类别')
     if(style&&style!==a.style)reasons.push('风格')
-    if(a.license!=='CC0-1.0')reasons.push('许可')
+    if(!permittedAsset(a))reasons.push('许可')
     if(a.bytes>maxBytes||maxTriangles!==undefined&&a.triangles>maxTriangles)reasons.push('预算')
     const [x,y,z]=a.size,rotated=[c*x+s*z,y,s*x+c*z],max=Math.max(x,y,z)
     const ratios=a.size.map((v,i)=>target[i]/v)

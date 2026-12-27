@@ -39,7 +39,7 @@ assert.equal(contract.length, policy.capabilities)
 assert.equal(new Set(contract.map(c => c.category)).size, policy.categories)
 const catalog = resolve(root, 'art-review/catalog')
 const pins = read('workshop/tools/intake-pins.json')
-assert.deepEqual(Object.keys(pins).sort(), ['approved.json','assets.json','grab3d.json'])
+assert.deepEqual(Object.keys(pins).sort(), ['CC-BY-4.0.txt','approved.json','assets.json','grab3d.json','simready.json'])
 for (const [name, hash] of Object.entries(pins)) {
   assert.equal(sha(regular(join(catalog, name))), hash, 'E_PROOF ' + name)
 }
@@ -48,7 +48,12 @@ assert.equal(assets.length, policy.models)
 assert.equal(new Set(assets.map(a => a.id)).size, policy.models)
 const names = new Set()
 let total = 0
-for (const {id, sha256, bytes, license} of assets) {
+const sim = read(join(catalog,'simready.json'))
+const approved = read(join(catalog,'approved.json')).approved
+assert.equal(sim.records.length, 1)
+assert.equal(approved.length, 499)
+const approvedHashes = new Map(approved.map(row => [row.id,row.sha256]))
+for (const {id, sha256, bytes, license, proof, author} of assets) {
   assert(/^[a-f0-9]{64}$/.test(sha256) && !names.has(sha256 + '.glb'), 'E_ASSET ' + id)
   names.add(sha256 + '.glb')
   const b = regular(join(catalog, 'objects', sha256 + '.glb'))
@@ -57,7 +62,18 @@ for (const {id, sha256, bytes, license} of assets) {
   assert.equal(b.toString('ascii', 0, 4), 'glTF')
   assert.equal(b.readUInt32LE(4), 2)
   assert.equal(b.readUInt32LE(8), bytes)
-  assert.equal(license, 'CC0-1.0')
+  assert(bytes > 0 && bytes <= 12000000, 'E_BUDGET ' + id)
+  if (id.startsWith('nvidia-simready/')) {
+    assert.equal(license, 'CC-BY-4.0')
+    assert.equal(author, 'NVIDIA')
+    assert.equal(proof, 'simready.json')
+    assert.equal(sim.records.find(r => r.id === id)?.sha256, sha256)
+  } else {
+    assert.equal(license, 'CC0-1.0')
+    assert.equal(author, 'Grab3D')
+    assert.equal(proof, 'grab3d.json')
+    assert.equal(approvedHashes.get(id), sha256)
+  }
   total += b.length
 }
 assert.equal(total, policy.bytes)

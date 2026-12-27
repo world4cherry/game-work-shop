@@ -13,7 +13,7 @@ import {solveLayout} from '../tools/layout-solver.ts'
 import {validate} from '../contracts/validate.ts'
 
 const docs=['README.md','AGENTS.md',...('ASSETS CAPABILITIES EXPORT INTERACTION LAYOUT LEVEL-DESIGN '+
-  'LEVEL-FORMAT LIMITATIONS QUICKSTART TESTING TRANSFER TROUBLESHOOTING VISUAL-QUALITY')
+  'LEVEL-FORMAT LIMITATIONS PARTS QUICKSTART TESTING TRANSFER TROUBLESHOOTING VISUAL-QUALITY')
   .split(' ').map(n=>'docs/'+n+'.md')]
 const localGuide=n=>!n.startsWith('node_modules/')&&!n.startsWith('licenses/')&&n.endsWith('.md')
 const digest=b=>createHash('sha256').update(b).digest('hex')
@@ -21,6 +21,7 @@ const read=p=>readFileSync(p,'utf8').replaceAll('\r','')
 const json=p=>JSON.parse(read(p))
 const direct=new Set(['doctor','doctor --static','environment','environment --static',
   'list','capabilities scene','capabilities rule','author search scene 取景',
+  'assets doorbell','author parts cozy-home/doorbell@1','author parts nvidia-simready/appliance-radio-old-a01@1',
   'author search "*" 旋转视角','author inspect studio@1 orbit@1','author search "*" 开关',
   'author list behavior drag@1','author inspect drag@1 snap@1','assets 家具','assets chair','assets 厨房'])
 const rejects=new Set(['author search scene natural@1','author inspect art@1'])
@@ -195,6 +196,11 @@ export function exercise(root,out,fingerprint){
     for(const args of direct){
       if(/^(doctor|list|environment)\b/.test(args))continue
       const data=run(args.replace('"*"','*').split(' '))
+      if(args.startsWith('author parts ')){
+        assert.equal(data.status,'verified')
+        assert.equal(data.asset,args.split(' ')[2])
+        assert(data.parts.some(p=>p.status==='verified'&&p.supports.includes('press@1')))
+      }
       if(data?.results)assert(data.results.length,args)
       else if(Array.isArray(data))assert(data.length,args)
     }

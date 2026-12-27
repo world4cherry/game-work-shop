@@ -23,7 +23,7 @@
 
 运行 `node tools/level.mjs fit my-game@1`。查看尝试目录里的 `fit.json`。
 
-- `category` 在目录 ID、标签和角色中检索。仅接受目录的 CC0-1.0 授权。可选 `style` 和 `maxTriangles` 分别限定风格和三角面数。`maxBytes` 是单个模型可用字节数。组合后再核对总预算。
+- `category` 在目录 ID、标签和角色中检索。核准的 Grab3D 与 NVIDIA 素材分别使用 CC0-1.0 和 CC-BY-4.0，交付时逐件核对许可和署名。可选 `style` 和 `maxTriangles` 分别限定风格和三角面数。`maxBytes` 是单个模型可用字节数。组合后再核对总预算。
 - `size` 为转向前希望达到的 XYZ 尺寸，`space` 为转向后的 XYZ 最大空间，单位均为米。`yaw` 可选，绕 Y 轴旋转，单位为度。`tolerance` 是各轴相对误差上限，0.1 表示 10%。
 - `candidates` 优先列出匹配完整 ID、标签或角色的模型。仅子串命中时标记 `partial: true`，可在查询中加 `"exact": true` 排除此类结果。每组按最大相对尺寸误差、字节数、三角面数排序。三轴共享同一倍率，在容差、空间和 `extent` 的共同允许范围内使最大相对误差最小。核对 `occupied` 后在 `layout.json` 中使用所选的模型 ID、`extent` 和 `yaw`，另行确定绑定、枢轴和偏移。结果不会改动源文件。
 - `rejected` 标出每个未选模型的原因。目录尺寸有舍入，斜向占地按外包箱保守估计。临界值需复看实际网格。放不下时改选、重新设计部件或提出空间变更，保留玩法约束。

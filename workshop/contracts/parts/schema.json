@@ -1,0 +1,63 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "AssetParts",
+  "type": "object", "additionalProperties": false,
+  "required": ["schemaVersion","id","version","sha256","inputHash","bytes","source","proof","license","conversion","converterVersion","up","unit","parts"],
+  "properties": {
+    "schemaVersion": {"const":1},
+    "id": {"type":"string","pattern":"^[a-z0-9-]+/[a-z0-9-]+@[1-9][0-9]*$"},
+    "version":{"type":"integer","minimum":1},
+    "sha256":{"$ref":"#/definitions/hash"},
+    "inputHash":{"$ref":"#/definitions/hash"},
+    "bytes":{"type":"integer","minimum":1,"maximum":12000000},
+    "source":{"type":"string","pattern":"^https://"},
+    "proof":{"enum":["grab3d.json","simready.json"]},
+    "license":{"enum":["CC0-1.0","CC-BY-4.0"]},
+    "conversion":{"type":"string","minLength":1},
+    "converterVersion":{"type":"string","minLength":1},
+    "up":{"const":"Y"},
+    "unit":{"const":"m"},
+    "parts":{"type":"array","minItems":1,"maxItems":128,"items":{"$ref":"#/definitions/part"}}
+  },
+  "definitions": {
+    "hash":{"type":"string","pattern":"^[a-f0-9]{64}$"},
+    "key":{"type":"string","pattern":"^[a-zA-Z0-9][a-zA-Z0-9_.-]{0,95}$"},
+    "point":{"type":"array","minItems":3,"maxItems":3,"items":{"type":"number"}},
+    "anchor":{"type":"object","additionalProperties":false,"required":["point","eye"],
+      "properties":{"point":{"$ref":"#/definitions/point"},"eye":{"$ref":"#/definitions/point"}}},
+    "part":{
+      "type":"object","additionalProperties":false,
+      "required":["partId","node","path","sourcePath","parent","tags","rest","joint","endpoints","anchor","supports","status","access","evidence"],
+      "properties":{
+        "partId":{"$ref":"#/definitions/key"},
+        "node":{"type":"string","minLength":1},
+        "path":{"type":"string","pattern":"^(/nodes/(0|[1-9][0-9]*))+$"},
+        "sourcePath":{"type":"string","pattern":"^/[^\\s]+$"},
+        "parent":{"anyOf":[{"type":"null"},{"$ref":"#/definitions/key"}]},
+        "tags":{"type":"array","minItems":1,"uniqueItems":true,"items":{"type":"string","minLength":1}},
+        "rest":{"$ref":"#/definitions/point"},
+        "joint":{"anyOf":[{"$ref":"#/definitions/joint"},{"type":"null"}]},
+        "endpoints":{"type":"object","propertyNames":{"$ref":"#/definitions/key"},"additionalProperties":{"type":"number"}},
+        "anchor":{"anyOf":[{"$ref":"#/definitions/anchor"},{"type":"null"}]},
+        "supports":{"type":"array","uniqueItems":true,"items":{"enum":["press@1","slide@1","rotate@1","hinge@1","toggle@1"]}},
+        "status":{"enum":["verified","pending","forbidden"]},
+        "access":{"enum":["drive","readOnly"]},
+        "evidence":{"type":"object","additionalProperties":false,"required":["method","basis"],
+          "properties":{"method":{"enum":["manual","imported"]},"basis":{"type":"string","minLength":1}}}
+      }
+    },
+    "joint":{
+      "type":"object","additionalProperties":false,
+      "required":["kind","axis","unit","range","initial","parentPivot","pivot"],
+      "properties":{
+        "kind":{"enum":["revolute","prismatic"]},
+        "axis":{"$ref":"#/definitions/point"},
+        "unit":{"enum":["deg","m"]},
+        "range":{"anyOf":[{"type":"array","items":{"type":"number"},"minItems":2,"maxItems":2},{"enum":["unknown","unbounded"]}]},
+        "initial":{"type":"number"},
+        "parentPivot":{"$ref":"#/definitions/point"},
+        "pivot":{"$ref":"#/definitions/point"}
+      }
+    }
+  }
+}

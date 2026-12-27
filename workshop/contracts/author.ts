@@ -6,6 +6,8 @@ import { capabilityReferences, ContractError, validate } from './validate'
 import {assessDesign, findCapabilities, inspectCombination, searchAssets, searchCapabilities} from './author-guide'
 export {capabilityReferences, findCapabilities, inspectCombination, searchAssets, searchCapabilities}
 import type { Level, Spec } from '../engine/types'
+import {queryParts} from './parts'
+import {approvedCatalog} from '../tools/intake-assets'
 
 type Fields = Partial<Omit<Spec, 'id' | 'physics'>> & {physics?: Partial<Spec['physics']>}
 export type Edit =
@@ -81,9 +83,23 @@ if (/\/author\.(ts|mjs|js)$/.test(import.meta.url) && process.argv[1] && pathToF
       console.log(JSON.stringify(report,null,2))
       if(report.issues.length)process.exitCode=1
     }
-    else if (op==='assets'&&a&&!b){
+    else if ((op==='assets'||op==='parts')&&a&&!b){
       const catalog=resolve(process.env.CATALOG??(typeof __AUTHOR_KIT__!=='undefined'&&__AUTHOR_KIT__?'catalog':'../art-review/catalog'),'assets.json')
-      console.log(JSON.stringify(searchAssets(json(catalog).assets,a),null,2))
+      if(op==='assets')console.log(JSON.stringify(searchAssets(json(catalog).assets,a),null,2))
+      else {
+        try {
+          const {entries,verify}=approvedCatalog(resolve(catalog,'..'))
+          const asset=entries.find(row=>row.id===a)
+          if(asset)verify(asset)
+          const result=queryParts(entries,a)
+          console.log(JSON.stringify(result,null,2))
+          if(result.status!=='verified')process.exitCode=1
+        }catch(error){
+          console.log(JSON.stringify({asset:a,status:'forbidden',code:'E_PART_SOURCE',parts:[],
+            reason:error instanceof Error?error.message:String(error),next:'请恢复同版本已核验的完整工具包。'},null,2))
+          process.exitCode=1
+        }
+      }
     }
     else if (op==='assess'&&a&&!b){
       const report=assessDesign(json(a))
@@ -95,7 +111,7 @@ if (/\/author\.(ts|mjs|js)$/.test(import.meta.url) && process.argv[1] && pathToF
       const result = editObjects(json(a), json(b))
       writeFileSync(out, JSON.stringify(result,null,2)+'\n', {flag:'wx'})
       console.log(JSON.stringify({id:result.id, revision:result.revision, out}))
-    } else error('/', 'author list [category] | search <category or "*"> <term> | inspect ID@major ... | assets keyword | assess design.json | refs level.json')
+    } else error('/', 'author list [category] | search <category or "*"> <term> | inspect ID@major ... | assets keyword | parts ID@major | assess design.json | refs level.json')
   } catch (e) {
     console.error(e instanceof Error ? e.message : e)
     process.exitCode = 1

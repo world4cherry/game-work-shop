@@ -1,9 +1,12 @@
 import Ajv from 'ajv'
+import {checkPartBindings} from './parts'
 const key={type:'string',pattern:'^[a-z0-9-]+/[a-z0-9-]+@[1-9][0-9]*$'},text={type:'string',minLength:1,maxLength:80,pattern:'^[^<>\\u0000-\\u001F]+$'},color={type:'string',pattern:'^#[a-fA-F0-9]{6}$'}
 const vec={type:'array',minItems:3,maxItems:3,items:{type:'number',minimum:-30,maximum:30}}
 const record=(properties:Record<string,unknown>,required=Object.keys(properties))=>({type:'object',additionalProperties:false,properties,required})
 const array=(items:object,maxItems=80,minItems=1)=>({type:'array',minItems,maxItems,items})
 const id={type:'string',pattern:'^[A-Za-z0-9][A-Za-z0-9_.-]{0,95}$'}
+const hash={type:'string',pattern:'^[a-f0-9]{64}$'}
+const roles=(value:object)=>({type:'object',minProperties:1,maxProperties:128,propertyNames:id,additionalProperties:value})
 const part=record({
  shape:{enum:['box','ball','cylinder','cone','ring','torus','capsule']},
  at:vec,size:{...vec,items:{type:'number',minimum:.001,maximum:24}},
@@ -13,11 +16,14 @@ const part=record({
 },['shape','at','size','color'])
 export const schema=record({schemaVersion:{const:1},title:text,task:text,credit:text,palette:record({sky:color,base:color,accent:color}),
  navigation:array(record({id,label:text,revision:{type:'integer',minimum:1}},['label','revision']),12,0),
- assets:array(record({id:key,sha256:{type:'string',pattern:'^[a-f0-9]{64}$'},bytes:{type:'integer',minimum:1,maximum:12000000},license:{const:'CC0-1.0'}}),80,0),
- placements:array(record({asset:key,position:vec,bind:id,extent:{type:'number',minimum:.01,maximum:20},yaw:{type:'number',minimum:-360,maximum:360},pivot:{enum:['base','top','center']},stretch:{...vec,items:{type:'number',minimum:.01,maximum:20}}},['asset','position','extent','yaw','pivot']),80,0),
+ assets:array(record({id:key,sha256:hash,bytes:{type:'integer',minimum:1,maximum:12000000},license:{enum:['CC0-1.0','CC-BY-4.0']},
+   parts:record({version:{const:1},sha256:hash})},['id','sha256','bytes','license']),80,0),
+ placements:array(record({asset:key,position:vec,bind:id,extent:{type:'number',minimum:.01,maximum:20},yaw:{type:'number',minimum:-360,maximum:360},pivot:{enum:['base','top','center']},stretch:{...vec,items:{type:'number',minimum:.01,maximum:20}},
+   partBindings:roles(id),partRequirements:roles({type:'string',pattern:'^[a-zA-Z][a-zA-Z0-9_.-]{0,95}@[1-9][0-9]*$'})
+ },['asset','position','extent','yaw','pivot']),80,0),
  models:array(record({bind:id,parts:array(part,600)},['parts']),100)
 },['schemaVersion','title','task','credit','palette','navigation','assets','placements'])
-const check=new Ajv().compile(schema)
+const check=new Ajv({ownProperties:true}).compile(schema)
 export function validateArt(data:any,level:{objects:{id:string,behaviors?:unknown[]}[],onWin?:{motion?:{target:string}}[]}){
  if(!check(data))throw Error('Art '+check.errors?.[0].instancePath+' E_SCHEMA '+check.errors?.[0].message)
  const a:any=data, assets=new Set(a.assets.map((r:any)=>r.id)),used=new Set(),bound=new Set()
@@ -31,6 +37,7 @@ export function validateArt(data:any,level:{objects:{id:string,behaviors?:unknow
   bound.add(m.bind)
  })
  if(assets.size!==a.assets.length)throw Error('Art /assets E_DUPLICATE')
+ checkPartBindings(a.placements,a.assets)
  a.placements.forEach((p:any,i:number)=>{
   if(!assets.has(p.asset)||p.bind&&(!level.objects.some(o=>o.id===p.bind)||bound.has(p.bind)))throw Error(`Art /placements/${i} E_REF`)
   if(p.bind)bound.add(p.bind);used.add(p.asset)

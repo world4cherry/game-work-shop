@@ -41,7 +41,7 @@ it('runs the restricted H10 compose, check, edit and recompose path before the f
   for(const name of ['kit-boundary.mjs','kit-launch.mjs','author-run.mjs'])copyFileSync(resolve('tools',name),resolve(kit,name))
   for(const [name,bytes] of compileTools(kit))if(name==='tools/compose.mjs')writeFileSync(resolve(kit,name),bytes)
   const catalog=resolve('../art-review/catalog')
-  copyFileSync(resolve(catalog,'assets.json'),resolve(kit,'catalog/assets.json'))
+  for(const name of ['assets.json','approved.json','grab3d.json'])copyFileSync(resolve(catalog,name),resolve(kit,'catalog',name))
   const assets=read(resolve(catalog,'assets.json')).assets
   for(const {asset} of layout.placements){
     const name='objects/'+assets.find((a:{id:string})=>a.id===asset).sha256+'.glb'

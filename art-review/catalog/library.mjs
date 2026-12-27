@@ -57,6 +57,14 @@ if(process.argv[2]==='check'){
  }
  // Reproduce an approved release, never mint new pins from local inputs.
  // Both documents must match in memory before restoring any missing files.
+ // The original Cozy build remains byte-for-byte pinned. Other sources
+ // supply a separate, reviewed conversion record, never a relabelled GLB.
+ const sim=fs.readFileSync(join(root,'simready.json'))
+ assert.equal(digest(sim),pins['simready.json'],'E_PROOF simready.json')
+ for(const {files,converter,textures,revision,changes,notice,packageId,packageHash,...asset} of JSON.parse(sim).records){
+  assets.push(asset)
+  models.set(asset.sha256,join(root,'objects',asset.sha256+'.glb'))
+ }
  const files={'assets.json':record({schemaVersion:1,assets}),'approved.json':record({license,labels,approved})}
  assert.equal(models.size,assets.length)
  for(const [name,data] of Object.entries(files))assert.equal(digest(data),pins[name],'E_PROOF rebuilt '+name)

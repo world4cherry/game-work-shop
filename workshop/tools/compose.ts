@@ -6,18 +6,22 @@ import {join,resolve} from 'node:path'
 import {createHash} from 'node:crypto'
 import {validate} from '../contracts/validate'
 import {validateArt} from '../contracts/art'
+import {withPartDigests} from '../contracts/parts'
+import {approvedCatalog} from './intake-assets'
 import {composeDraft} from './kit-compose'
 const json=(p:string)=>JSON.parse(readFileSync(p,'utf8').replace(/^\uFEFF/,''))
 const [dir,mode,...extra]=process.argv.slice(2)
 if(!dir||mode && mode!=='--check'||extra.length)throw Error((typeof __AUTHOR_KIT__!=='undefined'&&__AUTHOR_KIT__?'node tools/compose.mjs <level directory> [--check]':'tsx tools/compose.ts <level directory> [--check]'))
-const root=process.env.CATALOG || (typeof __AUTHOR_KIT__!=='undefined'&&__AUTHOR_KIT__?'catalog':'../art-review/catalog'),index=json(root+'/assets.json').assets
+const root=process.env.CATALOG || (typeof __AUTHOR_KIT__!=='undefined'&&__AUTHOR_KIT__?'catalog':'../art-review/catalog')
+const {entries:index,verify}=approvedCatalog(root)
 const layoutText=readFileSync(join(dir,'layout.json'),'utf8').replace(/^\uFEFF/,'')
 const level=json(join(dir,'level.json')),layout=JSON.parse(layoutText)
 validate('Level',level)
 if(level.scene.art!=='art@1')throw Error('Level /scene/art E_REF')
 for(const file of ['Solution','Acceptance'])validate(file,json(join(dir,file.toLowerCase()+'.json')),level)
 if(!Array.isArray(layout?.placements))throw Error('Art /placements E_SCHEMA')
-const ids=new Set(layout.placements.map((p:any,i:number)=>{
+if(Object.hasOwn(layout,'assets'))throw Error('E_LAYOUT unexpected assets in layout')
+const ids=new Set<string>(layout.placements.map((p:any,i:number)=>{
  if(typeof p?.asset!=='string')throw Error('Art /placements/'+i+'/asset E_SCHEMA')
  return p.asset
 })),assets=[]
@@ -26,12 +30,12 @@ for(const id of ids){
  const entry=index.find((x:any)=>x.id===id)
  if(!entry)throw Error('E_UNKNOWN_ASSET '+id)
  const {sha256,bytes,license}=entry
- if(license!=='CC0-1.0'||!/^[a-f0-9]{64}$/.test(sha256))throw Error('E_LICENSE '+id)
+ verify(entry)
  const data=readFileSync(`${root}/objects/${sha256}.glb`)
  if(createHash('sha256').update(data).digest('hex')!==sha256||bytes!==data.length)throw Error('E_HASH '+id)
  assets.push({id,sha256,bytes,license});files.set(sha256,data)
 }
-const art={...layout,assets};validateArt(art,level)
+const art={...layout,assets:withPartDigests(layout.placements,assets)};validateArt(art,level)
 // Mirror the preview server layout. Never silently publish an external draft into production.
 const out=join(dir,'art.json'),storage=resolve(dir,'../../../models')
 if(resolve(dir)!==resolve(dir,'../..',level.id,String(level.revision)))throw Error('Level /id or /revision E_PATH')
@@ -41,7 +45,7 @@ function save(file:string,bytes:Buffer){
  else writeFileSync(file,bytes,{flag:'wx'})
 }
 const data=typeof __ARCHIVE_LAYOUT__!=='undefined'&&__ARCHIVE_LAYOUT__?
-  composeLayoutBytes(layoutText,assets):Buffer.from(JSON.stringify(art,null,2)+'\n')
+  composeLayoutBytes(layoutText,art.assets):Buffer.from(JSON.stringify(art,null,2)+'\n')
 if(!(typeof __AUTHOR_KIT__!=='undefined'&&__AUTHOR_KIT__)&&process.env.H10_COMPOSE&&mode!=='--check'){
  composeDraft(process.cwd(),dir,level,json(process.env.H10_COMPOSE),process.env.ATTEMPT!,process.env.KIT_HASH!,data,files)
 }else{

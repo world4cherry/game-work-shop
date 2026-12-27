@@ -5,6 +5,7 @@ import {resolve} from 'node:path'
 import {createHash} from 'node:crypto'
 import assert from 'node:assert/strict'
 import {tsImport} from 'tsx/esm/api'
+import {withCredits} from '../author/tools/play.mjs'
 
 // Same source as the web player. Bundle only public runtime resources for file:// use.
 const choices=process.argv.slice(2)
@@ -17,6 +18,8 @@ assert(source,'missing source directory')
 assert(choices.length,'portable.mjs <id>@<revision> ...')
 const {validate}=await tsImport('../contracts/validate.ts',import.meta.url)
 const {validateArt}=await tsImport('../contracts/art.ts',import.meta.url)
+const {approvedCatalog}=await tsImport('./intake-assets.ts',import.meta.url)
+const catalogRoot=resolve('../art-review/catalog'),catalog=approvedCatalog(catalogRoot),notices=new Map()
 const entries={}
 for(const choice of choices){
   assert(/^[a-zA-Z0-9][a-zA-Z0-9_.-]{0,95}@[1-9][0-9]*$/.test(choice))
@@ -32,7 +35,7 @@ for(const choice of choices){
   validateArt(art,level)
   for(const link of art.navigation) assert(choices.includes((link.id??id)+'@'+link.revision),'Include linked levels')
   for(const asset of art.assets){
-    assert(/^[a-f0-9]{64}$/.test(asset.sha256)&&asset.license==='CC0-1.0')
+    notices.set(asset.id,catalog.verify(asset))
     const path='/models/'+asset.sha256+'.glb'
     const bytes=read(path)
     assert.equal(bytes.length,asset.bytes,'Model length mismatch '+asset.id)
@@ -46,7 +49,9 @@ const scripts=output.filter(f=>f.type==='chunk'),styles=output.filter(f=>f.fileN
 assert(scripts.length===1&&styles.length===1&&output.length===3)
 const script=scripts[0].code.replace(/<\/script/gi,'<\\/script')
 const json=JSON.stringify(entries).replaceAll('<','\\u003c')
-const html=readFileSync('index.html','utf8').replace(/<link rel="stylesheet".*?>/,()=>'<style>'+styles[0].source+'</style>')
+const shell=withCredits(readFileSync('index.html','utf8'),[...notices.values()],
+  [...notices.values()].some(r=>r.license==='CC-BY-4.0')?readFileSync(resolve(catalogRoot,'CC-BY-4.0.txt'),'utf8'):'')
+const html=shell.replace(/<link rel="stylesheet".*?>/,()=>'<style>'+styles[0].source+'</style>')
  .replace(/<script type="module".*?<\/script>/,()=>'<script type="application/json" id="local-levels" data-first="'+choices[0]+'">'+json+'</script><script type="module">'+script+'</script>')
 assert(!html.includes('window.observe')&&!/\/(solution|acceptance)\.json/.test(html))
 mkdirSync('dist-portable',{recursive:true})

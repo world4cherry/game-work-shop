@@ -4,6 +4,7 @@ import {OrbitControls} from 'three/examples/jsm/controls/OrbitControls.js'
 
 const $=s=>document.querySelector(s)
 const [{assets},{labels}]=await Promise.all(['assets','approved'].map(n=>fetch('/'+n+'.json').then(r=>r.json())))
+labels['nvidia-simready']='NVIDIA SimReady'
 const pageSize=18
 const picks=('sofa toy-rocket toothbrush-holder burger baguette-basket home-office teddy-bear convertible ambulance 1950s-sedan corner-shop bevel-gear factory-stamping-press alchemist-workbench cute-bee mushroom-fairy-house japanese-bridge locomotive').split(' ')
 const slug=a=>a.id.split('/')[1].split('@')[0]
@@ -61,6 +62,7 @@ async function open(row){
  $('dialog b').textContent=row.id
  $('dialog p').textContent=row.size.map(n=>+n.toFixed(4)).join(' × ')+' m　/　'+row.triangles+' 面　/　'+(row.bytes/1024).toFixed(1)+' KiB'
  $('dialog a').href=row.source
+ $('dialog p').textContent+='　/　'+row.author+' · '+row.license
  renderer.clear()
  dialog.showModal()
  try{await draw(row,token,true)}catch(e){if(token===sequence)$('dialog p').textContent=e.message;console.error(e)}

@@ -34,7 +34,7 @@ it('repackages only unchanged public files, including documents outside the runt
     const copy=join(root,'bundles','empty')
     for(const [name,bytes] of files)expect(readFileSync(join(copy,name)).equals(bytes),name).toBe(true)
     expect(existsSync(join(copy,'projects'))).toBe(false)
-    for(const file of ['README.md','AGENTS.md','docs/TRANSFER.md','tests/author.test.mjs','package-lock.json','package.json','CONTENTS.sha256']){
+    for(const file of ['README.md','AGENTS.md','docs/PARTS.md','docs/TRANSFER.md','tests/author.test.mjs','package-lock.json','package.json','CONTENTS.sha256']){
       const path=join(root,file)
       writeFileSync(path,Buffer.concat([files.get(file),Buffer.from('\n')]))
       const fail=run('changed')

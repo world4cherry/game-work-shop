@@ -4,7 +4,9 @@ import assert from 'node:assert/strict'
 import {pathToFileURL} from 'node:url'
 export function choose({style,pack,maxBytes,slots},assets){
  assert(Number.isSafeInteger(maxBytes)&&maxBytes>0&&Array.isArray(slots)&&slots.length>0&&slots.length<=32,'E_PLAN')
- const pool=assets.filter(r=>r.license==='CC0-1.0'&&(!style||style===r.style)&&(!pack||pack===r.pack))
+ const pool=assets.filter(r=>(r.pack==='nvidia-simready'?
+   r.license==='CC-BY-4.0'&&r.author==='NVIDIA'&&r.proof==='simready.json':
+   r.license==='CC0-1.0')&&(!style||style===r.style)&&(!pack||pack===r.pack))
  const selected=new Map(),placements=[],matches=[];let bytes=0
  for(const {keywords,exact=false,position,extent,bind,pivot='base',yaw=0,stretch} of slots){
   assert(typeof exact==='boolean'&&Array.isArray(keywords)&&keywords.length&&keywords.every(k=>typeof k==='string'&&k.trim()),'E_QUERY')

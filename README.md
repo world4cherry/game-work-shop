@@ -25,7 +25,7 @@ npm run workshop -- list object 书本
 npm --prefix art-review/catalog run view
 ```
 
-第二条命令启动本机资源浏览器，按终端输出打开。清单中有 499 件 CC0 模型。通用夹具引用 40 件部署副本。来源和许可随 [资源库](art-review/catalog/) 保存。开发工具的相对路径从 `workshop/` 解析。查询 [能力清单](workshop/contracts/registry.json) 和 [协议](workshop/contracts/README.md) 后，可用下列命令制作和核对工作副本。重复演练请换一个新的输出目录。
+第二条命令启动本机资源浏览器，按终端输出打开。清单中有 500 件模型，其中 499 件为既有 CC0，1 件按 CC BY 4.0 署名。通用夹具引用 40 件部署副本。来源和许可随 [资源库](art-review/catalog/) 保存。开发工具的相对路径从 `workshop/` 解析。查询 [能力清单](workshop/contracts/registry.json) 和 [协议](workshop/contracts/README.md) 后，可用下列命令制作和核对工作副本。重复演练请换一个新的输出目录。
 
 ```powershell
 npm run workshop -- init --from ../qa/fixtures/levels/lab/1 --out .cache/try/levels/lab/1
@@ -82,7 +82,7 @@ npm run workbench -- --local
 
 ## 生成空作者包
 
-当前仅可装配研发候选。创建新目录的上级后，执行 `npm --prefix workshop run release:author -- --candidate --version 1.1.0-rc.1 --out ../.cache/author-probe`。
+当前仅可装配研发候选。创建新目录的上级后，执行 `npm --prefix workshop run release:author -- --candidate --version 1.1.0-rc.1 --out ../.cache/author-probe`。检查部件可运行包内 `node tools/level.mjs author parts cozy-home/spray-bottle@1`。
 
 正式流程需要非空生产清单和干净的 `main`，另需 Python 3.11 以上。下面是本地候选的示例版本，输出目录的父级须存在。首次装配后在新的可写目录解压，保留隐藏文件和随包依赖。需要可信的提交和 ZIP 摘要核对发行身份。
 

@@ -5,7 +5,7 @@ import {execFileSync} from 'node:child_process'
 import {cpSync,existsSync,mkdirSync,mkdtempDisposableSync,readFileSync,readdirSync,realpathSync,writeFileSync} from 'node:fs'
 import {join,resolve} from 'node:path'
 import {deliveryUsage,guardOutput,production,verifyDelivery} from './production'
-import {auditCatalog,checkGlb,checkOrigins} from './intake-assets'
+import {approvedCatalog,auditCatalog,checkGlb,checkOrigins,checkSimReady} from './intake-assets'
 
 vi.mock('node:fs',async importOriginal=>{
   const fs=await importOriginal<typeof import('node:fs')>()
@@ -135,10 +135,12 @@ it('A07.2 copies only the referenced GLBs and rejects a mismatched model',async(
 const gallery=regressionLevels+'/gallery/1',catalog='../art-review/catalog'
 const save=(name:string,value:unknown)=>writeFileSync(name,JSON.stringify(value))
 it('E03 audits the approved offline GLBs, conversion records and licences',()=>{
-  expect(auditCatalog(catalog)).toEqual({assets:499,models:499,bytes:347574788})
+  expect(auditCatalog(catalog)).toEqual({assets:500,models:500,bytes:358738936})
 })
 it('E03 detects inconsistent sources even if a new release updates all file digests',()=>{
-  const {assets}=read(join(catalog,'assets.json')),proof=read(join(catalog,'grab3d.json')),log=read(join(catalog,'approved.json'))
+  const assets=read(join(catalog,'assets.json')).assets.filter((a:{proof:string})=>a.proof==='grab3d.json')
+  const proof=read(join(catalog,'grab3d.json')),log=read(join(catalog,'approved.json'))
+  expect(assets).toHaveLength(499)
   expect(proof.records).toHaveLength(481)
   expect(new Set(proof.records.map((r:{kit:string})=>r.kit)).size).toBe(17)
   expect(log.approved.filter((r:{part?:unknown})=>r.part)).toHaveLength(19)
@@ -168,6 +170,32 @@ it('E03 validates immutable copied delivery manifests for distinct gallery revis
     expect(verifyDelivery(path).info).toMatchObject({id:'gallery',revision})
     expect(readFileSync(file)).toEqual(bytes)
   }
+})
+it('P0 rejects a wrong source, missing licence, changed model, wrong revision and substituted local proof',()=>{
+  const {entries,verify}=approvedCatalog(catalog)
+  const radio=entries.find(r=>r.id==='nvidia-simready/appliance-radio-old-a01@1')!
+  const by=verify(radio)
+  expect(by).toMatchObject({author:'NVIDIA',license:'CC-BY-4.0',terms:'https://creativecommons.org/licenses/by/4.0/'})
+  expect(by.changes).toContain('GLB')
+  for(const substitution of [{license:'CC0-1.0'},{id:radio.id.replace('@1','@2')},{sha256:'0'.repeat(64)},{bytes:12000001}])
+    expect(()=>verify({...radio,...substitution})).toThrow('E_ASSET')
+  for(const bad of [{revision:'0'.repeat(40)},{changes:''},{notice:''},{files:[]},{author:'Grab3D'},{source:'https://example.org/'}]){
+    const proof=read(join(catalog,'simready.json'))
+    Object.assign(proof.records[0],bad)
+    expect(()=>checkSimReady([radio],proof)).toThrow('E_PROOF')
+  }
+  const alt=join(tmp.path,'catalog')
+  mkdirSync(join(alt,'objects'),{recursive:true})
+  cpSync(join(catalog,'assets.json'),join(alt,'assets.json'))
+  expect(()=>approvedCatalog(alt).verify(radio)).toThrow(/E_PROOF.*simready.json/)
+  cpSync(join(catalog,'simready.json'),join(alt,'simready.json'))
+  expect(()=>approvedCatalog(alt).verify(radio)).toThrow(/E_PROOF.*CC-BY-4.0.txt/)
+  cpSync(join(catalog,'CC-BY-4.0.txt'),join(alt,'CC-BY-4.0.txt'))
+  const name='objects/'+radio.sha256+'.glb'
+  writeFileSync(join(alt,name),'altered')
+  expect(()=>approvedCatalog(alt).verify(radio)).toThrow('E_HASH')
+  cpSync(join(catalog,name),join(alt,name))
+  expect(approvedCatalog(alt).verify(radio)).toEqual(by)
 })
 it('E03 draft is explicit and requires valid data even outside the current group',()=>{
   cpSync(lab,out,{recursive:true,filter:p=>!p.endsWith('preview.webp')})

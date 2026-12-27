@@ -12,7 +12,7 @@ function check(ok,code='E_SCOPE'){
 }
 const object=v=>v!==null&&typeof v==='object'&&!Array.isArray(v)
 const shape=(req,...keys)=>check(object(req)&&Object.keys(req).sort().join(' ')===[...keys,'op'].sort().join(' '), 'E_REQUEST')
-const publicFile=/^(?:(?:AUTHOR|DELIVERY|INPUT|LAYOUT)\.md|(?:task|kit)\.json|contracts\/(?:registry|[\w-]+\.schema)\.json|catalog\/(?:assets|approved|pins|grab3d)\.json)$/
+const publicFile=/^(?:(?:AUTHOR|DELIVERY|INPUT|LAYOUT)\.md|(?:task|kit)\.json|contracts\/(?:registry|[\w-]+\.schema)\.json|catalog\/(?:(?:assets|approved|pins|grab3d|simready)\.json|CC-BY-4\.0\.txt))$/
 const notes=['selfcheck/design.json','selfcheck/layout-plan.json','selfcheck/choose.json']
 const sources=['level.json','solution.json','acceptance.json','layout.json']
 const maxBytes=16*1024*1024
@@ -35,7 +35,7 @@ export function permitted(args,t,dir){
     case 'author':
       if(a==='refs')return n===3&&b===dir+'/level.json'
       if(a==='assess')return n===3&&b==='selfcheck/design.json'
-      return a==='list'&&(n===2||n===3)||a==='search'&&n===4||a==='assets'&&n===3||a==='inspect'&&n>=3
+      return a==='list'&&(n===2||n===3)||a==='search'&&n===4||(a==='assets'||a==='parts')&&n===3||a==='inspect'&&n>=3
     default:return false
   }
 }

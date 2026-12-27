@@ -21,7 +21,7 @@ function copy(from,to=from){
 for(const path of ['dist','dist-test','contracts/registry.json','contracts/README.md','contracts/examples',
   ...readdirSync('contracts').filter(x=>x.endsWith('.schema.json')).map(x=>'contracts/'+x)]) copy(path)
 for(const tool of ['serve','hash','author-run']) copy('tools/'+tool+'.mjs',tool+'.mjs')
-for(const file of ['assets.json','objects','choose.mjs','plan.json']) copy('../art-review/catalog/'+file,'catalog/'+file)
+for(const file of [...Object.keys(JSON.parse(readFileSync('tools/intake-pins.json'))),'objects','choose.mjs','plan.json']) copy('../art-review/catalog/'+file,'catalog/'+file)
 copy('tools/DELIVERY.md','DELIVERY.md')
 for(const entry of ['contracts/author.ts','contracts/cli.ts','tools/compose.ts']){
   buildSync({entryPoints:[entry],bundle:true,platform:'node',define:{__ARCHIVE_LAYOUT__:'true'},format:'esm',target:'node24',outdir:kit,

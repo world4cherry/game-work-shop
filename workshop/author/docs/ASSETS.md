@@ -30,8 +30,9 @@ node tools/level.mjs assets chair
 | cozy-fairy-village | 30 | 童话村庄 |
 | cozy-japanese-garden | 9 | 日式庭院 |
 | cozy-parts | 19 | 拆分部件 |
+| nvidia-simready | 1 | 写实电器，CC BY 4.0 |
 
-17 个来源去重后为 480 件，另含 19 个部件。499 个运行模型合计 347,574,788 字节。风格为 `cozy`。标签只用于检索，仍需看实物和碰撞图。各包作者和许可见[素材许可](../licenses/ASSETS.md)。
+Grab3D 的 499 件使用 `cozy` 风格，NVIDIA 的 1 件使用 `realistic` 风格。500 个运行模型共 358,738,936 字节。标签只用于检索，仍需看实物和碰撞图。不同来源按件核验，作品内的“素材署名”根据目录生成。各包作者和许可见[素材许可](../licenses/ASSETS.md)。
 
 ## 2. 在预算内选型
 

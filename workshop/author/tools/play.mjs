@@ -28,7 +28,7 @@ function project(root, id, revision) {
   const prefix = 'levels/'+id+'/'+revision+'/'
   const levelDir = resolve(data, prefix)
   const nav = {schemaVersion:1, defaultKey:key, entries:[{id,revision,label:id}]}
-  return {key,id,revision,prefix,data,levelDir,nav}
+  return {root,key,id,revision,prefix,data,levelDir,nav}
 }
 function readGroup(dir, pattern, files) {
   const contents = new Map()
@@ -45,6 +45,80 @@ function player(root) {
   const files = new Map([['index.html',regular(join(dist,'index.html'))]])
   readGroup(join(dist,'assets'),/^[\w-]+\.(?:css|js)$/,files)
   return files
+}
+
+// The author launcher checks runtime-manifest.json before dispatch. Recheck
+// the selected source evidence here so neither layout.credit nor a hand-edited
+// art table can grant a licence or alter the actual notices in the output.
+function approvedNotices(root, assets) {
+  if (!assets.length) return []
+  const dir=resolve(root,'runtime/catalog')
+  const pins=parse(regular(join(dir,'pins.json')))
+  const loaded=new Map()
+  function evidence(name) {
+    if (!loaded.has(name)) {
+      const data=regular(join(dir,name))
+      if(digest(data)!==pins[name]) throw Error('E_PROOF '+name)
+      loaded.set(name,name.endsWith('.json')?parse(data):data.toString())
+    }
+    return loaded.get(name)
+  }
+  const rows=evidence('assets.json').assets
+  return assets.map(asset=>{
+    const row=rows.find(r=>r.id===asset.id)
+    if(!row || row.sha256!==asset.sha256 || row.bytes!==asset.bytes || row.license!==asset.license ||
+       !/^[0-9a-f]{64}$/.test(asset.sha256) || !row.id.endsWith('@'+row.version) ||
+       row.bytes<1 || row.bytes>12000000) throw Error('E_ASSET '+asset.id)
+    if(row.license==='CC0-1.0' && row.author==='Grab3D' && row.proof==='grab3d.json'){
+      const approved=evidence('approved.json').approved.find(r=>r.id===row.id)
+      if(approved?.sha256!==row.sha256 || approved.inputHash!==row.inputHash ||
+         !evidence('grab3d.json').records.some(r=>r.page===row.source))throw Error('E_PROOF '+row.id)
+      return row
+    }
+    if(row.license==='CC-BY-4.0' && row.author==='NVIDIA' && row.proof==='simready.json'){
+      const proof=evidence('simready.json')
+      const rec=proof.records.find(r=>r.id===row.id)
+      if(!rec || Object.keys(row).some(k=>!isDeepStrictEqual(row[k],rec[k])) ||
+         proof.license!==row.license || !rec.notice || !rec.changes ||
+         rec.files.find(f=>f.path==='.metadata/LICENSE.txt')?.sha256!==digest(evidence('CC-BY-4.0.txt')))
+        throw Error('E_PROOF '+row.id)
+      return {...row,notice:rec.notice,changes:rec.changes,terms:proof.terms,revision:rec.revision}
+    }
+    throw Error('E_LICENSE '+row.id)
+  })
+}
+
+// Plain HTML disclosure is readable offline, even before WebGL starts.
+// Do not introduce new network requests or require a second browser window.
+export function withCredits(html, rows, byText) {
+  if (!rows.length) return html
+  const esc=s=>String(s).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;')
+  const link=url=>{
+    if(!/^https:\/\//.test(url))throw Error('E_PROOF invalid credit link')
+    return '<a target="_blank" rel="noreferrer" href="'+esc(url)+'">'+esc(url)+'</a>'
+  }
+  const items=rows.map(row=>{
+    const terms=row.terms??'https://creativecommons.org/publicdomain/zero/1.0/'
+    return '<section><strong>'+esc(row.id)+'</strong><br>'+esc(row.notice??row.author)+' · '+esc(row.license)+
+      '<br>来源　'+link(row.source)+(row.revision?'<br>原始版本　'+esc(row.revision):'')+
+      '<br>许可　'+link(terms)+'<br>处理　'+esc(row.changes??row.conversion)+'</section>'
+  }).join('')
+  const full=rows.some(r=>r.license==='CC-BY-4.0')
+  if(full&&!byText)throw Error('E_PROOF CC-BY-4.0.txt')
+  const markup='<details id="model-credits"><summary>素材署名</summary><div>'+items+
+    (full?'<details><summary>CC BY 4.0 许可全文及免责声明</summary><pre>'+esc(byText)+'</pre></details>':'')+
+    '</div></details>'
+  const css='<style>#model-credits{position:fixed;left:10px;bottom:max(10px,env(safe-area-inset-bottom));z-index:4;'+
+    'font:13px/1.6 system-ui;color:#124b45;background:#fff;border-radius:12px;box-shadow:0 2px 10px #11353426}'+
+    '#model-credits summary{cursor:pointer;padding:6px 10px;font-weight:700}#model-credits>div{width:min(510px,100vw - 24px);'+
+    'max-height:65dvh;overflow:auto;user-select:text;overflow-wrap:anywhere;padding:0 14px 12px}'+
+    '#model-credits section{border-top:1px solid #c9dddb;padding:10px 0}'+
+    '#model-credits a{padding:0;text-decoration:underline;display:inline;font:inherit;white-space:normal;overflow-wrap:anywhere}'+
+    '#model-credits pre{white-space:pre-wrap}'+
+    '@media(max-width:860px){#model-credits:not([open]){bottom:calc(max(5dvh,env(safe-area-inset-bottom)) + 64px)}}'+
+    '</style>'
+  if(!html.includes('</body>')||!html.includes('</head>'))throw Error('E_PLAYER missing credit anchors')
+  return html.replace('</head>',()=>css+'</head>').replace('</body>',()=>markup+'</body>')
 }
 
 // Include only runtime resources referenced by this one revision.
@@ -74,21 +148,22 @@ function sceneFiles(p, proposal) {
   }
   const level = load('level.json')
   if (level.id !== p.id || level.revision !== p.revision) throw Error('E_KEY 请核对 level.json 中的 id 和 revision')
+  let notices=[]
   if (level.scene.art) {
     if (!exists(join(p.levelDir,'art.json'))) throw Error('E_MISSING 缺少 art.json，请运行 compose '+p.key)
     const art = load('art.json')
     const {assets:_, ...layout}=art
     if (!isDeepStrictEqual(parse(records.get('layout.json') ?? take('layout.json')),layout))
       throw Error('E_STALE 模型布局已更改，请运行 compose '+p.key)
+    notices=approvedNotices(p.root,art.assets)
     for (const asset of art.assets) {
-      if (!/^[0-9a-f]{64}$/.test(asset.sha256) || asset.license !== 'CC0-1.0') throw Error('E_ASSET ' + asset.id)
       const path = 'models/'+asset.sha256+'.glb'
       const data = scene.get(path) ?? regular(join(p.data,path))
       if (data.length !== asset.bytes || digest(data) !== asset.sha256) throw Error('E_HASH '+path)
       scene.set(path,data)
     }
   }
-  return scene
+  return {scene,notices}
 }
 
 const jsonText = value => JSON.stringify(value).replaceAll('<','\\u003c')
@@ -125,7 +200,10 @@ export function exportGame({root,id,revision,proposal}) {
   if (digest(rows.join('')) !== proposal.players?.release) throw Error('E_PLAYER 播放器和本次自检不一致')
   const licenses = readGroup(resolve(root,'licenses'),/^[\w.-]+\.(md|txt)$/,files)
   if (!licenses.has('ASSETS.md') || !licenses.has('LIBRARIES.md')) throw Error('E_FILE 缺少许可说明')
-  const scene = sceneFiles(p,proposal)
+  const {scene,notices}=sceneFiles(p,proposal)
+  const byText=notices.some(row=>row.license==='CC-BY-4.0')?
+    regular(join(root,'runtime/catalog/CC-BY-4.0.txt')).toString():''
+  files.set('index.html',Buffer.from(withCredits(files.get('index.html').toString(),notices,byText)))
   const html = offline(files,licenses,scene,p.key)
   const parent = resolve(root,'output',id)
   const directory = join(parent,String(revision))
@@ -157,9 +235,9 @@ export async function preview({root,id,revision,port=0}) {
   const p = project(root,id,revision)
   const files = player(root)
   files.set('preview',Buffer.from(panel(p.key)))
-  let scene = sceneFiles(p)
+  let {scene} = sceneFiles(p)
   const server = await serve(name => {
-    if (name === 'navigation.json') scene = sceneFiles(p)
+    if (name === 'navigation.json') scene = sceneFiles(p).scene
     return files.get(name) ?? scene.get(name)
   },port)
   return {url:server.url+'preview',gameUrl:server.url,key:p.key,close:server.close}

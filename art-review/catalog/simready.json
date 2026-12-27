@@ -1,0 +1,541 @@
+{
+  "schemaVersion": 1,
+  "terms": "https://creativecommons.org/licenses/by/4.0/",
+  "license": "CC-BY-4.0",
+  "records": [
+    {
+      "id": "nvidia-simready/appliance-radio-old-a01@1",
+      "pack": "nvidia-simready",
+      "version": 1,
+      "style": "realistic",
+      "author": "NVIDIA",
+      "license": "CC-BY-4.0",
+      "source": "https://huggingface.co/datasets/nvidia/simready-assets/tree/c87614185fef57102b9c9dc1d44b5fa7a2a5d844/appliance_radio_old_a01",
+      "proof": "simready.json",
+      "original": "https://huggingface.co/datasets/nvidia/simready-assets/resolve/c87614185fef57102b9c9dc1d44b5fa7a2a5d844/appliance_radio_old_a01/simready_usd/sm_appliance_radio_old_a01_01.usda",
+      "inputHash": "583a4176d72f44c98f12b74800147540f5e3eacf263848622ec95bcf41954011",
+      "sha256": "32dc75e40b9ff90eff0e482da1fdd2c4c32ac9e9bdababed066b300195bcaa89",
+      "bytes": 11164148,
+      "triangles": 149402,
+      "size": [
+        0.53115,
+        0.2637101,
+        0.136201
+      ],
+      "center": [
+        0,
+        0.1323211,
+        0.0028205
+      ],
+      "units": "gltf metres; verify physical scale",
+      "tags": [
+        "家用电器",
+        "收音机",
+        "复古收音机",
+        "radio",
+        "simready",
+        "nvidia",
+        "按键",
+        "拨杆",
+        "旋钮",
+        "天线"
+      ],
+      "roles": [
+        "prop",
+        "decoration"
+      ],
+      "suggestedCollider": "box",
+      "conversion": "USD to GLB · Z-up to Y-up · pivot rebasing · mesh reduction · texture resize",
+      "revision": "c87614185fef57102b9c9dc1d44b5fa7a2a5d844",
+      "notice": "© NVIDIA · appliance_radio_old_a01 · CC BY 4.0",
+      "changes": "原始 USD 转为米制 Y 向上 GLB，调整节点轴心，压缩贴图，简化材质，移除高密度扬声器网罩。未包含原样板程序补绘的网罩、指示灯及音频。",
+      "packageId": "simready.hf.nvidia.simready-assets.appliance_radio_old_a01.2026.12.10_230345596571",
+      "packageHash": "473b2784c12900294f677ad9bb7301e38cfb5c18571e648a2e35548829439b9c",
+      "converter": {
+        "version": 1,
+        "sourceUp": "Z",
+        "targetUp": "Y",
+        "permutation": [
+          1,
+          2,
+          0
+        ],
+        "metersPerUnit": 1,
+        "angleUnit": "deg",
+        "inputs": [
+          {
+            "name": "groups.py",
+            "sha256": "ae0750dc7c246498c6ecce8f385b8e169301703f2f7e7b7a9c6a6c08d91ccb17"
+          },
+          {
+            "name": "convert.py",
+            "sha256": "470abdee5f4e4e423bab054a8b8407f9db8f6c648bf3cd646ab111bfed16cc87"
+          },
+          {
+            "name": "components.npy",
+            "sha256": "ba76d06bc17f6d3052a7e28fd95a9b33c4d8a816d878b14ae13d08e29d97f150"
+          },
+          {
+            "name": "joints.json",
+            "sha256": "5fcddee44ecc28aef287bcd059cfeb47b64a0b8f69e6d590535d5434e2ae1c90"
+          }
+        ],
+        "nodes": [
+          {
+            "node": "/nodes/0",
+            "name": "knob6",
+            "usdBody": "/RootNode/Geometry/knob6_01_obj_00",
+            "joint": "/RootNode/Joints/joint_knob6_01_joint_00",
+            "parent": "/RootNode/Geometry/body_01_obj_00"
+          },
+          {
+            "node": "/nodes/1",
+            "name": "knob5",
+            "usdBody": "/RootNode/Geometry/knob5_01_obj_00",
+            "joint": "/RootNode/Joints/joint_knob5_01_joint_00",
+            "parent": "/RootNode/Geometry/body_01_obj_00"
+          },
+          {
+            "node": "/nodes/2",
+            "name": "button5",
+            "usdBody": "/RootNode/Geometry/button5_01_obj_00",
+            "joint": "/RootNode/Joints/joint_button5_01_joint_00",
+            "parent": "/RootNode/Geometry/body_01_obj_00"
+          },
+          {
+            "node": "/nodes/3",
+            "name": "button1",
+            "usdBody": "/RootNode/Geometry/button1_01_obj_00",
+            "joint": "/RootNode/Joints/joint_button1_01_joint_00",
+            "parent": "/RootNode/Geometry/body_01_obj_00"
+          },
+          {
+            "node": "/nodes/4",
+            "name": "door",
+            "usdBody": "/RootNode/Geometry/door_01_obj_00",
+            "joint": "/RootNode/Joints/joint_door_01_joint_00",
+            "parent": "/RootNode/Geometry/body_01_obj_00"
+          },
+          {
+            "node": "/nodes/5",
+            "name": "handle",
+            "usdBody": "/RootNode/Geometry/handle_01_obj_00",
+            "joint": "/RootNode/Joints/joint_handle_01_joint_00",
+            "parent": "/RootNode/Geometry/body_01_obj_00"
+          },
+          {
+            "node": "/nodes/6",
+            "name": "switch3",
+            "usdBody": "/RootNode/Geometry/switch3_01_obj_00",
+            "joint": "/RootNode/Joints/joint_switch3_01_joint_00",
+            "parent": "/RootNode/Geometry/body_01_obj_00"
+          },
+          {
+            "node": "/nodes/7",
+            "name": "monitor",
+            "usdBody": "/RootNode/Geometry/monitor_01_obj_00",
+            "joint": "/RootNode/Joints/joint_monitor_01_joint_00",
+            "parent": "/RootNode/Geometry/body_01_obj_00"
+          },
+          {
+            "node": "/nodes/8",
+            "name": "button2",
+            "usdBody": "/RootNode/Geometry/button2_01_obj_00",
+            "joint": "/RootNode/Joints/joint_button2_01_joint_00",
+            "parent": "/RootNode/Geometry/body_01_obj_00"
+          },
+          {
+            "node": "/nodes/9",
+            "name": "screen",
+            "usdBody": "/RootNode/Geometry/screen_01_obj_00",
+            "joint": "/RootNode/Joints/joint_screen_01_joint_00",
+            "parent": "/RootNode/Geometry/door_01_obj_00"
+          },
+          {
+            "node": "/nodes/10",
+            "name": "manipulator",
+            "usdBody": "/RootNode/Geometry/manipulator_01_obj_00",
+            "joint": "/RootNode/Joints/joint_manipulator_01_joint_00",
+            "parent": "/RootNode/Geometry/body_01_obj_00"
+          },
+          {
+            "node": "/nodes/11",
+            "name": "button4",
+            "usdBody": "/RootNode/Geometry/button4_01_obj_00",
+            "joint": "/RootNode/Joints/joint_button4_01_joint_00",
+            "parent": "/RootNode/Geometry/body_01_obj_00"
+          },
+          {
+            "node": "/nodes/12",
+            "name": "body",
+            "usdBody": "/RootNode/Geometry/body_01_obj_00"
+          },
+          {
+            "node": "/nodes/13",
+            "name": "knob3",
+            "usdBody": "/RootNode/Geometry/knob3_01_obj_00",
+            "joint": "/RootNode/Joints/joint_knob3_01_joint_00",
+            "parent": "/RootNode/Geometry/body_01_obj_00"
+          },
+          {
+            "node": "/nodes/14",
+            "name": "button6",
+            "usdBody": "/RootNode/Geometry/button6_01_obj_00",
+            "joint": "/RootNode/Joints/joint_button6_01_joint_00",
+            "parent": "/RootNode/Geometry/body_01_obj_00"
+          },
+          {
+            "node": "/nodes/15",
+            "name": "switch2",
+            "usdBody": "/RootNode/Geometry/switch2_01_obj_00",
+            "joint": "/RootNode/Joints/joint_switch2_01_joint_00",
+            "parent": "/RootNode/Geometry/body_01_obj_00"
+          },
+          {
+            "node": "/nodes/16",
+            "name": "knob4",
+            "usdBody": "/RootNode/Geometry/knob4_01_obj_00",
+            "joint": "/RootNode/Joints/joint_knob4_01_joint_00",
+            "parent": "/RootNode/Geometry/body_01_obj_00"
+          },
+          {
+            "node": "/nodes/17",
+            "name": "button3",
+            "usdBody": "/RootNode/Geometry/button3_01_obj_00",
+            "joint": "/RootNode/Joints/joint_button3_01_joint_00",
+            "parent": "/RootNode/Geometry/body_01_obj_00"
+          },
+          {
+            "node": "/nodes/18",
+            "name": "knob2",
+            "usdBody": "/RootNode/Geometry/knob2_01_obj_00",
+            "joint": "/RootNode/Joints/joint_knob2_01_joint_00",
+            "parent": "/RootNode/Geometry/body_01_obj_00"
+          },
+          {
+            "node": "/nodes/19",
+            "name": "antenna",
+            "usdBody": "/RootNode/Geometry/antenna_01_obj_00",
+            "joint": "/RootNode/Joints/joint_antenna_01_joint_00",
+            "parent": "/RootNode/Geometry/body_01_obj_00"
+          },
+          {
+            "node": "/nodes/20",
+            "name": "switch1",
+            "usdBody": "/RootNode/Geometry/switch1_01_obj_00",
+            "joint": "/RootNode/Joints/joint_switch1_01_joint_00",
+            "parent": "/RootNode/Geometry/body_01_obj_00"
+          },
+          {
+            "node": "/nodes/21",
+            "name": "knob1",
+            "usdBody": "/RootNode/Geometry/knob1_01_obj_00",
+            "joint": "/RootNode/Joints/joint_knob1_01_joint_00",
+            "parent": "/RootNode/Geometry/body_01_obj_00"
+          }
+        ]
+      },
+      "textures": {
+        "dimensions": [
+          [
+            4096,
+            4096
+          ],
+          [
+            2048,
+            2048
+          ],
+          [
+            2048,
+            2048
+          ],
+          [
+            512,
+            512
+          ],
+          [
+            512,
+            512
+          ],
+          [
+            512,
+            512
+          ]
+        ],
+        "rgba8Bytes": 103809024
+      },
+      "files": [
+        {
+          "path": ".metadata/LICENSE.txt",
+          "bytes": 18657,
+          "sha256": "9ba9550ad48438d0836ddab3da480b3b69ffa0aac7b7878b5a0039e7ab429411"
+        },
+        {
+          "path": ".metadata/appliance_radio_old_a01_benchmark.json",
+          "bytes": 367442,
+          "sha256": "39fcbe70b2b3b513f0c9ec80ada2f8f5f24256c8dfc593ca96e4e1ee9b44097c"
+        },
+        {
+          "path": ".metadata/appliance_radio_old_a01_evaluation.json",
+          "bytes": 367442,
+          "sha256": "39fcbe70b2b3b513f0c9ec80ada2f8f5f24256c8dfc593ca96e4e1ee9b44097c"
+        },
+        {
+          "path": ".metadata/appliance_radio_old_a01_validation.json",
+          "bytes": 12674,
+          "sha256": "237c5a9ac3f63ed39c2e2345ea92c501dc6e9ac9e2f4c0295d5381aa935d354c"
+        },
+        {
+          "path": ".metadata/com.nvidia.simready.batch_screen.json",
+          "bytes": 566,
+          "sha256": "b84d88934d3f83a8ff03c23db6a6021d75418ac4846e05ec806ac74c5e25c65f"
+        },
+        {
+          "path": ".metadata/com.nvidia.simready.conformance.Package-Candidate@1.3.0.json",
+          "bytes": 740,
+          "sha256": "b6f57b1f699975654255747fb09aaa04616fd114320fad0e6ed416dc7ad444be"
+        },
+        {
+          "path": ".metadata/com.nvidia.simready.conformance.Package@1.0.0.json",
+          "bytes": 710,
+          "sha256": "34268a4301f2e265fbbaca186b4eb041887ae581be66e6766c30a1d01e3ee92c"
+        },
+        {
+          "path": ".metadata/com.nvidia.simready.packaging.bom.json",
+          "bytes": 10559,
+          "sha256": "a9c93aacb5ff0a7e93aff1cd6c6f49f5d5f74f81e1cf785937f54635f41b23e1"
+        },
+        {
+          "path": ".metadata/com.nvidia.simready.root_usds.json",
+          "bytes": 104,
+          "sha256": "2b5b77f28cd6e280355fc32b3e1490023502a587b1eedeedd6823c7b425cb76e"
+        },
+        {
+          "path": ".metadata/com.nvidia.simready.security_scan.json",
+          "bytes": 1514,
+          "sha256": "6efb1e95d0911b87cd9f6c54b2f21aaee730fcc4df65b408d3b50d61ad059dc6"
+        },
+        {
+          "path": "com.nvidia.simready.packaging.json",
+          "bytes": 941,
+          "sha256": "b9349065b5fcbcd8b0f943bb19280af7ac909f337e2e813e6781691382cd4b5e"
+        },
+        {
+          "path": "simready_usd/.simready/validation.json",
+          "bytes": 4345,
+          "sha256": "5aabb4f5642383832b429ec635692f3a108c76f190d9ecc7915f3a217f833f74"
+        },
+        {
+          "path": "simready_usd/.thumbs/256x256/sm_appliance_radio_old_a01_01.usda.png",
+          "bytes": 762839,
+          "sha256": "1feb70d4d5379481b66378a8cae948d37a9fcbf5d0e9980ffbed63d372cec87e"
+        },
+        {
+          "path": "simready_usd/Textures/t_appliance_radio_old_a01_alb.png",
+          "bytes": 16548819,
+          "sha256": "49ca2821bbb90ac9ac7b099e5d4cf62d59fa0884ce7f2b564c26853db8469354"
+        },
+        {
+          "path": "simready_usd/Textures/t_appliance_radio_old_a01_nor.png",
+          "bytes": 13945951,
+          "sha256": "0e76570ecdb2045165148e87e70521eb2efd67baf27772ee23681122abc859e9"
+        },
+        {
+          "path": "simready_usd/Textures/t_appliance_radio_old_a01_orm.png",
+          "bytes": 16807325,
+          "sha256": "f5d79277d08459ceb468496e7d4cb67c2e181c27e9892bbf9dfd319cd642d0fe"
+        },
+        {
+          "path": "simready_usd/Textures/t_clearBottle_a01_tile_rou.png",
+          "bytes": 10091240,
+          "sha256": "c3ad194058f363126a2972405f01aff0e86cf24e533ce868b713a2bbaf59c531"
+        },
+        {
+          "path": "simready_usd/Textures/t_metal_aluminiumBrushed_gray_a01_tile_alb.png",
+          "bytes": 264613,
+          "sha256": "33a8b26d74991d331ae162243ff3c3ff731759f05e7f7763c87795698c59db64"
+        },
+        {
+          "path": "simready_usd/Textures/t_metal_aluminiumBrushed_gray_a01_tile_nor.png",
+          "bytes": 1575069,
+          "sha256": "8de47942c385680ce745deb2577668d341a2692ac32daeb709fff9204eaca47a"
+        },
+        {
+          "path": "simready_usd/Textures/t_metal_aluminiumBrushed_gray_a01_tile_orm.png",
+          "bytes": 567908,
+          "sha256": "0f907587f3460413fdafc9783bd3625175288d41ab00f3920c99422876ffe62d"
+        },
+        {
+          "path": "simready_usd/materials/OmniPBR/OmniGlass.mdl",
+          "bytes": 10205,
+          "sha256": "31a93eda2387572db4930a8b22f51e100716809e859505c97b82a17ac43d1e30"
+        },
+        {
+          "path": "simready_usd/materials/OmniPBR/OmniGlass_Opacity.mdl",
+          "bytes": 17706,
+          "sha256": "b6110a46bb9e8cd94f20cf7d78992f6f81cd5546bbab277cf950256faae80261"
+        },
+        {
+          "path": "simready_usd/materials/OmniPBR/OmniPBR.mdl",
+          "bytes": 16010,
+          "sha256": "6e6b3acbccd236e21a6c29964a431d2a53e77251cc6b8b1bc975eb1c62da1781"
+        },
+        {
+          "path": "simready_usd/materials/OmniPBR/OmniPBRBase.mdl",
+          "bytes": 19369,
+          "sha256": "a8fd9fe174e91892e94d06da90ba453a124024c2ce2c033be9d82c9e2f76a3b7"
+        },
+        {
+          "path": "simready_usd/materials/OmniPBR/OmniPBR_ClearCoat.mdl",
+          "bytes": 29789,
+          "sha256": "d84c5ba482561c0eaea2e0c5b607358af549e36cd921773462f92dbc4f32cbc3"
+        },
+        {
+          "path": "simready_usd/payloads/Physics/physics.usda",
+          "bytes": 20413,
+          "sha256": "8dcf74d2321b2c0622178d7cb1602400a459ecced1e6603ae6ddc404db480b0e"
+        },
+        {
+          "path": "simready_usd/payloads/base.usda",
+          "bytes": 59796,
+          "sha256": "2508db0a07550ac599ace34b9e47b50ebdf5a1c0548cb4ba95041d76cebb4c05"
+        },
+        {
+          "path": "simready_usd/payloads/geometries.usd",
+          "bytes": 49862680,
+          "sha256": "18992990bb1d8ca3bb3a0f8312f1c320b91792b71bc96bb2ca284ef5e03926a1"
+        },
+        {
+          "path": "simready_usd/payloads/instances.usda",
+          "bytes": 29408,
+          "sha256": "cd64472033e341ff10fce4f6eea05806904737b43497a01abc4b61a02e5fa06e"
+        },
+        {
+          "path": "simready_usd/payloads/instances_mujoco.usda",
+          "bytes": 32532,
+          "sha256": "1e5c25a28adc2157fd80c803f525d05ca3d42d66e6bd33df8f913ddf7afb8317"
+        },
+        {
+          "path": "simready_usd/payloads/instances_newton.usda",
+          "bytes": 31014,
+          "sha256": "08855a3f0e377f3f8d42d5e93b2499bd9ee7fbcb88cacc18af31019e2b3a5bae"
+        },
+        {
+          "path": "simready_usd/payloads/instances_physx.usda",
+          "bytes": 30156,
+          "sha256": "0f7de070ae91474df643b1a1c08c269709060350d37c42806c7194c6c5831734"
+        },
+        {
+          "path": "simready_usd/payloads/materials.usda",
+          "bytes": 25085,
+          "sha256": "640c1b2cf2a43dfba054347bfc48bbbbd6de97ff9f1a3733a735fd5be730909e"
+        },
+        {
+          "path": "simready_usd/payloads/materials/OmniGlass.mdl",
+          "bytes": 10205,
+          "sha256": "31a93eda2387572db4930a8b22f51e100716809e859505c97b82a17ac43d1e30"
+        },
+        {
+          "path": "simready_usd/payloads/materials/OmniGlass_Opacity.mdl",
+          "bytes": 17706,
+          "sha256": "b6110a46bb9e8cd94f20cf7d78992f6f81cd5546bbab277cf950256faae80261"
+        },
+        {
+          "path": "simready_usd/payloads/materials/OmniPBR.mdl",
+          "bytes": 16010,
+          "sha256": "6e6b3acbccd236e21a6c29964a431d2a53e77251cc6b8b1bc975eb1c62da1781"
+        },
+        {
+          "path": "simready_usd/payloads/materials/OmniPBRBase.mdl",
+          "bytes": 19369,
+          "sha256": "a8fd9fe174e91892e94d06da90ba453a124024c2ce2c033be9d82c9e2f76a3b7"
+        },
+        {
+          "path": "simready_usd/payloads/materials/OmniPBR_ClearCoat.mdl",
+          "bytes": 29789,
+          "sha256": "d84c5ba482561c0eaea2e0c5b607358af549e36cd921773462f92dbc4f32cbc3"
+        },
+        {
+          "path": "simready_usd/runnables/physics/mujoco.usd",
+          "bytes": 3936,
+          "sha256": "cdbaf183b6c253746ff5050f09301d69e45c73dcd4e3978db1a9db3664983183"
+        },
+        {
+          "path": "simready_usd/runnables/physics/mujoco.usda",
+          "bytes": 9385,
+          "sha256": "285b51e13dc19b5715b106d2bd73857ddfe99240b9871396be7045b790164cc4"
+        },
+        {
+          "path": "simready_usd/runnables/physics/newton.usd",
+          "bytes": 3578,
+          "sha256": "15493448c44f77ae443be4064ca86b1b4f5433980aa0b5b7d19fe4e4c5aa1039"
+        },
+        {
+          "path": "simready_usd/runnables/physics/newton.usda",
+          "bytes": 6747,
+          "sha256": "ef365c749549b944ff3cf5a491baa55b477725a0940c40e87ba17a72063d4f1a"
+        },
+        {
+          "path": "simready_usd/runnables/physics/physx.usd",
+          "bytes": 3111,
+          "sha256": "e9e6ac78f27b046d80fb6430105a49613c2dcb65d20f7586db1db4593356b5a4"
+        },
+        {
+          "path": "simready_usd/runnables/physics/physx.usda",
+          "bytes": 6744,
+          "sha256": "67f9a7b5af853f7325c4f6618d93f1a0a0cd663d7b92413330a83397038ec1fc"
+        },
+        {
+          "path": "simready_usd/sm_appliance_radio_old_a01_01.usda",
+          "bytes": 10164,
+          "sha256": "583a4176d72f44c98f12b74800147540f5e3eacf263848622ec95bcf41954011"
+        },
+        {
+          "path": "simready_usd/source_assets/OmniGlass.mdl",
+          "bytes": 10205,
+          "sha256": "31a93eda2387572db4930a8b22f51e100716809e859505c97b82a17ac43d1e30"
+        },
+        {
+          "path": "simready_usd/source_assets/OmniPBR.mdl",
+          "bytes": 16010,
+          "sha256": "6e6b3acbccd236e21a6c29964a431d2a53e77251cc6b8b1bc975eb1c62da1781"
+        },
+        {
+          "path": "simready_usd/source_assets/t_appliance_radio_old_a01_alb.png",
+          "bytes": 16548819,
+          "sha256": "49ca2821bbb90ac9ac7b099e5d4cf62d59fa0884ce7f2b564c26853db8469354"
+        },
+        {
+          "path": "simready_usd/source_assets/t_appliance_radio_old_a01_nor.png",
+          "bytes": 13945951,
+          "sha256": "0e76570ecdb2045165148e87e70521eb2efd67baf27772ee23681122abc859e9"
+        },
+        {
+          "path": "simready_usd/source_assets/t_appliance_radio_old_a01_orm.png",
+          "bytes": 16807325,
+          "sha256": "f5d79277d08459ceb468496e7d4cb67c2e181c27e9892bbf9dfd319cd642d0fe"
+        },
+        {
+          "path": "simready_usd/source_assets/t_clearBottle_a01_tile_rou.png",
+          "bytes": 10091240,
+          "sha256": "c3ad194058f363126a2972405f01aff0e86cf24e533ce868b713a2bbaf59c531"
+        },
+        {
+          "path": "simready_usd/source_assets/t_metal_aluminiumBrushed_gray_a01_tile_alb.png",
+          "bytes": 264613,
+          "sha256": "33a8b26d74991d331ae162243ff3c3ff731759f05e7f7763c87795698c59db64"
+        },
+        {
+          "path": "simready_usd/source_assets/t_metal_aluminiumBrushed_gray_a01_tile_nor.png",
+          "bytes": 1575069,
+          "sha256": "8de47942c385680ce745deb2577668d341a2692ac32daeb709fff9204eaca47a"
+        },
+        {
+          "path": "simready_usd/source_assets/t_metal_aluminiumBrushed_gray_a01_tile_orm.png",
+          "bytes": 567908,
+          "sha256": "0f907587f3460413fdafc9783bd3625175288d41ab00f3920c99422876ffe62d"
+        }
+      ]
+    }
+  ]
+}

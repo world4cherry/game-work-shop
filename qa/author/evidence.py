@@ -270,7 +270,7 @@ class Run:
     def prepare(self):
         row, report = self.cli('preflight', ['doctor', '--static'], writes=r'\.author-check(?:/.*)?',
                                stream='记录', test=lambda d: require(
-                                   d['browserVersion'] == '未启动' and d['audit']['models'] == 499
+                                   d['browserVersion'] == '未启动' and d['audit']['models'] == 500
                                    and d['usage']['levels'] == [] and len(d['kitHash']) == 64,
                                    'Unexpected static preflight'))
         require(row['ok'], 'Static preflight failed')

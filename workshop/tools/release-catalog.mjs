@@ -6,7 +6,7 @@ import {tsImport} from 'tsx/esm/api'
 // A change to the internal catalogue or a new file in author/ does not grant
 // permission to distribute it. Only these named files enter the author kit.
 const documents=['ASSETS','CAPABILITIES','EXPORT','INTERACTION','LAYOUT','LEVEL-DESIGN',
-  'LEVEL-FORMAT','LIMITATIONS','QUICKSTART','TESTING','TRANSFER','TROUBLESHOOTING','VISUAL-QUALITY']
+  'LEVEL-FORMAT','LIMITATIONS','PARTS','QUICKSTART','TESTING','TRANSFER','TROUBLESHOOTING','VISUAL-QUALITY']
 const notices=['ajv','esbuild','fast-deep-equal','fast-uri','json-schema-traverse',
   'noble-hashes','rapier3d-compat','require-from-string','three','vite']
 const templates=['AGENTS.md','tests/author.test.mjs']
@@ -20,7 +20,7 @@ export const authorFiles=Object.freeze(Object.fromEntries([
 ]))
 
 const {auditCatalog,digest}=await tsImport('./intake-assets.ts',import.meta.url)
-const proofs=['assets.json','approved.json','grab3d.json']
+const proofs=['assets.json','approved.json','grab3d.json','simready.json','CC-BY-4.0.txt']
 
 function file(path){
   const stat=lstatSync(path)
@@ -56,6 +56,6 @@ export function buildCatalog(out){
     put(name,file(resolve(source,name)))
   }
   const audit=auditCatalog(dest)
-  assert.deepEqual(audit,{assets:499,models:499,bytes:347574788},'E_CATALOG approved release scope')
+  assert.deepEqual(audit,{assets:500,models:500,bytes:358738936},'E_CATALOG approved release scope')
   return audit
 }

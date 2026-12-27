@@ -97,7 +97,7 @@ def screen():
     result = command('screen', [*python, 'experiments/check-r11-cloud.py', archive])
     audit = read(result)
     require(audit['sha256'] == pin and audit['entries'] == meta['files'] and
-            audit['counts']['glb'] == 499 and audit['knownByteMatches'] == 0, 'Archive screening')
+            audit['counts']['glb'] == 500 and audit['knownByteMatches'] == 0, 'Archive screening')
 
     def probe(label, zip_pin, contents_pin, expected, stage):
         log = command(label, ['node', shop / 'experiments/r11-cloud-probe.mjs', a, meta['version'],

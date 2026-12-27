@@ -1,6 +1,6 @@
 # 美术资源库
 
-[运行目录](assets.json) 登记 499 份不同的 GLB，共 347,574,788 字节。17 个指定来源有 481 条收录关系，其中玩具熊由两个来源共用，得到 480 份不同的原模型，另有 19 件拆分模型。24 份含美术的关卡修订使用其中 47 件的部署副本。运行时使用本仓文件。无需下载原始制作档案。
+[运行目录](assets.json) 登记 500 份不同的 GLB，共 358,738,936 字节。Grab3D 的 17 个来源有 481 条收录关系，其中玩具熊由两个来源共用，得到 480 份不同的原模型，另有 19 件拆分模型。NVIDIA SimReady 单独核准 1 件。部署副本按当前修订引用重算。运行时只使用本仓文件。
 
 ## 浏览与校验
 
@@ -16,6 +16,12 @@ node production/gallery.mjs
 ```
 
 - [计划](plan.json) 和 [预期](selected.json) 可复验槽位选择、预算及去重。无匹配时检查 `E_NO_MATCH`，预算不足时检查 `E_BUDGET`。模型摘要和轴向需与布局一致。
-- [来源登记](grab3d.json)、[批准范围](approved.json)、[装配锁](../../workshop/tools/intake-pins.json) 与模型中的声明共同限定可分发集合。目录标注为 CC0-1.0。保留 [随包许可说明](../../workshop/author/licenses/ASSETS.md)。[来源索引](sources.json) 不授予自动收录权限。
+- Grab3D [来源登记](grab3d.json)和[批准范围](approved.json)仅适用于 CC0-1.0。NVIDIA 使用[独立登记](simready.json)和[原始许可](CC-BY-4.0.txt)。两种证明与模型均由[装配锁](../../workshop/tools/intake-pins.json)绑定。保留[随包许可说明](../../workshop/author/licenses/ASSETS.md)。[来源索引](sources.json)不授予自动收录权限。
 - `check` 校验来源、收录关系、转换、拆分及模型实物。浏览器测试逐件加载并核尺寸和中心。另需抽查接地、正向、尺度、结构、遮挡和操作空间，参照 [视觉质量](../../workshop/author/docs/VISUAL-QUALITY.md)。
 - `convert.mjs`、`parts.py` 用于已有授权输入的重新加工。若缺少原始制作输入，仍可使用和验证全部已收录成品。加工仅在独立目录进行。修改目录需同步审查许可、哈希、预算、锁、部署副本、引用修订和美术复验。
+
+## SimReady 样本
+
+[原始资产](https://huggingface.co/datasets/nvidia/simready-assets/tree/c87614185fef57102b9c9dc1d44b5fa7a2a5d844/appliance_radio_old_a01)的打包声明与主 USDA 均标明 NVIDIA 和 CC BY 4.0。登记时对照打包声明逐项校验了三份元数据摘要及物料表中 43 个文件的长度和摘要。完整来源清单列出 54 个文件，合计 171,497,505 字节。主文件摘要标记为 inputHash。版本 1 沿用已有转换产物，附转换工具及中间文件摘要，未把转换工具或原始档案放进作者包。
+
+成品保留 22 个节点，关节映射记录源路径、父刚体和成品节点。静态 GLB 有 149,402 个三角形，占 11,164,148 字节。按 6 张纹理尺寸和每像素 4 字节计算，RGBA8 展开为 103,809,024 字节，不含 mipmap 和副本。设备峰值与帧耗时需另测。导出逐件显示来源、版本、修改说明和许可。静态展示及部件绑定通过不代表运行时交互已经就绪。

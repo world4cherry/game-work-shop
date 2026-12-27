@@ -19186,6 +19186,50 @@
       ],
       "suggestedCollider": "box",
       "conversion": "texture-resize + mesh extraction"
+    },
+    {
+      "id": "nvidia-simready/appliance-radio-old-a01@1",
+      "pack": "nvidia-simready",
+      "version": 1,
+      "style": "realistic",
+      "author": "NVIDIA",
+      "license": "CC-BY-4.0",
+      "source": "https://huggingface.co/datasets/nvidia/simready-assets/tree/c87614185fef57102b9c9dc1d44b5fa7a2a5d844/appliance_radio_old_a01",
+      "proof": "simready.json",
+      "original": "https://huggingface.co/datasets/nvidia/simready-assets/resolve/c87614185fef57102b9c9dc1d44b5fa7a2a5d844/appliance_radio_old_a01/simready_usd/sm_appliance_radio_old_a01_01.usda",
+      "inputHash": "583a4176d72f44c98f12b74800147540f5e3eacf263848622ec95bcf41954011",
+      "sha256": "32dc75e40b9ff90eff0e482da1fdd2c4c32ac9e9bdababed066b300195bcaa89",
+      "bytes": 11164148,
+      "triangles": 149402,
+      "size": [
+        0.53115,
+        0.2637101,
+        0.136201
+      ],
+      "center": [
+        0,
+        0.1323211,
+        0.0028205
+      ],
+      "units": "gltf metres; verify physical scale",
+      "tags": [
+        "家用电器",
+        "收音机",
+        "复古收音机",
+        "radio",
+        "simready",
+        "nvidia",
+        "按键",
+        "拨杆",
+        "旋钮",
+        "天线"
+      ],
+      "roles": [
+        "prop",
+        "decoration"
+      ],
+      "suggestedCollider": "box",
+      "conversion": "USD to GLB · Z-up to Y-up · pivot rebasing · mesh reduction · texture resize"
     }
   ]
 }

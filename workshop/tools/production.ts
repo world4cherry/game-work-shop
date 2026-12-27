@@ -155,7 +155,9 @@ function snapshot(dir:string,options?:Verification){
       checkLocation(dir,level,true)
       const catalog=approvedCatalog(resolve(options?.catalog||process.env.CATALOG||(typeof __AUTHOR_KIT__!=='undefined'&&__AUTHOR_KIT__?'catalog':'../art-review/catalog')))
       for(const [i,asset] of assets.entries()){
-        check('art.json/assets/'+i+' '+asset.id,()=>externalAssets.push(catalog.verify(asset)))
+        check('art.json/assets/'+i+' '+asset.id,()=>externalAssets.push({
+          ...catalog.verify(asset),...(asset.parts?{parts:asset.parts}:{})
+        }))
         const name=asset.sha256+'.glb',model=bytes(resolve(dir,'../../../models',name))
         if(model.length!==asset.bytes||sha(model)!==asset.sha256)fail('E_HASH','models/'+name,asset.id)
         models.set(name,model)
@@ -169,7 +171,8 @@ function snapshot(dir:string,options?:Verification){
   const embedded=!level.scene.art&&level.objects.some(o=>o.physics.collider?.shape!=='cylinder'||o.prefab==='book@1')
   const resources={schemaVersion:1,levelId:level.id,revision:level.revision,seed:level.seed,
     source:externalAssets.length?'catalog/assets.json':embedded?'Grab3D Cozy · 播放器内置网格（catalog/assets.json）':'工坊原创程序化几何',
-    license:externalAssets.length||embedded?'CC0-1.0':'LicenseRef-Workshop-Internal',externalAssets,
+    license:externalAssets.length?[...new Set(externalAssets.map(a=>a.license))].sort().join(' AND '):
+      embedded?'CC0-1.0':'LicenseRef-Workshop-Internal',externalAssets,
     unit:'m',axes:'XYZ, +Y up',origin:'world or bound body center',colliders:'level.json',parts,
     files:files.filter(f=>f.name!=='resources.json').map(f=>({...f,runtime:['level.json','art.json'].includes(f.name)}))}
   if(data.has('resources.json')){

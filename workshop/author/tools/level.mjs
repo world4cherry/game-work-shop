@@ -15,7 +15,7 @@ const help=[
   'batch plan <plan.json> | batch run|resume|status|feedback <plan.json> <sha256> <out> [limit]  见 docs/TRANSFER.md',
   'capabilities [category] | assets <keyword> | choose <file.json>',
   'author list [category] [term] | author search <category|*> <term> （跨类别请写 author search "*" <term>）',
-  'author inspect ID@major ... | author assets <keyword> | author refs <level.json> | author assess <design.json>',
+  'author inspect ID@major ... | author assets <keyword> | author parts <asset@major> | author refs <level.json> | author assess <design.json>',
   'validate <protocol> <file> [level.json]',
   commands.join(' | ')+'  <id>[@<revision>]  (preview 可另加端口)',
   'diagnose <id>@<revision> --review  查看历史失败、当前风险和缺测项，必须指定修订号',
@@ -161,7 +161,7 @@ async function main(){
   if(['author','assets','capabilities','choose','validate'].includes(op)){
     const file=op==='choose'?'catalog/choose.mjs':op==='validate'?'contracts/cli.mjs':'contracts/author.mjs'
     const params=op==='assets'?['assets',...args]:op==='capabilities'?['list',...args]:args
-    if(file==='contracts/author.mjs')expect(['list','search','inspect','assets','refs','assess'].includes(params[0]))
+    if(file==='contracts/author.mjs')expect(['list','search','inspect','assets','parts','refs','assess'].includes(params[0]))
     if(op==='choose')expect(args.length===1)
     const result=execute(file,params,root,env)
     process.stdout.write(result.stdout)

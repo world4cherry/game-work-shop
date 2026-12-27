@@ -22,7 +22,7 @@ MODULES = {
     'playwright-core': 'da10ee8e584276bc2fe3519806da175aeceac89c284a71e7873043ded931c616',
 }
 GUIDES = ('ASSETS CAPABILITIES EXPORT INTERACTION LAYOUT LEVEL-DESIGN LEVEL-FORMAT '
-          'LIMITATIONS QUICKSTART TESTING TRANSFER TROUBLESHOOTING VISUAL-QUALITY').split()
+          'LIMITATIONS PARTS QUICKSTART TESTING TRANSFER TROUBLESHOOTING VISUAL-QUALITY').split()
 NOTICES = ('ajv esbuild fast-deep-equal fast-uri json-schema-traverse noble-hashes '
            'rapier3d-compat require-from-string three vite').split()
 SCHEMAS = [s + '.schema.json' for s in 'Acceptance Capability Level Report Solution'.split()]
@@ -35,7 +35,7 @@ SCOPE = STATIC | {'CONTENTS.sha256', 'runtime-manifest.json', 'package.json', 'p
                   'runtime/dist.tsv', 'runtime/dist-test.tsv',
                   *('runtime/' + f + '.mjs' for f in 'contracts/author contracts/cli tools/serve tools/compose tools/kit tools/replay'.split()),
                   *('runtime/contracts/' + f for f in [*SCHEMAS, 'registry.json']),
-                  *('runtime/catalog/' + f for f in 'assets.json approved.json grab3d.json choose.mjs pins.json'.split())}
+                  *('runtime/catalog/' + f for f in 'assets.json approved.json grab3d.json simready.json CC-BY-4.0.txt choose.mjs pins.json'.split())}
 
 
 def sha(data):
@@ -84,6 +84,40 @@ def source_identity(commit):
     return sha(b''.join(rows[k] for k in sorted(rows)))
 
 
+def check_catalog(z, models):
+    # Independent review points. Pin the complete original Grab3D subset and
+    # reconstruct the expected source URI rather than trusting packaged labels.
+    grab = [m for m in models if m['proof'] == 'grab3d.json']
+    assert len(grab) == 499 and sum(m['bytes'] for m in grab) == 347574788
+    assert all(m['author'] == 'Grab3D' and m['license'] == 'CC0-1.0' and
+               m['source'].startswith('https://grab3d.com/models/') for m in grab)
+    assert sha(z.read('runtime/catalog/approved.json')) == '83da46b9406061504a4710a30c1736fab1b505e62f1a81b04e896066e6139e2b'
+    assert sha(z.read('runtime/catalog/grab3d.json')) == '52ef0ea12757e1c7b157371e1ac89648a49f1f170cd53fc1eaf09de99edfe226'
+    approvals = json.loads(z.read('runtime/catalog/approved.json'))['approved']
+    assert {r['id']: r['sha256'] for r in approvals} == {r['id']: r['sha256'] for r in grab}
+    radio, = (m for m in models if m['proof'] == 'simready.json')
+    rev = 'c87614185fef57102b9c9dc1d44b5fa7a2a5d844'
+    src = 'https://huggingface.co/datasets/nvidia/simready-assets/'
+    slug = 'appliance_radio_old_a01'
+    usd = 'simready_usd/sm_appliance_radio_old_a01_01.usda'
+    assert (radio['id'],radio['version'],radio['author'],radio['license'],radio['bytes']) == (
+        'nvidia-simready/appliance-radio-old-a01@1',1,'NVIDIA','CC-BY-4.0',11164148)
+    assert radio['source'] == src+'tree/'+rev+'/'+slug
+    assert radio['original'] == src+'resolve/'+rev+'/'+slug+'/'+usd
+    assert radio['sha256'] == '32dc75e40b9ff90eff0e482da1fdd2c4c32ac9e9bdababed066b300195bcaa89'
+    assert radio['inputHash'] == '583a4176d72f44c98f12b74800147540f5e3eacf263848622ec95bcf41954011'
+    evidence = json.loads(z.read('runtime/catalog/simready.json'))
+    assert evidence['terms'] == 'https://creativecommons.org/licenses/by/4.0/' and evidence['license'] == radio['license']
+    record, = evidence['records']
+    assert all(record[k] == v for k, v in radio.items())
+    assert record['revision'] == rev and record['changes'] and 'NVIDIA' in record['notice']
+    archive = {f['path']: f for f in record['files']}
+    assert len(archive) == 54 and sum(f['bytes'] for f in archive.values()) == 171497505
+    assert archive[usd]['sha256'] == radio['inputHash']
+    assert archive['.metadata/LICENSE.txt']['sha256'] == sha(z.read('runtime/catalog/CC-BY-4.0.txt')) == (
+        '9ba9550ad48438d0836ddab3da480b3b69ffa0aac7b7878b5a0039e7ab429411')
+
+
 def verify(folder, commit, staged):
     meta = check(folder, staged=staged)
     assert re.fullmatch(r'[0-9a-f]{40}', commit)
@@ -92,7 +126,7 @@ def verify(folder, commit, staged):
     assert origin['inputs'] == source_identity(commit), 'Release inputs differ from trusted source'
     assert origin['lock'] == sha((SHOP / 'package-lock.json').read_bytes())
     assert meta['state'] == 'built-pending-review'
-    assert meta['audit'] == {'assets': 499, 'models': 499, 'bytes': 347574788}
+    assert meta['audit'] == {'assets': 500, 'models': 500, 'bytes': 358738936}
     assert meta['players']['release'] != meta['players']['observe']
     version = meta['version']
     assert re.fullmatch(r'(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)(-rc\.[1-9]\d*)?', version)
@@ -106,9 +140,10 @@ def verify(folder, commit, staged):
         for key, pin in pins.items():
             assert sha(z.read('runtime/catalog/' + key)) == pin
         models = json.loads(z.read('runtime/catalog/assets.json'))['assets']
-        assert len(models) == len({r['id'] for r in models}) == len({r['sha256'] for r in models}) == 499
-        assert sum(m['bytes'] for m in models) == 347574788
-        assert all(m['license'] == 'CC0-1.0' and m['source'] and m['proof'] for m in models)
+        assert len(models) == len({r['id'] for r in models}) == len({r['sha256'] for r in models}) == 500
+        assert sum(m['bytes'] for m in models) == 358738936
+        assert all(0 < m['bytes'] <= 12000000 for m in models)
+        check_catalog(z, models)
         paths = {'runtime/catalog/objects/' + m['sha256'] + '.glb': m for m in models}
         assert set(paths) == {f for f in files if f.endswith('.glb')}
         for key in SCHEMAS + ['registry.json']:
@@ -154,6 +189,9 @@ def controls():
         (allowed, 'qa/answer.mjs'), (allowed, 'runtime/qa/answer.json'),
         (allowed, 'projects/demo/level.json'), (allowed, 'licenses/../README.md'),
         (allowed, 'node_modules/playwright/../../private.js'), (allowed, 'tests/solution.json'),
+        # Parts are embedded in the contract modules. Engineering tables and
+        # unreviewed schema files must stay out of the distribution.
+        (allowed, 'runtime/contracts/parts/schema.json'), (allowed, 'runtime/contracts/parts/observations.json'),
         (scan, 'qa/ct.mjs', b'', True), (scan, 'tools/level.mjs', b'window.ct.run()', True),
         (scan, 'docs/QUICKSTART.md', b'{"steps":[{"type":"down"}]}', True),
         (scan, 'runtime/dist/assets/a.js', b'CT_INTERNAL', False),
@@ -166,6 +204,9 @@ def controls():
         raise AssertionError('accepted injected content ' + args[0])
     allowed('tools/level.mjs')
     scan('tools/level.mjs', b'export {}', True)
+    for name in ('docs/PARTS.md', 'runtime/catalog/simready.json', 'runtime/catalog/CC-BY-4.0.txt'):
+        allowed(name)
+        assert name in SCOPE
     print('release boundary controls', len(cases), 'rejected; clean control passed')
 
 

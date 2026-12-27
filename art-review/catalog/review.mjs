@@ -11,10 +11,10 @@ const read=name=>readFileSync(resolve(root,name))
 const digest=b=>createHash('sha256').update(b).digest('hex')
 const pins=JSON.parse(read('../../workshop/tools/intake-pins.json'))
 const files=new Map()
-for(const name of ['assets.json','approved.json','grab3d.json']){
+for(const name of ['assets.json','approved.json','grab3d.json','simready.json','CC-BY-4.0.txt']){
  const data=read(name)
  assert.equal(digest(data),pins[name])
- files.set('/'+name,['application/json',data])
+ files.set('/'+name,[name.endsWith('.txt')?'text/plain; charset=utf-8':'application/json',data])
 }
 const approved=new Set(JSON.parse(files.get('/assets.json')[1]).assets.map(x=>x.sha256))
 const bundle=buildSync({entryPoints:[resolve(root,'viewer.js')],write:false,bundle:true,format:'esm',platform:'browser',

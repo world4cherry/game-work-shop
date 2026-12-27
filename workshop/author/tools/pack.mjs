@@ -4,7 +4,7 @@ import {join,dirname} from 'node:path'
 import {root,verify,folder,normal,json,hash} from './files.mjs'
 
 const docs=['ASSETS','CAPABILITIES','EXPORT','INTERACTION','LAYOUT','LEVEL-DESIGN','LEVEL-FORMAT',
-  'LIMITATIONS','QUICKSTART','TESTING','TRANSFER','TROUBLESHOOTING','VISUAL-QUALITY']
+  'LIMITATIONS','PARTS','QUICKSTART','TESTING','TRANSFER','TROUBLESHOOTING','VISUAL-QUALITY']
 const publicFiles=['.gitattributes','.gitignore','package.json','package-lock.json','README.md','AGENTS.md',
   'runtime-manifest.json','tests/author.test.mjs',...docs.map(n=>'docs/'+n+'.md')]
 const [name='author-kit',...extra]=process.argv.slice(2)

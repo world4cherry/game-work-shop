@@ -479,7 +479,7 @@ try{
   assert(initial.staticReady&&!initial.graphicsReady&&initial.graphics==='pending')
   const doctor=run(['doctor','--static'])
   assert.equal(doctor.kitHash,initial.kitHash)
-  assert.equal(doctor.audit.models,499)
+  assert.equal(doctor.audit.models,500)
   report.host=initial.host
   report.version=initial.version
   report.runtime=initial.kitHash

@@ -1,6 +1,7 @@
 declare const __AUTHOR_KIT__:boolean
 import {capabilities, ContractError} from './validate'
 import level from './Level.schema.json'
+import {permittedSource} from './parts'
 
 type RecordOfCapability = ReturnType<typeof capabilities>[number]
 const scene=level.properties.scene.properties
@@ -279,7 +280,7 @@ type Asset={id:string,source:string,license:string,proof:string,bytes:number,siz
 export function searchAssets(rows:Asset[],term:string){
   const text=term.trim().toLowerCase()
   const matches=rows.filter(a=>text&&[a.id,...a.tags,...a.roles].some(v=>v.toLowerCase().includes(text)))
-  const authorized=matches.filter(a=>a.license==='CC0-1.0'&&a.source&&a.proof)
+  const authorized=matches.filter(permittedSource)
   return {term,matched:matches.length,restricted:matches.length-authorized.length,
     status:authorized.length?'需验证':matches.length?'受限':'缺失',
     axes:'glTF，Y 向上。size 和 center 按本地 XYZ，center 相对原点。应用缩放和枢轴后复测碰撞。',

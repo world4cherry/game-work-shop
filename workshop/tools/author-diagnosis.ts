@@ -157,6 +157,14 @@ function failure(id:string,command:any,result:any,optional:Reader,routes:Routes,
   }
   const symptom=result?.error||result?.stderr||onInterrupt
   const kind=classify(symptom)
+  // Use only the diagnostic captured with this attempt, even after a revision.
+  const message=typeof symptom==='string'&&symptom.match(/\b(E_PART_[A-Z_]+) (\{"code":"E_PART_[^\r\n]+\})/)
+  let partIssue
+  if(message)try{
+    const entry=JSON.parse(message[2])
+    if(entry.code===message[1]&&typeof entry.path==='string'&&entry.path.startsWith('/placements/')&&
+      typeof entry.reason==='string'&&typeof entry.next==='string')partIssue=entry
+  }catch{/* Older records retain an unstructured symptom. */}
   const cases:object[]=[]
   for(const [i,row] of (problem&&!Array.isArray(summary?.cases)?[]:summary?.cases??[]).entries()){
     const stem=run+'/case-'+(i+1)
@@ -206,7 +214,7 @@ function failure(id:string,command:any,result:any,optional:Reader,routes:Routes,
   // In a review an interrupted attempt links to its actual command. The
   // original diagnose entry retains its historical wire format.
   return {attempt:id,op:command.op,args:command.args,evidence:prefix+(problem&&!result?'command.json':'result.json'),
-    symptom,kind:cases.length?null:kind,route:cases.length?null:routes[kind],cases}
+    symptom,...(partIssue?{partIssue}:{}),kind:cases.length?null:kind,route:cases.length?null:routes[kind],cases}
 }
 export function collectFailures(work:string,current:string,routes:Routes,onInterrupt:string,key?:string){
   const read=(file:string)=>JSON.parse(readFileSync(resolve(work,file),'utf8'))

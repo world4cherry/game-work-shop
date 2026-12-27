@@ -36,7 +36,7 @@
 
 1. 用 `author assets` 加关键词查包内 `catalog/assets.json`，核对 ID、来源、许可、尺寸、原点、碰撞建议、字节和摘要。目录可用不等于本次任务授权。许可或来源不明时停止并申请核定。
 2. 可选的 `choose` 只筛选候选，不会写入布局。自行在 `selfcheck/choose.json` 写对象，含正安全整数 `maxBytes`（仅模型字节）、1–32 项的数组 `slots`，可选 `style`、`pack` 精确过滤。每个槽位写非空字符串数组 `keywords`、`position`、`extent`，可选 `bind`、`pivot`、`yaw`、`stretch`。约束同上表，省略 `pivot` 和 `yaw` 时选择器默认底部与零转角。所有词都要命中 ID、标签或角色之一。运行 `node $run choose selfcheck/choose.json`，查看 `items`、按摘要去重的 `bytes` 和候选 `placements`，只把自行确认的放置项写入布局。无匹配时查词与授权，超预算不得自行加上限。
-3. `compose` 从放置项按 ID 去重，核对许可和内容，生成 `art.json`，并把模型存入 `data/models/<sha256>.glb`。派生美术仅比源布局多一个 `assets` 数组，最多 80 项，每项含唯一的 `id`、64 位小写十六进制 `sha256`、1–12,000,000 的整数字节数 `bytes`、`license`（CC0-1.0）。缺引用、重复绑定、未使用资产或源与派生不一致均不可交件。
+3. `compose` 从放置项按 ID 去重，核对许可和内容，生成 `art.json`，并把模型存入 `data/models/<sha256>.glb`。派生美术仅比源布局多一个 `assets` 数组，最多 80 项，每项含唯一的 `id`、64 位小写十六进制 `sha256`、1–12,000,000 的整数字节数 `bytes`、`license`（依来源取 `CC0-1.0` 或 `CC-BY-4.0`）。有标定的资产另带 `parts` 的 `version` 与 `sha256`。在放置项中按角色填写 `partBindings` 与 `partRequirements`，先通过部件查询确认该资产的稳定部件 ID 和几何兼容性。绑定时只能等比缩放。缺引用、重复绑定、未使用资产或源与派生不一致均不可交件。
 4. `compose` 加 `--check` 仅复核现有产物，缺件时不生成。若复核提示 `E_IMMUTABLE`，先核对是否修改了本任务的源布局。H10 未交件且尚未成功采集的模型草稿可再次执行 `compose`（不带 `--check`）。每次组合在 `selfcheck/<尝试号>/composition.json` 记录来源和摘要。重建前核对上次成功结果，将旧美术和模型移到本次 `archived/`，写入失败时隔离新产物并还原旧派生件。保留每次尝试，重新复核并检查实际布局。
 5. 已成功采集的草稿只按 [交付说明](DELIVERY.md) 的 `refresh` 条件处理。遇到身份、历史记录或派生物不符时请移交集成者，禁止手改或删除派生文件、采集引用及历史尝试。使用 `usage` 对照安装量、单关运行量与合集预算，不得只算模型文件。
 

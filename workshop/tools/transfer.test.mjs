@@ -27,7 +27,11 @@ async function kit(root){
   const put=(path,data)=>save(join(root,path),data)
   for(const name of ['package.json','runtime/package.json'])put(name,{type:'module',version:'1.2.0-rc.2'})
   put('runtime/kit.json',{players:{release:sha('release'),observe:sha('observe')},budget:{}})
-  put('runtime/catalog/assets.json',{assets:[]})
+  for(const name of Object.keys(JSON.parse(text('tools/intake-pins.json')))){
+    const dest=join(out,'catalog',name)
+    mkdirSync(dirname(dest),{recursive:true})
+    copyFileSync(join('../art-review/catalog',name),dest)
+  }
   put('node_modules/playwright-core/package.json',{})
   put('node_modules/playwright/package.json',{type:'module',main:'index.mjs'})
   put('node_modules/playwright/index.mjs','export const chromium={}')

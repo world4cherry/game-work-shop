@@ -8,6 +8,10 @@
   },
   "scripts": {
     "verify:source": "node scripts/verify-source.mjs",
+    "verify:clean": "node scripts/verify-clean.mjs",
+    "qa:dual": "node qa/dual/run.mjs",
+    "qa:camera": "node qa/camera/run.mjs",
+    "test:dual": "node --test --test-concurrency=1 qa/dual/rt-registration.test.mjs qa/dual/rt-power.test.mjs",
     "setup": "node scripts/run.mjs setup",
     "check": "node scripts/run.mjs check",
     "test": "node scripts/run.mjs test",

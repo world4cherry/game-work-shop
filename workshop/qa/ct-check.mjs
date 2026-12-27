@@ -112,11 +112,11 @@ export function checkCommands(t){
   ok(t.frames.every(f=>Number.isFinite(f.randomState)&&f.units===50*f.tick),'E_CT_STATE')
 }
 
-export function validate(job,t,png){
+export function validate(job,t,png,inputLevels=levels){
   equal([t.schema,t.session,t.job,t.errors,t.pauses,t.ready,t.paused],['ct-browser/1',job.session,hash(job),[],[],true,false])
   checkCapture(png)
   equal(png.readUInt32BE(16)+'x'+png.readUInt32BE(20),job.viewport)
-  const level=read(levels+'/'+job.key.replace('@','/')+'/level.json')
+  const level=read(inputLevels+'/'+job.key.replace('@','/')+'/level.json')
   verifyObservation(t,{...level,seed:job.seed})
   checkCommands(t)
   checkPress(t,job.mode,job.offset,job.test.steps)

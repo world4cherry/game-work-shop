@@ -1,0 +1,5 @@
+# Windows x64, CPython 3.12. G10 uses NumPy and headless OpenCV.
+numpy==2.1.3
+opencv-python-headless==5.0.0.93
+# Optional model-part preparation in art-review/catalog/parts.py.
+scipy==1.17.1

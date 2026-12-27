@@ -1,6 +1,6 @@
 // Browser-level A09 exercises. Always use a new rehearsal library.
 import {chromium} from 'playwright'
-import {mkdirSync,mkdtempSync,writeFileSync,readFileSync,existsSync} from 'node:fs'
+import {mkdirSync,mkdtempSync,writeFileSync,readFileSync} from 'node:fs'
 import {resolve} from 'node:path'
 import assert from 'node:assert/strict'
 import {startDesk} from './server.ts'
@@ -11,7 +11,7 @@ mkdirSync('evidence',{recursive:true})
 const out=mkdtempSync('evidence/desk-browser-')
 console.log(out)
 const runs=process.argv.slice(2)
-const drafts=['.cache/m1-review/levels','.cache/m1-yard/levels'].filter(v=>existsSync(v))
+const drafts=process.env.WORKSHOP_TEST_DRAFT?[resolve(process.env.WORKSHOP_TEST_DRAFT)]:[]
 const settings={home:resolve(out,'test-home'),mode:'演练',runs,drafts,qa:[],port:0}
 const desk=await startDesk(settings)
 const evidence={errors:[],checks:[],rounds:[]}

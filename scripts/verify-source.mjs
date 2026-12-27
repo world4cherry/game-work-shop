@@ -1,9 +1,33 @@
 import assert from 'node:assert/strict'
-import { readdirSync, existsSync } from 'node:fs'
+import { readdirSync, existsSync, lstatSync, realpathSync } from 'node:fs'
+import { execFileSync } from 'node:child_process'
 import { join, resolve } from 'node:path'
 import { root, regular, sha, registry, models, inspectContent, combinedLevels } from './paths.mjs'
 
 assert.equal(process.versions.node.split('.')[0], '24', 'Use Node.js 24')
+// Check the development tree without consulting any parent repository.
+for (const path of ['README.md', 'AGENTS.md', 'package.json', '.gitignore', '.gitattributes',
+  'scripts/run.mjs', 'scripts/paths.mjs', 'scripts/preview.mjs', 'workshop/package.json',
+  'workshop/index.html', 'workshop/workbench/start.ts', 'workshop/qa/build.mjs',
+  'workshop/author/AGENTS.md.template', 'workshop/author/package.json',
+  'workshop/tools/kit-pack.mjs', 'workshop/tools/release-author.mjs',
+  'art-review/catalog/package.json', 'production/gallery.mjs', 'qa/content.test.mjs',
+  'qa/workbench/desk.test.mjs', 'qa/workbench/channels.test.mjs', 'qa/workbench/handoff.mjs']) {
+  assert(regular(resolve(root, path)).length, 'E_INPUT ' + path)
+}
+for (const path of ['.cache', '.cache/tmp', '.cache/workbench', 'workshop/.cache',
+  'workshop/evidence', 'workshop/dist', 'workshop/dist-test', 'workshop/dist-desk']) {
+  const dir = resolve(root, path)
+  const info = lstatSync(dir, {throwIfNoEntry: false})
+  if (info) assert(info.isDirectory() && realpathSync(dir) === dir, 'E_WRITE_ROOT ' + path)
+}
+if (existsSync(resolve(root, '.git'))) {
+  const entries = execFileSync('git', ['ls-files', '--cached', '-z'], {cwd: root, encoding: 'utf8'}).split('\0')
+  for (const path of entries) {
+    assert(!/(^|\/)(?:node_modules|reports|evidence|\.cache|dist(?:-test|-desk|-portable)?|coverage|test-results|playwright-report|__pycache__)(?:\/|$)|\.(?:zip|tmp|log|pyc)$/i.test(path),
+      'E_TRACKED_OUTPUT ' + path)
+  }
+}
 const read = path => JSON.parse(regular(resolve(root, path)))
 const policy = read('scripts/source-policy.json')
 for (const [name, hash] of Object.entries(policy.locks)) {

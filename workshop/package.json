@@ -15,7 +15,7 @@
     "check": "tsc --noEmit",
     "desk:build": "vite build workbench/ui --base /desk/ --outDir ../../dist-desk --emptyOutDir",
     "desk": "tsx workbench/start.ts",
-    "desk:test": "vitest run workbench",
+    "desk:test": "vitest run workbench --exclude **/.cache/**",
     "desk:browser": "node --import tsx workbench/browser.mjs",
     "preview": "node --import tsx ../scripts/preview.mjs",
     "replay": "tsx tools/replay.ts"

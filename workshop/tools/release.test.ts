@@ -8,6 +8,11 @@ import policy from './review-policy.json'
 
 const scope={...input,schemaVersion:1 as const}
 const levels=regressionLevels
+it('rejects an unrelated content registry and a substitute parent for the registered range',()=>{
+  expect(()=>prepareRange({...scope,dataRef:'content-v1-'+'0'.repeat(64)},policy,levels)).toThrow('E_BINDING /dataRef')
+  const entries=scope.entries.map((e,i)=>i===0?{...e,parent:'L01@3'}:e)
+  expect(()=>prepareRange({...scope,entries},policy,levels)).toThrow('E_BINDING /registered revision')
+})
 it('E04 swaps one existing entry without revising its siblings or following legacy art links',()=>{
   const current=prepareRange(scope,policy,levels)
   const only=prepareRange({...scope,entries:scope.entries.slice(0,1)},{'L01@6':policy['L01@6']},levels)

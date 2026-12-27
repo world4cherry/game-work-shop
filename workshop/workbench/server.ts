@@ -1,4 +1,5 @@
-import {createServer,type IncomingMessage} from 'node:http'
+import type {RequestListener, IncomingMessage} from 'node:http'
+import {startLocal,type LocalOptions} from './local'
 import {resolve} from 'node:path'
 import {execFileSync} from 'node:child_process'
 import {existsSync} from 'node:fs'
@@ -6,13 +7,13 @@ import {createCatalog} from './catalog'
 import {trackDisplay} from './catalog/ct-display'
 import {file,tree,json,sha,manifest} from './catalog/manifest'
 import {createStore} from './records/store'
-import {listen,privateIP,send,shareHost,siteFile,legacyNavigation} from './share/host'
+import {privateIP,send,shareHost,siteFile,legacyNavigation} from './share/host'
 import type {ApprovedOptions} from './catalog/approved'
 import {archives} from './share/archive'
-import type {Entry,Mode} from './shared/types'
+import type {Entry} from './shared/types'
 
-export type Settings=ApprovedOptions&{
-  home:string;port:number;mode:Mode;runs:string[];qa:string[];drafts?:string[];gates?:string
+export type Settings=ApprovedOptions&LocalOptions&{
+  port:number;runs:string[];qa:string[];drafts?:string[];gates?:string
   shareIP?:string;sharePort?:number;revision?:number
   ctSummary?:string;ctSha256?:string
 }
@@ -46,7 +47,11 @@ export async function readPost(req:IncomingMessage,origin:string){
   try{return JSON.parse(Buffer.concat(chunks).toString())}catch{throw Error('提交内容无法解析')}
 }
 export async function startDesk(settings:Settings){
-  const {home,mode,port,runs,qa,drafts,shareIP,sharePort,revision}=settings
+  const kind=settings.approved===undefined?'catalog':'approved'
+  return startLocal(kind,settings,settings.port,origin=>openDesk(settings,origin))
+}
+async function openDesk(settings:Settings,origin:string){
+  const {home,mode,runs,qa,drafts,shareIP,sharePort,revision}=settings
   if(shareIP&&!privateIP(shareIP))throw Error('请使用本机局域网 IPv4 地址')
   const ui=tree('dist-desk')
   if(!ui.has('index.html'))throw Error('请先运行 npm run desk:build')
@@ -59,15 +64,13 @@ export async function startDesk(settings:Settings){
     throw Error('同名播放器资源冲突')
   const gates=readGates(settings.gates)
   const display=trackDisplay(c.entries,settings.ctSummary,settings.ctSha256)
-  const archive=archives(home)
   const db=createStore({root:home,mode,entries:c.entries,siteHash:c.siteHash,verify:c.verify,canShare:!!shareIP,
     gates,revision,gateHash:settings.gates?sha(file(settings.gates)):undefined})
   const share=shareIP?await shareHost(c,shareIP,sharePort??4191):undefined
-  const server=createServer(async(req,res)=>{
+  const archive=archives(home)
+  const handle:RequestListener=async(req,res)=>{
     let path=''
     try{
-      if(req.headers.host!==new URL(origin).host||req.headers.origin&&req.headers.origin!==origin||
-        req.headers['sec-fetch-site']==='cross-site')return send(res,'','仅限本机工作台',403)
       const url=new URL(req.url!,origin)
       path=url.pathname
       const q=(key:string)=>url.searchParams.get(key)??''
@@ -141,9 +144,6 @@ export async function startDesk(settings:Settings){
         ?e.message:'版本或资源不可用，请核对后重试'
       send(res,'error.json',JSON.stringify({error:msg}),409)
     }
-  })
-  let origin:string
-  try{origin=await listen(server,'127.0.0.1',port)}
-  catch(error){share?.server.close();throw error}
-  return {server,origin,share,db,c,close(){server.close();share?.server.close();archive.close()}}
+  }
+  return {handle,data:{share,db,c},cleanup(){share?.server.close();archive.close()}}
 }

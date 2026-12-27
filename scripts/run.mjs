@@ -52,7 +52,8 @@ switch (task) {
     worker('desk:test', ...extra)
     break
   case 'test:integration':
-    node(workshop, '--import', 'tsx', '--test', '../qa/content.test.mjs', '../qa/workbench/desk.test.mjs')
+    node(workshop, '--import', 'tsx', '--test', '--test-concurrency=1',
+      '../qa/content.test.mjs', '../qa/workbench/desk.test.mjs', '../qa/workbench/channels.test.mjs')
     break
   case 'test:browser':
     worker('test:browser')

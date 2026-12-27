@@ -1,16 +1,19 @@
-import {createServer} from 'node:http'
+import type {RequestListener} from 'node:http'
+import {startLocal,type LocalOptions} from '../local'
 import {tree} from '../catalog/manifest'
 import {readPost} from '../server'
-import {listen,send} from '../share/host'
+import {send} from '../share/host'
 import {openArt,type ArtOptions} from './review'
 
-export async function startArtDesk(options:ArtOptions,port:number){
+export async function startArtDesk(options:ArtOptions&LocalOptions,port=0){
+  return startLocal('art',options,port,origin=>openDesk(options,origin))
+}
+async function openDesk(options:ArtOptions,origin:string){
   const ui=tree('dist-desk'),session=openArt(options)
   session.state()
-  const server=createServer(async(req,res)=>{
+  if(!ui.has('index.html'))throw Error('请先运行 npm run desk:build')
+  const handle:RequestListener=async(req,res)=>{
     try{
-      if(req.headers.host!==new URL(origin).host||req.headers.origin&&req.headers.origin!==origin||
-        req.headers['sec-fetch-site']==='cross-site')return send(res,'','仅限本机工作台',403)
       res.setHeader('Content-Security-Policy',"default-src 'self'; frame-ancestors 'none'; object-src 'none'; base-uri 'none'")
       const url=new URL(req.url!,origin),path=url.pathname
       const reply=(data:unknown)=>send(res,'result.json',JSON.stringify(data))
@@ -32,7 +35,6 @@ export async function startArtDesk(options:ArtOptions,port:number){
         e.message:'证据已失效，请重新采集并送审'
       send(res,'error.json',JSON.stringify({error}),409)
     }
-  })
-  const origin=await listen(server,'127.0.0.1',port)
-  return {url:origin+'/desk/#art-review',origin,close:()=>{server.close()}}
+  }
+  return {handle,data:{url:origin+'/desk/#art-review'}}
 }

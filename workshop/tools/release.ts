@@ -8,6 +8,7 @@ import {makeMatrix,toolFiles,validKey,approvalRoot,loadApproval,digest,type Appr
 import {verifyDelivery,guardOutput} from './production'
 import {releaseFiles,navigation} from './publish'
 import required from './candidate-cases.json'
+import {registry} from './project-paths.mjs'
 
 type Proposal={schemaVersion:1,dataRef:string,previous?:string,defaultKey:string,
   entries:{key:string,parent:string|null}[]}
@@ -68,6 +69,18 @@ export function prepareRange(proposal:Proposal,policy:Policy,levels:string){
     members.push({key,id,revision,parent,seed:info.seed,label:level.scene.title||id+' · '+v,random:p.random,
       negative,extra:authored.filter(n=>!negative.includes(n)),delivery:info.hash,content:manifest(own).hash,
       cover:sha(data.get('preview.webp')!)})
+  }
+  // A registered scope binds both the inventory and each delivered revision.
+  // Independent task submissions keep their own handoff identities.
+  if(proposal.dataRef.startsWith('content-v1-')){
+    const raw=file(registry)
+    if(proposal.dataRef!=='content-v1-'+sha(raw))throw Error('E_BINDING /dataRef')
+    const rows=json(raw).revisions as {key:string,digest:string,parent:string|null}[]
+    for(const member of members){
+      const matches=rows.filter(row=>row.key===member.key)
+      if(matches.length!==1||matches[0].digest!==member.delivery||matches[0].parent!==member.parent)
+        throw Error('E_BINDING /registered revision '+member.key)
+    }
   }
   const nav=navigation(members,levels,proposal.defaultKey)
   return {members,delivery,runtime,nav}

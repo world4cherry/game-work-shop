@@ -27,6 +27,7 @@ jobs:
       - run: npm test -- --maxWorkers=1
       - run: npm run test:observe -- --maxWorkers=1
       - run: npm run test:integration
+      - run: npm run test:foundation
       - run: npm run test:dual
       - run: npm run qa:camera
       - run: npm run test:author

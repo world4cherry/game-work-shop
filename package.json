@@ -26,6 +26,7 @@
     "check": "node scripts/run.mjs check",
     "test": "node scripts/run.mjs test",
     "test:observe": "node scripts/run.mjs test:observe",
+    "test:foundation": "node qa/foundation/run.mjs",
     "test:integration": "node scripts/run.mjs test:integration",
     "test:browser": "node scripts/run.mjs test:browser",
     "test:play": "node scripts/run.mjs test:play",

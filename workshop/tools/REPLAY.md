@@ -22,7 +22,23 @@ node node_modules/vitest/vitest.mjs run --exclude '**/.cache/**' tools/replay.te
 - `move`、`up` 可以继续指定原机身和角色，按该步当前画面重新投影。也可以保留原机身和角色、改用 `deltaView: [dx, dy]`，每步坐标都从浏览器实收的按下点加上偏移乘以按下时画布短边得到。正向分别为右和下，每个分量限于 −2 至 2。不得同时指定锚点、屏幕点或世界点。
 - 允许在捕获期间经过其他表面。实收的 `hitPart` 记录当前射线首命中，`capturedPart` 记录手势接收者。按下错中同机身另一部件报 `E_HIT`。错误捕获报 `E_CAPTURE`。遮挡、失效视口或无法取得有效样本报 `E_INPUT`。排查时对照派发步骤、采样绘制序号、实收 `seq` 与下一逻辑帧的 `partInputs`。
 
+## Q03 双门铃专项
+
+先确认已构建最新的 `dist-test`，再在 `workshop` 运行 `npm run ct:build`。使用输出的受控构建路径和全新证据目录。两个参数均可用绝对路径。脚本自行创建隔离夹具。
+
+```powershell
+node --import tsx ../qa/foundation/q03-replay.mjs <本次受控构建路径> <新证据目录>
+```
+
+检查每条轨迹的 `.json.gz`、截图及 `summary.json`。正反例通过鼠标与模拟触摸各跑一次实时和三种受控推进方式，比较受控轨迹。另验同机身误投、遮挡、捕获不匹配和过期样本重取。模拟触摸不能代替真机验收。
+
 ## P2 控件回放
+
+在 `workshop` 下，使用解压后的空白作者包和一个尚未创建的输出目录。脚本复制作者包，在副本中运行公开命令。记录包括检索、组合冲突、机械限位、实际引用、鼠标和模拟触摸自检以及导出。
+
+```powershell
+node --import tsx ../qa/foundation/control-author.mjs <空白作者包目录> <新证据目录>
+```
 
 按下与松开的 `controlId` 对应机身对象的控件 ID。诊断记录按下前和释放所在逻辑帧的状态、同一控件在该帧的事件及手势退化、回退情况。若同帧有多次操作，按实收序号和 `partInputs` 逐项核对。反例可以断言末帧标量，例如 `controls/left/ring/activations` 或 `controls/left/latch/value`。
 

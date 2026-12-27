@@ -10,9 +10,10 @@
 npm run setup
 npm run check
 npm run build
+npm run test:foundation
 ```
 
-当前处于 `foundation` 研发阶段。生产清单为空，旧签收不沿用。正式功能待登记生产内容后启用。空清单时 `npm run preview`、正式发行、生产验收必须返回失败。
+当前处于 `foundation` 研发阶段。生产清单为空，旧签收不沿用。内部夹具和工具自检使用专门的验收入口，结果写入 `.cache/foundation/` 下独立目录。正式功能待登记生产内容后启用。空清单时 `npm run preview`、正式发行、生产验收必须返回失败。
 
 `setup` 先检查工程数据，再按两份开发锁文件分别执行 `npm ci`。不用在根目录运行 `npm install`。作者运行环境另有自己的锁文件。工程缓存默认写到根目录的 `.cache/`，可用 `WORKSHOP_NPM_CACHE` 指定安装缓存。构建依次产生播放器、观测版、工作台界面和受控验证用的播放器。
 

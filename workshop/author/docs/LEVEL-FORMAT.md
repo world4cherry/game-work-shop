@@ -114,6 +114,6 @@
 
 ## 正解与反例
 
-`solution.json` 除四个公共字段外，填整局 `timeoutMs` 和 `steps`（1–4096 步）。每步含 `type`、`durationMs`、`timeoutMs`。时长从 0 起，超时从 1 起，上限均为 3600000，单位为整数毫秒。拖动按 down、move、up 排列，完整松手。click 代表单击。wait 不带位置。其余动作必须且只能选一种定位方式，分别为 `target`、`world`、`x` 与 `y` 组合，或仅供 click 使用的 `repeat: true`。重复点击需有前次按下记录。
+`solution.json` 除四个公共字段外，填整局 `timeoutMs` 和 `steps`（1–4096 步）。每步含 `type`、`durationMs`、`timeoutMs`。时长从 0 起，超时从 1 起，上限均为 3600000，单位为整数毫秒。拖动按 down、move、up 排列，完整松手。click 代表单击。wait 不带位置。其余动作必须且只能选一种定位方式，分别为 `target`（可带 `part` 及一个可选 `anchor` 或 `deltaView`，详见[交互步骤](INTERACTION.md)）、`world`、`x` 与 `y` 组合，或仅供 click 使用的 `repeat: true`。重复点击需有前次按下记录。
 
 `acceptance.json` 除四个公共字段外，填 `cases`（1–4096 项）。每项含唯一 `id`、`source: "author"`、`initial: "reset"`、`steps`、`observeMs`（1–3600000 毫秒）及 `expected`。空步骤可检查初态。反例用 `expected.settlements` 为 0，`expected.tolerance` 为非负数，`expected.raw` 为非空对象。键是末帧路径，例如 `objects/item/alive` 或 `objects/item/position/1`，值为布尔值或有限数。以实测结果验证断言能区分错误操作与正确通关。

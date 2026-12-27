@@ -6,7 +6,7 @@
 node --import tsx tools/replay.ts --id lab --revision 1 --mode both --viewport 390x844
 node --import tsx tools/replay.ts --id lab --revision 1 --mode touch
 node --import tsx tools/replay.ts --id lab --revision 2 --seed 43 --mode touch --case solution
-node node_modules/vitest/vitest.mjs run --exclude '**/.cache/**' tools/replay.test.ts tools/replay-browser.test.ts tools/input-proof.test.ts
+node node_modules/vitest/vitest.mjs run --exclude '**/.cache/**' tools/replay.test.ts tools/replay-browser.test.ts tools/replay-parts.test.ts tools/input-proof.test.ts
 ```
 
 - 常规入口按 [目录解析](../../scripts/paths.mjs) 组合正式关卡与夹具。`--levels` 或 `LEVELS` 指向显式关卡目录。使用显式目录时，先核对模型相对位置及全部输入。`--all` 只覆盖所选目录。输入缺项或身份对不上时停止。种子覆盖只写运行副本，范围为 0 至 4294967295，不改变原文和预期。
@@ -14,3 +14,10 @@ node node_modules/vitest/vitest.mjs run --exclude '**/.cache/**' tools/replay.te
 - 输入可用目标 ID、显式屏幕坐标或世界点。目标命名按下要命中该对象，背景和遮挡反例用屏幕坐标。世界点使用实际绘制的相机矩阵和 CSS 视口。移动目标过期时不能直接派发。按下后不允许重采样改成另一局。
 - 作者反例检查结算、`expected.raw` 标量和容差。对象以 ID 定位，如 `objects/button.1/on`。观察至少覆盖要求时段和最后输入处理。正向解法应恰好一次正确结算。一个正确截图不能证明全局时序正确。
 - 复核每局的 `summary.json`、报告、帧、图、输入实收与 `timeline`。核对动作预算、采样及过期时间、真实派发、接收次序和分段终点。出错先查第一条异常，保留原始退出状态。完整受控与实时判定见 [独立验证](../../qa/dual/README.md)。
+
+## P1 部件回放
+
+`target` 仍填机身对象 ID，`part` 填该实例在 `partBindings` 中声明的角色。可选的 `anchor` 目前只支持 `center`。按下前核对本次绘制的部件、当前投影和首个可见表面。过期采样只允许在派发前重取。目标被遮挡时拒绝按下。部件手势只证明输入归属，P1 不假设机械行程或状态已改变。
+
+- `move`、`up` 可以继续指定原机身和角色，按该步当前画面重新投影。也可以保留原机身和角色、改用 `deltaView: [dx, dy]`，每步坐标都从浏览器实收的按下点加上偏移乘以按下时画布短边得到。正向分别为右和下，每个分量限于 −2 至 2。不得同时指定锚点、屏幕点或世界点。
+- 允许在捕获期间经过其他表面。实收的 `hitPart` 记录当前射线首命中，`capturedPart` 记录手势接收者。按下错中同机身另一部件报 `E_HIT`。错误捕获报 `E_CAPTURE`。遮挡、失效视口或无法取得有效样本报 `E_INPUT`。排查时对照派发步骤、采样绘制序号、实收 `seq` 与下一逻辑帧的 `partInputs`。

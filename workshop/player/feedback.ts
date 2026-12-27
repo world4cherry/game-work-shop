@@ -13,6 +13,7 @@ type Input={
 const labels={place:'已归位',clear:'已移开',enter:'已入区',state:'已调好',eliminate:'已点中',mixed:'已就位',stage:''}
 
 function instruction({guide,gesture}:Input){
+  if(gesture==='part')return '已选中部件，松手结束操作'
   if(gesture==='pending')return '继续按住拿起'
   if(gesture==='push')return '推动中　·　松手停止施力'
   if(guide?.state==='suspended')return '请移回操作区再松手'

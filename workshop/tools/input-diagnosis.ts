@@ -8,10 +8,10 @@ import type {LayoutSource} from './layout-geometry'
 
 type Viewport={width:number,height:number}
 type Test={kind:string,id:string,steps:Step[],observeMs:number,expected?:{settlements:number}}
-const gestures=['drag','click','camera','pending','push','carry','none'] as const
+const gestures=['drag','click','camera','pending','push','carry','part','none'] as const
 const results=['moved','stationary','blocked','cameraChanged','unsettled'] as const
 export type Intent={
-  kind:'solution'|'author',caseId:string,step:number,object?:string,
+  kind:'solution'|'author',caseId:string,step:number,object?:string,part?:string,
   gesture?:typeof gestures[number],result?:typeof results[number],tolerance?:number
 }
 const isPress=(s?:Step)=>s?.type==='down'||s?.type==='click'
@@ -41,7 +41,7 @@ export function readIntents(level:Level,tests:Test[],document?:unknown):Intent[]
   const ids=new Set(level.objects.map(o=>o.id)),seen=new Set<string>()
   for(const [i,it] of doc.intents.entries()){
     const path='/intents/'+i
-    keys(it,['kind','caseId','step','object','gesture','result','tolerance'],path)
+    keys(it,['kind','caseId','step','object','part','gesture','result','tolerance'],path)
     requireIntent(['solution','author'].includes(it.kind)&&typeof it.caseId==='string',path+'/kind /caseId')
     const id=key(it.kind,it.caseId),test=cases.get(id)
     requireIntent(test,path+'/caseId')
@@ -49,9 +49,14 @@ export function readIntents(level:Level,tests:Test[],document?:unknown):Intent[]
     requireIntent(Number.isSafeInteger(it.step)&&isPress(step),path+'/step expected down or click')
     requireIntent(!seen.has(id+'/'+it.step),path+'/step duplicate')
     seen.add(id+'/'+it.step)
-    requireIntent(it.object!==undefined||it.gesture!==undefined||it.result!==undefined,path+' empty')
+    requireIntent(it.object!==undefined||it.part!==undefined||it.gesture!==undefined||it.result!==undefined,path+' empty')
     if(it.object!==undefined)
       requireIntent(ids.has(it.object)&&(!step.target||it.object===step.target),path+'/object')
+    if(it.part!==undefined){
+      requireIntent(typeof it.part==='string'&&/^[A-Za-z0-9][A-Za-z0-9_.-]{0,95}$/.test(it.part)&&
+        (step.target||it.object)&&(!step.part||it.part===step.part),path+'/part')
+      requireIntent(!it.gesture||it.gesture==='part',path+'/gesture')
+    }
     if(it.gesture!==undefined)requireIntent(gestures.includes(it.gesture),path+'/gesture')
     if(it.result!==undefined)requireIntent(results.includes(it.result),path+'/result')
     const movement=['moved','stationary','blocked'].includes(it.result)
@@ -95,9 +100,21 @@ export function inputPreflight(level:Level,solution:{steps:Step[]},acceptance:{c
       let prev:number[]|undefined,press:number[]|undefined
       let changed=false,priorPending=false,pressPending=false
       for(const [i,s] of test.steps.entries()){
-        const info={mode,viewport,kind:test.kind,caseId:test.id,step:i,type:s.type}
+        const info={mode,viewport,kind:test.kind,caseId:test.id,step:i,type:s.type,
+          ...(s.part?{target:s.target,part:s.part,anchor:s.deltaView?undefined:s.anchor??'center',deltaView:s.deltaView}:{})}
         if(s.durationMs>=s.timeoutMs)issues.push({...info,reason:'step-timeout'})
         if(s.type==='wait')continue
+        // A local part point cannot be inferred from the body's centre. Its
+        // projection, visibility, and offsets are evidence of a live draw.
+        if(s.part){
+          const reason=s.deltaView?'captured-view-offset':'requires-part-surface'
+          pending.push({...info,reason})
+          checks.push({...info,point:null,intermediate:0,live:true})
+          if(isPress(s)){press=undefined;pressPending=true}
+          prev=undefined
+          priorPending=true
+          continue
+        }
         const world=s.world??(s.target?ids.get(s.target)?.position:undefined)
         const uncertain=unknown&&!!world
         const dynamic:boolean=uncertain||!!s.target||!!s.world&&changed||!!s.repeat&&pressPending
@@ -117,7 +134,7 @@ export function inputPreflight(level:Level,solution:{steps:Step[]},acceptance:{c
         let intermediate=0
         if(s.type==='move'&&prev&&point){
           const before=test.steps[i-1]
-          const immediate=before?.type==='down'&&before.durationMs===0&&before.target&&
+          const immediate=before?.type==='down'&&!before.part&&before.durationMs===0&&before.target&&
             ids.get(before.target)?.behaviors?.some(b=>b.type==='drag'&&b.gesture==='pushLift')
           for(let n=1;n<10;n++){
             const t=motionSample(n,s.durationMs,0,!!immediate).fraction
@@ -152,6 +169,7 @@ const movement=(frames:any[],id:string)=>{
 function failureReason(message:string){
   if(/outside viewport/.test(message))return 'outside-viewport'
   if(/E_TIMEOUT/.test(message))return 'timeout'
+  if(/E_CAPTURE/.test(message))return 'part-capture-lost'
   if(/E_HIT/.test(message))return 'target-not-confirmed'
   if(/E_OFFSET/.test(message))return 'offset-mismatch'
   if(/\/observeMs/.test(message))return 'incomplete-window'
@@ -223,6 +241,14 @@ export function diagnoseInput(trace:any,test:Test,viewport:Viewport,failure?:str
     if(!match){
       // A browser may coalesce intermediate moves. The complete endpoint
       // and interior proof remains mandatory in checkInput().
+      const requested=test.steps[sent.step]
+      // Keep the unmatched receipt as a failure. When the next down is on a
+      // different key of the intended device, expose that fact as well.
+      if(sent.type==='down'&&e?.type==='pointerdown'&&requested?.part&&
+         e.hitId===requested.target&&e.hitPart&&e.hitPart!==requested.part)
+        issues.push({step:sent.step,tick:e.tick,receipt:e.seq,reason:'wrong-part',
+          detail:{...base,expected:requested.target,expectedPart:requested.part,hit:e.hitId,hitPart:e.hitPart,
+            hitPartId:e.hitPartId,receivedPoint:[e.x,e.y],matched:false}})
       if(sent.type!=='move')issues.push({step:sent.step,reason:'receipt-missing',detail:base})
       return {...base,receipt:null,status:sent.type==='move'?'unmatched-move':'missing'}
     }
@@ -242,6 +268,8 @@ export function diagnoseInput(trace:any,test:Test,viewport:Viewport,failure?:str
     if(draw&&draw.time-e.receivedAt>2000/60)
       risks.push({...at,reason:'draw-delay',detail:{drawSeq:draw.seq,drawMs:draw.time-e.receivedAt}})
     return {...base,...at,status:'received',hitId:e.hitId,capturedId:e.capturedId,gesture:e.gesture,
+      ...(e.gesture==='part'||e.hitPart||e.capturedPart?{hitPart:e.hitPart,hitPartId:e.hitPartId,
+        capturedPart:e.capturedPart,capturedPartId:e.capturedPartId,termination:e.termination}:{}),
       queueMs,deliveryMs,physicsTick:physics?.tick??null,drawSeq:draw?.seq??null,drawTick:draw?.tick??null,
       simulationMs:physics?physics.time-e.receivedAt:null,drawMs:draw?draw.time-e.receivedAt:null}
   })
@@ -303,9 +331,14 @@ export function diagnoseInput(trace:any,test:Test,viewport:Viewport,failure?:str
     const covered=draws.findIndex(d=>d.received>=e.seq)
     const draw=covered<0?draws.at(-1):draws[covered-1]
     const hitDisplacement=!e.hitId?null:e.hitId===selected?displacement:movement(range,e.hitId)
+    const role=(step===null?undefined:test.steps[step]?.part)??intend?.part
+    const surface=target&&role?draw?.parts?.[target]?.[role]:undefined
     const detail={expected:target??null,hit:e.hitId,owners,displacement,hitDisplacement,
-      foreground:ray[0]??null,center:target?draw?.screen?.[target]:undefined,
-      centerVisible:target?draw?.visible?.[target]:undefined}
+      ...(role||e.hitPart?{expectedPart:role??null,partId:surface?.partId,hitPart:e.hitPart,hitPartId:e.hitPartId,
+        capturedPart:e.capturedPart,capturedPartId:e.capturedPartId,termination:group.at(-1)?.termination}:{}),
+      foreground:ray[0]??null,center:role?surface?.center:target?draw?.screen?.[target]:undefined,
+      centerVisible:role?surface?.visible:target?draw?.visible?.[target]:undefined,
+      ...(role?{touch44:surface?.touch44,perimeter:surface?.perimeter,axisDegraded:surface?.axisDegraded}:{} )}
     const fail=(reason:string)=>issues.push({...at,reason,detail})
     const risk=(reason:string)=>risks.push({...at,reason,detail})
     // A truncated gesture cannot establish a negative fact. Keep direct
@@ -320,6 +353,14 @@ export function diagnoseInput(trace:any,test:Test,viewport:Viewport,failure?:str
       if(actions.some(a=>a.id===target))fail('blocked-target-acted')
     }else if(target&&target!==e.hitId){
       fail(behind?'occluded':e.hitId?'wrong-object':e.gesture==='camera'?'camera-owned':'no-hit')
+    }
+    if(!blocked&&role&&target===e.hitId){
+      if(role!==e.hitPart||surface&&surface.partId!==e.hitPartId)fail('wrong-part')
+      else if(e.gesture!=='part')fail('part-locked')
+      else if(group.some(g=>g.capturedId!==target||g.capturedPart!==role||g.capturedPartId!==e.hitPartId||
+        g.pointerId!==e.pointerId||g.termination&&g.termination!=='pointerup'))fail('part-capture-lost')
+      else if(!surface?.visible)absent('part-surface-unproven')
+      else if(surface.touch44===false)risk('part-small')
     }
     if(!target){
       if(e.hitId)risk('object-unspecified')
@@ -346,10 +387,13 @@ export function diagnoseInput(trace:any,test:Test,viewport:Viewport,failure?:str
         if(!actions.some(a=>a.id===selected&&['grab','push'].includes(a.type)))absent('no-action')
         if(displacement<=tolerance)absent('no-movement')
       }else if(displacement>tolerance)fail('unexpected-movement')
-    }else if(complete&&group.some(g=>g.type==='pointermove')&&gesture!=='camera'&&displacement!==null&&displacement<=tolerance)
+    }else if(complete&&group.some(g=>g.type==='pointermove')&&gesture!=='camera'&&gesture!=='part'&&displacement!==null&&displacement<=tolerance)
       risk('no-movement')
     if(e.gesture==='click'&&group.at(-1).type==='pointerup'&&group.at(-1).hitId!==e.hitId)risk('release-missed')
-    return {...at,...detail,intent:intend??null,until,actions,changed,complete}
+    return {...at,...detail,intent:intend??null,until,actions,changed,complete,
+      ...(e.gesture==='part'?{partInputs:frames.slice(e.tick+1,until+2).flatMap(f=>
+        (f.partInputs??[]).filter((a:any)=>a.gestureId===e.gestureId&&a.pointerId===e.pointerId)
+          .map((a:any)=>({tick:f.tick,...a})))}:{})}
   })
   for(const step of expected.keys())if(!failure&&!gestures.some(g=>g.step===step))
     issues.push({step,reason:'receipt-missing'})

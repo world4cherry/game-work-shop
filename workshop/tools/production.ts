@@ -1,3 +1,4 @@
+import {validatePartSteps} from '../contracts/step-parts'
 declare const __AUTHOR_KIT__:boolean
 import {createHash} from 'node:crypto'
 import {lstatSync,mkdirSync,readdirSync,readFileSync,realpathSync,writeFileSync} from 'node:fs'
@@ -148,6 +149,8 @@ function snapshot(dir:string,options?:Verification){
   if(level.scene.art){
     const art=json('art.json')
     check('art.json',()=>validateArt(art,level))
+    check('solution.json',()=>validatePartSteps(art,solution.steps,'/steps'))
+    acceptance.cases.forEach((c:{steps:unknown[]},i:number)=>check('acceptance.json',()=>validatePartSteps(art,c.steps,'/cases/'+i+'/steps')))
     const {assets,...layout}=art
     if(!isDeepStrictEqual(layoutValues(json('layout.json')),layoutValues(layout)))fail('E_REF','layout.json','differs from art.json')
     parts=art.models?.reduce((n:number,m:{parts:unknown[]})=>n+m.parts.length,0)??0

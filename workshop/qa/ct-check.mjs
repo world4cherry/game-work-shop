@@ -3,12 +3,13 @@ import {assess,requireInteraction} from '../tools/replay-core.ts'
 import {checkCapture,checkPress} from '../tools/trace-audit.ts'
 import {verifyObservation} from '../tools/observe-r10.ts'
 import {project,inViewport} from '../tools/input-proof.ts'
+import {partAim,partFields,partPress,verifyPartReceipt} from '../tools/replay-parts.ts'
 import {hash,levels,read} from './ct-plan.mjs'
 import {viewport} from './ct-drive.mjs'
 
 function checkSchedule(job,t){
   const {steps,observeMs,timeoutMs,kind}=job.test
-  let units=0,i=0,press,shift=job.offset,last,pending=false
+  let units=0,i=0,press,shift=job.offset,last,pending=false,held
   const waits=job.variant==='C'?[[0,0,600]]:[]
   const chunks=[]
   let current=0
@@ -25,13 +26,25 @@ function checkSchedule(job,t){
     units+=3*s.durationMs
     ok(s.durationMs<=s.timeoutMs&&units<=3*timeoutMs,'E_CT_TIMEOUT')
     if(s.type==='wait'){advance(units);continue}
-    const draw=t.draws[t.dispatch[i]?.draw-1]
+    const draw=t.draws[(s.part?t.dispatch[i]?.sampleDraw:t.dispatch[i]?.draw)-1]
     ok(draw,'E_CT_DRAW')
-    const goal=s.target?draw.screen[s.target]:s.world?project(s.world,draw.projection):s.repeat?press:[s.x,s.y]
-    if(s.target)ok(draw.visible[s.target],'E_CT_VISIBLE')
+    if(s.part){
+      const cursor=t.commands.findLast(c=>c.received===i&&c.units===start)??t.initial
+      equal([draw.seq,draw.units,draw.received],[cursor.draw,start,i],'E_CT_STALE_POINT '+step)
+    }
+    const path='/steps/'+step
+    const goal=s.part?partAim(s,draw,held,path).xy:
+      s.target?draw.screen[s.target]:s.world?project(s.world,draw.projection):s.repeat?press:[s.x,s.y]
+    if(s.target&&!s.part)ok(draw.visible[s.target],'E_CT_VISIBLE')
     function expect(type,at,point){
       advance(at)
       const event=t.input[i],sent=t.dispatch[i]
+      equal(partFields(sent),partFields(s),'E_CT_ROLE '+step)
+      if(s.part)equal([sent.target,sent.sampleDraw],[s.target,draw.seq],'E_CT_DRAW '+step)
+      if(held){
+        verifyPartReceipt(event,held,path)
+        if(type==='up')held=undefined
+      }
       equal([sent.step,sent.type,sent.units],[step,type,at],'E_CT_STEP '+step)
       equal([sent.x,sent.y],point,'E_CT_AIM '+step)
       equal([event.pointerType,event.type,event.units,event.seq],[job.mode,'pointer'+type,at,i+1])
@@ -57,7 +70,10 @@ function checkSchedule(job,t){
       if(job.variant==='C'&&s.target)waits.push([i,start,75])
       press=[goal[0]+shift,goal[1]]
       const hit=expect('down',start,press)
-      if(s.target)equal(hit.center,goal,'E_CT_CENTER')
+      if(s.part){
+        held=partPress(s,hit,draw.parts[s.target][s.part].partId,viewport(job.mode),path)
+        equal(hit.partCenter,goal,'E_CT_CENTER '+step)
+      }else if(s.target)equal(hit.center,goal,'E_CT_CENTER')
       equal(hit.ray.projection,draw.projection,'E_CT_CAMERA')
       pending=hit.gesture==='pending'
       shift=0

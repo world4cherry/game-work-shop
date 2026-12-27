@@ -9,6 +9,12 @@ import type {Level, RuleObject, Spec, XYZ} from './types'
 export type {Level, Spec, XYZ, Zone} from './types'
 
 export const dt = 1/60
+// A part receipt belongs to the next physical step, but is not a whole-body
+// action and must not alter actionCount, pendingActionCount or switch traces.
+export type PartInput={
+  seq:number,type:string,id:string,part:string,partId:string,pointerId:number,gestureId:number,
+  moved:boolean,termination:string|null
+}
 const xyz = ({x,y,z}:R.Vector):XYZ => [x,y,z]
 const vector = ([x,y,z]:XYZ) => ({x,y,z})
 const zero = {x:0,y:0,z:0}
@@ -282,6 +288,7 @@ function session(world:R.World,level:Level) {
   type Switches=Record<string,boolean>
   const switches=()=>Object.fromEntries(items.filter(o=>o.click?.action==='toggle').map(o=>[o.s.id,o.on]))
   const inputs:{type:string,id:string,before?:Switches,after?:Switches}[]=[]
+  const partInputs:PartInput[]=[]
   const record = (type:string,o:Item) => {if(observe) inputs.push({type,id:o.s.id})}
   const canInteract = (o:Item) => !disposed && !hold.events && !held && items.includes(o) && o.alive &&
     !o.locked && !o.resetting && !o.escaped && valid(o) && !outside(xyz(o.body.translation()))
@@ -736,6 +743,7 @@ function session(world:R.World,level:Level) {
     return {tick,events,time:performance.now(),inZone:count(objects),elapsed:hold.elapsed,objects:measured,
       ...(import.meta.env.MODE==='observe'&&import.meta.env.CT_INTERNAL===true?{randomState:seed,units:tick*50}:{}),
       contacts:pairs,contactCount:pairs.length,inputs:inputs.slice(),actionCount:inputs.length,
+      ...(partInputs.length?{partInputs:partInputs.slice()}:{}),
       impacts:interaction.impacts,pushes:interaction.pushes,
       sensors:sensors.map(({zone,collider})=>{
         const q=collider.rotation(),h=collider.halfExtents()
@@ -772,7 +780,7 @@ function session(world:R.World,level:Level) {
     feedback={objects,detail:hold.detail!}
     if(observe) {
       frames.push(snapshot(event,objects,pairs))
-      inputs.length = 0
+      inputs.length = partInputs.length = 0
       // Keep the initial geometry plus at least 60 seconds. Consumers use tick to detect gaps.
       if(frames.length>4201) frames.splice(1,600)
     }
@@ -781,11 +789,13 @@ function session(world:R.World,level:Level) {
     if(disposed) return
     disposed = true
     held = undefined
-    inputs.length = frames.length = 0
+    inputs.length = frames.length = partInputs.length = 0
     world.free()
   }
   return {world,items,frames,step,grab,move,beginPush,push,release,canPlace,carryBlocked,click,hold,targets,contacts,snapshot,dispose,
-    ...(observe?{pendingActionCount:()=>inputs.length}:{}),
+    ...(observe?{pendingActionCount:()=>inputs.length,recordPart:(input:PartInput)=>{
+      if(!disposed)partInputs.push(input)
+    }}:{}),
     get impacts(){return interaction.impacts},get pushes(){return interaction.pushes},
     undoRail,readFeedback,get moves(){return railMoves.length},
     get count(){return inZone},get tick(){return tick}}

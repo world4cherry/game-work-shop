@@ -106,7 +106,7 @@ export function queryParts(rows:Source[],id:string){
     bytes:asset.bytes,triangles:asset.triangles}
   if(!record)return {...identity,status:'pending',code:'E_PART_PENDING',next:'目录内尚无部件标定，保留整物使用或更换模型。'}
   return {...identity,...record,descriptor:seal(record),status:'verified',
-    next:'按每个部件的 status 和 access 选择 partId。supports 表示几何适配，当前尚未装配部件交互。'}
+    next:'按每个部件的 status 和 access 选择 partId。supports 表示几何适配，可按角色验证拾取和捕获，动作以 installed 为准。'}
 }
 
 function fail(code:string,index:number,p:Placement,field:string,role:string,reason:string,available:string[]=[]):never{

@@ -87,13 +87,76 @@ function verifyInput(input:any[],ids:string[],frames:any[],dispatch?:{type:strin
       ['pointerdown','pointerup','pointermove','pointercancel','lostpointercapture'].includes(e.type),p+'/pointer')
     check(finite(e.x)&&finite(e.y)&&bool(e.visible),p+'/point')
     check(e.hitId===null?e.center===null&&!e.visible:ids.includes(e.hitId)&&vector(e.center,2),p+'/hitId')
-    check(e.capturedId===null?e.captured===null:
+    check(e.capturedId===null?e.captured===null:e.capturedPart!=null?ids.includes(e.capturedId)&&
+      (e.captured===null||vector(e.captured?.center,2)&&bool(e.captured.visible)):
       ids.includes(e.capturedId)&&vector(e.captured?.center,2)&&bool(e.captured.visible),p+'/captured')
   }
   if(dispatch){
     const sent=dispatch.filter(e=>e.type==='down'||e.type==='up')
     const received=input.filter(e=>e.type==='pointerdown'||e.type==='pointerup')
     check(received.length===sent.length&&sent.every((e,i)=>received[i].type==='pointer'+e.type),'/input/dispatch')
+  }
+}
+
+// A part receipt names the hover surface and persistent owner separately.
+// The first simulation step after reception consumes exactly that record.
+export function verifyPartTrace(input:any[],frames:any[],draws:any[],ids:string[]){
+  const observations=draws[0]?.parts
+  const active:any[]=[null],scheduled=new Map<number,any[]>()
+  let owner:any=null
+  for(const e of input){
+    const p='/input/'+(e.seq-1)
+    const head=e.ray?.hits?.[0]
+    if(e.hitPart!=null||head?.part!=null){
+      const observed=observations?.[e.hitId]?.[e.hitPart]
+      check(observed&&head?.id===e.hitId&&head.part===e.hitPart&&head.partId===e.hitPartId&&
+        observed.partId===e.hitPartId&&head.nodePath===observed.nodePath&&e.nodePath===head.nodePath&&
+        vector(e.partCenter,2)&&bool(e.partVisible),p+'/hitPart')
+    }
+    if(e.gesture==='part'||e.capturedPart!=null){
+      if(e.type==='pointerdown'){
+        check(!owner&&e.hitPart!=null&&Number.isSafeInteger(e.gestureId)&&e.gestureId>0,p+'/part down')
+        owner={objectId:e.hitId,part:e.hitPart,partId:e.hitPartId,pointerId:e.pointerId,gestureId:e.gestureId}
+      }
+      check(owner&&e.gesture==='part'&&e.pointerId===owner.pointerId&&e.gestureId===owner.gestureId&&
+        e.capturedId===owner.objectId&&e.capturedPart===owner.part&&e.capturedPartId===owner.partId&&
+        bool(e.moved),p+'/capturedPart')
+      const ends=e.type!=='pointerdown'&&e.type!=='pointermove'
+      check(ends?(e.type==='pointerup'?e.termination==='pointerup':typeof e.termination==='string'):e.termination===null,
+        p+'/termination')
+      if(e.tick+1<frames.length){
+        const next=scheduled.get(e.tick+1)??[]
+        next.push(e)
+        scheduled.set(e.tick+1,next)
+      }
+      if(ends)owner=null
+    }else check(!owner||e.pointerId!==owner.pointerId,p+'/missing capture')
+    active.push(owner)
+  }
+  for(const frame of frames){
+    const expected=scheduled.get(frame.tick)??[],rows=frame.partInputs??[]
+    const path='/frames/'+frame.tick+'/partInputs'
+    check(list(rows,expected.length),path)
+    for(const [i,e] of expected.entries()){
+      const a=rows[i]
+      check(a&&a.id===e.capturedId&&a.part===e.capturedPart&&a.partId===e.capturedPartId&&
+        ['seq','type','pointerId','gestureId','moved','termination'].every(k=>a[k]===e[k]),path+'/'+i)
+    }
+  }
+  if(!observations)return
+  for(const d of draws){
+    const p='/draws/'+(d.seq-1)
+    const capture=active[d.received]
+    check(capture?Object.keys(capture).every(k=>d.capture?.[k]===capture[k]):d.capture===null,p+'/capture')
+    for(const id of Object.keys(observations)){
+      check(ids.includes(id),p+'/parts/'+id)
+      for(const role of Object.keys(observations[id])){
+        const r=d.parts?.[id]?.[role],base=observations[id][role]
+        check(r&&typeof r.partId==='string'&&r.partId===base.partId&&r.nodePath===base.nodePath&&
+          vector(r.center,2)&&bool(r.visible)&&(!r.visible||vector(r.anchors?.center,2)&&
+          r.center.every((n:number,i:number)=>n===r.anchors.center[i])),p+'/parts/'+id+'/'+role)
+      }
+    }
   }
 }
 
@@ -147,6 +210,7 @@ export function verifyObservation(state:any,level:Level,dispatch?:{type:string}[
     }
   }
   check(draws.at(-1).received===input.length,'/draws/received')
+  verifyPartTrace(input,frames,draws,ids)
   let prior=0
   for(const {tick,id,after} of toggles){
     const up=input.find((e:any)=>e.seq>prior&&e.tick===tick-1&&e.type==='pointerup'&&e.capturedId===id&&e.hitId===id)

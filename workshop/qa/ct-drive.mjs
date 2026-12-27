@@ -1,6 +1,7 @@
 import {ok,deepStrictEqual as equal} from 'node:assert/strict'
 import {setTimeout as delay} from 'node:timers/promises'
 import {project,inViewport,motionSample} from '../tools/input-proof.ts'
+import {partAim,partFields,partPress,verifyOwner,verifyPartReceipt} from '../tools/replay-parts.ts'
 
 export const viewport=mode=>mode==='touch'?{width:390,height:844}:{width:1280,height:720}
 
@@ -31,7 +32,7 @@ export async function execute(page,job,trace){
   let state=await page.evaluate(()=>window.ct.state())
   trace.initial=state
   equal([state.seq,state.units,state.tick,state.received,state.finished],[0,0,0,0,false])
-  let [x,y]=[0,0],press,pending=false,shift=job.offset,chunk=0
+  let [x,y]=[0,0],press,pending=false,shift=job.offset,chunk=0,held,selectedDraw
   const budget=test.timeoutMs*3
   trace.scheduledEnd=test.steps.reduce((n,s)=>n+3*s.durationMs,0)
   const hold=async ms=>{
@@ -63,27 +64,36 @@ export async function execute(page,job,trace){
     if(state.draw-trace.draws.length>1000||state.tick-trace.frames.length>1000)await collect(page,trace)
   }
   async function dispatch(type,u,v,step,selected){
+    const s=test.steps[step],path='/steps/'+step
     ok(inViewport(u,v,viewport(mode))&&inViewport(Math.fround(u),Math.fround(v),viewport(mode)),'E_INPUT /viewport')
     if(type==='down'&&!cdp)await page.mouse.move(u,v)
     if(type==='down'){
       // Compare the live camera, not just the previously rendered snapshot.
       // This runs after both the C wait and any mouse hover. No further await
       // is allowed between this check and issuing the actual down.
-      const {cursor,projection,center,visible}=await page.evaluate(target=>{
+      const {cursor,projection,center,visible,part,capture}=await page.evaluate(({target,part})=>{
         const current=window.observe(-2)
         return {cursor:window.ct.state(),projection:current.projection,
-          center:target?current.screen[target]:null,visible:target?current.visible[target]:null}
-      },test.steps[step].target??null)
+          center:target?current.screen[target]:null,visible:target?current.visible[target]:null,
+          part:part?current.parts?.[target]?.[part]:undefined,capture:current.capture}
+      },{target:s.target,part:s.part})
       equal(cursor,state,'E_CT_STALE_SESSION')
       equal(projection,selected.projection,'E_CT_STALE_VIEW')
-      const target=test.steps[step].target
-      if(target){
+      const target=s.target
+      if(s.part){
+        ok(!capture,'E_CAPTURE '+path)
+        const item=selected.parts[target][s.part]
+        equal([part?.partId,part?.visible,part?.center,part?.anchors],
+          [item.partId,true,item.center,item.anchors],'E_CT_STALE_POINT '+path)
+      }else if(target){
         equal(center,selected.screen[target],'E_CT_STALE_POINT')
         ok(visible,'E_CT_HIDDEN')
       }
     }
+    if(held)verifyOwner(await page.evaluate(()=>window.observe(-2).capture),held,path)
     const sent={step,type,x:u,y:v,units:state.units,tick:state.tick,draw:state.draw,seq:state.received+1,wall:performance.now()}
-    if(type==='down')sent.target=test.steps[step].target
+    if(type==='down'||s.part)sent.target=s.target
+    if(s.part)Object.assign(sent,partFields(s),{sampleDraw:selectedDraw})
     trace.dispatch.push(sent)
     if(cdp)await cdp.send('Input.dispatchTouchEvent',{
       type:{down:'touchStart',move:'touchMove',up:'touchEnd'}[type],
@@ -98,10 +108,17 @@ export async function execute(page,job,trace){
     trace.commands.push({...state,op:'barrier'})
     sent.ack=performance.now()
     x=u;y=v
-    if(type==='down'){
+    if(type==='down'||held){
       const hit=await page.evaluate(()=>window.observe(-2).input.at(-1))
-      if(test.steps[step].target)equal(hit.hitId,test.steps[step].target,'E_HIT /steps/'+step)
-      pending=hit.gesture==='pending'
+      equal(hit.seq,sent.seq,'E_CT_RECEIPT '+path)
+      if(type==='down'){
+        if(s.part)held=partPress(s,hit,selected.parts[s.target][s.part].partId,viewport(mode),path)
+        else if(s.target)ok(hit.hitId===s.target&&hit.hitPart==null,'E_HIT '+path)
+        pending=hit.gesture==='pending'
+      }else{
+        verifyPartReceipt(hit,held,path)
+        if(type==='up')held=undefined
+      }
     }
   }
   for(const [i,s] of test.steps.entries()){
@@ -115,8 +132,11 @@ export async function execute(page,job,trace){
     }
     const d=await page.evaluate(()=>window.observe(-1,-1).draws.at(-1))
     equal([d.tick,d.seq,d.units],[state.tick,state.draw,state.units])
-    if(s.target)ok(d.visible[s.target],'E_HIT /visible/'+s.target)
-    const [a,b]=s.target?d.screen[s.target]:s.repeat?press:s.world?project(s.world,d.projection):[s.x,s.y]
+    selectedDraw=d.seq
+    if(s.deltaView&&!s.part)throw Error('E_CAPTURE /steps/'+i+'/deltaView')
+    if(s.target&&!s.part)ok(d.visible[s.target],'E_HIT /visible/'+s.target)
+    const [a,b]=s.part?partAim(s,d,held,'/steps/'+i).xy:
+      s.target?d.screen[s.target]:s.repeat?press:s.world?project(s.world,d.projection):[s.x,s.y]
     if(s.type==='move'){
       const u=x,v=y,immediate=pending&&test.steps[i-1]?.type==='down'&&!test.steps[i-1].durationMs
       for(let j=1;j<=10;j++){

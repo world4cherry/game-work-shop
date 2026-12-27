@@ -72,6 +72,7 @@ export function reviewReplay(doc:Doc,proposal:any,kitHash:string,players:Record<
         stage:group,code:f.reason,step:f.step,receipt:f.receipt,path:tracePath+'#/diagnosis/'+group+'/'+j,
         next:['no-hit','camera-owned'].includes(f.reason)?
           '对照同次按下的意图、相机变化与后续命中，空白转镜可以是预期操作':
+          f.reason.startsWith('part-')?'检查部件角色、可见面、遮挡和镜头角度。小于 44 CSS 像素时优先调整构图。':
           '对照实收、命中、首个绘制和物理响应，保留原始步骤及观察窗口'})
     }
     const {firstError,risks,pending,window}=diagnosis

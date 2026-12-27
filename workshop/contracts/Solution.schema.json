@@ -21,6 +21,9 @@
       "properties": {
         "type":{"enum":["click", "down", "move", "up", "wait"]},
         "target":{"$ref":"#/definitions/id"},
+        "part":{"$ref":"#/definitions/id"},
+        "anchor":{"const":"center"},
+        "deltaView":{"type":"array","minItems":2,"maxItems":2,"items":{"type":"number","minimum":-2,"maximum":2}},
         "world":{"type":"array","minItems":3,"maxItems":3,"items":{"type":"number","minimum":-30,"maximum":30}},
         "repeat":{"const":true},
         "x":{"type":"number", "minimum":0, "maximum":65535},
@@ -34,6 +37,9 @@
         {"required":["world"],"maxProperties":4},
         {"required":["repeat"],"maxProperties":4,"properties":{"type":{"const":"click"}}},
         {"required":["target"], "maxProperties":4},
+        {"required":["target","part"], "maxProperties":5},
+        {"required":["target","part","anchor"], "maxProperties":6},
+        {"required":["target","part","deltaView"], "maxProperties":6,"properties":{"type":{"enum":["move","up"]}}},
         {"required":["x","y"], "maxProperties":5}
       ]}
     }

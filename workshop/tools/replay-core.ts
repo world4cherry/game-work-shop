@@ -7,6 +7,7 @@ import type {Level} from '../engine/types'
 
 export type Step = {
   type:'click'|'down'|'move'|'up'|'wait', target?:string, x?:number, y?:number,
+  part?:string,anchor?:string,deltaView?:[number,number],
   durationMs:number, timeoutMs:number, world?:[number,number,number],repeat?:true
 }
 type Raw = Record<string,number|boolean>

@@ -26,22 +26,24 @@ export function checkCapture(bytes:Buffer){
   }
   fail()
 }
-export function checkPress(state:any,mode:string,offset:number,steps:{type:string,target?:string}[]){
-  const expected=steps.flatMap((s,i)=>s.type==='down'||s.type==='click'?[{i,target:s.target}]:[])
+export function checkPress(state:any,mode:string,offset:number,steps:{type:string,target?:string,part?:string}[]){
+  const expected=steps.flatMap((s,i)=>s.type==='down'||s.type==='click'?[{i,target:s.target,part:s.part}]:[])
   const down=state.input.filter((e:any)=>e.type==='pointerdown')
   const sent=state.dispatch.filter((e:any)=>e.type==='down')
   if(down.length!==expected.length||sent.length!==down.length||offset&&!down.length)
     throw Error('核验失败，按下次数不符')
-  for(const [idx,{target,i}] of expected.entries()){
+  for(const [idx,{target,part,i}] of expected.entries()){
     const e=down[idx],s=sent[idx]
-    if(e.pointerType!==mode||s.step!==i||target!==s.target||target&&(!e.visible||e.hitId!==target))
+    if(e.pointerType!==mode||s.step!==i||target!==s.target||part!==s.part||target&&
+      (e.hitId!==target||(part?e.hitPart!==part||!e.partVisible:!e.visible||e.hitPart!=null)))
       throw Error('核验失败，实收输入不符')
-    if(idx===0&&offset&&(!target||!e.center||Math.fround(e.center[0]+offset)!==Math.fround(e.x)||
-      Math.fround(e.center[1])!==Math.fround(e.y)))throw Error('核验失败，实收偏移不符')
+    const center=part?e.partCenter:e.center
+    if(idx===0&&offset&&(!target||!center||Math.fround(center[0]+offset)!==Math.fround(e.x)||
+      Math.fround(center[1])!==Math.fround(e.y)))throw Error('核验失败，实收偏移不符')
   }
 }
 export function checkObservation(state:any,level:Level,mode:string,offset:number,
-  steps:{type:string,target?:string}[],png:Buffer,passed:boolean,
+  steps:{type:string,target?:string,part?:string}[],png:Buffer,passed:boolean,
   proof?:{report:any,trial:Trial,viewport:string,legacy?:boolean,seen?:Set<string>}){
   checkCapture(png)
   // Preserve genuine interrupted runs as failures. Only complete observations

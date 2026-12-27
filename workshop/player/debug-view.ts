@@ -3,6 +3,44 @@ import {clipProjector} from './clip'
 import type {Sim} from '../engine/world'
 import type {bindView} from './stage'
 
+type Mark={x:number,y:number,width:number}
+// Keep labels off every hit tested surface. On narrow screens, use
+// separate columns and route leader lines to the upper/lower margins.
+export function labelPositions(marks:Mark[],width:number,height:number){
+  const narrow=width<650,half=width/2
+  const top=Math.min(...marks.map(m=>m.y)),bottom=Math.max(...marks.map(m=>m.y))
+  const boxes:{left:number,top:number,width:number}[]=[]
+  return marks.map(m=>{
+    const w=Math.min(m.width,(narrow?half:width)-12),west=m.x<half
+    const column=west?Math.max(6,Math.min(m.x-w/2,half-w-6)):Math.min(width-6-w,Math.max(m.x-w/2,half+6))
+    const place=(x:number,y:number)=>{
+      if(x<3||x+w>width-3||y<3||y+20>height-3)return
+      if(boxes.some(b=>x<b.left+b.width+4&&x+w+4>b.left&&y<b.top+24&&y+24>b.top))return
+      if(marks.some(p=>x<p.x+30&&x+w>p.x-30&&y<p.y+30&&y+20>p.y-30))return
+      const box={left:x,top:y,width:w}
+      boxes.push(box)
+      return box
+    }
+    if(!narrow){
+      const side=place(west?m.x-w-35:m.x+35,m.y-10)??place(west?m.x+35:m.x-w-35,m.y-10)
+      if(side)return side
+    }
+    const upper=m.y<=(top+bottom)/2
+    const gap=Math.min(126,height*.15)
+    for(let row=0;row<marks.length;row++){
+      const a=top-gap-20-row*25,b=bottom+gap+row*25
+      const label=place(column,upper?a:b)??place(column,upper?b:a)
+      if(label)return label
+    }
+    for(let y=6;y+23<height;y+=25){
+      const label=place(column,y)??place(west?width-w-6:6,y)
+      if(label)return label
+    }
+    // Extremely crowded views still retain the measured markers.
+    return null
+  })
+}
+
 // Only referenced in observe builds. Never add collision drawings to the pick list.
 export function debugView(sim:Sim,ui:ReturnType<typeof bindView>,signal:AbortSignal){
   const layer=document.createElement('canvas')
@@ -11,7 +49,8 @@ export function debugView(sim:Sim,ui:ReturnType<typeof bindView>,signal:AbortSig
   const button=document.createElement('button')
   button.textContent='显示碰撞'
   button.style.cssText='position:fixed;left:10px;bottom:8px;width:82px;height:30px;font-size:14px;border-radius:12px'
-  layer.hidden=true
+  layer.hidden=!(ui.hasParts&&new URLSearchParams(location.search).get('parts')==='1')
+  if(!layer.hidden)button.textContent='隐藏碰撞'
   button.onclick=()=>{
     layer.hidden=!layer.hidden
     button.textContent=layer.hidden?'显示碰撞':'隐藏碰撞'
@@ -19,7 +58,7 @@ export function debugView(sim:Sim,ui:ReturnType<typeof bindView>,signal:AbortSig
   }
   document.body.append(layer,button)
   signal.addEventListener('abort',()=>{layer.remove();button.remove()},{once:true})
-  if(ui.framing){
+  if(ui.framing||ui.hasParts){
     // A paused player can resize without rendering. Keep the toggle enabled
     // but discard lines from the old canvas until the next matching frame.
     const clearStale=()=>{
@@ -34,13 +73,13 @@ export function debugView(sim:Sim,ui:ReturnType<typeof bindView>,signal:AbortSig
   }
   function draw(){
     if(layer.hidden)return
-    if(ui.framing&&!ui.viewReady()){
+    if((ui.framing||ui.hasParts)&&!ui.viewReady()){
       layer.getContext('2d')!.clearRect(0,0,layer.width,layer.height)
       return
     }
     const frame=sim.frames.at(-1)
     if(!frame)return
-    const {projection,grab,supports,guide}=ui.observe!()
+    const {projection,grab,supports,guide,parts}=ui.observe!()
     const project=clipProjector(new Matrix4().fromArray(projection.matrix),projection)
     if(layer.width!==innerWidth)layer.width=innerWidth
     if(layer.height!==innerHeight)layer.height=innerHeight
@@ -75,6 +114,52 @@ export function debugView(sim:Sim,ui:ReturnType<typeof bindView>,signal:AbortSig
     }
     if(guide?.landing)dot(new Vector3(...guide.landing.contact),4,'#ff6c00')
     if(grab)dot(new Vector3(...grab.world),6,'#f03320',true)
+    if(parts){
+      ctx.save()
+      ctx.font='bold 12px system-ui'
+      ctx.textBaseline='middle'
+      const marks:(Mark&{label:string,color:string})[]=[]
+      for(const [id,roles] of Object.entries(parts))for(const [role,p] of Object.entries(roles)){
+        if(p.reason==='outside'||p.reason==='stale')continue
+        const [x,y]=p.center
+        const color=p.locked||!p.visible?'#b6384d':p.highlighted?'#0560cc':p.touch44?'#087860':'#a45205'
+        const note=p.locked?'锁定':!p.visible?'遮挡':!p.touch44?'触区风险':''
+        const label=id+'/'+role+(note?' · '+note:'')+(p.visible&&p.axisDegraded?' · 轴退化':'')
+        ctx.fillStyle=ctx.strokeStyle=color
+        ctx.lineWidth=2
+        ctx.setLineDash(p.highlighted?[]:[3,3])
+        ctx.beginPath();ctx.arc(x,y,22,0,Math.PI*2);ctx.stroke()
+        ctx.setLineDash([])
+        ctx.beginPath();ctx.arc(x,y,4,0,Math.PI*2);ctx.fill()
+        if(p.visible&&p.axisDirection){
+          const [a,b]=p.axisDirection
+          ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(x+28*a,y+28*b)
+          for(const side of [-4,4]){
+            ctx.moveTo(x+28*a,y+28*b)
+            ctx.lineTo(x+21*a-side*b,y+21*b+side*a)
+          }
+          ctx.stroke()
+        }
+        marks.push({x,y,label,color,width:ctx.measureText(label).width+10})
+      }
+      const boxes=labelPositions(marks,layer.width,layer.height)
+      for(const [index,box] of boxes.entries()){
+        if(!box)continue
+        const {x,y,color}=marks[index]
+        const tx=Math.max(box.left,Math.min(x,box.left+box.width)),ty=Math.max(box.top,Math.min(y,box.top+20))
+        const length=Math.hypot(tx-x,ty-y)
+        ctx.strokeStyle=color;ctx.lineWidth=1.5
+        ctx.beginPath();ctx.moveTo(x+22*(tx-x)/length,y+22*(ty-y)/length);ctx.lineTo(tx,ty);ctx.stroke()
+      }
+      for(const [index,box] of boxes.entries()){
+        if(!box)continue
+        const {color,label}=marks[index],{left,top,width}=box
+        ctx.fillStyle=color;ctx.fillRect(left,top,width,20)
+        ctx.fillStyle='white'
+        ctx.fillText(label,left+5,top+10,width-10)
+      }
+      ctx.restore()
+    }
   }
   return draw
 }

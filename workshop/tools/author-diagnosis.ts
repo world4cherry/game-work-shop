@@ -14,7 +14,7 @@ const authorRoutes={
 export function classify(message:string,trial?:string):keyof typeof authorRoutes{
   if(/E_BUDGET/.test(message))return 'budget'
   if(/E_(NODE|DISK|FONT|BROWSER|SERVER|MOUNT|NETWORK)|ENOENT|ENOSPC|EACCES|browserType\.launch/.test(message))return 'environment'
-  if(/E_(OFFSET|TRACE|SCREENSHOT)|\/offset\b/.test(message))return 'replay'
+  if(/E_(OFFSET|TRACE|SCREENSHOT|CAPTURE)|\/offset\b/.test(message))return 'replay'
   if(/E_(ENGINE|RUNTIME|CAPABILITY)/.test(message))return 'engine'
   if(/E_(HIT|INTERACTION|PHYSICS)/.test(message))return 'physics'
   if(/E_INTENT/.test(message)&&trial)return trial==='author'?'gameplay':'solution'
@@ -33,8 +33,9 @@ export function alignPresses(trace:any){
     const draw=received&&trace.draws?.find((d:any)=>d.received>=received.seq)
     const physics=received&&trace.frames?.find((f:any)=>f.tick>received.tick)
     const shift=timing?.offset
-    const offset=!shift||!received?.center?'未知':
-      Math.fround(received.center[0]+shift)===received.x&&Math.fround(received.center[1])===received.y?'匹配':'偏移失败'
+    const center=sent.part?timing?.sample?.center:received?.center
+    const offset=!shift||!center?'未知':
+      Math.fround(center[0]+shift)===received.x&&Math.fround(center[1])===received.y?'匹配':'偏移失败'
     return {sample:timing?.sample??null,sent,received:received??null,physicsTick:physics?.tick??null,
       drawSeq:draw?.seq??null,drawTick:draw?.tick??null,offset}
   })

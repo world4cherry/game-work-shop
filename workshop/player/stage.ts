@@ -5,6 +5,7 @@ import {eyeClearance} from './camera-clearance'
 import {presentationLens} from './camera-presentation'
 import {paintedCamera} from './camera-frame'
 import {clipProjector} from './clip'
+import {partProjection,type PartProjections,type PartTarget,type Surface} from './part-targets'
 import {landingOverlay,predictLanding,type CarryGuide} from './landing'
 import type {Level, Sim} from '../engine/world'
 import type {Motion} from '../engine/types'
@@ -91,7 +92,8 @@ type Item=Sim['items'][number]
 export type PickEvidence={
   projection:{matrix:number[],left:number,top:number,width:number,height:number}
   origin:number[],direction:number[]
-  hits:{id:string|null,distance:number,point:number[]}[]
+  hits:{id:string|null,distance:number,point:number[],part?:string|null,partId?:string|null,
+    mesh?:string,nodePath?:string|null,faceIndex?:number|null}[]
 }
 
 // A placement hint only. The simulation decides actual contact and support.
@@ -160,13 +162,19 @@ function frameMotion(camera:Stage['camera'],body:T.Object3D,motion:Motion,elapse
 }
 
 export function bindView(stage:Stage,sim:Sim,bodies:T.Object3D[],visuals:T.Object3D[],
-                         shadows:T.Object3D[]=[]) {
+                         shadows:T.Object3D[]=[],targets:PartTarget[]=[]) {
   const {gl,scene}=stage
   const ray=new T.Raycaster()
   const viewPoint=new T.Vector3()
   const moving:T.Object3D[]=[]
   scene.traverse(node=>{if(node.userData.flutter)moving.push(node)})
   const roots=new Map<T.Object3D,Item>(bodies.map((b,i)=>[b,sim.items[i]]))
+  const parts=new Map(targets.map(p=>[p.node,p]))
+  const partOwners=new Map(sim.items.map(item=>[item.s.id,item]))
+  // Legacy art without a framing profile still needs the last painted
+  // projection for part input. Orbit updates can precede the next render.
+  const partBasis=targets.length&&!stage.framing?new T.Matrix4():undefined
+  let paintedRect:number[]|undefined,highlighted:PartTarget|undefined,projected:PartProjections|undefined
   const lights=bodies.map((body,i)=>{
     const lamps=new Map<T.MeshStandardMaterial,T.Color>()
     const toggle=sim.items[i].s.behaviors?.some(b=>b.type==='click' && b.action==='toggle')
@@ -190,7 +198,20 @@ export function bindView(stage:Stage,sim:Sim,bodies:T.Object3D[],visuals:T.Objec
     }
     return true
   })):undefined
-  const viewReady=()=>painted?.ready(stage.camera,viewport(),stage.framing?.revision)??true
+  function pixels(){
+    const {left,top,width,height}=viewport()
+    return [left,top,width,height,globalThis.devicePixelRatio??1]
+  }
+  function viewReady(){
+    if(painted)return painted.ready(stage.camera,viewport(),stage.framing?.revision)
+    if(!partBasis)return true
+    const rect=pixels()
+    if(!paintedRect||!rect[2]||!rect[3]||rect.some((n,i)=>n!==paintedRect![i])){
+      paintedRect=undefined
+      return false
+    }
+    return partBasis.equals(new T.Matrix4().multiplyMatrices(stage.camera.projectionMatrix,stage.camera.matrixWorldInverse))
+  }
   const hasFrame=()=>painted?.hasFrame()??true
   const projector=()=>clipProjector(new T.Matrix4().multiplyMatrices(
     stage.camera.projectionMatrix,stage.camera.matrixWorldInverse),viewport())
@@ -209,9 +230,10 @@ export function bindView(stage:Stage,sim:Sim,bodies:T.Object3D[],visuals:T.Objec
     const direction=new T.Vector2(x1-x0,y1-y0)
     if(direction.lengthSq()>1e-12)return direction.normalize()
   }
-  function pick(point:{clientX:number,clientY:number},out?:T.Vector3,record?:(ray:PickEvidence)=>void){
+  function pick(point:{clientX:number,clientY:number},out?:T.Vector3,record?:(ray:PickEvidence)=>void,
+                surface?:(value:Surface)=>void){
     const {camera}=stage
-    if(stage.framing&&(!viewReady()||!inView(point.clientX,point.clientY)))return
+    if((stage.framing||parts.size)&&(!viewReady()||!inView(point.clientX,point.clientY)))return
     aim(point)
     // Observe the very same sorted intersections used by the player. Keep
     // the first visible surface per owner, including unbound scenery (null).
@@ -237,19 +259,25 @@ export function bindView(stage:Stage,sim:Sim,bodies:T.Object3D[],visuals:T.Objec
         if(!material?.visible||material.transparent&&material.opacity===0||material.opacity<material.alphaTest)continue
       }
       let node:T.Object3D|null=hit.object
-      let selected:Item|undefined
+      let selected:Item|undefined,target:PartTarget|undefined
       while(node?.visible) {
+        target??=parts.get(node)
         selected=roots.get(node)??selected
         node=node.parent
       }
       if(!node){
         if(!hits?.length){
+          surface?.({target,mesh:hit.object.name,faceIndex:hit.faceIndex??null,
+            background:!selected&&hit.object.parent===scene&&hit.object.userData.background===true})
           if(selected&&out)out.copy(hit.point)
           if(!hits)return selected
           first=selected
         }
         const id=selected?.s.id??null
-        if(!hits.some(h=>h.id===id))hits.push({id,distance:hit.distance,point:hit.point.toArray()})
+        if(!hits.some(h=>h.id===id&&h.part===(target?.part??(parts.size?null:undefined))))
+          hits.push({id,distance:hit.distance,point:hit.point.toArray(),
+            ...(parts.size?{part:target?.part??null,partId:target?.partId??null,mesh:hit.object.name,
+              nodePath:target?.descriptor.path??null,faceIndex:hit.faceIndex??null}:{})})
       }
     }
     return first
@@ -280,7 +308,8 @@ export function bindView(stage:Stage,sim:Sim,bodies:T.Object3D[],visuals:T.Objec
   marker.rotation.x=-Math.PI/2
   marker.visible=false
   scene.add(marker)
-  function render(motion?:Motion,elapsed=0,pressed?:Item,carryPointer?:{clientX:number,clientY:number,suspended?:boolean}){
+  function render(motion?:Motion,elapsed=0,pressed?:Item,carryPointer?:{clientX:number,clientY:number,suspended?:boolean},
+                  activePart?:PartTarget){
     if(!drawable())return
     const {camera}=stage
     let gripVisible=false
@@ -327,7 +356,7 @@ export function bindView(stage:Stage,sim:Sim,bodies:T.Object3D[],visuals:T.Objec
       for(const [material,base] of lamps){
         material.emissive.copy(base)
         if(toggle) material.emissive.setHex(o.on?0xffbc43:0)
-        if(o.dragging||pressed===o) material.emissive.addScalar(.16)
+        if(o.dragging||pressed===o&&!activePart||activePart?.lamps.has(material)) material.emissive.addScalar(.16)
       }
     })
     const lens=stage.framing?.read()
@@ -356,6 +385,12 @@ export function bindView(stage:Stage,sim:Sim,bodies:T.Object3D[],visuals:T.Objec
       framing.apply(elapsed)
     }
     gl.render(scene,camera)
+    highlighted=activePart
+    projected=undefined
+    if(partBasis){
+      partBasis.multiplyMatrices(camera.projectionMatrix,camera.matrixWorldInverse)
+      paintedRect=pixels()
+    }
     if(lens)painted!.record(camera,viewport(),sim.tick,lens,presentation?.plan.factor??1)
     if(stage.overlay&&(guide||previousGuide))stage.overlay(guide,gl.domElement.getBoundingClientRect(),projector(),gripVisible)
     if(motion && (motion.finish || import.meta.env.MODE==='observe')){
@@ -382,6 +417,22 @@ export function bindView(stage:Stage,sim:Sim,bodies:T.Object3D[],visuals:T.Objec
     return x>=left&&y>=top&&x<left+width&&y<top+height&&x>=0&&y>=0&&x<innerWidth&&y<innerHeight
   }
   const project=(body:T.Object3D)=>toScreen(body.position)
+  function partPoints():PartProjections{
+    const ready=viewReady()
+    if(ready&&projected)return projected
+    const rows:PartProjections=Object.create(null),project=projector()
+    function hit(clientX:number,clientY:number){
+      let found:PartTarget|undefined
+      pick({clientX,clientY},undefined,undefined,surface=>{found=surface.target})
+      return found
+    }
+    for(const p of targets){
+      const object=rows[p.objectId]??=Object.create(null)
+      object[p.part]=partProjection(p,project,ready,hit,!!partOwners.get(p.objectId)?.locked,p===highlighted)
+    }
+    if(ready)projected=rows
+    return rows
+  }
   function observe(){
     const {camera}=stage
     const screen:Record<string,number[]>=Object.create(null)
@@ -401,6 +452,7 @@ export function bindView(stage:Stage,sim:Sim,bodies:T.Object3D[],visuals:T.Objec
     const grab=anchor&&world?{id:anchor.item.s.id,local:anchor.local.toArray(),world:world.toArray(),screen:toScreen(world)}:null
     const {left,top,width,height}=viewport()
     return {frames:sim.frames,width:stage.scale()*(presentation?.plan.factor??1),screen,visible,visuals:rendered,guide,
+      ...(parts.size?{parts:partPoints()}:{}),
       ...(painted?{framing:painted.sample(),viewReady:viewReady()}:{}),
       orbit:stage.orbit?.read()??null,grab,supports,
       projection:{matrix,left,top,width,height},
@@ -411,5 +463,7 @@ export function bindView(stage:Stage,sim:Sim,bodies:T.Object3D[],visuals:T.Objec
     return {center:[x,y],visible:inView(x,y)&&pick({clientX:x,clientY:y})===item}
   }
   return {aim,railDirection,pick,render,orbit:stage.orbit,framing:stage.framing,viewReady,drawable,hasFrame,setAnchor,get guide(){return guide},
+    hasParts:parts.size>0,
+    ...(import.meta.env.MODE==='observe'&&parts.size?{partPoints}:{}),
     ...(import.meta.env.MODE==='observe'?{observe,center,visualSource:()=>({stage,bodies,visuals})}:{})}
 }

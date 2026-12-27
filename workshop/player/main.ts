@@ -68,12 +68,15 @@ function showHeading(level:Level,clearance:boolean){
   }
 }
 
+let priorPart:ReturnType<typeof controls>['lastPartEnd']=null
 function run(level:Level,goals:ReturnType<typeof placementGoals>,sim:Sim,ui:ReturnType<typeof view>,signal:AbortSignal,fail:(error:unknown)=>void,startedAt:number){
   const win=level.onWin[0]
   // Always allow the success particles (340 ms) and chime to finish before opening the dialog.
   const clock=new PlayClock(performance.now(),dt,Math.max(.35,win.motion?.seconds??0))
   const time=import.meta.env.MODE==='observe'&&import.meta.env.CT_INTERNAL===true?new ControlledTime():undefined
   const input=controls(canvas,signal,sim,ui,effects,()=>clock.paused||!!sim.hold.events,time)
+  const previousPartEnd=priorPart
+  priorPart=null
   const {clearance}=goals
   const collection=document.body.classList.contains('collection')
   const pushLift=sim.items.some(o=>o.drag?.gesture==='pushLift')
@@ -99,13 +102,14 @@ function run(level:Level,goals:ReturnType<typeof placementGoals>,sim:Sim,ui:Retu
   const materials=new Map(level.objects.map(o=>[o.id,o.physics.material]))
   const audioEvents:{tick:number,from:string,to:string,played:boolean}[]=[]
   const views=import.meta.env.MODE==='observe'&&new URLSearchParams(location.search).get('visualViews')==='1'
-  const overlay=import.meta.env.MODE==='observe'&&!views&&(level.scene.orbit||new URLSearchParams(location.search).get('colliders')==='1')
+  const overlay=import.meta.env.MODE==='observe'&&!views&&(level.scene.orbit||new URLSearchParams(location.search).get('colliders')==='1'
+    ||ui.hasParts&&new URLSearchParams(location.search).get('parts')==='1')
     ? debugView(sim,ui,signal) : undefined
   let raf=0
   let rendered=0
   let ready=false
   let readyAt:number|undefined
-  const draws:(ReturnType<typeof drawSample>&{startedAt:number,units?:number})[]=[]
+  const draws:(ReturnType<typeof drawSample>&{startedAt:number,units?:number,capture?:typeof input.capture})[]=[]
   const switches=import.meta.env.MODE==='observe'?sim.items.filter(o=>o.click?.action==='toggle'):[]
   const history:{tick:number,time:number,elapsed:number,pageShown:boolean,units?:number}[]=[]
   const pauses:{tick:number,time:number,paused:boolean}[]=[]
@@ -139,7 +143,7 @@ function run(level:Level,goals:ReturnType<typeof placementGoals>,sim:Sim,ui:Retu
     input.cancelStale()
     frameHeading(ui.orbit?.read())
     const startedAt=import.meta.env.MODE==='observe'?performance.now():0
-    const pose=ui.render(clock.presenting?win.motion:undefined,clock.elapsed,input.pressed,input.carryPointer)
+    const pose=ui.render(clock.presenting?win.motion:undefined,clock.elapsed,input.pressed,input.carryPointer,input.activePart)
     if(ui.framing&&!ui.viewReady())return false
     overlay?.()
     if(import.meta.env.MODE==='observe' && clock.presenting){
@@ -147,14 +151,16 @@ function run(level:Level,goals:ReturnType<typeof placementGoals>,sim:Sim,ui:Retu
     }
     rendered++
     if(undo)undo.disabled=!sim.moves||!!input.pressed||clock.presenting
-    const {hint,progress}=playerFeedback(goals,sim,{collection,rail,railNotice:input.railNotice,
+    const feedback=playerFeedback(goals,sim,{collection,rail,railNotice:input.railNotice,
       guide:ui.guide,gesture:input.gesture,missed:input.missed})
+    const hint=input.partNotice||feedback.hint,progress=feedback.progress
     if(status.textContent!==hint) status.textContent=hint
     track.parentElement!.style.visibility=progress===null?'hidden':''
     track.style.width=100*(progress??0)+'%'
     if(import.meta.env.MODE==='observe'){
       const eliminated=sim.items.filter(o=>o.click?.action==='eliminate'&&!o.alive).length
       const draw={...drawSample(ui,switches,input.pressed,rendered,sim.tick,input.received),
+        ...(ui.hasParts?{capture:input.capture}:{}),
         startedAt,...(time?{units:time.units}:{}),
         eliminated,status:hint,
         particles:document.getElementById('particles')!.childElementCount}
@@ -210,8 +216,8 @@ function run(level:Level,goals:ReturnType<typeof placementGoals>,sim:Sim,ui:Retu
   function freeze(){
     if(clock.paused||pause.disabled) return
     const pressed=input.pressed
-    input.cancel()
-    if(pressed)render()
+    input.cancel(undefined,'pause')
+    if(pressed||ui.hasParts)render()
     clock.pause()
     metrics?.pause()
     if(import.meta.env.MODE==='observe') pauses.push({tick:sim.tick,time:performance.now(),paused:true})
@@ -229,6 +235,7 @@ function run(level:Level,goals:ReturnType<typeof placementGoals>,sim:Sim,ui:Retu
   document.addEventListener('visibilitychange',()=>{if(document.hidden) freeze()},{signal})
   signal.addEventListener('abort',()=>{
     cancelAnimationFrame(raf)
+    if(import.meta.env.MODE==='observe'&&input.lastPartEnd?.termination==='abort')priorPart=input.lastPartEnd
     effects.reset()
     stepButton?.remove()
     if(import.meta.env.MODE==='observe') Reflect.deleteProperty(window,'observe')
@@ -257,17 +264,20 @@ function run(level:Level,goals:ReturnType<typeof placementGoals>,sim:Sim,ui:Retu
     const drawWindow=(after:number)=>{
       // Preserve the raw history, but do not offer hidden/stale points to
       // a live reader before the replacement frame has been drawn.
-      const last=ui.framing&&!ui.viewReady()?undefined:draws.at(-1),frame=sim.frames.at(-1)!
+      const last=(ui.framing||ui.hasParts)&&!ui.viewReady()?undefined:draws.at(-1),frame=sim.frames.at(-1)!
       let i=input.samples.length-1
       while(i>=0&&input.samples[i].type!=='pointerdown')i--
       const down=input.samples[i]
       const recent=last?draws.slice(-24):[]
       const rows=after<0?recent.slice(after):recent.filter(d=>d.seq>after)
       return structuredClone({tick:sim.tick,rendered,screen:last?.screen??{},visible:last?.visible??{},
+        ...(ui.hasParts?{parts:last?.parts??{},capture:input.capture}:{}),
         frames:[{tick:frame.tick,time:frame.time}],input:down?[{type:down.type,time:down.time}]:[],
-        draws:rows.map(({seq,tick,time,startedAt,screen,visible})=>({seq,tick,time,startedAt,screen,visible}))})
+        draws:rows.map(({seq,tick,time,startedAt,screen,visible,parts,capture,received})=>
+          ({seq,tick,time,startedAt,screen,visible,...(parts?{parts,capture,received}:{})}))})
     }
     const observe=(since=0,afterDraw=0,afterInput=0)=>since===-3?drawWindow(afterDraw):structuredClone({...ui.observe!(),
+      ...(ui.hasParts?{capture:input.capture,lastPartEnd:input.lastPartEnd,previousPartEnd}:{}),
       raw:{schemaVersion:1,id:level.id,revision:level.revision,subjects,received:input.received},
       frames:since===-1||since===-2?sim.frames.slice(-1):since>0?sim.frames.filter(f=>f.tick>=since):sim.frames,
       input:since===-2?input.samples.slice(-1):afterInput?input.samples.filter(e=>e.seq>afterInput):input.samples,

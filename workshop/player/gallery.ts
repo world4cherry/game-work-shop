@@ -3,6 +3,8 @@ import * as T from 'three'
 import {GLTFLoader} from 'three/examples/jsm/loaders/GLTFLoader.js'
 import {RoundedBoxGeometry} from 'three/examples/jsm/geometries/RoundedBoxGeometry.js'
 import {validateArt} from '../contracts/art'
+import {partRecord} from '../contracts/parts'
+import {bindParts,partRoutes,type PartTarget} from './part-targets'
 import type {Sim,Level} from '../engine/world'
 import './gallery.css'
 import {setup,bindView,disposeTrees} from './stage'
@@ -10,7 +12,7 @@ import {miniature,railArrows,type Model} from './miniatures'
 import {resource} from './resources'
 import './collection.css'
 const el=(s:string)=>document.querySelector<HTMLElement>(s)!
-type Placement={asset:string,position:[number,number,number],bind?:string,extent:number,yaw:number,pivot:string,stretch?:[number,number,number]}
+type Placement={asset:string,position:[number,number,number],bind?:string,extent:number,yaw:number,pivot:string,stretch?:[number,number,number],partBindings?:Record<string,string>}
 export async function gallery(sim:Sim,level:Level,canvas:HTMLCanvasElement,signal:AbortSignal,external=false){
  signal.throwIfAborted()
  const url=`/levels/${level.id}/${level.revision}/art.json`
@@ -40,6 +42,7 @@ export async function gallery(sim:Sim,level:Level,canvas:HTMLCanvasElement,signa
  }
  const manager=new T.LoadingManager();manager.setURLModifier(u=>{if(!u.startsWith('blob:'))throw Error('拒绝外链贴图');return u})
  const loader=new GLTFLoader(manager),templates=new Map<string,T.Group>()
+ const routes=new Map<string,ReturnType<typeof partRoutes>>(),targets:PartTarget[]=[]
  const cleanup=()=>disposeTrees([...templates.values()])
  signal.addEventListener('abort',cleanup,{once:true})
  let loaded=0
@@ -49,10 +52,11 @@ export async function gallery(sim:Sim,level:Level,canvas:HTMLCanvasElement,signa
   const digest=Array.from(crypto.subtle?new Uint8Array(await crypto.subtle.digest('SHA-256',b)):hash(new Uint8Array(b))).map(v=>v.toString(16).padStart(2,'0')).join('')
   if(b.byteLength!==bytes||digest!==sha256)throw Error('模型校验失败 '+id)
   signal.throwIfAborted()
-  const model=(await loader.parseAsync(b,'')).scene
+  const {scene:model,parser}=await loader.parseAsync(b,'')
   if(signal.aborted){disposeTrees([model]);signal.throwIfAborted()}
   el('#status').textContent='正在加载模型　'+(++loaded)+' / '+art.assets.length
   model.traverse(o=>{if(o instanceof T.Mesh){o.castShadow=true;o.receiveShadow=true}});templates.set(id,model)
+  if(art.placements.some((p:Placement)=>p.asset===id&&p.partBindings))routes.set(id,partRoutes(model,parser.associations))
  }))
  const stage=setup(canvas,level,signal,[...templates.values()]),{gl,scene}=stage
  signal.removeEventListener('abort',cleanup)
@@ -82,6 +86,7 @@ export async function gallery(sim:Sim,level:Level,canvas:HTMLCanvasElement,signa
     node.material=Array.isArray(node.material)?node.material.map(m=>m.clone()):node.material.clone()
    }
   })
+  if(p.bind&&p.partBindings)targets.push(...bindParts(model,routes.get(p.asset)!,partRecord(p.asset)!,p.bind,p.partBindings))
   const parent=p.bind?bodies[sim.items.findIndex(o=>o.s.id===p.bind)]:scene;parent.add(holder);visuals.push(holder)
  }
  // Keep the movement direction in the collider frame. The arrows follow
@@ -92,6 +97,7 @@ export async function gallery(sim:Sim,level:Level,canvas:HTMLCanvasElement,signa
  }
  const board=new T.Mesh(new RoundedBoxGeometry(8,.36,7,3,.16),new T.MeshStandardMaterial({color:palette.base,roughness:.85}));board.position.y=-.195;board.receiveShadow=true
  if(!art.models&&!sim.items.some((o,i)=>o.s.physics.type==='fixed'&&bodies[i].children.length)){
+  board.userData.background=true
   scene.add(board);visuals.push(board)
  }else{board.geometry.dispose();board.material.dispose()}
  for(const z of art.models?[]:level.zones){
@@ -102,5 +108,5 @@ export async function gallery(sim:Sim,level:Level,canvas:HTMLCanvasElement,signa
   const patch=new T.Mesh(new T.PlaneGeometry(z.size[0],z.size[2]),new T.MeshBasicMaterial({map:tex,transparent:true,depthWrite:false}));patch.rotation.x=-Math.PI/2;patch.position.set(z.center[0],.018,z.center[2]);scene.add(patch)
  }
  canvas.dataset.models=String(templates.size+(art.models?.length??0))
- return bindView(stage,sim,bodies,visuals)
+ return bindView(stage,sim,bodies,visuals,[],targets)
 }

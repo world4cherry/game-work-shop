@@ -6,11 +6,11 @@ import type {Sim} from '../engine/world'
 type Item=Sim['items'][number]
 export function drawSample(ui:ReturnType<typeof bindView>,switches:Item[],pressed:Item|undefined,
                            seq:number,tick:number,received:number){
-  const {screen,visible,visuals,projection}=ui.observe!()
+  const {screen,visible,visuals,projection,parts}=ui.observe!()
   const scales=Object.fromEntries(Object.entries(visuals).map(([id,v])=>[id,v.scale]))
   const lamps=Object.fromEntries(switches.map(o=>[o.s.id,{...visuals[o.s.id],on:o.on,
     highlighted:o.dragging||pressed===o}]))
-  return {seq,tick,time:performance.now(),received,lamps,projection,screen,visible,scales}
+  return {seq,tick,time:performance.now(),received,lamps,projection,screen,visible,scales,...(parts?{parts}:{})}
 }
 
 // Development diagnostics describe the engine's last evaluation. Independent

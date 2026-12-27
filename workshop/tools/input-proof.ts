@@ -1,6 +1,7 @@
 import {isDeepStrictEqual as same} from 'node:util'
 import {Matrix4} from 'three'
-import type {Trial} from './replay-core'
+import type {Step,Trial} from './replay-core'
+import {partAim,partFields,partPress,verifyPartReceipt,type PartPress} from './replay-parts'
 
 type Viewport={width:number,height:number}
 type Projection=Viewport&{matrix:number[],left?:number,top?:number}
@@ -44,14 +45,23 @@ const received=(sent:any,e:any)=>e?.type==='pointer'+sent.type&&
 
 // Aiming at a moving object may lead its sampled centre. Bind that prediction
 // to the actual draw, independently of event-time hit and offset verification.
-function aim(draws:any[],timing:any,target:string,step:number,mode:string,shift:number){
+function aim(draws:any[],timing:any,action:Step,step:number,mode:string,shift:number,held?:PartPress){
   const p='/timing/'+step
+  const target=action.target!
   check(timing?.step===step&&timing.target===target&&timing.touch===(mode==='touch')&&
-    timing.offset===shift,p)
+    timing.offset===shift&&same(partFields(action),partFields(timing)),p)
   const s=timing.sample,d=draws[s?.seq-1]
-  check(d&&d.time===s.drawMs&&d.tick===s.tick&&d.visible[target]&&same(s.center,d.screen[target])&&
+  check(d&&d.time===s.drawMs&&d.tick===s.tick&&
     s.selectedMs>=d.time&&finite(s.selectedMs)&&(!draws[s.seq]||s.selectedMs<=draws[s.seq].time)&&
     same(s.viewport,[d.projection.width,d.projection.height]),p+'/draw')
+  if(action.part){
+    const expected=partAim(action,d,held,'/steps/'+step)
+    check(s.lead===0&&s.part===action.part&&s.partId===expected.partId&&same(s.center,expected.center)&&
+      s.reason===expected.reason&&same(s.xy,expected.xy)&&s.visible===expected.visible&&
+      s.anchor===expected.anchor&&same(s.origin,expected.origin)&&s.short===expected.short,p+'/part')
+    return [expected.xy[0]+shift,expected.xy[1]]
+  }
+  check(d.visible[target]&&same(s.center,d.screen[target]),p+'/draw')
   const [x,y]=s.center
   if(s.lead===0)return [x+shift,y]
   const previous=draws.slice(0,s.seq-1).reverse().find(d=>d.visible[target]&&
@@ -83,7 +93,7 @@ export function checkInput(state:any,mode:string,offset:number,test:Trial,action
     last=e.ms
   }
   let sent=0,got=0,samples=0,clock=0,previousDraw=0
-  let point:number[]|undefined,press:number[]|undefined,down:any
+  let point:number[]|undefined,press:number[]|undefined,down:any,held:PartPress|undefined
   let moves:any[]=[]
   function finish(end:any){
     if(moves.length||!same(xy(down),xy(end))){
@@ -93,6 +103,7 @@ export function checkInput(state:any,mode:string,offset:number,test:Trial,action
     }
     moves=[]
     down=undefined
+    held=undefined
   }
   for(const [i,s] of steps.entries()){
     const path='/steps/'+i
@@ -111,15 +122,21 @@ export function checkInput(state:any,mode:string,offset:number,test:Trial,action
       clock+=s.durationMs
     }else{
       const first=part[0],end=part.at(-1)
-      check(first&&first.ms>=clock&&part.every(e=>e.target===s.target),path+'/dispatch')
+      check(first&&first.ms>=clock&&part.every(e=>e.target===s.target&&same(partFields(e),partFields(s))),path+'/dispatch')
       const pressStep=s.type==='click'||s.type==='down'
       check(pressStep===!down,path+'/sequence')
       let goal:number[]
       const timingRow=s.target?timing[samples++]:undefined
       if(s.target){
-        goal=aim(draws,timingRow,s.target,i,mode,offset)
-        check(timingRow.sample.seq>=previousDraw&&first.visible===true&&
-          (!got||timingRow.sample.selectedMs>=input[got-1].receivedAt),path+'/visible')
+        goal=aim(draws,timingRow,s,i,mode,offset,held)
+        const {sample}=timingRow
+        const prior=input[got-1]
+        const queued=s.part&&mode==='touch'&&prior?.type==='pointermove'&&steps[i-1]?.type==='move'&&
+          prior.time<=sample.selectedMs&&sample.selectedMs<prior.receivedAt&&draws[sample.seq-1].received<got&&
+          input[got]&&prior.receivedAt<=input[got].receivedAt&&prior.time<=input[got].time
+        check(sample.seq>=previousDraw&&(s.deltaView?first.visible===sample.visible:first.visible===true)&&
+          (!got||sample.selectedMs>=prior.receivedAt||queued),path+'/visible')
+        if(s.part&&pressStep)check(first.ms<timingRow.transport?.sendBefore,path+'/part expired')
         previousDraw=timingRow.sample.seq
       }else if(s.world){
         const seq=span?.draw
@@ -184,18 +201,30 @@ export function checkInput(state:any,mode:string,offset:number,test:Trial,action
           down=e
           if(s.target){
             const d=draws.findLast((d:any)=>d.received<e.seq)
-            check(e.visible&&e.hitId===s.target&&d?.tick===e.tick&&d.visible[s.target]&&
+            if(s.part){
+              const item=d?.parts?.[s.target]?.[s.part]
+              held=partPress(s,e,timingRow.sample.partId,viewport,path)
+              check(item?.visible&&item.partId===held.partId&&same(item.center,e.partCenter)&&
+                same(e.partCenter,timingRow.partCenter)&&e.seq===timingRow.receivedSeq&&
+                ['hitPart','hitPartId','capturedId','capturedPart','capturedPartId','gestureId']
+                  .every(k=>e[k]===timingRow[k]),path+'/part hit')
+            }else check(e.visible&&d?.visible[s.target]&&e.hitPart==null,path+'/hit')
+            check(e.hitId===s.target&&d?.tick===e.tick&&
               same(e.center,d.screen[s.target])&&timingRow.sample.selectedMs<=e.receivedAt&&
               timingRow.receivedMs===e.receivedAt&&timingRow.receivedTick===e.tick&&
               timingRow.eventMs===e.time&&same(timingRow.actual,xy(e))&&
               same(timingRow.receivedCenter,e.center)&&timingRow.hitId===s.target,path+'/hit')
           }
           if(offset){
-            check(s.target&&Math.fround(e.center[0]+offset)===e.x&&Math.fround(e.center[1])===e.y,path+'/offset')
+            const center=s.part?e.partCenter:e.center
+            check(s.target&&Math.fround(center[0]+offset)===e.x&&Math.fround(center[1])===e.y,path+'/offset')
             offset=0
           }
-        }else if(event.type==='move')moves.push(e)
-        else finish(e)
+        }else{
+          if(held)verifyPartReceipt(e,held,path)
+          if(event.type==='move')moves.push(e)
+          else finish(e)
+        }
       }
       if(s.type==='move')check(got>before&&(received(end,input[got-1])||
         input[got]?.type==='pointerup'&&received({...end,type:'up'},input[got])),path+'/move receipt')

@@ -4,7 +4,8 @@ import {bounded,diagnosticsMs,cleanupMs} from './replay-deadline'
 export {sampleTarget}
 import type {Page} from 'playwright'
 import {setTimeout as delay} from 'node:timers/promises'
-import type {Trial} from './replay-core'
+import type {Step,Trial} from './replay-core'
+import {checkPartView,partAim,partFields,partPress,readPartView,verifyOwner,type PartPress} from './replay-parts'
 import type {Level} from '../engine/types'
 import {verifyObservation} from './observe-r10'
 import {inViewport,project,motionSample,type Interval} from './input-proof'
@@ -12,6 +13,7 @@ import {attemptedPoint} from './input-diagnosis'
 export {motionSample} from './input-proof'
 
 type Dispatch={step:number,type:string,x:number,y:number,ms:number,ackMs?:number,target?:string,visible?:boolean}
+  &Pick<Step,'part'|'anchor'|'deltaView'>
 
 type Probe={before:number,page:number,after:number}
 // Map driver action time to page time using round-trip bounds, without
@@ -206,6 +208,59 @@ export function observedThrough({tick,start,ms}:{tick:number,start:number,ms:num
   return frame.events>0||frame.tick>Math.max(tick,last?.tick??0)?now:null
 }
 
+// Part coordinates are measured, never extrapolated from the body. Re-read
+// after mouse hover, before a down, while no pointer has yet been committed.
+async function freshPart(page:Page,s:Step,held:PartPress|undefined,args:AimRequest,
+  start:number,end:number,path:string,timing:Record<string,unknown>,
+  checkPoint:(a:number,b:number)=>void,quarantine:()=>void,viewport:{width:number,height:number}){
+  const press=s.type==='down'||s.type==='click'
+  const limit=Math.min(end,performance.now()+1200)
+  const timeout=limit===end?'E_TIMEOUT '+path:'E_INPUT '+path+'/part sampling budget exhausted'
+  const query={target:s.target!,part:s.part!}
+  const skipped:object[]=[]
+  const transport={route:args.touch?'touch':'mouse',skipped,limitMs:limit-start}
+  timing.transport=transport
+  let hover:number[]|undefined
+  for(;;){
+    const before=performance.now()
+    if(before>=limit)throw Error(timeout)
+    const data=await bounded(page.evaluate(readPartView,query),limit,timeout,quarantine)
+    const d=data.draw
+    const snapshot={tick:d?.tick,seq:d?.seq,drawMs:d?.time,selectedMs:data.selectedMs,lead:0,
+      part:s.part,partId:data.current?.partId,center:data.current?.center,visible:data.current?.visible,
+      viewport:[d?.projection?.width,d?.projection?.height]}
+    timing.sample=snapshot
+    checkPartView(s,data,path)
+    if(d.projection.width!==viewport.width||d.projection.height!==viewport.height)
+      throw Error('E_INPUT '+path+'/part viewport changed')
+    if(held)verifyOwner(data.capture,held,path)
+    if(press&&data.capture)throw Error('E_CAPTURE '+path+' previous pointer still active')
+    const aim=partAim(s,d,held,path)
+    const sample={...snapshot,...aim}
+    timing.sample=sample
+    const [x,y]=aim.xy
+    checkPoint(x+args.shift,y)
+    const driverGotMs=performance.now()-start
+    const moving=data.previous?.center?.some((v:number,i:number)=>v!==aim.center[i])
+    // Static parts have just been reprojected from the current scene. For
+    // moving parts bound the original draw age using the page's own clock.
+    const lifetime=moving?(args.touch?1:2)*1000/60+d.time-data.startedMs-.2:250
+    const sendBefore=Math.min(limit-start,before-start+lifetime)
+    Object.assign(transport,{driverGotMs,sendBefore,startedMs:data.startedMs})
+    if(press&&driverGotMs>=sendBefore){
+      skipped.push({tick:d.tick,seq:d.seq,reason:'late-response',driverGotMs,sendBefore})
+      continue
+    }
+    if(press&&!args.touch&&(!hover||hover[0]!==x+args.shift||hover[1]!==y)){
+      hover=[x+args.shift,y]
+      await bounded(page.mouse.move(hover[0],hover[1]),limit,timeout,quarantine)
+      continue
+    }
+    return {xy:aim.xy,visible:aim.visible,lastDown:undefined,lastDownSeq:data.lastDown,
+      partId:aim.partId,moving:false,sample,driverGotMs,sendBefore}
+  }
+}
+
 export async function drive(page:Page,touch:boolean,test:Trial,offset:number,log:ReturnType<typeof recorder>){
   const start=log.start(),deadline=start+test.timeoutMs
   const {quarantine}=log
@@ -239,7 +294,7 @@ export async function drive(page:Page,touch:boolean,test:Trial,offset:number,log
     }
     check()
   }
-  let step=0,lastPress:number[]|undefined,pressStart=0,pendingPush=false
+  let step=0,lastPress:number[]|undefined,pressStart=0,pendingPush=false,held:PartPress|undefined
   for(const s of test.steps){
     path='/steps/'+step
     const begin=performance.now()
@@ -272,9 +327,13 @@ export async function drive(page:Page,touch:boolean,test:Trial,offset:number,log
     }
     const tap=s.type==='click'&&s.durationMs===0
     const args={id:target!,shift:offset,touch,tap,budget:end-performance.now()}
-    const timing:Record<string,unknown>={step,target,touch,offset}
+    const timing:Record<string,unknown>={step,target,touch,offset,...partFields(s)}
     if(target)log.timing.push(timing)
-    const projected=target!==undefined&&(s.type==='down'||s.type==='click')?
+    if(s.deltaView!==undefined&&!s.part)throw Error('E_CAPTURE '+path+'/deltaView missing part')
+    if(held&&!s.part)verifyOwner(await io(page.evaluate(()=>(window as any).observe(-2).capture)),held,path)
+    const projected=s.part?
+      await freshPart(page,s,held,args,start,end,path,timing,checkPoint,quarantine,viewport):
+      target!==undefined&&(s.type==='down'||s.type==='click')?
       cdp&&offset&&tap?await freshTouch(cdp,args,start,end,path,timing,quarantine):
         await freshPress(page,args,start,end,path,timing,checkPoint,quarantine):undefined
     const point=target===undefined ? {xy:s.repeat?lastPress:s.world?worldPoint():[s.x!,s.y!],visible:undefined,lastDown:undefined,moving:false} :
@@ -299,7 +358,7 @@ export async function drive(page:Page,touch:boolean,test:Trial,offset:number,log
       check()
       checkPoint(u,v)
       if(type==='down')timing.dispatchActionMs=performance.now()-start
-      const sent:Dispatch={step,type,x:u,y:v,ms:performance.now()-start,target,visible:point.visible}
+      const sent:Dispatch={step,type,x:u,y:v,ms:performance.now()-start,target,visible:point.visible,...partFields(s)}
       if(cdp){
         const params={
           type:({down:'touchStart',move:'touchMove',up:'touchEnd'} as const)[type],
@@ -347,7 +406,8 @@ export async function drive(page:Page,touch:boolean,test:Trial,offset:number,log
       for(let i=1;i<=10;i++){
         const sample=motionSample(i,s.durationMs,performance.now()-pressStart,immediate)
         await wait(sample.wait)
-        if(immediate)await send('move',u+(a-u)*sample.fraction,v+(b-v)*sample.fraction)
+        if(i===10&&s.part)await send('move',a,b)
+        else if(immediate)await send('move',u+(a-u)*sample.fraction,v+(b-v)*sample.fraction)
         else await send('move',u+(a-u)*i/10,v+(b-v)*i/10)
       }
     }else{
@@ -377,17 +437,24 @@ export async function drive(page:Page,touch:boolean,test:Trial,offset:number,log
           .filter((e:any)=>e.type==='pointerdown').at(-1)))
         if(hit)Object.assign(timing,{eventMs:hit.time,receivedMs:hit.receivedAt,receivedTick:hit.tick,
           actual:[hit.x,hit.y],receivedCenter:hit.center,hitId:hit.hitId})
-        if(hit&&hit.time===point.lastDown)
+        if(hit&&('lastDownSeq' in point?hit.seq===point.lastDownSeq:hit.time===point.lastDown))
           throw Error('E_HIT '+path+'/target expected '+target+', no new pointerdown was recorded')
-        if(!point.visible||!hit||hit.hitId!==target)
+        if(s.part){
+          if(hit)Object.assign(timing,{hitPart:hit.hitPart,hitPartId:hit.hitPartId,partCenter:hit.partCenter,
+            capturedId:hit.capturedId,capturedPart:hit.capturedPart,capturedPartId:hit.capturedPartId,
+            gestureId:hit.gestureId,receivedSeq:hit.seq})
+          held=partPress(s,hit,'partId' in point?point.partId:'',viewport,path)
+        }else if(!point.visible||!hit||hit.hitId!==target||hit.hitPart!=null)
           throw Error('E_HIT '+path+'/target expected '+target+', visible '+point.visible+', hit '+(hit?.hitId??null))
         pendingPush=hit.gesture==='pending'
         // CDP exposes client coordinates as floats. A moving target may advance after sampling.
-        if(shift&&(!hit.center||!hit.visible||Math.fround(hit.center[0]+shift)!==Math.fround(hit.x)||
-            Math.fround(hit.center[1])!==Math.fround(hit.y)))
+        const center=s.part?hit.partCenter:hit.center
+        if(shift&&(!center||!(s.part?hit.partVisible:hit.visible)||Math.fround(center[0]+shift)!==Math.fround(hit.x)||
+            Math.fround(center[1])!==Math.fround(hit.y)))
           throw Error('E_OFFSET '+path+' pointer did not land at the requested event-time offset')
         check()
       }
+      if(s.type==='up'||s.type==='click')held=undefined
     }
     span.end=performance.now()-start
     step++

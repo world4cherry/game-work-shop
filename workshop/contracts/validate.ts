@@ -398,6 +398,7 @@ export function validate(name: string, data: any, level?: any): void {
   function steps(items: any[], base: string) {
     let pressed = false
     let previousPoint=false
+    let capture:{target?:string,part?:string}|undefined
     items.forEach((step, i) => {
       const path = `${base}/${i}`
       if (step.target != null && !objects.has(step.target)) fail(name, path + '/target', 'E_REF', step.target)
@@ -405,6 +406,13 @@ export function validate(name: string, data: any, level?: any): void {
       if(step.repeat && !previousPoint) fail(name,path+'/repeat','E_SEQUENCE','missing earlier press')
       if(step.type==='click'||step.type==='down')previousPoint=true
       if (pressed !== ['move', 'up'].includes(step.type)) fail(name, path + '/type', 'E_SEQUENCE', step.type)
+      if(step.part){
+        if(level.scene.art!=='art@1')fail(name,path+'/part','E_PART_OWNER','部件步骤需要带 partBindings 的 art@1 物体。')
+        if(pressed&&(step.target!==capture?.target||step.part!==capture?.part))
+          fail(name,path+'/part','E_CAPTURE','move/up 必须沿用 down 的机身与部件角色。跨件拖动可用 deltaView 或世界点。')
+      }
+      if(step.type==='down')capture=step
+      if(step.type==='up')capture=undefined
       pressed = step.type === 'down' || step.type === 'move'
     })
     if (pressed && name === 'Solution') fail(name, base, 'E_SEQUENCE', 'missing up')

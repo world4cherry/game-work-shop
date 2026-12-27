@@ -1,0 +1,368 @@
+{
+  "schemaVersion": 1,
+  "title": "整理书桌",
+  "task": "三本书横排对齐，顺序不限。长按拿起，蜡笔按色入筒，杯放垫。",
+  "credit": "Grab3D · Cozy",
+  "palette": {
+    "sky": "#FBF3DF",
+    "base": "#EFBF83",
+    "accent": "#219386"
+  },
+  "navigation": [
+    {
+      "label": "整理书桌",
+      "id": "L01",
+      "revision": 6
+    },
+    {
+      "label": "清理铁轨",
+      "id": "L02",
+      "revision": 6
+    },
+    {
+      "label": "送蜜蜂回家",
+      "id": "L03",
+      "revision": 6
+    }
+  ],
+  "placements": [
+    {
+      "asset": "cozy-parts/tabletop@1",
+      "position": [
+        0,
+        0,
+        0
+      ],
+      "extent": 8,
+      "yaw": 0,
+      "pivot": "center",
+      "stretch": [
+        1.0,
+        1.607143,
+        1.3125
+      ],
+      "bind": "desktop"
+    },
+    {
+      "asset": "cozy-parts/pencil-pot@1",
+      "position": [
+        0,
+        0,
+        0
+      ],
+      "extent": 0.88,
+      "yaw": 0,
+      "pivot": "center",
+      "stretch": [
+        0.7843629,
+        1.0,
+        0.7843629
+      ],
+      "bind": "cup-left"
+    },
+    {
+      "asset": "cozy-parts/pencil-pot@1",
+      "position": [
+        0,
+        0,
+        0
+      ],
+      "extent": 0.88,
+      "yaw": 0,
+      "pivot": "center",
+      "stretch": [
+        0.7843629,
+        1.0,
+        0.7843629
+      ],
+      "bind": "cup-right"
+    },
+    {
+      "asset": "cozy-parts/saucer@1",
+      "position": [
+        2.7,
+        0.03,
+        0.35
+      ],
+      "extent": 1.44,
+      "yaw": 0,
+      "pivot": "base"
+    },
+    {
+      "asset": "cozy-home/potted-cactus@1",
+      "position": [
+        0.0355,
+        -0.23,
+        0
+      ],
+      "extent": 1.13,
+      "yaw": 0,
+      "pivot": "base",
+      "bind": "pot"
+    },
+    {
+      "asset": "cozy-parts/book-red@1",
+      "position": [
+        0,
+        0,
+        0
+      ],
+      "extent": 1.9,
+      "yaw": 0,
+      "pivot": "center",
+      "stretch": [
+        0.99031,
+        0.765497,
+        1.0
+      ],
+      "bind": "book-red"
+    },
+    {
+      "asset": "cozy-parts/book-green@1",
+      "position": [
+        0,
+        0,
+        0
+      ],
+      "extent": 1.9,
+      "yaw": 0,
+      "pivot": "center",
+      "stretch": [
+        0.99031,
+        0.765497,
+        1.0
+      ],
+      "bind": "book-green"
+    },
+    {
+      "asset": "cozy-parts/book-blue@1",
+      "position": [
+        0,
+        0,
+        0
+      ],
+      "extent": 1.9,
+      "yaw": 0,
+      "pivot": "center",
+      "stretch": [
+        0.99031,
+        0.765497,
+        1.0
+      ],
+      "bind": "book-blue"
+    },
+    {
+      "asset": "cozy-parts/crayon-a@1",
+      "position": [
+        0,
+        0,
+        0
+      ],
+      "extent": 1.94,
+      "yaw": 0,
+      "pivot": "center",
+      "stretch": [
+        0.939062,
+        1.0,
+        0.954299
+      ],
+      "bind": "pen-gold"
+    },
+    {
+      "asset": "cozy-parts/crayon-b@1",
+      "position": [
+        0,
+        0,
+        0
+      ],
+      "extent": 1.94,
+      "yaw": 0,
+      "pivot": "center",
+      "stretch": [
+        0.939062,
+        1.0,
+        0.954299
+      ],
+      "bind": "pen-plum"
+    },
+    {
+      "asset": "cozy-parts/mug@1",
+      "position": [
+        0.048426,
+        0,
+        0.027959
+      ],
+      "extent": 1.395418,
+      "yaw": -30,
+      "pivot": "center",
+      "bind": "mug"
+    },
+    {
+      "asset": "cozy-parts/plank-teal@1",
+      "position": [
+        0,
+        0,
+        0
+      ],
+      "bind": "holder",
+      "pivot": "center",
+      "yaw": 90,
+      "extent": 1.29,
+      "stretch": [
+        1.9137484,
+        0.3721377,
+        1.0
+      ]
+    },
+    {
+      "asset": "cozy-parts/plank-teal@1",
+      "position": [
+        0,
+        0,
+        0
+      ],
+      "bind": "rim-back",
+      "pivot": "center",
+      "yaw": 90,
+      "extent": 1.29,
+      "stretch": [
+        0.232251,
+        0.7442753,
+        1.0
+      ]
+    },
+    {
+      "asset": "cozy-parts/plank-teal@1",
+      "position": [
+        0,
+        0,
+        0
+      ],
+      "bind": "rim-front",
+      "pivot": "center",
+      "yaw": 90,
+      "extent": 1.29,
+      "stretch": [
+        0.232251,
+        0.7442753,
+        1.0
+      ]
+    }
+  ],
+  "assets": [
+    {
+      "id": "cozy-parts/tabletop@1",
+      "sha256": "b0e829a7e984295ad6de49d3fe86c08dbb4211313ce3c3e960d935fe8dd91965",
+      "bytes": 89160,
+      "license": "CC0-1.0"
+    },
+    {
+      "id": "cozy-parts/pencil-pot@1",
+      "sha256": "b526828575ba5ca3caf0726c573c34f2849cdb0d46390069ee9c393b8b15fed1",
+      "bytes": 229076,
+      "license": "CC0-1.0"
+    },
+    {
+      "id": "cozy-parts/saucer@1",
+      "sha256": "7d34d964e938f1f81819c0f926d4c733a446a0b13cea15633dadf97775b902d2",
+      "bytes": 168684,
+      "license": "CC0-1.0"
+    },
+    {
+      "id": "cozy-home/potted-cactus@1",
+      "sha256": "a8834b16778e2567f4ee11afa6bce8d620581874b449c1c13744fb1c6ee94010",
+      "bytes": 882148,
+      "license": "CC0-1.0"
+    },
+    {
+      "id": "cozy-parts/book-red@1",
+      "sha256": "17341e11fb1863a68184eab268d43048d4226b9a7dcc86d73b1bbeb7d1d14cba",
+      "bytes": 51660,
+      "license": "CC0-1.0"
+    },
+    {
+      "id": "cozy-parts/book-green@1",
+      "sha256": "713d54e31e63665f56aa580aa9aa67be0b584390e0795423cc039b9b9b36d9e1",
+      "bytes": 51664,
+      "license": "CC0-1.0"
+    },
+    {
+      "id": "cozy-parts/book-blue@1",
+      "sha256": "9b6f12618186510df7aa42c7e3a7f0752b6807b1d11c6302c88cbecc8c65873e",
+      "bytes": 51660,
+      "license": "CC0-1.0"
+    },
+    {
+      "id": "cozy-parts/crayon-a@1",
+      "sha256": "18a3464d40c16bc7d43d021c2405f0ee41cc162813eebfdff32f7c029da03e48",
+      "bytes": 111640,
+      "license": "CC0-1.0"
+    },
+    {
+      "id": "cozy-parts/crayon-b@1",
+      "sha256": "68460c137f7a052e534d4ed8bb19eec224a71cf99cd42ea17e2ee1ed0564dd6f",
+      "bytes": 111640,
+      "license": "CC0-1.0"
+    },
+    {
+      "id": "cozy-parts/mug@1",
+      "sha256": "a6c6ab58b268c1d864068786cbcec0b9358b020672ba53b7d3ccf85a4ab64361",
+      "bytes": 199724,
+      "license": "CC0-1.0"
+    },
+    {
+      "id": "cozy-parts/plank-teal@1",
+      "sha256": "66f406ceb7fefa95e098c6c078835e6a644bc25545adb44bc86ab400d1f35bcb",
+      "bytes": 13032,
+      "license": "CC0-1.0"
+    }
+  ],
+  "models": [
+    {
+      "parts": [
+        {
+          "at": [
+            2.5,
+            0.953,
+            -2
+          ],
+          "size": [
+            0.515,
+            0.11,
+            0.515
+          ],
+          "color": "#db392e",
+          "shape": "ring"
+        },
+        {
+          "at": [
+            3,
+            0.953,
+            -2
+          ],
+          "size": [
+            0.515,
+            0.11,
+            0.515
+          ],
+          "color": "#027349",
+          "shape": "ring"
+        },
+        {
+          "at": [
+            2.7,
+            0.015,
+            0.35
+          ],
+          "size": [
+            1.54,
+            0.03,
+            1.54
+          ],
+          "color": "#269b87",
+          "shape": "cylinder"
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,134 @@
+{
+  "schemaVersion": 1,
+  "title": "午间小食铺",
+  "task": "将汉堡拖出条纹区",
+  "credit": "Grab3D · Cozy",
+  "palette": {
+    "sky": "#f4d4bc",
+    "base": "#ffdca6",
+    "accent": "#db5423"
+  },
+  "navigation": [
+    {
+      "label": "书房",
+      "revision": 1
+    },
+    {
+      "label": "餐点",
+      "revision": 2
+    },
+    {
+      "label": "车站",
+      "revision": 3
+    },
+    {
+      "label": "弹珠",
+      "revision": 4
+    },
+    {
+      "label": "花房",
+      "revision": 5
+    },
+    {
+      "label": "静物",
+      "revision": 6
+    }
+  ],
+  "placements": [
+    {
+      "asset": "cozy-parts/tabletop@1",
+      "position": [
+        0,
+        0.25,
+        0
+      ],
+      "extent": 8,
+      "yaw": 0,
+      "pivot": "top",
+      "stretch": [
+        1.0,
+        1.607143,
+        1.3125
+      ],
+      "bind": "floor"
+    },
+    {
+      "asset": "cozy-home/burger@1",
+      "position": [
+        0,
+        -0.45141,
+        0
+      ],
+      "extent": 1.18,
+      "yaw": -12,
+      "pivot": "base",
+      "bind": "payload"
+    },
+    {
+      "asset": "cozy-home/cake@1",
+      "position": [
+        -3,
+        0,
+        -2.4
+      ],
+      "extent": 1.68,
+      "yaw": 10,
+      "pivot": "base"
+    },
+    {
+      "asset": "cozy-home/donut@1",
+      "position": [
+        -1.53,
+        0,
+        -2.49
+      ],
+      "extent": 1.28,
+      "yaw": -9,
+      "pivot": "base"
+    },
+    {
+      "asset": "cozy-home/banana@1",
+      "position": [
+        2.89,
+        0,
+        -2.36
+      ],
+      "extent": 1.5,
+      "yaw": -15,
+      "pivot": "base"
+    },
+    {
+      "asset": "cozy-kitchen-food/milk-bottle@1",
+      "position": [
+        3,
+        0,
+        2.3
+      ],
+      "extent": 1.25,
+      "yaw": 16,
+      "pivot": "base"
+    },
+    {
+      "asset": "cozy-kitchen-food/tea-cup@1",
+      "position": [
+        -3,
+        0,
+        2.2
+      ],
+      "extent": 1.3,
+      "yaw": 12,
+      "pivot": "base"
+    },
+    {
+      "asset": "cozy-home/donut@1",
+      "position": [
+        1.51,
+        -0.0,
+        -2.56
+      ],
+      "extent": 0.92,
+      "yaw": 15,
+      "pivot": "base"
+    }
+  ]
+}

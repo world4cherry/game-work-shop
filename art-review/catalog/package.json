@@ -1,0 +1,24 @@
+{
+  "name": "catalog",
+  "version": "1.0.0",
+  "description": "",
+  "main": "index.js",
+  "scripts": {
+    "test": "node --test choose.test.mjs sources.test.mjs",
+    "sources": "node sources.mjs",
+    "view": "node review.mjs",
+    "check": "cd ../../workshop && node --import tsx ../art-review/catalog/library.mjs check"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "UNLICENSED",
+  "type": "commonjs",
+  "dependencies": {
+    "@gltf-transform/core": "4.5.1",
+    "@gltf-transform/extensions": "4.5.1",
+    "ajv": "8.20.0",
+    "fflate": "0.8.4",
+    "sharp": "0.34.5"
+  },
+  "private": "true"
+}

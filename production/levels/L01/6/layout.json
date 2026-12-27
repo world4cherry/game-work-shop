@@ -1,0 +1,300 @@
+{
+  "schemaVersion": 1,
+  "title": "整理书桌",
+  "task": "三本书横排对齐，顺序不限。长按拿起，蜡笔按色入筒，杯放垫。",
+  "credit": "Grab3D · Cozy",
+  "palette": {
+    "sky": "#FBF3DF",
+    "base": "#EFBF83",
+    "accent": "#219386"
+  },
+  "navigation": [
+    {
+      "label": "整理书桌",
+      "id": "L01",
+      "revision": 6
+    },
+    {
+      "label": "清理铁轨",
+      "id": "L02",
+      "revision": 6
+    },
+    {
+      "label": "送蜜蜂回家",
+      "id": "L03",
+      "revision": 6
+    }
+  ],
+  "placements": [
+    {
+      "asset": "cozy-parts/tabletop@1",
+      "position": [
+        0,
+        0,
+        0
+      ],
+      "extent": 8,
+      "yaw": 0,
+      "pivot": "center",
+      "stretch": [
+        1.0,
+        1.607143,
+        1.3125
+      ],
+      "bind": "desktop"
+    },
+    {
+      "asset": "cozy-parts/pencil-pot@1",
+      "position": [
+        0,
+        0,
+        0
+      ],
+      "extent": 0.88,
+      "yaw": 0,
+      "pivot": "center",
+      "stretch": [
+        0.7843629,
+        1.0,
+        0.7843629
+      ],
+      "bind": "cup-left"
+    },
+    {
+      "asset": "cozy-parts/pencil-pot@1",
+      "position": [
+        0,
+        0,
+        0
+      ],
+      "extent": 0.88,
+      "yaw": 0,
+      "pivot": "center",
+      "stretch": [
+        0.7843629,
+        1.0,
+        0.7843629
+      ],
+      "bind": "cup-right"
+    },
+    {
+      "asset": "cozy-parts/saucer@1",
+      "position": [
+        2.7,
+        0.03,
+        0.35
+      ],
+      "extent": 1.44,
+      "yaw": 0,
+      "pivot": "base"
+    },
+    {
+      "asset": "cozy-home/potted-cactus@1",
+      "position": [
+        0.0355,
+        -0.23,
+        0
+      ],
+      "extent": 1.13,
+      "yaw": 0,
+      "pivot": "base",
+      "bind": "pot"
+    },
+    {
+      "asset": "cozy-parts/book-red@1",
+      "position": [
+        0,
+        0,
+        0
+      ],
+      "extent": 1.9,
+      "yaw": 0,
+      "pivot": "center",
+      "stretch": [
+        0.99031,
+        0.765497,
+        1.0
+      ],
+      "bind": "book-red"
+    },
+    {
+      "asset": "cozy-parts/book-green@1",
+      "position": [
+        0,
+        0,
+        0
+      ],
+      "extent": 1.9,
+      "yaw": 0,
+      "pivot": "center",
+      "stretch": [
+        0.99031,
+        0.765497,
+        1.0
+      ],
+      "bind": "book-green"
+    },
+    {
+      "asset": "cozy-parts/book-blue@1",
+      "position": [
+        0,
+        0,
+        0
+      ],
+      "extent": 1.9,
+      "yaw": 0,
+      "pivot": "center",
+      "stretch": [
+        0.99031,
+        0.765497,
+        1.0
+      ],
+      "bind": "book-blue"
+    },
+    {
+      "asset": "cozy-parts/crayon-a@1",
+      "position": [
+        0,
+        0,
+        0
+      ],
+      "extent": 1.94,
+      "yaw": 0,
+      "pivot": "center",
+      "stretch": [
+        0.939062,
+        1.0,
+        0.954299
+      ],
+      "bind": "pen-gold"
+    },
+    {
+      "asset": "cozy-parts/crayon-b@1",
+      "position": [
+        0,
+        0,
+        0
+      ],
+      "extent": 1.94,
+      "yaw": 0,
+      "pivot": "center",
+      "stretch": [
+        0.939062,
+        1.0,
+        0.954299
+      ],
+      "bind": "pen-plum"
+    },
+    {
+      "asset": "cozy-parts/mug@1",
+      "position": [
+        0.048426,
+        0,
+        0.027959
+      ],
+      "extent": 1.395418,
+      "yaw": -30,
+      "pivot": "center",
+      "bind": "mug"
+    },
+    {
+      "asset": "cozy-parts/plank-teal@1",
+      "position": [
+        0,
+        0,
+        0
+      ],
+      "bind": "holder",
+      "pivot": "center",
+      "yaw": 90,
+      "extent": 1.29,
+      "stretch": [
+        1.9137484,
+        0.3721377,
+        1.0
+      ]
+    },
+    {
+      "asset": "cozy-parts/plank-teal@1",
+      "position": [
+        0,
+        0,
+        0
+      ],
+      "bind": "rim-back",
+      "pivot": "center",
+      "yaw": 90,
+      "extent": 1.29,
+      "stretch": [
+        0.232251,
+        0.7442753,
+        1.0
+      ]
+    },
+    {
+      "asset": "cozy-parts/plank-teal@1",
+      "position": [
+        0,
+        0,
+        0
+      ],
+      "bind": "rim-front",
+      "pivot": "center",
+      "yaw": 90,
+      "extent": 1.29,
+      "stretch": [
+        0.232251,
+        0.7442753,
+        1.0
+      ]
+    }
+  ],
+  "models": [
+    {
+      "parts": [
+        {
+          "at": [
+            2.5,
+            0.953,
+            -2
+          ],
+          "size": [
+            0.515,
+            0.11,
+            0.515
+          ],
+          "color": "#db392e",
+          "shape": "ring"
+        },
+        {
+          "at": [
+            3,
+            0.953,
+            -2
+          ],
+          "size": [
+            0.515,
+            0.11,
+            0.515
+          ],
+          "color": "#027349",
+          "shape": "ring"
+        },
+        {
+          "at": [
+            2.7,
+            0.015,
+            0.35
+          ],
+          "size": [
+            1.54,
+            0.03,
+            1.54
+          ],
+          "color": "#269b87",
+          "shape": "cylinder"
+        }
+      ]
+    }
+  ]
+}

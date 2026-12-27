@@ -1,0 +1,361 @@
+{
+  "schemaVersion": 1,
+  "title": "积木实验场",
+  "task": "拖空白处转动视角，滚轮或双指缩放。把三块彩色积木叠稳一秒。",
+  "credit": "Grab3D · Cozy",
+  "palette": {
+    "sky": "#ECF3E7",
+    "accent": "#24796F",
+    "base": "#FFF0C6"
+  },
+  "navigation": [],
+  "assets": [
+    {
+      "id": "cozy-parts/tabletop@1",
+      "sha256": "b0e829a7e984295ad6de49d3fe86c08dbb4211313ce3c3e960d935fe8dd91965",
+      "bytes": 89160,
+      "license": "CC0-1.0"
+    },
+    {
+      "id": "cozy-parts/book-blue@1",
+      "sha256": "9b6f12618186510df7aa42c7e3a7f0752b6807b1d11c6302c88cbecc8c65873e",
+      "bytes": 51660,
+      "license": "CC0-1.0"
+    },
+    {
+      "id": "cozy-parts/book-red@1",
+      "sha256": "17341e11fb1863a68184eab268d43048d4226b9a7dcc86d73b1bbeb7d1d14cba",
+      "bytes": 51660,
+      "license": "CC0-1.0"
+    },
+    {
+      "id": "cozy-parts/crayon-a@1",
+      "sha256": "18a3464d40c16bc7d43d021c2405f0ee41cc162813eebfdff32f7c029da03e48",
+      "bytes": 111640,
+      "license": "CC0-1.0"
+    },
+    {
+      "id": "cozy-parts/crayon-b@1",
+      "sha256": "68460c137f7a052e534d4ed8bb19eec224a71cf99cd42ea17e2ee1ed0564dd6f",
+      "bytes": 111640,
+      "license": "CC0-1.0"
+    },
+    {
+      "id": "cozy-parts/mug@1",
+      "sha256": "a6c6ab58b268c1d864068786cbcec0b9358b020672ba53b7d3ccf85a4ab64361",
+      "bytes": 199724,
+      "license": "CC0-1.0"
+    },
+    {
+      "id": "cozy-parts/block-red@1",
+      "sha256": "45ee4794ca76a48777fed5a64304b88e220fd7e6b531f913a2700e3e42f8db40",
+      "bytes": 13020,
+      "license": "CC0-1.0"
+    },
+    {
+      "id": "cozy-parts/block-yellow@1",
+      "sha256": "dba68c1cc0e07c43158a5ca82880dc19dff4f17d6c36e8bbc2c853c56c097433",
+      "bytes": 13020,
+      "license": "CC0-1.0"
+    },
+    {
+      "id": "cozy-parts/block-blue@1",
+      "sha256": "a60558d9168c1c795b07e82b695de786cc949ae4b13c43b0eb119396b204e0f2",
+      "bytes": 13020,
+      "license": "CC0-1.0"
+    },
+    {
+      "id": "cozy-parts/plank-teal@1",
+      "sha256": "66f406ceb7fefa95e098c6c078835e6a644bc25545adb44bc86ab400d1f35bcb",
+      "bytes": 13032,
+      "license": "CC0-1.0"
+    },
+    {
+      "id": "cozy-parts/plank-gold@1",
+      "sha256": "c27445b59513ce28b00315d05f0a2128d5b80dbbea2e288783566b30fe5b73bb",
+      "bytes": 13028,
+      "license": "CC0-1.0"
+    },
+    {
+      "id": "cozy-parts/carton@1",
+      "sha256": "f90f63f70f8bed52747e2a90265253e824fa86a8ffcad7d9b651f59874876fcb",
+      "bytes": 41328,
+      "license": "CC0-1.0"
+    },
+    {
+      "id": "cozy-parts/marble@1",
+      "sha256": "c504af0f02a86f01f7ccf51bfeab3dbf9b6bf8bd66c43df651ecc2c3971ec7b0",
+      "bytes": 9116,
+      "license": "CC0-1.0"
+    }
+  ],
+  "placements": [
+    {
+      "asset": "cozy-parts/tabletop@1",
+      "position": [
+        0,
+        0,
+        0
+      ],
+      "extent": 8,
+      "yaw": 0,
+      "pivot": "center",
+      "stretch": [
+        1.0,
+        1.285714,
+        1.3125
+      ],
+      "bind": "mat"
+    },
+    {
+      "asset": "cozy-parts/book-blue@1",
+      "position": [
+        0,
+        0,
+        0
+      ],
+      "extent": 1.9,
+      "yaw": 0,
+      "pivot": "center",
+      "stretch": [
+        0.99031,
+        0.765497,
+        1.0
+      ],
+      "bind": "book-blue"
+    },
+    {
+      "asset": "cozy-parts/book-red@1",
+      "position": [
+        0,
+        0,
+        0
+      ],
+      "extent": 1.9,
+      "yaw": 0,
+      "pivot": "center",
+      "stretch": [
+        0.99031,
+        0.765497,
+        1.0
+      ],
+      "bind": "book-red"
+    },
+    {
+      "asset": "cozy-parts/crayon-a@1",
+      "position": [
+        0,
+        0,
+        0
+      ],
+      "extent": 1.94,
+      "yaw": 0,
+      "pivot": "center",
+      "stretch": [
+        0.939062,
+        1.0,
+        0.954299
+      ],
+      "bind": "pen-gold"
+    },
+    {
+      "asset": "cozy-parts/crayon-b@1",
+      "position": [
+        0,
+        0,
+        0
+      ],
+      "extent": 1.94,
+      "yaw": 0,
+      "pivot": "center",
+      "stretch": [
+        0.939062,
+        1.0,
+        0.954299
+      ],
+      "bind": "pen-plum"
+    },
+    {
+      "asset": "cozy-parts/mug@1",
+      "position": [
+        0.048426,
+        0,
+        0.027959
+      ],
+      "extent": 1.395418,
+      "yaw": -30,
+      "pivot": "center",
+      "bind": "mug"
+    },
+    {
+      "asset": "cozy-parts/block-red@1",
+      "position": [
+        0,
+        0,
+        0
+      ],
+      "extent": 0.86,
+      "yaw": 0,
+      "pivot": "center",
+      "stretch": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "bind": "cube-0"
+    },
+    {
+      "asset": "cozy-parts/block-yellow@1",
+      "position": [
+        0,
+        0,
+        0
+      ],
+      "extent": 0.86,
+      "yaw": 0,
+      "pivot": "center",
+      "stretch": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "bind": "cube-1"
+    },
+    {
+      "asset": "cozy-parts/block-blue@1",
+      "position": [
+        0,
+        0,
+        0
+      ],
+      "extent": 0.86,
+      "yaw": 0,
+      "pivot": "center",
+      "stretch": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "bind": "cube-2"
+    },
+    {
+      "asset": "cozy-parts/plank-teal@1",
+      "position": [
+        0,
+        0,
+        0
+      ],
+      "extent": 2.65,
+      "yaw": 90,
+      "pivot": "center",
+      "stretch": [
+        0.282645,
+        1.902115,
+        1.0
+      ],
+      "bind": "rail"
+    },
+    {
+      "asset": "cozy-parts/plank-teal@1",
+      "position": [
+        0,
+        0,
+        0
+      ],
+      "extent": 1.65,
+      "yaw": 0,
+      "pivot": "center",
+      "stretch": [
+        0.453945,
+        3.054912,
+        1.0
+      ],
+      "bind": "side"
+    },
+    {
+      "asset": "cozy-parts/plank-gold@1",
+      "position": [
+        0,
+        0,
+        0
+      ],
+      "extent": 1.94,
+      "yaw": 90,
+      "pivot": "center",
+      "stretch": [
+        2.625394,
+        1.979619,
+        1.0
+      ],
+      "bind": "step"
+    },
+    {
+      "asset": "cozy-parts/carton@1",
+      "position": [
+        0,
+        0,
+        0
+      ],
+      "extent": 0.78,
+      "yaw": 0,
+      "pivot": "center",
+      "stretch": [
+        1.0,
+        0.77607,
+        0.858974
+      ],
+      "bind": "slider"
+    },
+    {
+      "asset": "cozy-parts/marble@1",
+      "position": [
+        0,
+        0,
+        0
+      ],
+      "extent": 0.68,
+      "yaw": 0,
+      "pivot": "center",
+      "stretch": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "bind": "ball"
+    }
+  ],
+  "models": [
+    {
+      "parts": [
+        {
+          "at": [
+            0,
+            0.009,
+            -3.3
+          ],
+          "size": [
+            7.6,
+            0.013,
+            0.04
+          ],
+          "color": "#409589",
+          "shape": "box"
+        },
+        {
+          "at": [
+            0,
+            0.009,
+            3.3
+          ],
+          "size": [
+            7.6,
+            0.013,
+            0.04
+          ],
+          "color": "#409589",
+          "shape": "box"
+        }
+      ]
+    }
+  ]
+}

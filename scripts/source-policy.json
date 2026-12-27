@@ -1,0 +1,14 @@
+{
+  "locks": {
+    "art-review/catalog/package-lock.json": "4df436199eb45f5ad579591a0bcb656c75c44026b4d15587378c8ad6b2e36ffb",
+    "workshop/author/package-lock.json": "47c6e059fd09c5ed2e848e877d19190ac6056f0f1d5f6f12a068d11b56ebf70d",
+    "workshop/package-lock.json": "ee3a34e7a7d75f49358a15629968bae78186c3c6680644a77398f738c1c430ad"
+  },
+  "capabilities": 29,
+  "categories": 7,
+  "models": 499,
+  "bytes": 347574788,
+  "deployed": 47,
+  "revisions": 26,
+  "desk": 24
+}

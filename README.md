@@ -39,6 +39,8 @@ npm run workshop -- diff --from ../qa/fixtures/levels/lab/1 --to .cache/try/leve
 npm run workshop -- --help
 ```
 
+使用成品模型不需要重新加工。可选的 `art-review/catalog/parts.py` 需要 Python、NumPy、SciPy 和另备的加工输入。向它传入包含 `compact/` 的独立工作目录，产物写到该目录新建的 `parts/`，包括待核对的 `cozy-shapes.json`。工具不自动替换仓内模型和播放器数据。
+
 ```powershell
 npm run workbench -- --local
 ```

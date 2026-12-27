@@ -39,6 +39,10 @@ it('reconstructs the plan, verifies evidence and keeps a single-input pass disti
   const levels=regressionLevels
   const args=['--id','lab','--revision','1','--case','solution']
   const {scope,jobs}=schedule(args,levels),command=['test',...args]
+  const replayArgs=['--levels',levels,...args]
+  expect(jobs[0].args).toEqual(replayArgs)
+  expect(schedule(replayArgs,'unused').jobs).toEqual(jobs)
+  expect(command).not.toContain('--levels')
   const plan={scope,jobs,command,inputs:await checkScope(scope,jobs)}
   const revision=await snapshot(levels,'lab',1)
   const selected=new Map(revision.data)
@@ -47,7 +51,7 @@ it('reconstructs the plan, verifies evidence and keeps a single-input pass disti
   const build=Buffer.from('test'),buildHash=sha(build),commit='abc'
   const raw={id:'lab',revision:1,mode:'touch',kind:'solution',caseId:'solve',path:replay+'/case-1.json',
     result:'通过',seed:42,code:null}
-  const summary={command:args,buildHash,commit,cases:[raw],errors:[],dirty:true}
+  const summary={command:replayArgs,buildHash,commit,cases:[raw],errors:[],dirty:true}
   const evidence=[replay+'/case-1.png',replay+'/case-1.frames.json'],device='Edge 390x844 touch'
   const measured={...raw,levelId:'lab',commit,buildHash,device,evidence,
     expected:{settlements:1},actual:{settlements:1,kind:'solution',contentHash:content.hash,observedSeed:42,firstSettlementTick:24}}

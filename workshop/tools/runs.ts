@@ -48,9 +48,12 @@ export function schedule(args:string[],root:string){
   const single=!args.includes('--all')
   if(single){
     if(!args.includes('--id')||!args.includes('--revision'))throw Error('E_ID /id /revision or --all')
-    const opts=options(args)
+    // A later desk process must reopen the same revision without inheriting
+    // the invoking process's LEVELS. Pin the root just as for a suite.
+    const pinned=args.some(arg=>arg==='--levels'||arg.startsWith('--levels='))?args:['--levels',root,...args]
+    const opts=options(pinned)
     const sel=opts.selections[0]
-    return {scope:'single',jobs:[{id:sel.id,rev:String(sel.revision),group:'single',args}]}
+    return {scope:'single',jobs:[{id:sel.id,rev:String(sel.revision),group:'single',args:pinned}]}
   }
   const {values:{scope='current',mode='both',levels=root}}=parseArgs({args,options:{
     all:{type:'boolean'},scope:{type:'string'},mode:{type:'string'},levels:{type:'string'}}})

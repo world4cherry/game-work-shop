@@ -25,7 +25,7 @@ from scipy.spatial.transform import Rotation
 import sys
 root=Path(sys.argv[1])
 out=root/'parts'
-out.mkdir(exist_ok=True)
+out.mkdir(exist_ok=False)
 recipes={}
 def extract(source,key,selection,color=None,align=False):
  d,b=load(source)
@@ -130,4 +130,6 @@ for label,key in [('sphere','marble'),('tile','tabletop'),('block','block-blue')
   assert indices.max()<65536
   def encode(a):return base64.b64encode(a.tobytes()).decode()
   shapes[label if not i else 'pages']=dict(source=key,position=encode(vertices),index=encode(indices.astype('<u2')))
-(Path(__file__).resolve().parents[2]/'workshop/player/cozy-shapes.json').write_bytes((json.dumps(shapes,indent=2)+'\n').encode())
+# Stage the generated silhouettes with the other parts for review. Never
+# overwrite the registered player input when processing an asset workspace.
+(out/'cozy-shapes.json').write_bytes((json.dumps(shapes,indent=2)+'\n').encode())

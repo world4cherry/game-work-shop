@@ -7,7 +7,24 @@ export const sha = bytes=>createHash('sha256').update(bytes).digest('hex')
 const source = readFileSync(new URL('expectations/plan.json',import.meta.url))
 export const registration = sha(source)
 assert.equal(registration,'818ad718049f5e00655d338eee7b42acbc004c90fd1dcec6d2e2c0e6e2d06939')
-export const plan = JSON.parse(source)
+// Keep the historical lens parameters and tolerances sealed. Only the
+// independent foundation registration supplies scene inputs and counts.
+const optics = JSON.parse(source)
+const data = readFileSync(new URL('expectations/foundation.json',import.meta.url))
+export const foundationPin = sha(data)
+assert.equal(foundationPin,'d1ad4c2d65ea1b192df2d059b4a23c30e9f8b959e906c1e4dd0f25c5ceecd583')
+export const foundation = JSON.parse(data)
+assert.equal(foundation.scenes.length,optics.levels.length)
+export const plan = {...optics,content:foundation.content,legacy:{...optics.legacy,...foundation.legacy},
+  levels:foundation.scenes.map(({id},i)=>({...optics.levels[i],id,revision:1}))}
+export function scene(id){
+  const entry=foundation.scenes.find(row=>row.id===id)
+  assert(entry,'unknown calibration scene')
+  const {from,to,seconds,line}=foundation.motion
+  return {id,revision:1,scene:{art:'art@1',...(entry.orbit?{orbit:{...entry.orbit}}:{})},
+    objects:[{id:'marker',position:from.slice()}],
+    onWin:[{motion:{target:'marker',to:to.slice(),seconds,finish:{axis:'x',direction:1,line}}}]}
+}
 const {near,far,margin,bufferPx} = plan.projection
 const {min,max,abs,sin,cos,hypot,atan2,acos,sqrt,PI} = Math
 const rad = PI / 180

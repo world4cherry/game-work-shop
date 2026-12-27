@@ -1,7 +1,8 @@
 import R from '@dimforge/rapier3d-compat'
 import {beforeAll,expect,it,vi} from 'vitest'
 import {simulate,dt,type Level,type Sim} from '../engine/world'
-import beeFixture from '../../production/levels/L03/6/level.json'
+import {movingPair} from '../engine/mechanisms.fixture'
+const beeFixture=movingPair()
 import lab from '../../qa/fixtures/levels/lab/1/level.json'
 import {PlayClock} from './clock'
 import {ControlledTime,controlledSession} from './controlled'

@@ -4,7 +4,8 @@ import {Vector3} from 'three'
 import {simulate,type Level} from '../engine/world'
 import {validate} from '../contracts/validate'
 import {createCamera} from '../player/camera-projection'
-import kitchen from '../../production/levels/L03/6/level.json'
+import {movingPair} from '../engine/mechanisms.fixture'
+const kitchen=movingPair()
 
 it.each([42,43,44])('keeps the opening bee silhouettes separate for seed %s',async seed=>{
   await R.init()

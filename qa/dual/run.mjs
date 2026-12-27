@@ -9,6 +9,8 @@ import {registration,verifyFiles,verifyOpening,original} from './rt-registration
 import {project,sha} from './matrix.mjs'
 import {recorder} from './record.mjs'
 
+import {requireProduction} from '../../scripts/paths.mjs'
+requireProduction()
 const [stage,input,...extra]=process.argv.slice(2)
 assert(['prepare','ct','rt','review','all'].includes(stage)&&input&&!extra.length,
   'npm run qa:dual -- prepare|ct|rt|review|all <fresh-run-directory>')

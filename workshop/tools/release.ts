@@ -8,7 +8,7 @@ import {makeMatrix,toolFiles,validKey,approvalRoot,loadApproval,digest,type Appr
 import {verifyDelivery,guardOutput} from './production'
 import {releaseFiles,navigation} from './publish'
 import required from './candidate-cases.json'
-import {registry} from './project-paths.mjs'
+import {registry,requireProduction} from './project-paths.mjs'
 
 type Proposal={schemaVersion:1,dataRef:string,previous?:string,defaultKey:string,
   entries:{key:string,parent:string|null}[]}
@@ -50,7 +50,7 @@ export function prepareRange(proposal:Proposal,policy:Policy,levels:string){
     const p=policy[key],negative=p.negative
     const cases=json(data.get('acceptance.json')!).cases
     const authored:string[]=cases.map((c:any)=>c.id)
-    const minimum=required[key as keyof typeof required]??[]
+    const minimum:string[]=(required as Record<string,string[]>)[key]??[]
     if(typeof p.random!=='boolean'||(!p.random&&level.objects.some(o=>o.behaviors?.some(b=>b.type==='wander')))||
       !Array.isArray(negative)||negative.length===0||new Set(negative).size!==negative.length||
       negative.some(n=>!authored.includes(n))||minimum.some(n=>!negative.includes(n))||
@@ -89,6 +89,7 @@ export function prepareRange(proposal:Proposal,policy:Policy,levels:string){
 // A refused review must not publish an approval or reserve revision identities.
 export function approve(proposal:Proposal,policy:Policy,levels:string,
   review?:(candidate:Approval)=>Buffer){
+  if(!review)requireProduction()
   const {members,delivery,runtime,nav}=prepareRange(proposal,policy,levels)
   const base=resolve('evidence/approved')
   const dist=new Map(releaseFiles('dist').map(name=>[name,file(resolve('dist',name))]))
@@ -146,6 +147,7 @@ export function approve(proposal:Proposal,policy:Policy,levels:string,
   return {id:whole.hash,root,range:a.rangeHash,plan:a.matrixHash,expected:a.matrix.length}
 }
 export function restore(id:string,out:string,siteOnly=false){
+  if(siteOnly)requireProduction()
   const approval=loadApproval(id)
   guardOutput(out,resolve('evidence/approved'))
   const pkg=tree(approvalRoot(id)),result=new Map<string,Buffer>()

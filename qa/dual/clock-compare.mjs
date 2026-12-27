@@ -1,5 +1,6 @@
 // Compare two independently installed production clocks and worlds on synthetic schedules.
 // node clock-compare.mjs WORKSHOP_A WORKSHOP_B NEW_FILE.json
+import '../retired-plan.mjs'
 import assert from 'node:assert/strict'
 import {readFileSync,writeFileSync} from 'node:fs'
 import {createRequire} from 'node:module'

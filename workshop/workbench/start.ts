@@ -1,3 +1,4 @@
+import {requireProduction} from '../tools/project-paths.mjs'
 import {parseArgs} from 'node:util'
 import {resolve} from 'node:path'
 import {deskHome} from './local'
@@ -33,6 +34,8 @@ function ready(desk:{identity:{kind:string,instance:string},close:()=>void},url:
   process.once('SIGTERM',desk.close)
 }
 async function launch(){
+  if(mode==='正式'||v.approved!==undefined||v.compare!==undefined||
+    v['share-ip']!==undefined||v['share-port']!==undefined)requireProduction()
   if(v['batch-config']!==undefined){
     if(!v['batch-config']||Object.keys(v).some(k=>!['batch-config','home','formal','open','port'].includes(k)))
       throw Error('批验仅限本机，不能与其他工作台或分享配置混用')

@@ -1,3 +1,4 @@
+import {makeProbe} from './testing/roster'
 import {combinedLevels} from './project-paths.mjs'
 const regressionLevels=combinedLevels()
 import {it,expect,vi} from 'vitest'
@@ -12,25 +13,16 @@ const sha=(content:string|Buffer)=>createHash('sha256').update(content).digest('
 const read=(path:string)=>JSON.parse(readFileSync(path,'utf8'))
 const save=(path:string,v:unknown)=>writeFileSync(path,JSON.stringify(v))
 
-it('A07.3 schedules 18 wins, 20 negatives and 3 offsets plus separate historical suites',async()=>{
-  const {scope,jobs}=schedule(['--all'],root)
-  const ids=await checkScope(scope,jobs)
-  expect(ids.map(r=>r.id+'@'+r.revision)).toEqual(['L01@6','L02@6','L03@6'])
-  expect(jobs).toHaveLength(15)
-  const group=(kind:string)=>jobs.filter(j=>j.group.startsWith(kind)).map(j=>options(j.args))
-  expect(group('normal').flatMap(o=>o.modes)).toHaveLength(18)
-  expect(group('normal').filter(o=>o.selections[0].id==='L03').map(o=>o.seed)).toEqual([42,43,44])
-  expect(group('negative').reduce((n,o)=>{
-    const {id,revision}=o.selections[0]
-    return n+o.modes.length*read(root+'/'+id+'/'+revision+'/acceptance.json').cases.length
-  },0)).toBe(20)
-  expect(group('offset').map(o=>[o.modes,o.offset])).toEqual(Array(3).fill([['touch'],4]))
-  expect(targets('history')).toHaveLength(12)
-  for(const suite of ['history','lab','gallery','sample']){
+it('A07.3 rejects empty production and history without using an implicit fixture',async()=>{
+  expect(()=>schedule(['--all'],root)).toThrow('E_NO_PRODUCTION')
+  expect(()=>targets('history')).toThrow('E_SCOPE')
+  await expect(checkScope('current',[])).rejects.toThrow('E_SCOPE')
+  for(const suite of ['lab','gallery','sample']){
     const {jobs}=schedule(['--all','--scope',suite],root)
     expect(jobs).toHaveLength(targets(suite).length)
+    expect(jobs.every(j=>options(j.args).viewport==='390x844')).toBe(true)
     expect(jobs.every(j=>j.id!=='interaction')).toBe(true)
-    expect(jobs.every(j=>options(j.args).viewport===(suite==='history'?undefined:'390x844'))).toBe(true)
+    await expect(checkScope(suite,jobs)).resolves.toHaveLength(jobs.length)
   }
 })
 
@@ -41,11 +33,10 @@ it.each([[],['--all','--scope',''],['--all','--scope','wrong'],['--all','--mode'
 it('A07.3 missing official revision and trimmed negative cases cannot shrink a suite',async()=>{
   mkdirSync('.cache',{recursive:true})
   using tmp=mkdtempDisposableSync('.cache/suite-')
-  const {scope,jobs}=schedule(['--all','--levels',tmp.path+'/levels'],root)
+  const {jobs}=schedule(['--id','probe','--revision','1','--levels',tmp.path+'/levels'],root)
+  const scope='current'
   await expect(checkScope(scope,jobs)).rejects.toThrow('E_MISSING')
-  cpSync('../production/models',tmp.path+'/models',{recursive:true})
-  const dir=tmp.path+'/levels/L01/6'
-  cpSync(root+'/L01/6',dir,{recursive:true})
+  const dir=makeProbe(tmp.path+'/levels','probe',1)
   const acceptance=read(dir+'/acceptance.json')
   acceptance.cases.pop()
   save(dir+'/acceptance.json',acceptance)
@@ -54,7 +45,7 @@ it('A07.3 missing official revision and trimmed negative cases cannot shrink a s
   const bytes=readFileSync(dir+'/acceptance.json')
   Object.assign(file,{bytes:bytes.length,sha256:sha(bytes)})
   save(dir+'/resources.json',manifest)
-  await expect(checkScope(scope,jobs)).rejects.toThrow('E_INCOMPLETE L01@6')
+  await expect(checkScope(scope,jobs)).rejects.toThrow('E_INCOMPLETE probe@1')
 })
 
 it('A07.4 audits retain the original report and reject a changed screenshot, trajectory or index',async()=>{

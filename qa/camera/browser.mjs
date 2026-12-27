@@ -1,5 +1,6 @@
 // Local test host. Use the real built players and immutable sample assets.
 // The only response substituted in a new-lens test is the Level JSON.
+import '../retired-plan.mjs'
 import {createRequire} from 'node:module'
 import {fileURLToPath,pathToFileURL} from 'node:url'
 import {readFileSync,writeFileSync,mkdirSync} from 'node:fs'

@@ -1,3 +1,5 @@
+import {requireProduction as assertRegisteredWorks} from '../tools/project-paths.mjs'
+assertRegisteredWorks()
 // Additional screen fixtures only, outside the scored matrix. No level writes or engine hooks.
 // Run from workshop with node experiments/ct-extra.mjs evidence/controlled-...
 import {chromium} from 'playwright'

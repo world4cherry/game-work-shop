@@ -10,9 +10,9 @@ let root:string
 beforeEach(()=>{root=mkdtempSync(join(tmpdir(),'r09-store-'))})
 afterEach(()=>rmSync(root,{recursive:true,force:true}))
 const report={result:'通过' as const,expected:2,actual:2,run:'a',summary:'已测'}
-const current:Entry={key:'L01@4',id:'L01',revision:4,group:'current',goal:'',title:'test',seed:42,
+const current:Entry={parentKey:'probe@3',key:'probe@4',id:'probe',revision:4,group:'current',goal:'',title:'test',seed:42,
   errors:[],summary:'',author:[report],independent:[report],contentHash:'a',playerHash:'b',observeHash:'c',coverHash:'d',playable:true}
-const history:Entry={...current,key:'L01@3',revision:3,group:'history'}
+const history:Entry={...current,key:'probe@3',revision:3,group:'history'}
 const setup=(overrides:Partial<Parameters<typeof createStore>[0]>={})=>createStore({
   root,mode:'演练',entries:[current,history],siteHash:'site',canShare:false,verify:async()=>{},...overrides})
 const sign=(store:ReturnType<typeof setup>,key=current.key):Decision=>({
@@ -20,11 +20,11 @@ const sign=(store:ReturnType<typeof setup>,key=current.key):Decision=>({
 const rejection={action:'退回' as const,steps:'推动',expected:'完成',actual:'未完成',owner:'关卡组',evidence:'无',retest:'重玩'}
 const h01={checks:['目标理解','单指操作','反馈','视觉','难度'],style:'样例',production:'测试库'}
 
-const promoted:Entry={...current,key:'L01@6',revision:6,contentHash:'level-six'}
+const promoted:Entry={...current,parentKey:'probe@4',key:'probe@6',revision:6,contentHash:'level-six'}
 const previous:Entry={...current,group:'history'}
-const draft:Entry={...current,key:'L01@5',revision:5,group:'draft'}
+const draft:Entry={...current,key:'probe@5',revision:5,group:'draft'}
 const upgraded=[promoted,draft,previous,history,...[2,1].map(revision=>({
-  ...history,revision,key:'L01@'+revision
+  ...history,revision,key:'probe@'+revision
 }))]
 
 it.each([3,4])('upgrades legacy v%i selection to the registered v6 candidate without losing decisions',async revision=>{
@@ -73,17 +73,30 @@ it('invalidates the previous roster whenever the production candidate advances',
   expect(before.state().warning).toBeTruthy()
   expect(()=>before.select(3)).toThrow()
   expect(()=>setup({entries:upgraded,revision:5})).toThrow()
-  const changed=setup({entries:[{...promoted,revision:8,key:'L01@8'},{...promoted,group:'history'},previous,draft]})
+  const changed=setup({entries:[{...promoted,parentKey:'probe@6',revision:8,key:'probe@8'},{...promoted,group:'history'},previous,draft]})
   expect(changed.state().rehearsal).toEqual({candidate:8,baseline:6,selected:8})
 })
 it('never substitutes a draft, an earlier group or a partial history for the paired rehearsal',()=>{
-  const other={...promoted,id:'L02',key:'L02@6'}
+  const other={...promoted,id:'secondary',key:'secondary@6'}
   for(const entries of [[...upgraded,other],[promoted,draft],[promoted,{...previous,playable:false},history]]){
     const s=setup({entries})
     expect(s.state().rehearsal).toBeUndefined()
     expect(()=>s.select(4)).toThrow()
     expect(s.item(promoted.key).group).toBe('current')
   }
+})
+it('keeps first editions current when selecting exact parents of mixed revisions',()=>{
+  const initial:Entry={...current,id:'initial',key:'initial@1',revision:1,parentKey:null}
+  const second:Entry={...current,id:'second',key:'second@8',revision:8,parentKey:'second@2'}
+  const parent:Entry={...history,id:'second',key:'second@2',revision:2}
+  const s=setup({entries:[initial,current,second,history,parent]})
+  const group=()=>s.state().entries.filter(e=>e.group==='current').map(e=>e.key)
+  expect(group()).toEqual(['initial@1','probe@4','second@8'])
+  expect(()=>s.select(4)).toThrow()
+  s.select(s.state().rehearsal!.baseline)
+  expect(group()).toEqual(['initial@1','probe@3','second@2'])
+  s.select(s.state().rehearsal!.candidate)
+  expect(group()).toEqual(['initial@1','probe@4','second@8'])
 })
 it('does not replace the old selection when a receipt is corrupt during upgrade',async()=>{
   const old=setup()
@@ -183,15 +196,21 @@ it('allows a retry but refuses divergent decisions, empty remarks and historical
   await expect(s.decide({...d,requestId:'other'})).rejects.toThrow()
   expect(setup().item(d.key).reviews).toHaveLength(1)
 })
+it('rejects a stale catalog cursor instead of preserving retired approvals',()=>{
+  setup()
+  const removed=setup({entries:[{...current,id:'new',key:'new@1',revision:1,parentKey:null}]})
+  expect(removed.state().warning).toBeTruthy()
+  expect(removed.item('new@1').readonly).toBe(true)
+})
 it('does not accept an obsolete player, a conflicting revision or an outdated tab',async()=>{
   const s=setup()
   const d=sign(s)
-  const newer=setup({entries:[{...current,playerHash:'new'}]})
+  const newer=setup({entries:[{...current,playerHash:'new'},history]})
   await expect(s.decide(d)).rejects.toThrow()
   await expect(newer.decide(d)).rejects.toThrow()
   await newer.decide(sign(newer))
-  expect(setup({entries:[{...current,playerHash:'new'}]}).item(current.key).status).toBe('已签收')
-  expect(setup({entries:[{...current,contentHash:'new-data'}]}).item(current.key).playable).toBe(false)
+  expect(setup({entries:[{...current,playerHash:'new'},history]}).item(current.key).status).toBe('已签收')
+  expect(setup({entries:[{...current,contentHash:'new-data'},history]}).item(current.key).playable).toBe(false)
 })
 it('retains last good data on corruption and recovers from a backup',async()=>{
   const s=setup()
@@ -254,7 +273,7 @@ it('links the exact hidden parent event, rejecting lookalike returns and request
   const child=(p:typeof parent)=>openApproved({...approved(current,'new',p),
     comparison:{key:history.key,title:'原版',id:'old',playerHash:history.playerHash,contentHash:history.contentHash,
       siteHash:'site',reviews:[]}})
-  for(const change of [{approval:'another'},{key:'L01@2'},{hash:'other'},{batch:later.batch},{event:later.requestId}]){
+  for(const change of [{approval:'another'},{key:'probe@2'},{hash:'other'},{batch:later.batch},{event:later.requestId}]){
     const wrong=child({...parent,...change})
     expect(wrong.item(current.key).comparison?.reviews).toEqual([])
     await expect(wrong.decide(sign(wrong))).rejects.toThrow()

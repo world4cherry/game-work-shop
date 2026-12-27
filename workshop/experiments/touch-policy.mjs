@@ -55,7 +55,7 @@ function candidate(){
     }
   }
   for(const name of ['tools','contracts','engine','player','experiments','dist-test','package.json',
-    'package-lock.json','../production/levels/L03/6'])scan(name)
+    'package-lock.json','../qa/fixtures/manifest.json','../qa/fixtures/levels'])scan(name)
   assert(files['dist-test/index.html'],'missing observation build')
   assert.equal(files[registration],registrationHash,'environment registration drift')
   const status=git('status','--porcelain','--','.','../production')

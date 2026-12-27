@@ -8,7 +8,7 @@
 
 ## 数据与接口
 
-- 当前三关在 production/levels，其他修订在 qa/fixtures/levels。按关卡 ID 和修订精确取值，不能以最大修订号替代登记。生产与夹具共享 production/models 的部署副本。
+- 生产内容由清单登记到 production/levels。foundation 阶段生产清单为空，仅 qa/fixtures/levels 提供回归数据。按关卡 ID 和修订精确取值，不能以最大修订号替代登记。生产与夹具共享 production/models 的部署副本。
 - 编辑副本，不覆盖已登记修订。保持原文件字节、修订和来源关系。内容变更先评审新修订、兼容性、影响和独立预期，再更新对应清单和测试。
 - 工作台普通、批量和美术复核应显式区分演练与正式。不得从演练签收、旧运行或缺少来源的记录恢复正式结论。
 - 交接工具会读取部分 Markdown 及固定标题。修改说明前先检查 tools/kit-pack.mjs、tools/kit-materials.ts 和 workbench/catalog/handoff.ts。

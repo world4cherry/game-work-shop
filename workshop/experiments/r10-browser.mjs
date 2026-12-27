@@ -1,3 +1,5 @@
+import {requireProduction as assertRegisteredWorks} from '../tools/project-paths.mjs'
+assertRegisteredWorks()
 // R10 local-only acceptance of reviewed sites and the reviewed desk. Run from workshop.
 import assert from 'node:assert/strict'
 import {mkdirSync,mkdtempSync,writeFileSync} from 'node:fs'

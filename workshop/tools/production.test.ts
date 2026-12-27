@@ -11,7 +11,7 @@ vi.mock('node:fs',async importOriginal=>{
   const fs=await importOriginal<typeof import('node:fs')>()
   return {...fs,realpathSync:vi.fn(fs.realpathSync)}
 })
-const lab=regressionLevels+'/lab/1',desk=regressionLevels+'/L01/4'
+const lab=regressionLevels+'/lab/1'
 const run=(command:string,...args:string[])=>production(command,args)
 const read=(file:string)=>JSON.parse(readFileSync(file,'utf8'))
 const validate=(dir:string)=>run('validate','--dir',dir)
@@ -77,11 +77,11 @@ it('A07.2 a missing solution fails even if a level and screenshot exist',async()
   await expect(validate(regressionLevels+'/interaction/3')).rejects.toThrow('E_MISSING /solution.json')
 })
 it.each([
-  [lab,'preview.webp'],[regressionLevels+'/gallery/1','preview.webp'],[desk,'preview.webp'],
-  [desk,'resources.json'],[regressionLevels+'/L02/1','resources.json']
-])('A07.2 rejects %s snapshots missing %s even in a different folder',async(dir,file)=>{
-  cpSync(dir,out,{recursive:true,filter:p=>!p.endsWith(file)})
-  await expect(validate(out)).rejects.toThrow('E_MISSING /'+file)
+  ['lab/1','preview.webp'],['gallery/1','preview.webp'],['gallery/2','preview.webp'],
+  ['lab/1','resources.json'],['gallery/1','resources.json']
+])('A07.2 rejects %s snapshots missing %s even in a different folder',(key,file)=>{
+  cpSync(join(regressionLevels,key),out,{recursive:true,filter:p=>!p.endsWith(file)})
+  expect(()=>verifyDelivery(out)).toThrow('E_MISSING /'+file)
 })
 it('A07.2 rejects malformed documents and unexpected content without copying',async()=>{
   await run('init','--from',lab,'--out',out)
@@ -101,7 +101,7 @@ const faults:[string,(data:any)=>void,string][]=[
   ['acceptance',d=>d.seed++,'/seed'],
   ['acceptance',d=>d.cases.forEach((c:any)=>c.source='independent'),'/cases/0/source'],
   ['acceptance',d=>d.cases[0].expected.raw['objects/gone/locked']=false,'/expected/raw'],
-  ['art',d=>d.models[0].bind='gone','/models/0/bind'],
+  ['art',d=>d.placements[0].bind='gone','/placements/0'],
   ['layout',d=>d.title='mismatch','differs from art.json'],
   ['resources',d=>d.files[0].bytes++,'/files/0/bytes'],
   ['resources',d=>d.files[0].sha256='0'.repeat(64),'/files/0/sha256'],
@@ -113,8 +113,10 @@ const faults:[string,(data:any)=>void,string][]=[
   ['resources',d=>d.source='unknown','/source'],
 ]
 it.each(faults)('A07.2 reports %s file and path for rejected input (#%#)',async(name,change,at)=>{
-  out=join(tmp.path,'levels/L01/4')
-  await run('init','--from',desk,'--out',out)
+  out=join(tmp.path,'levels/gallery/1')
+  await run('init','--from',gallery,'--out',out)
+  save(join(out,'resources.json'),verifyDelivery(out,{draft:true}).resources)
+  expect(verifyDelivery(out).info.id).toBe('gallery')
   const file=join(out,name+'.json'),data=read(file)
   change(data)
   writeFileSync(file,JSON.stringify(data))
@@ -156,9 +158,16 @@ it('E03 rejects extra object files before verifying the individual GLBs',()=>{
   writeFileSync(join(alt,'objects','extra.glb'),'')
   expect(()=>auditCatalog(alt)).toThrow('E_CATALOG /objects')
 })
-it('E03 validates all existing revisions without regenerating their manifests',()=>{
-  for(const id of ['L01','L02','L03'])for(const revision of [1,2,3,4,6])
-    expect(verifyDelivery(regressionLevels+'/'+id+'/'+revision).info).toMatchObject({id,revision})
+it('E03 validates immutable copied delivery manifests for distinct gallery revisions',async()=>{
+  for(const revision of [1,2]){
+    const path=join(tmp.path,'levels/gallery',String(revision))
+    await run('init','--from',regressionLevels+'/gallery/'+revision,'--out',path)
+    const file=join(path,'resources.json')
+    save(file,verifyDelivery(path,{draft:true}).resources)
+    const bytes=readFileSync(file)
+    expect(verifyDelivery(path).info).toMatchObject({id:'gallery',revision})
+    expect(readFileSync(file)).toEqual(bytes)
+  }
 })
 it('E03 draft is explicit and requires valid data even outside the current group',()=>{
   cpSync(lab,out,{recursive:true,filter:p=>!p.endsWith('preview.webp')})

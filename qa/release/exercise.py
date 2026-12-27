@@ -25,6 +25,10 @@ cli.add_argument('--dual', type=Path, help='include verified CT/RT tracks from t
 args = cli.parse_args()
 require(not args.dual or args.suite in ('all', 'browser'), 'Track display requires browser')
 require(re.fullmatch(r'[a-z][a-z0-9-]{0,23}', args.tag), 'Unsafe id')
+# The legacy touch protocol assumes one particular production revision.
+# Check its registration before opening any release or creating a trial.
+if args.suite in ('all', 'touch'):
+    subprocess.run(['node', 'qa/retired-plan.mjs'], cwd=project, check=True)
 pair = args.pair.resolve(strict=True)
 require(not (pair.is_relative_to(project) or project.is_relative_to(pair)), 'Use an external workspace')
 a, b = [pair / ('build-' + x) for x in 'ab']

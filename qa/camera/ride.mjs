@@ -2,6 +2,7 @@
 // node --import tsx ../qa/camera/ride.mjs ABSOLUTE_OBSERVE_HTML NEW_DIRECTORY
 // The standalone public experience has no observer. The game clock, input
 // handlers, camera, WebGL draws, and win condition are never replaced here.
+import '../retired-plan.mjs'
 import assert from 'node:assert/strict'
 import {mkdirSync,readFileSync as read,writeFileSync as write} from 'node:fs'
 import {isAbsolute,join} from 'node:path'

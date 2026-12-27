@@ -1,3 +1,5 @@
+import {requireProduction as assertRegisteredWorks} from '../tools/project-paths.mjs'
+assertRegisteredWorks()
 // A separate positive/negative control, never a scored replay.
 // Delay sampling replies or both outgoing touch commands. Do not delay
 // calibration, write timestamps, modify game state or issue extra input.

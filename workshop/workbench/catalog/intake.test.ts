@@ -1,5 +1,4 @@
-import {combinedLevels} from '../../tools/project-paths.mjs'
-const regressionLevels=combinedLevels()
+import {makeProbe} from '../../tools/testing/roster'
 import {afterEach,beforeEach,expect,it,vi} from 'vitest'
 import {cpSync,mkdirSync,mkdtempDisposableSync,renameSync,writeFileSync} from 'node:fs'
 import {dirname,resolve} from 'node:path'
@@ -16,10 +15,14 @@ import {options,plan} from '../../tools/replay-core'
 import * as observation from '../../tools/trace-audit'
 
 const catalog=resolve('../art-review/catalog')
-const source=resolve(regressionLevels+'/L01')
+let source:string
 let tmp:ReturnType<typeof mkdtempDisposableSync>
 beforeEach(()=>{
   tmp=mkdtempDisposableSync(resolve(tmpdir(),'desk-intake-'))
+  const base=resolve(tmp.path,'probe/levels')
+  for(const revision of [1,4,6])makeProbe(base,'probe',revision)
+  makeProbe(base,'lab',1)
+  source=resolve(base,'probe')
   vi.stubEnv('CATALOG',catalog)
   vi.spyOn(process,'cwd').mockReturnValue(tmp.path)
 })
@@ -28,10 +31,9 @@ function write(path:string,value:unknown){
   mkdirSync(dirname(resolve(path)),{recursive:true})
   writeFileSync(resolve(path),Buffer.isBuffer(value)||typeof value==='string'?value:JSON.stringify(value))
 }
-async function release(revision:number,level='L01'){
+async function release(revision:number,level='probe'){
   const key=level+'@'+revision,path=resolve(source,'..',level,String(revision))
   cpSync(path,resolve('input/production/levels',level,String(revision)),{recursive:true})
-  cpSync(resolve(source,'../../models'),resolve('input/production/models'),{recursive:true})
   const item=await snapshot('input/production/levels',level,revision)
   const {seed,id}=item.level,label=item.level.scene.title||id+' · '+revision
   const negative=json(file(resolve(path,'acceptance.json'))).cases.map((c:any)=>c.id)
@@ -53,11 +55,11 @@ async function release(revision:number,level='L01'){
   return {approved,archiveDir:resolve('home/archive'),runs:[],qa:[]}
 }
 
-it('已审样例不套用同修订号的三关说明，原三关说明保留',async()=>{
+it('已审样例不套用同修订号的其他关卡说明',async()=>{
   const sample=await createCatalog(await release(1,'lab'))
   expect(sample.entries[0]).toMatchObject({key:'lab@1',summary:'无作者说明。'})
   const old=await createCatalog(await release(1))
-  expect(old.entries[0].summary).toContain('首版三关')
+  expect(old.entries[0].summary).toBe('无作者说明。')
 })
 
 it('orders suites by creation time and preserves the actual count of complete failed receipts',async()=>{
@@ -92,20 +94,20 @@ it('compares old approval bytes and decisions without adding the old level to th
   const old=await release(4),current=await release(6)
   const home=resolve('home')
   const open=async(config:typeof old)=>createStore({...await createCatalog(config),root:home,mode:'演练',canShare:false})
-  const first=await open(old),row=first.item('L01@4')
+  const first=await open(old),row=first.item('probe@4')
   await first.decide({key:row.key,batch:row.batch,proof:row.proof,action:'退回',operator:'测试',requestId:'old',
     expectedSeq:0,steps:'操作',expected:'预期',actual:'实测',owner:'开发',retest:'本关',evidence:'图',comment:'退回',viewport:'390x844'})
-  const batch=(await open(current)).item('L01@6').batch
+  const batch=(await open(current)).item('probe@6').batch
   write('dist-desk/index.html','desk')
   const desk=await startDesk({...current,compare:old.approved,mode:'演练',port:0,home})
   try{
     const [item]=desk.db.state().entries
     expect(item).toMatchObject({batch,status:'待验收',comparison:{key:row.key,reviews:[{action:'退回',batch:row.batch}]}})
     expect((await desk.db.checkedExport(row.key,row.batch)).record.key).toBe(row.key)
-    expect(desk.c.entries.map(e=>e.key)).toEqual(['L01@6'])
+    expect(desk.c.entries.map(e=>e.key)).toEqual(['probe@6'])
     expect(desk.c.diff(row.key,item.key).some(v=>v.kind==='修改')).toBe(true)
-    expect((await fetch(desk.origin+'/levels/L01/4/level.json')).status).toBe(404)
-    const older=await fetch(desk.origin+'/api/compare?key=L01@6',{redirect:'manual'})
+    expect((await fetch(desk.origin+'/levels/probe/4/level.json')).status).toBe(404)
+    const older=await fetch(desk.origin+'/api/compare?key=probe@6',{redirect:'manual'})
     const url=new URL(older.headers.get('location')!)
     expect(url.origin).not.toBe(desk.origin)
     expect((await (await fetch(url.origin+'/navigation.json')).json()).defaultKey).toBe(row.key)
@@ -118,10 +120,9 @@ it('binds a relocated kit proposal without giving self-check credit to integrati
   // screenshot and simulated-world schema have their own observation tests.
   vi.spyOn(observation,'checkObservation').mockImplementation(()=>{})
   const cfg=await release(6),scope=approvedScope(cfg,[],[],[])!,a=scope.a
-  cpSync(resolve(source,'../../models'),resolve('input/production/models'),{recursive:true})
-  const item=await snapshot(resolve(source,'..'),'L01',6)
+  const item=await snapshot(resolve(source,'..'),'probe',6)
   const {id,revision,seed}=item.level,key=id+'@'+revision,kitHash=sha('mock-kit')
-  const path='data/levels/L01/6',attempt='selfcheck/1790000000000-check',cover='selfcheck/1789999999999-cover'
+  const path='data/levels/probe/6',attempt='selfcheck/1790000000000-check',cover='selfcheck/1789999999999-cover'
   const author=resolve('received'),dir='evidence/replay-fixture'
   const put=(p:string,value:unknown)=>write(resolve(author,p),value)
   cpSync(resolve(source,'6'),resolve(author,path),{recursive:true})
@@ -134,7 +135,7 @@ it('binds a relocated kit proposal without giving self-check credit to integrati
   put(cover+'/result.json',{exitCode:0,kitHash})
   put(cover+'/release.webp',item.cover)
   const content=new Map(item.data)
-  for(const name of ['acceptance.json','solution.json'])content.set('levels/L01/6/'+name,data.get(name)!)
+  for(const name of ['acceptance.json','solution.json'])content.set('levels/probe/6/'+name,data.get(name)!)
   for(const [name,b] of content)put(dir+'/'+name,b)
   const contentHash=manifest(content).hash,buildHash=a.observeHash
   put(dir+'/build.tsv',manifest(tree(resolve(scope.root,'observe'))).tsv)
@@ -146,10 +147,9 @@ it('binds a relocated kit proposal without giving self-check credit to integrati
   for(const mode of ['mouse','touch'])for(const trial of suite.trials){
     const stem:string=dir+'/case-'+(cases.length+1),kind=trial.kind,caseId=trial.id,result='通过'
     const {raw,settlements}=trial.expected
-    const input=[{type:'pointerdown',hitId:'mug',tick:0}]
-    const objects=[{id:'mug',position:[-2.85],locked:Boolean(raw['objects/mug/locked']),dragging:true},
-      {id:'pen-plum',locked:true},{id:'book-green',position:[0,0,-0.87]},{id:'book-blue',position:[0,0,-2]}]
-    const frames=[{tick:0,events:0},{tick:1,events:settlements,objects,inputs:[{id:'mug',type:'grab'}]}]
+    const input=[{type:'pointerdown',hitId:'orb',tick:0}]
+    const objects=[{id:'orb',position:[0,0,0],dragging:true}]
+    const frames=[{tick:0,events:0},{tick:1,events:settlements,objects,inZone:raw.inZone,inputs:[{id:'orb',type:'grab'}]}]
     put(stem+'.frames.json',{frames,seed,tick:1,input,dispatch:[],errors:[]})
     put(stem+'.png','fixture')
     put(stem+'.json',{result,levelId:id,revision,seed,caseId,commit,buildHash,device:'Edge 390x844 '+mode,

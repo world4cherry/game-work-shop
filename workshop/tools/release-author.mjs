@@ -10,6 +10,7 @@ import {buildCatalog,authorFiles} from './release-catalog.mjs'
 import {buildPlayers} from './release-players.mjs'
 import {buildTools} from './release-tools.mjs'
 import {archive,auditPublicFile} from './author-archive.mjs'
+import {requireProduction} from './project-paths.mjs'
 
 const {file,tree,manifest,sha,json}=await tsImport('../workbench/catalog/manifest.ts',import.meta.url)
 const {schemas,dependencies}=await tsImport('./kit-materials.ts',import.meta.url)
@@ -24,7 +25,9 @@ function source(candidate){
   const paths=git('ls-files','-z','--cached','--others','--exclude-standard','--',
     'author','author-player','player','capabilities','contracts','engine','tools','workbench',
     'package.json','package-lock.json','tsconfig.json','../art-review/catalog/choose.mjs').split('\0').filter(Boolean)
-  const inputs=new Map(paths.map(p=>[relative(resolve('..'),resolve(p)).replaceAll('\\','/'),file(p)]))
+  // A candidate can intentionally remove old internal scripts before the source commit.
+  const removed=new Set(candidate?git('ls-files','--deleted','-z').split('\0'):[])
+  const inputs=new Map(paths.filter(p=>!removed.has(p)).map(p=>[relative(resolve('..'),resolve(p)).replaceAll('\\','/'),file(p)]))
   return {branch,commit,dirty,inputs:manifest(inputs).hash,lock:sha(file('package-lock.json'))}
 }
 
@@ -123,6 +126,7 @@ async function assemble(root,version){
 async function main(){
   assert.equal(process.versions.node.split('.')[0],'24','E_NODE build on Node 24')
   const {version,dest,candidate}=options(process.argv.slice(2))
+  if(!candidate)requireProduction()
   const origin=source(candidate)
   const stage=mkdtempSync(join(dirname(dest),'.building-author-'))
   console.log('staging',stage)

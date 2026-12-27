@@ -1,3 +1,5 @@
+import {requireProduction as assertRegisteredWorks} from '../tools/project-paths.mjs'
+assertRegisteredWorks()
 // Native browser touch exercise on a trusted existing rail fixture.
 // Run from a built workshop. Inputs are read from production, never copied
 // into the author kit. Use a fresh private evidence directory for each run.

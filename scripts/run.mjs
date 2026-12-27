@@ -1,7 +1,7 @@
 import { spawnSync } from 'node:child_process'
 import { join } from 'node:path'
 import { mkdirSync } from 'node:fs'
-import { root } from './paths.mjs'
+import { root, requireProduction } from './paths.mjs'
 
 const [task, ...extra] = process.argv.slice(2)
 const npmCli = process.env.npm_execpath
@@ -62,8 +62,9 @@ switch (task) {
     node(art, '--test', 'viewer.test.mjs')
     break
   case 'test:play':
+    const {suites} = requireProduction()
     node(workshop, '--import', 'tsx', '../qa/play.mjs')
-    node(workshop, '--import', 'tsx', 'tools/restart.mjs', 'L01@6', 'L02@6', 'L03@6')
+    node(workshop, '--import', 'tsx', 'tools/restart.mjs', ...suites.current)
     break
   case 'test:handoff':
     node(workshop, '--import', 'tsx', '../qa/workbench/handoff.mjs', ...extra)
@@ -75,7 +76,8 @@ switch (task) {
     worker('workshop', ...extra)
     break
   case 'preview':
-    worker('preview', ...(extra.length ? extra : ['--play', 'L01@6']))
+    requireProduction()
+    worker('preview', ...extra)
     break
   default: throw Error('未知命令 ' + task)
 }

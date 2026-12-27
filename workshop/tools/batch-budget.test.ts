@@ -1,14 +1,14 @@
 import {combinedLevels} from './project-paths.mjs'
 const regressionLevels=combinedLevels()
 import {it,expect,vi,beforeEach,afterEach} from 'vitest'
-import {mkdirSync,mkdtempDisposableSync,writeFileSync} from 'node:fs'
+import {mkdirSync,mkdtempDisposableSync,writeFileSync,cpSync,readFileSync,existsSync} from 'node:fs'
 import {resolve} from 'node:path'
 import * as approval from './approval'
 import {type BudgetPolicy,measureApproved,measureInstallation} from './batch-budget'
 import {manifest,tree} from '../workbench/catalog/manifest'
 import {verifyDelivery,deliveryUsage} from './production'
 
-let kit:ReturnType<typeof mkdtempDisposableSync>, kitHash:string
+let kit:ReturnType<typeof mkdtempDisposableSync>, archive:ReturnType<typeof mkdtempDisposableSync>, kitHash:string
 const id='a'.repeat(64),old='b'.repeat(64)
 const origin={commit:'c'.repeat(40),dirty:true}
 const players={release:'d'.repeat(64),observe:'e'.repeat(64)}
@@ -22,22 +22,48 @@ function pack(budget={}){
 beforeEach(()=>{
   mkdirSync('.cache',{recursive:true})
   kit=mkdtempDisposableSync(resolve('.cache','budget-'))
+  archive=mkdtempDisposableSync(resolve('.cache','budget-fixtures-'))
   pack()
-  // Only substitute the approval store. Meter real, unmodified production files.
-  vi.spyOn(approval,'approvalRoot').mockReturnValue(resolve('..'))
+  // Synthetic approvals use isolated, fully validated copies of art fixtures.
+  vi.spyOn(approval,'approvalRoot').mockReturnValue(archive.path)
 })
-afterEach(()=>{vi.restoreAllMocks();kit.remove()})
+afterEach(()=>{vi.restoreAllMocks();kit.remove();archive.remove()})
+
+function fixture(key:string){
+  const [id,v]=key.split('@')
+  const dir=resolve(archive.path,'production/levels',id,v)
+  if(!existsSync(dir)){
+    const source=resolve(regressionLevels,'gallery',id==='meter-a'?'1':'2')
+    cpSync(source,dir,{recursive:true})
+    for(const file of ['level','solution','acceptance']){
+      const path=resolve(dir,file+'.json'),data=JSON.parse(readFileSync(path,'utf8'))
+      data[file==='level'?'id':'levelId']=id
+      data.revision=Number(v)
+      writeFileSync(path,JSON.stringify(data))
+    }
+    const catalog=resolve(archive.path,'art-review/catalog')
+    for(const file of ['assets.json','grab3d.json','approved.json'])
+      if(!existsSync(resolve(catalog,file)))cpSync(resolve('../art-review/catalog',file),resolve(catalog,file))
+    for(const name of verifyDelivery(source,{draft:true}).models.keys()){
+      const src=resolve('../art-review/catalog/objects',name)
+      cpSync(src,resolve(archive.path,'production/models',name))
+      cpSync(src,resolve(catalog,'objects',name))
+    }
+    writeFileSync(resolve(dir,'resources.json'),JSON.stringify(verifyDelivery(dir,{draft:true,catalog}).resources))
+  }
+  return verifyDelivery(dir,{catalog:resolve(archive.path,'art-review/catalog')})
+}
 
 function approvalOf(keys:string[],previous:string|null=null){
   const members=keys.map(key=>{
-    const {info}=verifyDelivery(regressionLevels+'/'+key.replace('@','/'))
+    const {info}=fixture(key)
     return {id:info.id,key,revision:info.revision,delivery:info.hash,seed:info.seed,
-      parent:key==='L01@6'?'L01@4':null}
+      parent:key==='meter-a@2'?'meter-a@1':null}
   })
   return {members,previous,defaultKey:keys[0],source:origin,playerHash:players.release,
     observeHash:players.observe} as approval.Approval
 }
-function setup(keys=['L01@6'],previous?:approval.Approval){
+function setup(keys=['meter-a@2'],previous?:approval.Approval){
   const snapshot=approvalOf(keys,previous?old:null)
   vi.spyOn(approval,'loadApproval').mockImplementation(hash=>hash===old?previous!:snapshot)
   const policy:BudgetPolicy={approval:id,source:'模拟授权',defaultKey:keys[0],
@@ -76,7 +102,7 @@ it('checks no cap, equality, one byte over, zero, unknown keys and invalid limit
   expect(()=>measureApproved(id,{...policy,bytes:1} as BudgetPolicy)).toThrow('E_BUDGET')
 })
 it('rejects contradictions with the issued budget rather than silently taking a larger cap',()=>{
-  const limit=deliveryUsage([verifyDelivery(regressionLevels+'/L01/6')]).collection
+  const limit=deliveryUsage([fixture('meter-a@2')]).collection
   pack({installation:1e6,level:limit,collection:limit})
   const {policy}=setup()
   policy.members[0].budget={installation:1e6,level:limit}
@@ -86,17 +112,17 @@ it('rejects contradictions with the issued budget rather than silently taking a 
   expect(measureApproved(id,policy).usage.collection).toBeGreaterThan(0)
 })
 it('recalculates only the approved versions, retaining the complete ordered previous set',()=>{
-  const previous=approvalOf(['L01@4','L02@6'])
-  const {policy,snapshot}=setup(['L01@6','L02@6'],previous)
+  const previous=approvalOf(['meter-a@1','meter-b@1'])
+  const {policy,snapshot}=setup(['meter-a@2','meter-b@1'],previous)
   const original=structuredClone(previous)
   const {usage,levels}=measureApproved(id,policy)
-  expect(levels[0].previous).toBe('L01@4')
-  expect(usage.levels.map(v=>v.key)).toEqual(['L01@6','L02@6'])
-  const [desk,rail]=['L01','L02'].map(id=>verifyDelivery(regressionLevels+'/'+id+'/6'))
-  const shared=[...desk.models].reduce((n,[k,b])=>n+(rail.models.has(k)?b.length:0),0)
+  expect(levels[0].previous).toBe('meter-a@1')
+  expect(usage.levels.map(v=>v.key)).toEqual(['meter-a@2','meter-b@1'])
+  const [first,second]=['meter-a@2','meter-b@1'].map(fixture)
+  const shared=[...first.models].reduce((n,[k,b])=>n+(second.models.has(k)?b.length:0),0)
   expect(shared).toBeGreaterThan(0)
   expect(usage.collection).toBe(usage.levels[0].bytes+usage.levels[1].bytes-shared)
-  expect(()=>measureApproved(id,{...policy,defaultKey:'L02@6'})).toThrow('E_BUDGET')
+  expect(()=>measureApproved(id,{...policy,defaultKey:'meter-b@1'})).toThrow('E_BUDGET')
   expect(()=>measureApproved(id,{...policy,members:policy.members.slice(1)})).toThrow('E_BUDGET')
   snapshot.members.pop()
   policy.members.pop()
@@ -104,9 +130,9 @@ it('recalculates only the approved versions, retaining the complete ordered prev
   expect(previous).toEqual(original)
 })
 it('rejects duplicate IDs across revisions, and stale same-key content',()=>{
-  const dup=setup(['L01@4','L01@6'])
+  const dup=setup(['meter-a@1','meter-a@2'])
   expect(()=>measureApproved(id,dup.policy)).toThrow('duplicate')
-  const same=setup(['L02@6'],approvalOf(['L02@6']))
+  const same=setup(['meter-b@1'],approvalOf(['meter-b@1']))
   same.snapshot.members[0].delivery=old
   expect(()=>measureApproved(id,same.policy)).toThrow('previous')
 })

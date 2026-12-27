@@ -10,8 +10,8 @@ import { roleResults } from '../shared/reports'
 import { initialItem,shareLink } from './runtime'
 
 const entry:Item={
-  id:'L01',revision:4,key:'L01@4',group:'current',batch:'active',playable:true,readonly:false,
-  title:'整理书桌',goal:'书归同色框',seed:61501,contentHash:'book',playerHash:'player',
+  id:'alpha',revision:4,key:'alpha@4',group:'current',batch:'active',playable:true,readonly:false,
+  title:'测试样例',goal:'移出目标区域',seed:42,contentHash:'ball',playerHash:'player',
   coverHash:'',observeHash:'diagnose',summary:'旋转视角',errors:[],blockers:[],
   status:'待验收',author:[],independent:[],reviews:[],proof:'sample'
 }
@@ -46,14 +46,14 @@ describe('工作台版本和意见显示',()=>{
     const item={...approved,author:[{...integrated,reportHash:'new-hash',reissue:{
       folder:'audit-a',reason:'补全排版',originalResult:'通过',originalHash:'old-hash'}}]}
     const page=renderToStaticMarkup(<Overview item={item} state={state} report={()=>{}}/>)
-    expect(page).toContain('href="/?id=L01&amp;v=4&amp;nav=1"')
+    expect(page).toContain('href="/?id=alpha&amp;v=4&amp;nav=1"')
     expect(page).toContain('无解法提示试玩')
     expect(page).toContain('本批次单独验收')
     const reports=renderToStaticMarkup(<Reports item={item}/>)
     for(const text of ['补全排版','old-hash','new-hash','通过 → 通过','人工意见'])expect(reports).toContain(text)
   })
   it('受限目录按指定退回事件成对展示，历史角色缺失时明确标识',()=>{
-    const parent={key:'L01@3',hash:'delivery-3',batch:'old',event:'event-3',approval:'before',instruction:'请复核'}
+    const parent={key:'alpha@3',hash:'delivery-3',batch:'old',event:'event-3',approval:'before',instruction:'请复核'}
     const old:Review={...entry,key:parent.key,mode:'演练',action:'退回',operator:'甲',seq:1,requestId:parent.event,
       expectedSeq:0,comment:'原文 <请复核>',reports:[],time:'2026-01-02T00:00:00Z',viewport:'390x844',batch:parent.batch,
       submission:{...approved.submission!,id:parent.approval,delivery:parent.hash}}
@@ -69,7 +69,7 @@ describe('工作台版本和意见显示',()=>{
     expect(roleResults(item)).toEqual({selfcheck:'通过',integration:'通过',independent:'阻塞'})
     const render=()=>renderToStaticMarkup(<Versions item={item} state={{...state,entries:[item]}} choose={()=>{}}/>)
     const html=render()
-    for(const text of ['L01@3 → L01@4','作者自检','集成复测','独立复验','人工意见','未知','重写提示',
+    for(const text of ['alpha@3 → alpha@4','作者自检','集成复测','独立复验','人工意见','未知','重写提示',
       '原文 &lt;请复核&gt;','待负责人裁定','目标不明','说明缺失','双输入复验','full-1','local-1','event-3','export-previous'])
       expect(html).toContain(text)
     item.comparison!.reviews=[]
@@ -86,17 +86,21 @@ describe('工作台版本和意见显示',()=>{
       viewport="390x844" valid={()=>true} saved={()=>{}} cancel={()=>{}}/>)
     expect(html).toContain('作者自检 · self-c、集成复测 · suite-a、独立复验 · qa-b')
   })
-  it('按送验清单识别候选，优先对照最近历史版本而非较新的体验稿',()=>{
-    const current:Item={...entry,key:'L01@6',revision:6}
+  it('按送验清单识别候选，只对照明确登记的父版，首版不回退到体验稿',()=>{
+    const current:Item={...entry,key:'alpha@6',revision:6,parentKey:'alpha@4'}
     const previous:Item={...entry,group:'history',readonly:true}
-    const draft:Item={...entry,key:'L01@5',revision:5,group:'draft',readonly:true}
+    const draft:Item={...entry,key:'alpha@5',revision:5,group:'draft',readonly:true}
     const rehearsal={candidate:6,baseline:4,selected:6}
     const entries=[draft,previous,current]
     expect(initialItem(entries,'')).toBe(current)
     expect(entries.map(i=>sourceLabel(i,rehearsal))).toEqual(['体验稿','历史版本','验收候选'])
     expect(entries.map(decisionLabel)).toEqual(['只读','只读','待验收'])
     const html=renderToStaticMarkup(<Versions item={current} state={{...state,entries,rehearsal}} choose={()=>{}}/>)
-    expect(html).toContain('L01@4 → L01@6')
+    expect(html).toContain('alpha@4 → alpha@6')
+    expect(html).not.toContain('alpha@5')
+    const first={...current,parentKey:null}
+    expect(renderToStaticMarkup(<Versions item={first} state={{...state,entries}} choose={()=>{}}/>))
+      .toContain('暂无其他修订可供对照')
     const swapped={...rehearsal,selected:4}
     expect(sourceLabel({...previous,group:'current'},swapped)).toBe('演练旧版')
     expect(sourceLabel({...current,group:'history'},swapped)).toBe('验收候选')
@@ -111,8 +115,8 @@ describe('工作台版本和意见显示',()=>{
   })
   it('未登记、空键和重复版本参数不可回退至默认版',()=>{
     expect(initialItem([entry],'')).toBe(entry)
-    expect(initialItem([entry],'?key=L01%404')).toBe(entry)
-    for(const search of ['?key=L01%4099','?key=L01%406','?key=','?key=L01%404&key=L01%403'])
+    expect(initialItem([entry],'?key=alpha%404')).toBe(entry)
+    for(const search of ['?key=alpha%4099','?key=alpha%406','?key=','?key=alpha%404&key=alpha%403'])
       expect(initialItem([entry],search)).toBeUndefined()
   })
   it('分享提交本版批次与证明，不携带人工意见',async()=>{
@@ -121,7 +125,7 @@ describe('工作台版本和意见显示',()=>{
     try{
       await expect(shareLink(entry)).resolves.toEqual({url:'example'})
       expect(fetch.mock.calls[0][0]).toBe('/api/share')
-      expect(JSON.parse(fetch.mock.calls[0][1].body)).toEqual({key:'L01@4',proof:'sample',batch:'active'})
+      expect(JSON.parse(fetch.mock.calls[0][1].body)).toEqual({key:'alpha@4',proof:'sample',batch:'active'})
     }finally{vi.unstubAllGlobals()}
   })
   it('不可核验的候选仍显示原状态，并可按状态筛选',()=>{
@@ -170,12 +174,12 @@ describe('工作台版本和意见显示',()=>{
     expect(html).toContain(checks.join('、'))
   })
   it('当前组排除同关高修订草稿，缺封面不误用其他缩略图',()=>{
-    const draft:Item={...entry,key:'L01@6',revision:6,group:'draft',coverHash:'draft'}
+    const draft:Item={...entry,key:'alpha@6',revision:6,group:'draft',coverHash:'draft'}
     const html=renderToStaticMarkup(<Catalog group="current" items={[draft, entry]} selected={entry.key}
       setGroup={()=>{}} choose={()=>{}}/>)
     expect(html).toContain('缺少本版封面')
-    expect(html).toContain('level-L01@4')
-    expect(html).not.toContain('level-L01@6')
+    expect(html).toContain('level-alpha@4')
+    expect(html).not.toContain('level-alpha@6')
     expect(html).not.toContain('/api/cover')
   })
   it('首败与最新自检通过并存，独立复验仍未测，人工决定仍待验收',()=>{

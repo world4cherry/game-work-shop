@@ -28,7 +28,7 @@ function checkCounts(data:TrackCount){
 
 function plan(entry:Entry){
   const {key,id,title,revision,seed,contentHash,coverHash}=entry
-  const p=policy[key as keyof typeof policy]
+  const p=(policy as Record<string,{random:boolean,negative:string[]}>)[key]
   requireValid(p&&entry.playable&&!entry.errors.length&&validHash(contentHash))
   return makeMatrix([{key,id,revision,seed,label:title,content:contentHash,cover:coverHash,
     parent:null,delivery:'',extra:[],...p}])

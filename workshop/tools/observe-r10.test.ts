@@ -7,7 +7,8 @@ import {controls} from '../player/input'
 import {bindView,disposeTrees} from '../player/stage'
 import {drawSample} from '../player/diagnostics'
 import lab from '../../qa/fixtures/levels/lab/2/level.json'
-import moving from '../../qa/fixtures/levels/L03/2/level.json'
+import {movingPair} from '../engine/mechanisms.fixture'
+const moving=movingPair()
 import {verifyObservation} from './observe-r10'
 import {recorder} from './replay-browser'
 

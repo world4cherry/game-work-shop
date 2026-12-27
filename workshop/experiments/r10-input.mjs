@@ -1,3 +1,5 @@
+import {requireProduction as assertRegisteredWorks} from '../tools/project-paths.mjs'
+assertRegisteredWorks()
 // Supplementary R10 experience observations. Never part of the 41-case denominator.
 import {chromium} from 'playwright'
 import {mkdtempSync,readFileSync,writeFileSync} from 'node:fs'

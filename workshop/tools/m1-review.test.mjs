@@ -1,10 +1,6 @@
-import {combinedLevels} from './project-paths.mjs'
-const regressionLevels=combinedLevels()
-// Deterministic development checks on the generated experience drafts.
+import {gauges,movingPair,barrier} from '../engine/mechanisms.fixture.ts'
 import assert from 'node:assert/strict'
 import {beforeAll,it} from 'vitest'
-import {candidate} from './m1-review.mjs'
-import {readFileSync} from 'node:fs'
 import {Vector3} from 'three'
 import R from '@dimforge/rapier3d-compat'
 import {simulate} from '../engine/world.ts'
@@ -13,25 +9,8 @@ import {RuleEngine} from '../capabilities/rules.ts'
 import {validate} from '../contracts/validate.ts'
 
 beforeAll(async()=>{await R.init()})
-const read=path=>JSON.parse(readFileSync(path,'utf8'))
-const draft=id=>candidate(id).level
 const step=(sim,n)=>{for(let i=0;i<n;i++)sim.step()}
 const find=(sim,id)=>sim.items.find(o=>o.s.id===id)
-it('keeps each draft navigation self-contained and isolates the yard variant',()=>{
-  for(const id of ['L01','L02','L03']){
-    const old=candidate(id),current=candidate(id,true)
-    assert.equal(old.level.revision,5)
-    assert.equal(current.level.revision,6)
-    for(const {level,art} of [old,current]){
-      assert.deepEqual(art.navigation.map(n=>n.id),['L01','L02','L03'])
-      assert(art.navigation.every(n=>n.revision===level.revision))
-    }
-    if(id!=='L02'){
-      assert.deepEqual({...old.level,revision:6},current.level)
-      assert.deepEqual({...old.art,navigation:current.art.navigation},current.art)
-    }
-  }
-})
 function check(level,fn){
   validate('Level',level)
   const sim=simulate(level)
@@ -39,8 +18,8 @@ function check(level,fn){
 }
 
 // Same low horizontal drive from in front of the holder, no lift or snap.
-it.each([4,5])('low horizontal pencil vs holder, revision %s',v=>{
-  const level=v===4?read(regressionLevels+'/L01/4/level.json'):draft('L01')
+it.each([4,5])('low horizontal pencil vs holder, wall variant %s',v=>{
+  const level=gauges(v===5)
   const pen=level.objects.find(o=>o.id==='pen-gold')
   pen.position=[2.75,.11,-.5]
   pen.rotation=[0,0,90]
@@ -64,7 +43,7 @@ it.each([4,5])('low horizontal pencil vs holder, revision %s',v=>{
 
 // A real point drive of an upright cup onto its mat must advance progress
 // without locking. Moving it away must also revoke that credit.
-const level=draft('L01')
+const level=gauges()
 it('will not insert from the side when a pen has been lowered to anchor height',()=>check(level,sim=>{
   const pen=find(sim,'pen-gold')
   step(sim,30)
@@ -93,7 +72,7 @@ it.each([
 }))
 
 it('rejects conflicting row assists and non-vertical movers',()=>{
-  const data=draft('L01')
+  const data=gauges()
   const all=data.winCondition.child.children
   all.push(structuredClone(all.find(c=>c.type==='row')))
   assert.throws(()=>validate('Level',data),/E_CONFLICT/)
@@ -121,7 +100,7 @@ it.each(['pen-gold','pen-plum'])('inserts both pens from above, starting with %s
 }))
 
 it('reports a row assembled exclusively by pushing, then revokes it on displacement',()=>{
-  const setup=draft('L01')
+  const setup=gauges()
   for(const [i,o] of setup.objects.filter(o=>o.tags?.includes('book')).entries()){
     o.position=[i*1.6-2.4,.11,i===1?-.45:-1.78]
     o.rotation=[0,0,0]
@@ -167,9 +146,9 @@ it('credits and revokes a pushed cup without a snap lock',()=>check(level,sim=>{
   }
 }))
 
-// Isolate inclusive decimal endpoints on the registered revision, without
+// Isolate inclusive decimal endpoints on the test gauges, without
 // letting physics move the objects while the rule accumulates its hold.
-const desk6=read(regressionLevels+'/L01/6/level.json')
+const desk6=gauges()
 it.each([
   ['minimum gap',{pitch:1.335},true],
   ['below minimum gap',{pitch:1.335-1e-10},false],
@@ -235,7 +214,7 @@ it('accepts every order but rejects drift, tilt, stacks and invalid members',()=
   }
   console.log('row: six permutations, 8 negative cases and single settlement OK')
 }))
-it('blocks a direct first move into the rail barrier',()=>check(draft('L02'),sim=>{
+it('blocks a direct first move into the rail barrier',()=>check(barrier(),sim=>{
   step(sim,30)
   const log=find(sim,'log')
   assert(sim.grab(log))
@@ -250,7 +229,7 @@ it('blocks a direct first move into the rail barrier',()=>check(draft('L02'),sim
   assert.equal(sim.hold.events,0)
   console.log('rail: direct path blocked OK')
 }))
-it.each(['fly-left','fly-right'])('speeds up the survivor after removing %s',id=>check(draft('L03'),sim=>{
+it.each(['fly-left','fly-right'])('speeds up the survivor after removing %s',id=>check(movingPair(),sim=>{
   const target=find(sim,id)
   const other=sim.items.find(o=>o.click&&o!==target)
   function speed(){

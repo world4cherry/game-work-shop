@@ -1,19 +1,6 @@
 {
   "schemaVersion": 1,
-  "dataRef": "content-v1-c0a4bf9cf74eaf8f107e92ace1d9817393e39c1f0ddb186039cd87592c8c29e3",
-  "defaultKey": "L01@6",
-  "entries": [
-    {
-      "key": "L01@6",
-      "parent": "L01@4"
-    },
-    {
-      "key": "L02@6",
-      "parent": "L02@4"
-    },
-    {
-      "key": "L03@6",
-      "parent": "L03@4"
-    }
-  ]
+  "dataRef": "content-v1-fa9867b32865d6dbe55cce2d8e06f34913e37fe2c580992c6e5e7ce72774ebeb",
+  "defaultKey": null,
+  "entries": []
 }

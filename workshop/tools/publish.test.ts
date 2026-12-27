@@ -39,7 +39,7 @@ it.each([
   expect(()=>releaseFiles(tmp.path)).toThrow(code)
 })
 it('A07.4 keeps the player intact and supplies only selected links through external navigation',()=>{
-  const a={id:'lab',revision:1},b={id:'lab',revision:2},c={id:'L01',revision:4}
+  const a={id:'lab',revision:1},b={id:'lab',revision:2},c={id:'gallery',revision:4}
   const index='<a href="?id=lab&v=1">单球</a><a href="?id=lab&v=2">双球</a>'
   for(const selection of [[a],[a,b],[c]]){
     expect(siteIndex(index,selection)).toBe(index)
@@ -47,6 +47,7 @@ it('A07.4 keeps the player intact and supplies only selected links through exter
     expect(group.entries.map(({id,revision})=>({id,revision}))).toEqual(selection)
     expect(group.defaultKey).toBe(selection[0].id+'@'+selection[0].revision)
   }
+  expect(()=>navigation([],regressionLevels)).toThrow('E_SCOPE')
   expect(()=>navigation([a],regressionLevels,'lab@2')).toThrow('E_REF')
 })
 it.each([['other','1','id'],['lab','2','revision']])('A07.2 checks %s@%s against arbitrary --levels roots',async(id,rev,field)=>{

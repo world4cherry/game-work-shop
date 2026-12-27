@@ -5,11 +5,8 @@ import {processBudget} from '../tools/runs.ts'
 import {matrix} from './ct-plan.mjs'
 import {bounded} from '../tools/replay-deadline.ts'
 
-it('covers original planned cases including every author negative',()=>{
-  const cases=matrix().rows
-  expect(cases.filter(x=>x.offset)).toHaveLength(3)
-  expect(cases.filter(x=>x.test.kind==='solution'&&!x.offset)).toHaveLength(18)
-  expect(cases.filter(x=>x.test.kind==='author').length).toBeGreaterThanOrEqual(20)
+it('does not manufacture a controlled plan from an empty production roster',()=>{
+  expect(()=>matrix()).toThrow('E_NO_PRODUCTION')
 })
 it('distinguishes a contact, RNG, camera or object mutation from presentation timing',()=>{
   const sample={frames:[{time:1,randomState:42,objects:[{id:'cup',alive:true}],contacts:[
@@ -43,7 +40,7 @@ it('quarantines late replies even during event loop starvation',async()=>{
   expect(stopped).toBe(true)
 })
 it('terminates a stranded worker without accepting a partial result',()=>{
-  const one=['--id','L03','--revision','6','--case','solution','--mode']
+  const one=['--levels','../qa/fixtures/levels','--id','lab','--revision','1','--case','solution','--mode']
   expect(processBudget([...one,'both'])).toBeGreaterThan(processBudget([...one,'touch']))
   const worker=spawnSync(process.execPath,['-e','setInterval(()=>{},1000)'],{timeout:250,killSignal:'SIGKILL'})
   expect(worker.error?.code).toBe('ETIMEDOUT')

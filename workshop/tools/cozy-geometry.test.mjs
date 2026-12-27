@@ -1,5 +1,6 @@
 // Check the delivered meshes, including yaw and pivot. Transforming the raw
 // bounding box instead of each vertex overestimates the rotated mug handle.
+import {gauges} from '../engine/mechanisms.fixture.ts'
 import {globSync,readFileSync} from 'node:fs'
 import {it,expect} from 'vitest'
 import {Box3,Matrix4,Vector3} from 'three'
@@ -10,11 +11,14 @@ const read=file=>JSON.parse(readFileSync(file))
 const layouts=globSync(['../production/levels/*/*/layout.json','../qa/fixtures/levels/*/*/layout.json']).sort()
 const zero=[0,0,0]
 
-it('Cozy carry poses screen both orders of insertion at current and previously obstructed heights',()=>{
-  const dir='../production/levels/L01/6/'
-  const level=read(dir+'level.json'),{assets}=read(dir+'art.json')
-  const data=new Map([['art.json',readFileSync(dir+'art.json')]])
-  const models=new Map(assets.map(({sha256})=>[sha256+'.glb',readFileSync('../production/models/'+sha256+'.glb')]))
+it('Cylinder carry poses screen both orders of insertion at current and previously obstructed heights',()=>{
+  const level=gauges(),data=new Map(),models=new Map()
+  for(const rod of level.objects.filter(o=>o.tags?.includes('pen'))){
+    const anchor=rod.behaviors.find(b=>b.type==='snap')
+    const target=level.winCondition.child.children.find(c=>c.type==='at'&&c.target===rod.id)
+    expect(anchor.position).toEqual(target.position)
+    expect(anchor.position[1]-rod.size[1]/2).toBeCloseTo(.18,4)
+  }
   const horizontal=()=>visualQuality({level,data,models}).issues.filter(c=>
     c.code==='sweep'&&c.evidence.source==='carry-snap'&&c.evidence.segment===1&&c.evidence.snapped)
   expect(horizontal()).toEqual([])
@@ -64,17 +68,6 @@ it.each(layouts)('Cozy mesh and physical envelope of %s',file=>{
     if(asset.includes('/baby-bottle@')){
       expect(colliders[0].shape).toBe('cylinder')
       expect(Math.abs(spec.rotation[2])).toBe(90)
-    }
-    if(level.id==='L01'&&bind.startsWith('pen-')){
-      const snap=spec.behaviors.find(b=>b.type==='snap')
-      const target=level.winCondition.child.children.find(c=>c.type==='at'&&c.target===bind)
-      expect(snap.position).toEqual(target.position)
-      const cup=level.objects.find(o=>o.id.startsWith('cup-')&&o.position[0]===snap.position[0])
-      // Legacy pots are decoration. Their inner seat is at .10903 m and
-      // positions are authored to whole cm, rounding upwards for clearance.
-      const seat=cup?bodyGeometry(cup).colliders.find(c=>c.offset[0]===0&&c.offset[2]===0).world.max[1]:.10903
-      const expected=cup?seat:Math.ceil(seat*100)/100
-      expect(snap.position[1]+actual.min.y).toBeCloseTo(expected,3)
     }
   }
 })

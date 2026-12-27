@@ -5,13 +5,15 @@ import {mkdirSync,mkdtempSync,readFileSync,readdirSync,writeFileSync,realpathSyn
 import {fileURLToPath} from 'node:url'
 import {join,resolve,dirname} from 'node:path'
 import {recorder} from '../dual/record.mjs'
-import {registration,plan,sha} from './geometry.mjs'
+import {requireProduction} from '../../scripts/paths.mjs'
+import {registration,foundationPin,plan,sha} from './geometry.mjs'
 
 const qa=dirname(fileURLToPath(import.meta.url))
 const project=resolve(qa,'../..'),work=join(project,'workshop')
 const [suite='geometry',source,...args]=process.argv.slice(2)
 const choices=['geometry','browser','compat','cover','budget','full']
 assert(choices.includes(suite)&&!args.length,'camera: '+choices.join(' | '))
+if(!['geometry','browser'].includes(suite))requireProduction()
 const needsSource=['compat','full','cover'].includes(suite)
 assert.equal(Boolean(source),needsSource,'compat/full require the prepared dual run. cover requires the kit unpack directory')
 const input=source&&realpathSync.native(source)
@@ -33,14 +35,15 @@ function controlledBuild(){
   assert.equal(roots.length,1,'use one clean development build')
   return join(work,'evidence',roots[0])
 }
-const own=runControlled||suite==='browser'?controlledBuild():undefined
-const meta={suite,registration,content:tree,timed,started:new Date().toISOString(),node:process.version}
+const own=runControlled?controlledBuild():undefined
+const meta={suite,registration,foundationPin,content:tree,timed,started:new Date().toISOString(),node:process.version}
 const save=(name,obj)=>writeFileSync(dir(name),JSON.stringify(obj,null,2)+'\n',{flag:'wx'})
 save('start.json',meta)
 if(suite==='geometry'||suite==='full'){
   for(const task of ['check','stress'])await run(task,task,dir(task))
 }
-if(suite==='browser'||suite==='full'){
+if(suite==='browser')await run('fixture','fixture',dir('fixture'))
+if(suite==='full'){
   const demo=dir('demo')
   const release=join(demo,'小小物境-三关九种视角.html'),observation=join(demo,'observe.html')
   for(const [name,flags] of [['public',[]],['private',['--observe']]]){

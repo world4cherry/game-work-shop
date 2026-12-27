@@ -1,9 +1,13 @@
-import {afterEach,describe,it,expect} from 'vitest'
+import {afterEach,describe,it,expect,vi} from 'vitest'
 import {renderToStaticMarkup} from 'react-dom/server'
 import {mkdtempSync,rmSync,writeFileSync} from 'node:fs'
 import {tmpdir} from 'node:os'
 import {join} from 'node:path'
-import cases from '../../tools/candidate-cases.json'
+// Synthetic catalog, separate from the empty development roster.
+const cases=vi.hoisted(()=>({'alpha@1':['idle','held','near'],'beta@1':['idle','wrong','early','near'],'gamma@1':['idle','held','near']}))
+vi.mock('../../tools/review-policy.json',()=>({default:Object.fromEntries(
+  Object.entries(cases).map(([key,negative])=>[key,{negative,random:key==='gamma@1'}]))}))
+vi.mock('../../tools/suites.json',()=>({default:{current:Object.keys(cases)}}))
 import {ctSummary} from './ct-export'
 import {recordShortWindow} from './short-window'
 import {diagnoseInput} from '../../tools/input-diagnosis'
@@ -21,14 +25,14 @@ function fixture(){
   const path=join(root,'summary.json')
   const source={player:sha('player'),observe:sha('observe'),controlled:sha('controlled')}
   const entries:Item[]=Object.entries(cases).map(([key,ids],index)=>{
-    const seed=[61501,61502,42][index]
+    const seed=[72,111,42][index]
     const input=(mode:string,name:string,n=seed)=>({name,mode,seed:n,result:'通过',detail:'',
       viewport:mode==='mouse'?'1280x720':'390x844'})
     const rows=['mouse','touch'].flatMap(mode=>[
       ...ids.map(id=>input(mode,'negative · '+id)),
       ...[1,2,3].map(i=>input(mode,'normal-'+i+' · solve',index===2?41+i:seed))])
     rows.push(input('touch','offset · solve'))
-    return {id:key.split('@')[0],revision:6,key,group:'current',batch:'active',playable:true,readonly:false,
+    return {id:key.split('@')[0],revision:1,key,group:'current',batch:'active',playable:true,readonly:false,
       title:key,goal:'',seed,contentHash:sha(key),playerHash:source.player,coverHash:sha('cover'),
       observeHash:source.observe,summary:'',errors:[],blockers:[],status:'待验收',
       author:[{run:'suite-test',actual:rows.length,expected:rows.length,proof:sha('rt'),cases:rows,
@@ -65,13 +69,13 @@ describe('AT17 本机同版分项只读展示',()=>{
       report.result='失败'
       c.result='失败'
       c.detail='E_TIMEOUT'
-      const trial:Trial={id:'held-mug',kind:variant==='solution'?'solution':'author',steps:[],
+      const trial:Trial={id:'idle',kind:variant==='solution'?'solution':'author',steps:[],
         timeoutMs:1100,observeMs:100,expected:{settlements:0,raw:{},tolerance:0}}
       const data={actual:{kind:trial.kind,settlements:0,samples:[],observedSeed:c.seed,tick:1,
-        firstInputError:variant==='wrong-object'?{reason:variant}:null},input:[],levelId:'L01',revision:6,
+        firstInputError:variant==='wrong-object'?{reason:variant}:null},input:[],levelId:'alpha',revision:1,
         caseId:trial.id,result:'失败',errorCode:'E_TIMEOUT',failures:['Error: E_TIMEOUT /observeMs'],
         expected:{...trial.expected,observeMs:100,timeoutMs:1100}}
-      const trace={raw:{id:'L01',revision:6,received:0},seed:c.seed,tick:1,input:[],dispatch:[],
+      const trace={raw:{id:'alpha',revision:1,received:0},seed:c.seed,tick:1,input:[],dispatch:[],
         frames:[0,1].map(tick=>({tick,objects:[{}],events:tick&&variant==='won'?1:0})),
         timeline:[{tick:0,start:0,end:variant==='full'||variant==='forged'?100:99}]}
       const diagnosis=diagnoseInput(trace,trial,{width:1280,height:720},data.failures[0])
@@ -84,7 +88,7 @@ describe('AT17 本机同版分项只读展示',()=>{
       expect(JSON.stringify(state)).toBe(before)
       expect(result.author[0].result).toBe('失败')
     })
-  it('三关各自的 CT、实时普通与偏移分列，原批次与审批证据不变',()=>{
+  it('合成记录各自的 CT、实时普通与偏移分列，原批次与审批证据不变',()=>{
     const {state,display}=fixture()
     const before=structuredClone(state)
     const next=display()(state)
@@ -141,7 +145,7 @@ describe('AT17 本机同版分项只读展示',()=>{
         case 'observe':data.observeHash=sha('other');break
         case 'build':data.buildHash=data.observeHash;break
         case 'content':first.contentHash=sha('other');break
-        case 'version':first.key='L01@4';break
+        case 'version':first.key='alpha@4';break
         case 'missing':first.rows.pop();break
         case 'duplicate':first.rows[1]={...row,proof:sha('new')};break
         case 'offset':first.rows.at(-1)!.group='normal-1';break

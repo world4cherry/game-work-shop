@@ -1,3 +1,5 @@
+import {requireProduction as assertRegisteredWorks} from '../tools/project-paths.mjs'
+assertRegisteredWorks()
 // Local rehearsal on throwaway roots. Never modify inputs or the selected home.
 import assert from 'node:assert/strict'
 import {mkdtempSync,writeFileSync,mkdirSync} from 'node:fs'

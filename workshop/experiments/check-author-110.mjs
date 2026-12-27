@@ -209,7 +209,7 @@ assert.equal(revised.key,'lab@2')
 for(const suffix of ['input','visual'])assert.equal(read(join(work,'lab@2.'+suffix+'.json')).revision,2)
 assert(!existsSync(join(work,'lab@2.capture.json')))
 const probes=[]
-for(const [id,rev,target] of [['gallery',1,'payload'],['L02',6,'train']]){
+for(const [id,rev,target] of [['gallery',1,'payload'],['interaction',3,'cube-1']]){
   const folder=setup(id,rev),k=id+'@'+rev
   call('compose',k)
   put(join(folder,k+'.visual.json'),{...plan,id,revision:rev,stage:'graybox',instances:[{id:target,sample:'ball'}]})

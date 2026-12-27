@@ -21,6 +21,24 @@ it('recomputes the author report in the desk without changing the geometry or in
   expect(shared).toEqual({...internal,limits:[...internal.limits.slice(0,-1),shared.limits.at(-1)]})
 })
 
+import {gauges} from '../engine/mechanisms.fixture'
+function geometryFixture(){
+  const doc=delivery('gallery/4'),level=gauges()
+  level.scene.art='art@1'
+  const art=JSON.parse(doc.data.get('art.json')!.toString())
+  const marble=art.assets.find((a:{id:string})=>a.id==='cozy-parts/marble@1')
+  art.assets=[marble]
+  art.models=[]
+  art.placements=[]
+  for(const o of level.objects.filter(o=>o.behaviors?.length)){
+    if(o.tags?.includes('pen')){
+      art.placements.push({asset:marble.id,position:[0,0,0],extent:1.94,stretch:[.113,1,.113],bind:o.id,pivot:'center',yaw:0})
+    }else art.models.push({bind:o.id,parts:[{shape:'box',size:o.size,at:[0,0,0],color:'#888888'}]})
+  }
+  const data=new Map(doc.data)
+  data.set('art.json',Buffer.from(JSON.stringify(art)))
+  return {...doc,data,level}
+}
 function fixture():LayoutSource{
   const level=structuredClone(source.level)
   const o=level.objects[1]
@@ -88,7 +106,7 @@ it('resolves actual gallery vertices, top/base/center pivots, stretch, yaw and l
   expect(()=>assistLayout({...doc,models:new Map([...doc.models.keys()].map(k=>[k,Buffer.from('changed')]))})).toThrow('E_HASH')
 })
 it('reads procedural model geometry, independent of collider size',()=>{
-  const doc=delivery('L01/4')
+  const doc=geometryFixture()
   const m=assistLayout(doc).initial.models
   expect(m.some(model=>model.path.startsWith('/models/'))).toBe(true)
   expect(m.every(model=>model.world.max.every((v,i)=>v>model.world.min[i]))).toBe(true)
@@ -212,9 +230,9 @@ it('clips a framed box on the near plane before dividing by w and rejects a box 
   expect(screen()).toMatchObject({outside:true})
 })
 
-it('warns about the L01 default carry and snapped geometry without changing author input verdicts',()=>{
-  const doc=delivery('L01/6')
-  const check=()=>settings('.','L01@6',doc).inputs
+it('warns about the default carry and snapped geometry without changing author input verdicts',()=>{
+  const doc=geometryFixture()
+  const check=()=>settings('.','gauges@1',doc).inputs
   const legacy=check()
   expect(legacy).not.toHaveProperty('framing')
   expect(assistLayout(doc).issues.some(i=>i.code.startsWith('framing-'))).toBe(false)

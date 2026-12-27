@@ -1,3 +1,4 @@
+import {makeProbe} from '../../tools/testing/roster'
 // Protocol-only synthetic fixtures. Real trace and PNG validation is tested separately.
 vi.mock('../../tools/trace-audit',()=>({checkObservation:vi.fn()}))
 import {afterEach,beforeEach,expect,it,vi} from 'vitest'
@@ -14,12 +15,13 @@ import {shareHost} from '../share/host'
 import {createStore} from '../records/store'
 
 const catalog=resolve('../art-review/catalog')
-const source=resolve('../production/levels/L01/6')
-const run='evidence/suite-fixture',key='L01@6',groupDir='levels/L01/6/'
+let source:string
+const run='evidence/suite-fixture',key='probe@6',groupDir='levels/probe/6/'
 let tmp:ReturnType<typeof mkdtempDisposableSync>
 beforeEach(()=>{
   tmp=mkdtempDisposableSync(resolve(tmpdir(),'approved-desk-'))
   // All relative reads (including the tools' approvalRoot) resolve to this copy.
+  source=makeProbe(resolve(tmp.path,'probe/levels'),'probe',6)
   vi.stubEnv('CATALOG',catalog)
   vi.spyOn(process,'cwd').mockReturnValue(tmp.path)
 })
@@ -33,8 +35,7 @@ const success=(token:string)=>({token,result:'通过'})
 async function fixture(){
   write('dist-desk/index.html','desk')
   cpSync(source,resolve('input/production',groupDir),{recursive:true})
-  cpSync(resolve(source,'../../../models'),resolve('input/production/models'),{recursive:true})
-  const item=await snapshot('input/production/levels','L01',6)
+  const item=await snapshot('input/production/levels','probe',6)
   const {seed,id,revision}=item.level,label=item.level.scene.title||id+' · '+revision
   const [first,...extra]=json(file(source+'/acceptance.json')).cases.map((c:any)=>c.id)
   const members=[{key,seed,id,revision,label,negative:[first],extra,random:false,parent:null,
@@ -132,17 +133,17 @@ it('serves only approved player bytes on the shared and archived site and preser
     const row=desk.db.item(key)
     await desk.db.decide({key,batch:row.batch,proof:row.proof,expectedSeq:0,requestId:'mock',action:'签收',
       operator:'测试',confirmed:true,comment:'演练',viewport:'390x844'})
-    const archive=await fetch(desk.origin+'/api/archive?key=L01@6&batch='+row.batch,{redirect:'manual'})
+    const archive=await fetch(desk.origin+'/api/archive?key=probe@6&batch='+row.batch,{redirect:'manual'})
     const url=new URL(archive.headers.get('location')!)
     const bytes=async(url:string)=>Buffer.from(await (await fetch(url)).arrayBuffer())
-    const entry='/play/'+desk.c.siteHash+'/?id=L01&v=6'
-    for(const [origin,path] of [[share.origin,entry],[url.origin,url.pathname+url.search],[desk.origin,'/?id=L01&v=6']]){
+    const entry='/play/'+desk.c.siteHash+'/?id=probe&v=6'
+    for(const [origin,path] of [[share.origin,entry],[url.origin,url.pathname+url.search],[desk.origin,'/?id=probe&v=6']]){
       for(const [name,b] of tree(root+'/site'))expect(sha(await bytes(origin+(name==='index.html'?path:'/'+name)))).toBe(sha(b))
     }
     for(const [name,b] of tree(root+'/observe'))
-      expect(await bytes(desk.origin+(name==='index.html'?'/diagnose/?id=L01&v=6':'/'+name))).toEqual(b)
+      expect(await bytes(desk.origin+(name==='index.html'?'/diagnose/?id=probe&v=6':'/'+name))).toEqual(b)
     for(const origin of [share.origin,url.origin])for(const path of ['/diagnose/','/api/state','/assets/index-observe.js',
-      '/levels/L01/6/solution.json','/levels/L02/6/level.json','/play/'+sha('old')+'/'])
+      '/levels/probe/6/solution.json','/levels/unlisted/6/level.json','/play/'+sha('old')+'/'])
       expect((await fetch(origin+path)).status).toBe(404)
   }finally{share.server.close();desk.close()}
 })

@@ -45,7 +45,7 @@ export async function inspectCheck(page,out){
   const save=()=>writeFileSync(join(out,'inspect.json'),JSON.stringify(evidence,null,2))
   try{
     await mode('diagnose')
-    const desk=await ready('L01',6)
+    const desk=await ready('interaction',3)
     await panel.getByLabel('按标签筛选').selectOption('book')
     await panel.getByLabel('检查对象').selectOption('book-red')
     await button('碰撞体').click()
@@ -87,32 +87,37 @@ export async function inspectCheck(page,out){
     await button('继续').click()
     await shot('rotated')
 
-    await page.getByTestId('level-L02@6').click()
-    const train=await ready('L02',6)
+    await page.getByLabel('目录分组').selectOption('lab')
+    await page.getByTestId('level-lab@2').click()
+    const zoneScene=await ready('lab',2)
+    await zoneScene.waitForFunction(()=>window.observe(-2).tick>=90)
     await button('检测区').click()
     await button('碰撞体').click()
-    await train.locator('#inspection-overlay').waitFor()
-    const layers=await train.evaluate(()=>['physics-overlay','inspection-overlay'].map(id=>{
+    await zoneScene.locator('#inspection-overlay').waitFor()
+    // Lab scenes have no art player. Their inspector draws both layers on one canvas.
+    assert.equal(await button('碰撞体').getAttribute('aria-pressed'),'true')
+    const layers=await zoneScene.evaluate(()=>['inspection-overlay'].map(id=>{
       const c=document.getElementById(id)
       return {id,input:getComputedStyle(c).pointerEvents,painted:c.getContext('2d').getImageData(0,0,c.width,c.height).data.some(x=>x>0)}
     }))
     assert.ok(layers.every(l=>l.input==='none' && l.painted))
     await tab('检测区').click()
     const area=await panel.locator('.ri-zone').innerText()
-    for(const name of ['track','rock','crate','log']) assert.ok(area.includes(name))
+    for(const name of ['pad','orb','orb2']) assert.ok(area.includes(name))
     await tab('规则树').click()
-    assert.match(await panel.innerText(),/区内数量 track/)
-    const check=await train.evaluate(()=>window.observe(-2).diagnostics.blockers.find(x=>x.type==='countInZone'))
-    assert.equal(check.actual,3)
+    assert.match(await panel.innerText(),/区内数量 pad/)
+    const check=await zoneScene.evaluate(()=>window.observe(-2).diagnostics.blockers.find(x=>x.type==='countInZone'))
+    assert.equal(check.actual,2)
+    assert.deepEqual(check.countedIds.sort(),['orb','orb2'])
     assert.equal(check.expected.value,0)
     assert.ok((await panel.innerText()).includes(check.reason))
-    evidence.train={layers,area,check}
+    evidence.zoneScene={layers,area,check}
     await shot('zones')
     await button('碰撞体').click()
-    await train.locator('#physics-overlay').waitFor({state:'hidden'})
-    await train.locator('#inspection-overlay').waitFor()
+    assert.equal(await button('碰撞体').getAttribute('aria-pressed'),'false')
+    await zoneScene.locator('#inspection-overlay').waitFor()
     await button('检测区').click()
-    await train.locator('#inspection-overlay').waitFor({state:'detached'})
+    await zoneScene.locator('#inspection-overlay').waitFor({state:'detached'})
 
     await page.getByLabel('目录分组').selectOption('lab')
     await page.getByTestId('level-lab@1').click()
@@ -147,12 +152,12 @@ export async function inspectCheck(page,out){
     assert.ok(resumed.elapsed<=resumed.real+20)
     evidence.hold={before,after,resumed}
 
-    await page.getByLabel('目录分组').selectOption('current')
-    await page.getByTestId('level-L01@6').click()
-    await ready('L01',6)
+    await page.getByLabel('目录分组').selectOption('interaction')
+    await page.getByTestId('level-interaction@3').click()
+    await ready('interaction',3)
     // Simulate a detached observer on this test page only. No game code or
     // host files are changed. An old readout must not survive the reload.
-    const route=/\/diagnose\/\?id=L01&v=6$/
+    const route=/\/diagnose\/\?id=interaction&v=3$/
     const unavailable=r=>r.fulfill({status:200,contentType:'text/html',body:'<canvas data-ready="1"></canvas>'})
     await page.route(route,unavailable)
     try{

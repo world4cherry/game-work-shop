@@ -4,7 +4,9 @@ import {mkdirSync,readFileSync,writeFileSync,realpathSync,existsSync} from 'node
 import {dirname,isAbsolute,join,relative,resolve} from 'node:path'
 import {root,verifyCheckout} from './verify-clean.mjs'
 import {recorder} from '../qa/dual/record.mjs'
-import {sha} from '../qa/dual/matrix.mjs'
+import {requireProduction,sha} from './paths.mjs'
+
+requireProduction()
 
 const [version,folder,...extra]=process.argv.slice(2)
 assert(version&&folder&&!extra.length&&process.env.npm_execpath,
@@ -49,7 +51,6 @@ try {
     const work=join(tested,'workshop')
     await step('synthetic',work,[process.env.WORKSHOP_PYTHON||'python','-I','-B','-m','unittest','discover',
       '-v','-s','experiments','-p','test_m0_performance.py'],{collect:true})
-    await step('rail',work,[process.execPath,'experiments/mobile-rail.mjs','L02@6',join(run,'rail')],{collect:true})
     await step('inputs',work,[process.execPath,'experiments/r10-input.mjs'],{collect:true})
     for(const kind of ['A07','E03','H10'])await npm('handoff-'+kind,'test:handoff',[kind])
     await step('timers',tested,['pwsh','-NoProfile','-NonInteractive','-File','qa/dual/dispatch-timer.test.ps1',

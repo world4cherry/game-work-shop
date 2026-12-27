@@ -19,15 +19,15 @@ vi.mock('./manifest',async original=>{
 })
 
 it('keeps the previous current run on the original history keys after promotion',async()=>{
-  const entries=['L01','L02','L03'].flatMap(id=>[
+  const entries=['probe-a','probe-b','probe-c'].flatMap(id=>[
     {key:id+'@4',group:'history'},{key:id+'@6',group:'current'}
   ]) as Entry[]
-  const saved={scope:'current',command:['test','--all'],jobs:['L01','L02','L03'].map(id=>({id,rev:'4'}))}
+  const saved={scope:'current',command:['test','--all'],jobs:['probe-a','probe-b','probe-c'].map(id=>({id,rev:'4'}))}
   inputs.set(run+'/plan.json',Buffer.from(JSON.stringify(saved)))
   inputs.set(run+'/index.json',Buffer.from('[]'))
   inputs.set(run+'/report.json',Buffer.from('{"result":"通过"}'))
   const results=await readRun(run,entries,new Map(),regressionLevels,new Map())
-  expect([...results.keys()]).toEqual(['L01@4','L02@4','L03@4'])
+  expect([...results.keys()]).toEqual(['probe-a@4','probe-b@4','probe-c@4'])
   for(const {report} of results.values()){
     expect(report.result).toBe('阻塞')
     expect(report.summary).toContain('旧候选')

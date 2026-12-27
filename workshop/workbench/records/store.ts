@@ -82,23 +82,25 @@ export function readRecorded(root:string,mode:Mode,batch:string):Review{
 }
 type Verify=(key:string,checkReports?:boolean)=>Promise<void>
 type Options={root:string;mode:Mode;entries:Entry[];siteHash:string;canShare:boolean;verify:Verify
-  gates?:(e:Entry)=>string[]; gateHash?:string; revision?:number}
+  gates?:(e:Entry)=>string[]; gateHash?:string; revision?:number|string}
 
 // The production roster is authoritative. A mounted preview or a lone newer
 // file in history must never determine the next rehearsal revision.
 function rehearsalPair(entries:Entry[]){
   const current=entries.filter(e=>e.group==='current')
-  const ids=new Set(current.map(e=>e.id))
-  const candidate=current[0]?.revision
-  if(!current.length||ids.size!==current.length||current.some(e=>e.revision!==candidate))return
-  const previous=entries.filter(e=>e.group==='history'&&ids.has(e.id)&&e.revision<candidate)
-  const baseline=Math.max(...previous.map(e=>e.revision))
-  const group=previous.filter(e=>e.revision===baseline)
-  if(group.length!==current.length||new Set(group.map(e=>e.id)).size!==current.length)return
-  const pair=[...current,...group]
-  if(pair.some(e=>!e.playable||e.errors.length))return
-  const roster=digest(pair.map(e=>e.key).sort())
-  return {candidate,baseline,roster,ids}
+  if(!current.length||new Set(current.map(e=>e.id)).size!==current.length)return
+  const children=new Set<string>(),parents=new Set<string>()
+  for(const e of current){
+    if(!e.parentKey)continue
+    const parent=entries.find(p=>p.group==='history'&&p.id===e.id&&p.key===e.parentKey&&p.revision<e.revision)
+    if(!parent||!parent.playable||parent.errors.length||!e.playable||e.errors.length)return
+    children.add(e.key)
+    parents.add(parent.key)
+  }
+  if(!parents.size)return
+  const label=(keys:Set<string>)=>keys.size===1?Number([...keys][0].split('@')[1]):[...keys].sort().join('、')
+  const roster=digest(current.map(e=>[e.key,e.parentKey??null]))
+  return {candidate:label(children),baseline:label(parents),children,parents,roster}
 }
 
 export function createStore(opts:Options){
@@ -117,14 +119,14 @@ export function createStore(opts:Options){
     try{return operation()}finally{unlinkSync(path)}
   }
   const pair=demo?rehearsalPair(entries):undefined
-  const selectable=(rev:number)=>!!pair&&(rev===pair.candidate||rev===pair.baseline)
+  const selectable=(rev:number|string)=>!!pair&&(rev===pair.candidate||rev===pair.baseline)
   if(opts.revision!==undefined&&!selectable(opts.revision))throw Error('指定修订不在本轮演练范围')
   let revision=opts.revision??pair?.candidate
   const registrations=new Map<string,Register>()
   const approved=entries.some(e=>e.submission)
   const index=join(home,approved?'selection-approved.json':'selection.json')
   let round:string|undefined,generation:string|undefined
-  type Selection={revision?:number;roster?:string;round?:string;batches:Record<string,string>;generation?:string}
+  type Selection={revision?:number|string;roster?:string;round?:string;batches:Record<string,string>;generation?:string}
   function selection():Selection{
     return {revision,roster:pair?.roster,round,batches:Object.fromEntries([...registrations].map(([key,r])=>[key,r.batch])),generation}
   }
@@ -168,6 +170,8 @@ export function createStore(opts:Options){
     if(last&&Object.entries(last.batches).some(([key,batch])=>!saved.some(h=>h.registration.batch===batch&&h.registration.key===key)))
       throw Error('缺少批次记录')
     // Keep the selected registration across temporary missing inputs.
+    if(!approved&&last&&Object.keys(last.batches).some(key=>!entries.some(e=>e.key===key)))
+      throw Error('旧选择不在当前登记范围，请使用新的演练目录')
     for(const {registration:r} of saved)if(!approved&&last?.batches[r.key]===r.batch)registrations.set(r.key,r)
     for(const e of entries){
       const prior=saved.filter(h=>h.registration.key===e.key)
@@ -201,8 +205,8 @@ export function createStore(opts:Options){
       const problems=[...e.errors]
       const conflict=conflicts.get(e.key)
       if(conflict)problems.push(conflict)
-      const group=pair?.ids.has(e.id) && ['current','history'].includes(e.group)
-        ?(e.revision===revision?'current':'history'):e.group
+      const group=pair&&revision===pair.baseline
+        ?(pair.children.has(e.key)?'history':pair.parents.has(e.key)?'current':e.group):e.group
       const registration=registrations.get(e.key)
       const batch=registration&&registration.contentHash===e.contentHash&&registration.playerHash===e.playerHash?registration.batch:''
       const proof=evidence.get(e.key)!
@@ -250,12 +254,12 @@ export function createStore(opts:Options){
     if(!row)throw Error('未登记的版本')
     return row
   }
-  function select(rev:number){
+  function select(rev:number|string){
     if(!selectable(rev))throw Error('指定修订不在本轮演练范围')
     const before=state()
     if(before.warning)throw Error(before.warning)
-    if(before.entries.some(e=>pair?.ids.has(e.id)&&['current','history'].includes(e.group)&&
-      e.revision===rev&&(!e.batch||!e.playable||e.errors.length)))throw Error('演练修订不完整，请核对目录和批次')
+    const selected=rev===pair?.candidate?pair?.children:pair?.parents
+    if(before.entries.some(e=>selected?.has(e.key)&&(!e.batch||!e.playable||e.errors.length)))throw Error('演练修订不完整，请核对目录和批次')
     const next=randomUUID()
     publish(index,{...selection(),revision:rev,generation:next},true)
     generation=next
@@ -263,7 +267,7 @@ export function createStore(opts:Options){
     return state()
   }
   function fresh(){
-    if(!demo||approved||state().warning)throw Error('当前模式不允许重开演练')
+    if(!demo||approved||!entries.some(e=>e.group==='current')||state().warning)throw Error('当前模式不允许重开演练')
     const next=new Map(registrations),newRound=randomUUID()
     for(const [key,row] of registrations){
       const nextRow={...row,batch:randomUUID(),round:newRound}
@@ -309,8 +313,7 @@ export function createStore(opts:Options){
     const row=check(d)
     if(!row)return state()
     const previous=row.submission?row.submission.handoff?.parent?.batch:
-      state().entries.filter(e=>e.id===row.id&&e.revision<row.revision&&e.status==='已退回')
-        .sort((a,b)=>b.revision-a.revision)[0]?.batch
+      state().entries.find(e=>e.key===row.parentKey&&e.id===row.id&&e.status==='已退回')?.batch
     const review:Review={...d,time:new Date().toISOString(),seq:1,mode,reports:reportLinks(row).map(r=>r.run),
       roles:row.submission?roleResults(row):undefined,submission:row.submission,previous,
       contentHash:row.contentHash,playerHash:row.playerHash,siteHash:opts.siteHash}
@@ -346,6 +349,6 @@ export function createStore(opts:Options){
     const current=(await checkedState()).entries.find(e=>e.key===key&&e.batch===data.record.batch)
     return {...data,verification:current?.status??'历史决定，当前未复核',blockers:current?.blockers??[]}
   }
-  return {state,checkedState,select:(rev:number)=>exclusive(()=>select(rev)),fresh:()=>exclusive(fresh),
+  return {state,checkedState,select:(rev:number|string)=>exclusive(()=>select(rev)),fresh:()=>exclusive(fresh),
     item,decide,exportRecords,checkedExport}
 }

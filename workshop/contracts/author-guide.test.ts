@@ -66,21 +66,22 @@ it('keeps assets separate and excludes missing license and proof',()=>{
   expect(query(first.id.split('@')[0])).toHaveLength(0)
 })
 
+import {gauges} from '../engine/mechanisms.fixture'
 const design={
-  task:'历史指令复盘',key:'L01@6',catalog:'当前装配表',budget:'within',permission:'verified',
+  task:'几何验证',key:'gauges@1',catalog:'当前装配表',budget:'within',permission:'verified',
   challenge:'区分推动和拿起，横排容差越宽越容易误判',controls:'鼠标和单指按住，短移推动，长按拿起',
-  recovery:'重新摆放，保持中断清零，可重置',observation:'无人提示时能否理解书本横排不限定顺序',questions:[],
+  recovery:'重新摆放，保持中断清零，可重置',observation:'无人提示时能否理解方块横排不限定顺序',questions:[],
   goals:[
-    ['横排','三本书横排对齐，顺序不限',['drag','row'],'换序整齐','错行','X 顺序、Z 差及姿态','移开回退'],
-    ['笔','蜡笔按色入筒',['drag','snap','at','angle'],'两支入筒','倾斜在筒外','位置和角度','重新拿起'],
-    ['杯','杯放垫',['drag','snap','at','angle'],'直立到位','杯未放下','中心和倾角','重新放置'],
-    ['释放','长按拿起',['hold','all','targetsValid','allReleased','still'],'释放后稳定','手托','速度与保持时长','计时重启']
+    ['横排','对齐横排',['drag','row'],'换序整齐','错行','X 顺序、Z 差及姿态','移开回退'],
+    ['笔','插入两根圆杆',['drag','snap','at','angle'],'两支入筒','倾斜在筒外','位置和角度','重新拿起'],
+    ['杯','复合件直立到位',['drag','snap','at','angle'],'直立到位','杯未放下','中心和倾角','重新放置'],
+    ['释放','释放后保持稳定',['hold','all','targetsValid','allReleased','still'],'释放后稳定','手托','速度与保持时长','计时重启']
   ].map(([id,requirement,refs,positive,negative,measure,feedback])=>({
-    id,requirement,refs:(refs as string[]).map(s=>s+'@1'),scope:'data',basis:'复核第六修订的原始引用',positive,negative,measure,feedback
+    id,requirement,refs:(refs as string[]).map(s=>s+'@1'),scope:'data',basis:'核验实验对象的配置',positive,negative,measure,feedback
   }))
 }
-it('traces every historical goal to the actual task and capability references',()=>{
-  const level=JSON.parse(readFileSync('../production/levels/L01/6/level.json','utf8'))
+it('traces each test goal to the actual task and capability references',()=>{
+  const level=gauges()
   const actual=capabilityReferences(level).map(r=>r.ref)
   for(const goal of design.goals){
     expect(level.scene.task).toContain(goal.requirement)

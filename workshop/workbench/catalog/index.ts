@@ -3,6 +3,7 @@ import {basename,dirname,resolve} from 'node:path'
 import {existsSync} from 'node:fs'
 import {isDeepStrictEqual} from 'node:util'
 import suites from '../../tools/suites.json'
+import scope from '../../tools/review-scope.json'
 import type {Change,Entry,Group,Report} from '../shared/types'
 import {readQA,readRun} from './audit'
 import {file,manifest,sha,tree} from './manifest'
@@ -60,24 +61,12 @@ function diffObjects(a:object,b:object){
 // Covers only registered content. Never infer a candidate from a cache directory.
 const groups:[Group,string[]][]=[
   ['current',suites.current],['history',suites.history],['lab',suites.lab],
-  ['gallery',suites.gallery],['interaction',['interaction@3']]
+  ['gallery',suites.gallery],['interaction',suites.interaction]
 ]
-const summaries:Record<number,string>={
-  1:'首版三关，采用原始场景与交互。',
-  2:'增加旋转视角、物理碰撞与抓放。',
-  3:'更新推动、长按拿起和刚体交互。',
-  4:'修订旋转视角下的搬运、落点提示与放置。'
-}
-const changes:Record<string,string>={
-  'L01@6':'三本书可按任意顺序横排对齐，推动和拿起使用同一进度，蜡笔从筒口放入。',
-  'L02@6':'改为调车解谜。沿箭头移动滑块腾出空位，让三块黄色滑块离开横向铁轨，支持撤销。',
-  'L03@6':'加快飞行节奏，剩下最后一只蜜蜂时进一步提速。'
-}
+const productionEntries:{key:string,parent:string|null}[]=scope.entries
 function description(entry:Entry){
-  if(entry.group==='draft')return '第 5 修订 · 挡栏体验稿，限本机对照。'
-  const historical=suites.history.includes(entry.key)?summaries[entry.revision]:undefined
-  if(entry.group==='history'||entry.group==='current')return (changes[entry.key]??historical??'无作者说明。')+
-    (entry.group==='history'?' 现播放器兼容试玩，原包以历史决定关联的归档为准。':'')
+  if(entry.group==='current')return '无作者说明。'
+  if(entry.group==='history')return '兼容试玩，原包以历史决定关联的归档为准。'
   return '实验或对照样例，独立于正式候选。'
 }
 
@@ -109,25 +98,22 @@ async function loadCatalog({archiveDir,runs,qa,levels:suppliedLevels,sourceCommi
   const draftFiles=new Map<string,Buffer>()
   const draftRoots=new Map<string,string>()
   const scopes:[Group,string[]][]=approved?[['current',approved.keys]]:[...groups]
-  // Never let a cached draft shadow a registered revision. Older launchers
-  // still pass m1-yard, which may also contain stale copies of revision 5.
-  const registered=new Set(groups.flatMap(([,keys])=>keys))
-  for(const root of new Set(drafts.map(path=>resolve(path)))){
-    const folder=basename(dirname(resolve(root)))
-    if(basename(root)!=='levels')throw Error('E_PATH 未登记的体验稿目录')
-    if(folder==='m1-yard')continue
-    if(folder!=='m1-review')throw Error('E_PATH 未登记的体验稿目录')
-    const list=suites.current.map(k=>k.split('@')[0]+'@5')
-    if(list.some(key=>registered.has(key)))continue
-    for(const key of list)draftRoots.set(key,root)
-    scopes.push(['draft',list])
-  }
+  // Drafts are not a source of registered content. Ignore the obsolete yard
+  // flag without opening it, and reject unregistered review roots.
+  for(const path of drafts)if(basename(resolve(path))!=='levels'||basename(dirname(resolve(path)))!=='m1-yard')
+    throw Error('E_PATH 未登记的体验稿目录')
   const keys=scopes.flatMap(([,list])=>list)
   for(const [group,list] of scopes) for(const key of list){
     const [id,v]=key.split('@'),revision=Number(v)
     if(entries.some(entry=>entry.key===key))continue
     const e:Entry={id,key,revision,group,seed:0,title:key,goal:'',contentHash:'',playerHash:'',observeHash,coverHash:'',
       summary:'',playable:false,author:[],independent:[],errors:[]}
+    if(!approved&&group==='current'){
+      const member=productionEntries.find(row=>row.key===key)
+      if(!member)throw Error('E_SCOPE 缺少生产登记 '+key)
+      e.parentKey=member.parent
+      e.defaultEntry=scope.defaultKey===key
+    }
     entries.push(e)
     e.summary=description(e)
     try{

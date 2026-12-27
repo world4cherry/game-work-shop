@@ -1,8 +1,10 @@
+import {requireProduction} from './paths.mjs'
 import assert from 'node:assert/strict'
 import {execFileSync} from 'node:child_process'
 import {join, resolve} from 'node:path'
 import {verifyCheckout, root} from './verify-clean.mjs'
 
+requireProduction()
 const [version, output, ...rest] = process.argv.slice(2)
 assert(version && output && !rest.length, 'npm run release:author -- X.Y.Z[-rc.N] <new directory>')
 const dest = resolve(output)

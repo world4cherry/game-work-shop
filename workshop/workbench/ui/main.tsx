@@ -28,6 +28,14 @@ function App(){
     {error||state?<><p>{error||state?.warning||'没有可用的关卡，请检查目录后重试'}</p>
       <button className="primary" onClick={()=>location.reload()}>重新加载</button></>:<p>正在核对版本目录…</p>}
   </div>
+  if(!new URLSearchParams(location.search).has('key')&&!state.entries.some(e=>e.group==='current'))return <main className="startup">
+    <Box size={38}/><h1>仅研发模式</h1>
+    <p>暂无生产关卡。下列测试场景仅供查看，不能签收或发布。</p>
+    {state.warning&&<p role="alert">{state.warning}</p>}
+    <nav aria-label="测试场景">{state.entries.map(e=><p key={e.key}>
+      <a href={'?key='+encodeURIComponent(e.key)}>{e.key} · {e.title}</a>
+    </p>)}</nav>
+  </main>
   const first=initialItem(state.entries,location.search)
   if(!first)return <div className="startup">
     <Box size={38}/><h1>无法打开指定版本</h1>
@@ -306,7 +314,7 @@ function Workspace({state,update,first}:{state:State,update:(state:State)=>void,
       </>}
       {warning&&<Notice>{warning}</Notice>}
       <div className="modal-actions">
-        {!item.submission&&<button className="outline" data-testid="fresh" disabled={switching} onClick={()=>rehearse(true)}>新一轮演练</button>}
+        {!item.submission&&state.entries.some(e=>e.group==='current')&&<button className="outline" data-testid="fresh" disabled={switching} onClick={()=>rehearse(true)}>新一轮演练</button>}
         {next&&<button className="primary" data-testid="rehearse" disabled={switching} onClick={()=>rehearse(false)}>切换到第 {next} 修订</button>}
       </div>
     </Modal>}

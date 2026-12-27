@@ -1,5 +1,6 @@
 // Produce a local, read-only visual index next to a verified capture set.
 // The HTML references lossless originals. No cropped PNGs replace evidence.
+import '../retired-plan.mjs'
 import {readFileSync,writeFileSync} from 'node:fs'
 import {join,resolve,basename} from 'node:path'
 import {createHash} from 'node:crypto'

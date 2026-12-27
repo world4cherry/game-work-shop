@@ -1,5 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
+import { spawnSync } from 'node:child_process'
 import { randomUUID } from 'node:crypto'
 import { mkdirSync,mkdtempSync,existsSync,writeFileSync,readFileSync } from 'node:fs'
 import { join } from 'node:path'
@@ -61,7 +62,7 @@ test('isolated defaults, fresh library, port conflicts before any database write
   assert.equal(readFileSync(join(old,'selection.json'),'utf8'),'unrelated')
 })
 
-test('catalog rehearsal returns the registered parent, verifies its successor and restores the decision across restarts',async()=>{
+test('foundation rehearsal offers nine read-only fixtures, without candidate or stale choice',async()=>{
   const home=join(run,'review')
   const options={...rehearsal,home}
   let desk=await startDesk(options)
@@ -70,65 +71,22 @@ test('catalog rehearsal returns the registered parent, verifies its successor an
     assert.deepEqual(identity,desk.identity)
     const fresh=await api(desk,'state')
     assert.equal(fresh.mode,'演练')
-    assert.deepEqual(fresh.rehearsal,{candidate:6,baseline:4,selected:6})
-    assert.equal(fresh.entries.length,24)
-    assert.equal(fresh.entries.filter(r=>r.playable).length,24)
-    assert.equal(fresh.entries.filter(r=>r.group==='history'&&r.readonly).length,12)
-    assert(fresh.entries.every(r=>!r.reviews.length&&!r.archived.length))
+    assert(!fresh.warning && !fresh.rehearsal)
+    assert.equal(fresh.entries.length,9)
+    assert(fresh.entries.every(e=>e.playable&&e.readonly&&!e.reviews.length&&!e.archived.length))
+    assert(fresh.entries.every(e=>['lab','gallery','interaction'].includes(e.group)))
     assert.equal((await fetch(desk.origin+'/api/instance',{headers:{origin:'http://127.0.0.1:1'}})).status,403)
     assert.equal((await fetch(desk.origin+'/api/decision',{method:'POST'})).status,409)
-    const original=candidate(fresh,'L01@6')
-    await api(desk,'decision',{...decision(original),proof:'f'.repeat(64)},409)
-    await api(desk,'decision',{...decision(original),batch:randomUUID()},409)
-    await api(desk,'rehearse',{revision:5},409)
-    const parent=candidate(await api(desk,'rehearse',{revision:4}),'L01@4')
-    const returned=decision(parent,'退回')
-    await api(desk,'decision',{...returned,evidence:''},409)
-    await api(desk,'decision',returned)
-    const repeated=candidate(await api(desk,'decision',returned),parent.key)
-    assert.equal(repeated.reviews.length,1)
-    assert.equal(repeated.status,'已退回')
-    await api(desk,'decision',{...returned,actual:'擅改'},409)
-    const head=candidate(await api(desk,'rehearse',{revision:6}),'L01@6')
-    const accept=decision(head)
-    const accepted=candidate(await api(desk,'decision',accept),head.key)
-    assert.equal(accepted.status,'已签收')
-    assert.equal(accepted.reviews[0].previous,parent.batch)
-    const url='export?key=L01@6&batch='+head.batch
-    const exported=await api(desk,url)
-    assert.equal(exported.mode,'演练')
-    assert.equal(exported.verification,'已签收')
-    assert.equal(exported.record.batch,head.batch)
-    writeFileSync(join(run,'rehearsal-export.json'),JSON.stringify(exported,null,2)+'\n',{flag:'wx'})
+    const row=candidate(fresh,'lab@1')
+    await api(desk,'decision',decision(row),409)
+    await api(desk,'decision',{...decision(row),proof:'f'.repeat(64)},409)
+    await api(desk,'rehearse',{revision:1},409)
+    await api(desk,'export?key=lab@1&batch='+row.batch,undefined,409)
+    await api(desk,'fresh',{},409)
     desk.close()
     desk=await startDesk(options)
     assert.notEqual(desk.identity.instance,identity.instance)
-    assert.deepEqual((await api(desk,url)).record,exported.record)
-    assert.equal(candidate(await api(desk,'state'),'L01@4').status,'已退回')
-    const newRound=candidate(await api(desk,'fresh',{}),head.key)
-    assert.notEqual(newRound.batch,head.batch)
-    assert.equal(newRound.status,'待验收')
-    await api(desk,'decision',accept,409)
-    assert.equal((await api(desk,url)).verification,'历史决定，当前未复核')
-    const receipt=join(home,'rehearsal',head.batch+'.receipt.json')
-    const bytes=readFileSync(receipt)
-    try{
-      writeFileSync(receipt,JSON.stringify('0'.repeat(64)))
-      assert((await api(desk,'state')).warning)
-      await api(desk,url,undefined,409)
-    }finally{writeFileSync(receipt,bytes)}
-  }finally{desk.close()}
-  await assert.rejects(startDesk({...options,mode:'正式'}),/不匹配/)
-})
-
-test('missing or wrong formal checks cannot authorize signing',async()=>{
-  const desk=await startDesk({...rehearsal,home:join(run,'formal-negative'),mode:'正式'})
-  try{
-    const row=candidate(await api(desk,'state'),'L02@6')
-    assert(row.blockers.includes('缺少正式必验清单'))
-    assert(row.blockers.some(s=>s.includes('独立复验')))
-    await api(desk,'decision',decision(row),409)
-    assert.equal(candidate(await api(desk,'state'),row.key).reviews.length,0)
+    assert.equal(candidate(await api(desk,'state'),row.key).batch,row.batch)
     const gate=join(run,'incomplete-gate.json')
     const check={key:row.key,contentHash:row.contentHash,playerHash:'e'.repeat(64),checks:[{id:'M0',result:'通过',evidence:''}]}
     writeFileSync(gate,JSON.stringify([check]))
@@ -140,4 +98,21 @@ test('missing or wrong formal checks cannot authorize signing',async()=>{
     writeFileSync(gate,'[]')
     assert.match(evaluate(row)[0],/已变化/)
   }finally{desk.close()}
+})
+test('foundation refuses formal sign-off before creating a record library',async()=>{
+  const home=join(run,'formal-negative')
+  await assert.rejects(startDesk({...rehearsal,home,mode:'正式'}),/E_NO_PRODUCTION/)
+  assert(!existsSync(home))
+})
+test('managed CLI rejects old approval selection, comparisons, LAN sharing and formal signing before opening a record library',()=>{
+  const previous='a'.repeat(64)
+  for(const options of [['--approved',previous],['--compare',previous],['--share-ip','192.168.5.4'],['--formal']]){
+    const home=join(run,'reject-'+options[0].slice(2))
+    const result=spawnSync(process.execPath,['--import','tsx','workbench/start.ts','--home',home,...options],
+      {cwd:join(root,'workshop'),encoding:'utf8',windowsHide:true,timeout:30000})
+    assert.ifError(result.error)
+    assert.equal(result.status,1,options.join(' '))
+    assert.match(result.stderr,/E_NO_PRODUCTION/)
+    assert(!existsSync(home))
+  }
 })

@@ -35,9 +35,9 @@ function children(path, allowed) {
   return names
 }
 
-export function levelDir(id, revision) {
+export function levelDir(id, revision, base = root) {
   assert(/^[a-zA-Z0-9][a-zA-Z0-9_.-]{0,95}$/.test(id) && /^[1-9]\d*$/.test(String(revision)), 'E_KEY')
-  const dirs = [sourceLevels, fixtureLevels].map(base => join(base, id, String(revision))).filter(existsSync)
+  const dirs = ['production/levels', 'qa/fixtures/levels'].map(name => join(base, name, id, String(revision))).filter(existsSync)
   assert.equal(dirs.length, 1, 'E_SCOPE missing or ambiguous ' + id + '@' + revision)
   folder(dirs[0])
   return dirs[0]
@@ -45,12 +45,58 @@ export function levelDir(id, revision) {
 
 // The index attests the original bytes, including negative zero, cover images
 // and the order of JSON keys. Do not rewrite it from a validation command.
-export function inspectContent() {
+export function readRoster(base = root) {
+  const read = name => JSON.parse(regular(join(base, name)))
+  const mode = read('scripts/source-policy.json').mode
+  const suites = read('workshop/tools/suites.json')
+  const scope = read('workshop/tools/review-scope.json')
+  const cases = read('workshop/tools/candidate-cases.json')
+  const policy = read('workshop/tools/review-policy.json')
+  assert(['production','foundation'].includes(mode), 'E_MODE')
+  assert.equal(scope.schemaVersion, 1, 'E_SCOPE')
+  const desk = [...suites.current, ...suites.history, ...suites.lab, ...suites.gallery, ...suites.interaction]
+  assert.equal(new Set(desk).size, desk.length, 'E_DUPLICATE desk')
+  assert(desk.every(key => /^[a-zA-Z0-9][a-zA-Z0-9_.-]{0,95}@[1-9]\d*$/.test(key)), 'E_KEY')
+  assert.equal(new Set(suites.current.map(key => key.split('@')[0])).size, suites.current.length, 'E_DUPLICATE production')
+  assert.deepEqual(scope.entries.map(row => row.key), suites.current, 'E_SCOPE current')
+  assert.deepEqual(Object.keys(cases).sort(), [...suites.current].sort(), 'E_CASES')
+  assert.deepEqual(Object.keys(policy).sort(), [...suites.current].sort(), 'E_POLICY')
+  assert.equal(suites.current.length === 0, mode === 'foundation', 'E_MODE production')
+  assert(mode === 'foundation' ? scope.defaultKey === null && !suites.history.length : suites.current.includes(scope.defaultKey), 'E_DEFAULT')
+  for (const {key, parent} of scope.entries) {
+    const [id, rev] = key.split('@')
+    assert(parent === null || suites.history.includes(parent) && parent.split('@')[0] === id &&
+      Number(parent.split('@')[1]) < Number(rev), 'E_PARENT ' + key)
+    assert(Array.isArray(cases[key]) && cases[key].length && cases[key].every(x => typeof x === 'string' && x.length) &&
+      cases[key].length === new Set(cases[key]).size && typeof policy[key].random === 'boolean', 'E_CASES ' + key)
+    assert.deepEqual(policy[key].negative, cases[key], 'E_POLICY ' + key)
+  }
+  return {mode, suites, scope, policy, cases, desk}
+}
+
+export function requireProduction(base = root) {
+  const roster = readRoster(base)
+  if (roster.mode === 'foundation') throw Error('E_NO_PRODUCTION 仅研发模式，暂无生产关卡。请先登记生产关卡和独立验收计划。')
+  inspectContent(base)
+  return roster
+}
+
+export function inspectContent(repo = root) {
+  const {mode, suites, scope, policy, cases, desk} = readRoster(repo)
+  const models = join(repo, 'production/models')
+  const sourceLevels = join(repo, 'production/levels')
+  const fixtureLevels = join(repo, 'qa/fixtures/levels')
+  const parents = new Map(scope.entries.map(row => [row.key, row.parent]))
   const files = new Map(), revisions = [], used = new Set()
   for (const [location, base] of [['production', sourceLevels], ['fixture', fixtureLevels]]) {
+    if (location === 'production' && mode === 'foundation') {
+      // Git does not track empty directories. Never adopt a stale production tree.
+      if (lstatSync(base, {throwIfNoEntry:false})) assert.deepEqual(folder(base), [], 'E_RESIDUAL production')
+      continue
+    }
     for (const id of children(base, /^[a-zA-Z0-9][a-zA-Z0-9_.-]{0,95}$/)) {
       for (const v of children(join(base, id), /^[1-9]\d*$/)) {
-        const path = levelDir(id, v)
+        const path = levelDir(id, v, repo)
         const key = id + '@' + v
         const names = children(path, /^(?:(?:level|layout|art|resources|solution|acceptance)\.json|preview\.webp)$/)
         const prefix = 'levels/' + id + '/' + v + '/'
@@ -68,20 +114,37 @@ export function inspectContent() {
           assert(/^[a-f0-9]{64}$/.test(asset.sha256), 'E_MODEL ' + key)
           used.add(asset.sha256 + '.glb')
         }
-        const parent = location === 'production' ? id + '@4' : null
-        revisions.push({key, location, parent, desk: id !== 'interaction' || v === '3',
+        const parent = parents.get(key) ?? null
+        if (location === 'production') {
+          assert(parents.has(key), 'E_SCOPE unregistered ' + key)
+          const acceptance = JSON.parse(files.get(prefix + 'acceptance.json'))
+          assert.deepEqual(acceptance.cases.map(c => c.id).sort(), [...cases[key]].sort(), 'E_CASES ' + key)
+          assert(acceptance.cases.every(c => c.expected.settlements === 0), 'E_NEGATIVE ' + key)
+          assert(policy[key].random || !item.objects.some(o => o.behaviors?.some(b => b.type === 'wander')), 'E_RANDOM ' + key)
+          assert(names.includes('solution.json') && names.includes('preview.webp') && names.includes('resources.json'), 'E_MISSING ' + key)
+          if (item.scene.art) for (const link of JSON.parse(files.get(prefix + 'art.json')).navigation)
+            assert(parents.has((link.id ?? id) + '@' + link.revision), 'E_NAVIGATION ' + key)
+        }
+        revisions.push({key, location, parent, desk: desk.includes(key),
           files: names.length, art: names.includes('art.json'), models: assets.map(a => a.sha256),
           digest: sha(lines.join(''))})
       }
     }
   }
+  const keys = new Set(revisions.map(row => row.key))
+  assert([...desk, ...suites.sample].every(key => keys.has(key)), 'E_MISSING registered revision')
+  assert.deepEqual(revisions.filter(r => r.location === 'production').map(r => r.key).sort(), [...suites.current].sort(), 'E_SCOPE production')
   assert.deepEqual(folder(models), [...used].sort(), 'E_MODELS reference set')
   for (const name of [...used].sort()) {
     const b = regular(join(models, name))
     assert.equal(sha(b) + '.glb', name, 'E_MODEL ' + name)
     files.set('models/' + name, b)
   }
-  return {files, index: {schemaVersion: 1, revisions, models: [...used].sort().map(n => n.slice(0, -4))}}
+  const index = {schemaVersion: 1, revisions, models: [...used].sort().map(n => n.slice(0, -4))}
+  const bytes = regular(join(repo, 'qa/fixtures/manifest.json'))
+  assert.deepEqual(index, JSON.parse(bytes), 'E_CONTENT unregistered revision or model change')
+  assert.equal(scope.dataRef, 'content-v1-' + sha(bytes), 'E_DATA_REF')
+  return {files, index}
 }
 
 function verifyView(dir, files) {

@@ -1,3 +1,5 @@
+import {requireProduction} from '../scripts/paths.mjs'
+const {suites,scope} = requireProduction()
 import assert from 'node:assert/strict'
 import { createRequire } from 'node:module'
 import { readFileSync, mkdirSync, mkdtempSync, writeFileSync } from 'node:fs'
@@ -15,15 +17,15 @@ const browser=await chromium.launch({channel:'msedge'})
 const record={browser:browser.version(),checks:[]}
 const servers=[]
 try{
-  const current=await startPreview('L01@6',0)
+  const current=await startPreview(scope.defaultKey,0)
   servers.push(current)
   const dev=preview('dist',0,undefined,undefined,undefined,combinedLevels())
   servers.push(dev)
   await browserReady(dev)
-  for (const key of ['L01@6','L02@6','L03@6','L01@4','lab@1','interaction@3']){
+  for (const key of [...suites.current,'lab@1','interaction@3']){
     const [id,revision]=key.split('@')
     const dir=levelDir(id,revision)
-    const deployed=revision==='6'
+    const deployed=suites.current.includes(key)
     const origin='http://127.0.0.1:'+(deployed?current:dev).address().port
     const path='/levels/'+id+'/'+revision+'/'
     const level=JSON.parse(readFileSync(join(dir,'level.json')))
@@ -45,13 +47,13 @@ try{
     })
     page.on('response',r=>{if(!r.ok())entry.errors.push(r.status()+' '+r.url())})
     const ready=()=>page.waitForSelector('canvas[data-ready="1"]')
-    await page.goto(origin+(key==='L01@6'?'/':'/?id='+id+'&v='+revision))
+    await page.goto(origin+(key===scope.defaultKey?'/':'/?id='+id+'&v='+revision))
     await ready()
     assert.equal(await page.evaluate(()=>'observe' in window),false)
     if(deployed){
       assert.equal(await page.locator('h1').textContent(),level.scene.title)
       assert.deepEqual(await page.locator('nav a').evaluateAll(rows=>rows.map(a=>a.search)),
-        ['?id=L01&v=6','?id=L02&v=6','?id=L03&v=6'])
+        suites.current.map(k=>'?id='+k.replace('@','&v=')))
     }
     assert(entry.requests.includes(path+'level.json'))
     await page.screenshot({path:join(out,key+'.png')})

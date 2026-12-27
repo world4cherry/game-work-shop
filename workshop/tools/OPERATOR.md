@@ -27,7 +27,7 @@ npm run workshop -- test --id lab --revision 1 --mode touch --case solution --se
 npm run workshop -- test --all --scope sample
 ```
 
-全量 sample 遍历该独立包内全部练习内容，执行鼠标和触摸正反例，不能计作正式三关。每次测试首行打印 evidence/suite-… 路径，包含计划 plan.json、逐组 index.json、日志、report.json 与 report.md。用其相对路径复核，报告会另存 audit 子目录。每局子报告包含设备、输入、期望和实际、原始轨迹、截图、构建及内容摘要的引用。测试只能通过浏览器操作。
+全量 sample 遍历该独立包内全部练习内容，执行鼠标和触摸正反例，不能计作生产验收。每次测试首行打印 evidence/suite-… 路径，包含计划 plan.json、逐组 index.json、日志、report.json 与 report.md。用其相对路径复核，报告会另存 audit 子目录。每局子报告包含设备、输入、期望和实际、原始轨迹、截图、构建及内容摘要的引用。测试只能通过浏览器操作。
 
 ```powershell
 $run = (Get-ChildItem evidence -Directory -Filter 'suite-*' | Where-Object { Test-Path "$($_.FullName)/plan.json" } | Sort-Object CreationTime -Descending | Select-Object -First 1).Name
@@ -55,21 +55,17 @@ npm run workshop -- validate --dir selfcheck/bad
 
 ```powershell
 npm run workshop -- list
-npm run workshop -- validate --dir ../production/levels/L01/6
-npm run workshop -- preview --id L01 --revision 6
-npm run workshop -- screenshot --id L02 --revision 6
-npm run workshop -- test --id L03 --revision 6 --mode both --seed 43
-npm run workshop -- test --all
-npm run workshop -- test --all --scope history
+npm run workshop -- preview --id lab --revision 1
+npm run workshop -- screenshot --id lab --revision 1 --width 390 --height 844
+npm run workshop -- test --id lab --revision 1 --mode both --viewport 390x844
 npm run workshop -- test --all --scope lab
 npm run workshop -- test --all --scope gallery
-npm run workshop -- build --scope current
 ```
 
-源码目录下的 `test --all` 默认运行 current。当前为三关第 6 修订，逐关执行双输入反例、三轮正向和触摸偏移，共 41 局。history 单独核对第 1–4 修订共 104 局。两组均用 1280×720 鼠标和 390×844 触摸。第 5 修订为外置挡栏体验稿，不列入这两个范围。
+源码目录下的 `test --all` 默认运行 `current`。基础研发阶段 `current` 和 `history` 均为空，生产回归会报 `E_NO_PRODUCTION`。请显式选用上面的夹具范围。正式回归与构建须等生产内容完成登记后再执行。
 
-lab、gallery、sample 的历史脚本使用固定手机像素，全量时两种输入都使用原始 390×844 视口，单独鼠标回放这些夹具也要加 `--viewport 390x844`。独立操作包只附 lab@1，继续使用 `--scope sample`。实验场没有作者解法，使用 node tools/interaction.mjs、node tools/view-review.mjs、node tools/oblique.mjs、node tools/desk-drag.mjs 独立断言。基座使用 npm run test:browser，正式包与观测版对照使用 node tools/observe-check.mjs。底层 replay 的 --all 仍表示遍历原始目录，详见 REPLAY.md。
+lab、gallery、sample 的历史脚本使用固定手机像素，全量时两种输入都使用原始 390×844 视口，单独鼠标回放这些夹具也要加 `--viewport 390x844`。独立操作包只附 lab@1，继续使用 `--scope sample`。实验场没有作者解法，使用 node tools/interaction.mjs、node tools/view-review.mjs、node tools/oblique.mjs 独立断言。基座使用 npm run test:browser，正式包与观测版对照使用 node tools/observe-check.mjs。底层 replay 的 --all 仍表示遍历原始目录，详见 REPLAY.md。
 
-**候选升级**　先退出旧预览、工作台和分享服务，备份原档案与证据，再按新候选重新构建、测试并登记运行目录。保留旧报告与意见，其结论仅对应原版本和构建。新服务启动后核对 v6，重新生成试玩链接。旧地址不会自动指向第 6 修订。详见[工作台手册](../workbench/README.md)。
+**候选升级**　先退出旧预览、工作台和分享服务，备份原档案与证据，再按新候选重新构建、测试并登记运行目录。保留旧报告与意见，其结论仅对应原版本和构建。新服务启动后核对清单中的关卡和修订号，重新生成试玩链接。详见[工作台手册](../workbench/README.md)。
 
 制关数据按 levels/标识/修订 存放。init 与 restore 要求完整源目录及全新输出目录，外部模型需并列 models。edit 接受已有 Level 和操作数组，按顺序处理 add、clone、update、remove，返回新修订的单个 Level。正式交付需同步解法、作者反例、版本与资源清单，再执行 validate。静态构建必须包含导航所引用的全部目标。任何自检结果均不产生独立 QA 或负责人签收。

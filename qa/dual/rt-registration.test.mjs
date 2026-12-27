@@ -3,9 +3,16 @@ import assert from 'node:assert/strict'
 import {readFileSync,writeFileSync,mkdirSync,mkdtempSync} from 'node:fs'
 import {join} from 'node:path'
 import {loadProtocol,verifyReceipt,verifyFiles,verifySeal,verifyOpening,original,checkCT,bindCT} from './rt-registration.mjs'
-import {project,counts,sha,plans,derive,validateMatrix} from './matrix.mjs'
+import {project,sha} from './matrix.mjs'
 
-const reg={...loadProtocol(),commit:'1'.repeat(40),tree:'2'.repeat(40),dirty:false,node:process.version}
+// The former sealed run cannot be rescored. Exercise the seal verifier on
+// independently specified protocol-only samples, without any production keys.
+const protocolFixture={environment:{version:'synthetic-edge',browser:'msedge',mask:4095},
+  CT:{rows:2,total:6,variants:['A','B','C']},registration:sha('fixture-registration'),
+  currentRTplans:{synthetic:sha('synthetic')}}
+const reg={protocol:protocolFixture,planHash:sha('synthetic-plan'),
+  expected:['mouse','touch'].map(mode=>({key:'probe@1',mode,seed:42,scope:'current',caseId:'solve',
+    group:'normal',offset:0,viewport:mode==='mouse'?'1280x720':'390x844'})),commit:'1'.repeat(40),tree:'2'.repeat(40),dirty:false,node:process.version}
 const {protocol,expected}=reg
 const key='experiments/touch-environment.json'
 const receipt={schemaVersion:1,kind:'engineering',commit:reg.commit,node:reg.node,status:'',dirty:false,
@@ -20,10 +27,9 @@ function temp(){
   mkdirSync(dir,{recursive:true})
   return mkdtempSync(join(dir,'case-'))
 }
-test('registered counts and job cardinalities remain fixed',()=>{
-  assert.equal(Object.values(counts).reduce((n,c)=>n+c),336)
-  assert.deepEqual(['current','history','lab','gallery'].map(s=>derive(s,expected).jobs.length),[15,12,2,6])
-  assert.equal(new Set(Object.values(plans(expected))).size,4)
+test('withdrawn registration is rejected and synthetic seal checks stay usable',()=>{
+  assert.throws(()=>loadProtocol(),/E_REGISTERED_CONTENT/)
+  assert.equal(ct.jobs.length,6)
   checkCT(reg,ct)
   verifySeal(reg,seal.candidate,seal)
   verifyReceipt(reg,receipt)
@@ -84,7 +90,7 @@ test('each invocation rechecks sealed bytes, source, CT, candidate and file pins
   assert.throws(()=>check({entry:{...opened,pin:wrong},plan:wrong}),/E_CT_PIN/)
   assert.deepEqual(check(),seal)
 })
-for(const [field,value] of [['key','L02@4'],['seed',-10],['mode','touch'],['offset',4],['viewport','480x300'],
+for(const [field,value] of [['key','different@4'],['seed',-10],['mode','touch'],['offset',4],['viewport','480x300'],
   ['caseId','a'],['group','all'],['variant','C'],['session',ct.jobs[1].session]]){
   test('CT job drift '+field,()=>{
     const changed=structuredClone(ct)
@@ -105,14 +111,8 @@ test('reject wrong directory, replayed digest, changed CT build and missing job'
   assert.throws(()=>bindCT(reg,work,record),/E_CT_PIN/)
   assert.throws(()=>checkCT(reg,{...ct,jobs:ct.jobs.slice(1)}))
 })
-test('matrix requires distinct scopes, original grouping, seed and order',()=>{
-  for(const n of [0,40,41,145,163,187,277,318,335]){
-    const rows=structuredClone(expected)
-    rows[n].seed++
-    assert.throws(()=>plans(rows))
+test('CT verifier rejects repeated sessions and incomplete or reordered triplets',()=>{
+  for(const permutation of [[0,1,2,3,4,4],[0,1,2],[1,0,2,3,4,5],[0,1,5,3,4,2]]){
+    assert.throws(()=>checkCT(reg,{...ct,jobs:permutation.map(i=>ct.jobs[i])}))
   }
-  assert.throws(()=>validateMatrix([...expected.slice(1),expected[1]]))
-  const changed=structuredClone(expected)
-  ;[changed[2],changed[1]]=[changed[1],changed[2]]
-  assert.throws(()=>plans(changed))
 })

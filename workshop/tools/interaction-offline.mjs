@@ -11,7 +11,7 @@ console.log(dir)
 const browser=await chromium.launch({channel:'msedge'})
 const results=[]
 try{
- for(const name of ['index.html','interaction.html']){
+ for(const name of ['interaction.html']){
   const page=await browser.newPage({viewport:{width:1280,height:720}})
   const errors=[],network=[]
   page.on('pageerror',e=>errors.push(e.message))
@@ -37,14 +37,7 @@ try{
   await page.click('#action')
   await page.click('#reset')
   await ready()
-  if(name==='index.html'){
-    for(const id of ['L02','L03','L01']){
-      await page.click('nav a[href="?id='+id+'&v=4"]')
-      await ready()
-      assert.equal(await page.locator('nav a.active').getAttribute('href'),'?id='+id+'&v=4')
-      assert.equal(await page.locator('#view-reset').count(),0)
-    }
-  }else{
+  if(name==='interaction.html'){
     // Real mouse, original camera. Drop two cubes over the centre one.
     const scale=Math.min(1280/9.45,(720-256)/6.6,720/9.8)
     const y=h=>360+scale*(12*.08-10*(h-.4))/Math.sqrt(244)

@@ -355,8 +355,9 @@ function Pair({item,old}:{item:Item,old:NonNullable<Item['comparison']>}){
 }
 
 export function Versions({item,state,choose}:{item:Item,state:State,choose:(item:Item)=>void}){
-  const versions=state.entries.filter(i=>i.id===item.id && i.key!==item.key).sort((a,b)=>b.revision-a.revision)
-  const [key,compare]=useState((versions.find(v=>v.group==='history'&&v.revision<item.revision)??versions[0])?.key)
+  const versions=state.entries.filter(i=>i.id===item.id && i.key!==item.key &&
+    (item.parentKey===undefined||i.key===item.parentKey))
+  const [key,compare]=useState(versions[0]?.key)
   const base=versions.find(v=>v.key===key)
   const old=item.comparison
   const handoff=item.submission?.handoff

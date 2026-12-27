@@ -1,3 +1,4 @@
+import {requireProduction} from '../tools/project-paths.mjs'
 import type {RequestListener, IncomingMessage} from 'node:http'
 import {startLocal,type LocalOptions} from './local'
 import {resolve} from 'node:path'
@@ -47,6 +48,11 @@ export async function readPost(req:IncomingMessage,origin:string){
   try{return JSON.parse(Buffer.concat(chunks).toString())}catch{throw Error('提交内容无法解析')}
 }
 export async function startDesk(settings:Settings){
+  // A managed desk must never promote an archived approval or share a
+  // fixture. Independent rehearsal callers use their own temporary library.
+  const managedCandidate=settings.managedHome &&
+    (settings.approved!==undefined||settings.compare!==undefined||settings.shareIP!==undefined)
+  if(settings.mode==='正式'||managedCandidate)requireProduction()
   const kind=settings.approved===undefined?'catalog':'approved'
   return startLocal(kind,settings,settings.port,origin=>openDesk(settings,origin))
 }

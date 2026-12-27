@@ -58,7 +58,7 @@ function operator(){
   assert.equal(op('restore','--from',dest,'--out',archive).hash,init.hash)
   assert(op('diff','--from',input,'--to',archive).equal)
   run(base,['tools/workshop.mjs','init','--from',input,'--out',dest],{negative:/E_EXISTS/})
-  assert(!existsSync(join(base,'public/levels/L01')))
+  assert(!existsSync(join(base,'public/levels/gallery')))
   const legacy=call('tools/handoff.mjs').split(/\r?\n/)[0]
   const receipt=read(join(legacy,'receipt.json'))
   assert(receipt.readOnly&&receipt.positive.includes('byte comparison')&&receipt.denied.length===4)
@@ -97,7 +97,8 @@ function e03(){
 // developer tree. The caller's real registry, deliveries and decisions stay out.
 function privateWorkshop(){
   const dev=join(output,'dev'),pkg=join(dev,'workshop')
-  for(const path of ['production','art-review/catalog','qa/fixtures/manifest.json','qa/fixtures/levels/lab/1']){
+  mkdirSync(join(dev,'production/models'),{recursive:true})
+  for(const path of ['art-review/catalog','qa/fixtures/manifest.json','qa/fixtures/levels/lab/1']){
     cpSync(join(root,path),join(dev,path),{recursive:true,filter:path=>
       !['node_modules','.cache','evidence','dist','dist-test'].includes(path.split(/[\\/]/).at(-1))})
   }
@@ -110,7 +111,34 @@ function privateWorkshop(){
 function h10(){
   const dev=privateWorkshop()
   const invoke=(...args)=>run(dev,['--import','tsx',...args])
-  const base=JSON.parse(invoke('tools/release.ts','approve','tools/review-scope.json','tools/review-policy.json'))
+  // Install a single synthetic production registration in the disposable
+  // checkout. The real checkout remains in foundation mode. No receipt or
+  // production decision leaves the rehearsal tree.
+  const base=JSON.parse(invoke('--input-type=module','-e',`
+    import {makeProbe} from './tools/testing/roster.ts'
+    import {verifyDelivery} from './tools/production.ts'
+    import {approve} from './tools/release.ts'
+    import {mkdirSync,writeFileSync,readFileSync} from 'node:fs'
+    import {sha} from './tools/project-paths.mjs'
+    const levels='../production/levels',dir=makeProbe(levels,'probe',1)
+    const doc=verifyDelivery(dir)
+    const key='probe@1',negative=['edge','held','idle']
+    const write=(path,data)=>writeFileSync(path,JSON.stringify(data))
+    const source=JSON.parse(readFileSync('../qa/fixtures/manifest.json'))
+    const lab=source.revisions.find(e=>e.key==='lab@1')
+    const manifest={schemaVersion:1,revisions:[{key,location:'production',parent:null,desk:true,
+      files:doc.info.files.length,art:false,models:[],digest:doc.info.hash},lab],models:[]}
+    const policy={[key]:{negative,random:false}}
+    const scope={schemaVersion:1,dataRef:'content-v1-'+sha(JSON.stringify(manifest)),defaultKey:key,entries:[{key,parent:null}]}
+    mkdirSync('../scripts',{recursive:true})
+    write('../scripts/source-policy.json',{mode:'production'})
+    write('../qa/fixtures/manifest.json',manifest)
+    write('tools/suites.json',{current:[key],history:[],gallery:[],lab:['lab@1'],interaction:[],sample:['lab@1']})
+    write('tools/review-scope.json',scope)
+    write('tools/review-policy.json',policy)
+    write('tools/candidate-cases.json',{[key]:negative})
+    console.log(JSON.stringify(approve(scope,policy,levels)))
+  `))
   const trial=join(output,'trial')
   const flow=(action)=>invoke('experiments/h10-flow.mjs',action,trial,'lab','new',base.id)
   flow('issue')

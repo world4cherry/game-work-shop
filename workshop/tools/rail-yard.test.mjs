@@ -1,11 +1,11 @@
 import {beforeAll,expect,it} from 'vitest'
 import R from '@dimforge/rapier3d-compat'
-import {candidate} from './m1-review.mjs'
+import {lanes as makeLanes} from '../engine/mechanisms.fixture.ts'
 import {simulate} from '../engine/world.ts'
 import {validate} from '../contracts/validate.ts'
 
 beforeAll(async()=>{await R.init()})
-const {level}=candidate('L02',true)
+const level=makeLanes()
 const cars=level.objects.filter(o=>o.behaviors?.[0].rail)
 const axes=cars.map(o=>o.physics.translations[0]?0:2)
 const lanes=cars.map(o=>o.behaviors[0].rail)
@@ -43,12 +43,12 @@ function solve(initial){
   throw Error('no solution')
 }
 const shortest=solve(start)
-it('requires ten slides, including a change of direction and a temporary move',()=>{
-  expect(shortest).toHaveLength(10)
-  expect(shortest.some(([i,n],j)=>n===start[i]&&shortest.slice(0,j).some(([k])=>k===i))).toBe(true)
-  const misleading=[...start]
-  misleading[0]=0
-  expect(solve(misleading).length+1).toBeGreaterThan(10)
+it('requires three independent slides and rejects an obstructed shortcut',()=>{
+  expect(shortest).toHaveLength(3)
+  expect(shortest.find(([i])=>i===1)[1]).toBe(last[1])
+  const detour=[...start]
+  detour[3]=0
+  expect(solve(detour).length+1).toBeGreaterThan(shortest.length)
 })
 const run=fn=>{
   const sim=simulate(level)
@@ -69,7 +69,7 @@ it('solves the actual collider layout and waits for half a second before settlem
     expect(p[axes[i]]).toBeCloseTo(pose(i,n)[axes[i]],4)
     expect(sim.hold.events).toBe(0)
   }
-  expect(sim.moves).toBe(10)
+  expect(sim.moves).toBe(3)
   expect(sim.count).toBe(0)
   for(let i=0;i<28;i++)sim.step()
   expect(sim.hold.events).toBe(0)

@@ -8,6 +8,7 @@ import {jobStamp,loadApproval,approvalRoot,checkLive,runBinding,matchRun,checkSe
 import {production} from './production'
 import {options,plan as replayPlan,uniqueOptions} from './replay-core'
 import required from './candidate-cases.json'
+import reviewPolicy from './review-policy.json'
 import suites from './suites.json'
 
 const read=(path:string)=>JSON.parse(readFileSync(path,'utf8').replace(/^\uFEFF/,''))
@@ -23,8 +24,9 @@ function docHash(doc:any){
   return createHash('sha256').update(JSON.stringify(doc)).digest('hex')
 }
 export function targets(scope:string):string[]{
-  if(!Object.hasOwn(suites,scope))throw Error('E_SCOPE /scope '+scope)
+  if(scope==='interaction'||!Object.hasOwn(suites,scope))throw Error('E_SCOPE /scope '+scope)
   const list=suites[scope as keyof typeof suites]
+  if(!list.length&&scope==='current')throw Error('E_NO_PRODUCTION 暂无生产关卡')
   if(!list.length||new Set(list).size!==list.length)throw Error('E_SCOPE /scope empty or duplicate')
   return list
 }
@@ -68,11 +70,7 @@ export function schedule(args:string[],root:string){
       continue
     }
     add('negative','--case','author','--mode',mode)
-    let random=false
-    try{
-      const level=read(levels+'/'+id+'/'+rev+'/level.json')
-      random=level.objects.some((o:any)=>o.behaviors?.some((b:any)=>b.type==='wander'))
-    }catch{ /* replay reports malformed or missing data for this exact selection */ }
+    const {random}=(reviewPolicy as Record<string,{random:boolean}>)[item]
     for(let i=0;i<3;i++)add('normal-'+(i+1),'--case','solution','--mode',mode,...(random?['--seed',String(42+i)]:[]))
     if(mode!=='mouse')add('offset','--case','solution','--mode','touch','--offset-x','4')
   }
@@ -247,6 +245,7 @@ export function report(dir:string){
 }
 
 export async function checkScope(scope:string,jobs:Job[]){
+  if(!jobs.length)throw Error('E_SCOPE empty jobs')
   const seen=new Set<string>(),inputs=[]
   for(const job of jobs){
     const dir=resolve(options(job.args).levels,job.id,job.rev)
@@ -269,7 +268,7 @@ export async function checkScope(scope:string,jobs:Job[]){
       const key=job.id+'@'+job.rev
       const cases=read(resolve(dir,'acceptance.json')).cases
       const ids=cases.map((c:any)=>c.id).sort()
-      if(!Object.hasOwn(required,key)||JSON.stringify(ids)!==JSON.stringify(required[key as keyof typeof required])||
+      if(!Object.hasOwn(required,key)||JSON.stringify(ids)!==JSON.stringify([...(required as Record<string,string[]>)[key]].sort())||
           cases.some((c:any)=>c.expected.settlements!==0))throw Error('E_INCOMPLETE '+key+'/acceptance.json/cases')
     }
     inputs.push({id:input.id,revision:input.revision,seed:input.seed,hash:input.hash,docs})

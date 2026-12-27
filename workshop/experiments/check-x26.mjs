@@ -1,3 +1,5 @@
+import {requireProduction as assertRegisteredWorks} from '../tools/project-paths.mjs'
+assertRegisteredWorks()
 // Read-only recheck. Run with node --import tsx from the tested workshop.
 // Arguments: evidence/suite-... <touch window directory> <pinned plan SHA-256>.
 import assert from 'node:assert/strict'

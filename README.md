@@ -10,16 +10,9 @@
 npm run setup
 npm run check
 npm run build
-npm run preview
 ```
 
-打开终端打印的地址，默认是 http://127.0.0.1:4183/ 。在页面切换关卡，或停止服务后指定启动关卡。使用 Ctrl+C 退出。端口冲突时可先在当前 PowerShell 设定 `$env:PORT = '4184'`。
-
-| 启动参数 | 样例 | 部署模型引用 |
-|---|---|---:|
-| `npm run preview -- --play L01@6` | 整理书桌 | 11 |
-| `npm run preview -- --play L02@6` | 清理铁轨 | 6 |
-| `npm run preview -- --play L03@6` | 送蜜蜂回家 | 8 |
+当前处于 `foundation` 研发阶段。生产清单为空，旧签收不沿用。正式功能待登记生产内容后启用。空清单时 `npm run preview`、正式发行、生产验收必须返回失败。
 
 `setup` 先检查工程数据，再按两份开发锁文件分别执行 `npm ci`。不用在根目录运行 `npm install`。作者运行环境另有自己的锁文件。工程缓存默认写到根目录的 `.cache/`，可用 `WORKSHOP_NPM_CACHE` 指定安装缓存。构建依次产生播放器、观测版、工作台界面和受控验证用的播放器。
 
@@ -32,7 +25,7 @@ npm run workshop -- list object 书本
 npm --prefix art-review/catalog run view
 ```
 
-第二条命令启动本机资源浏览器，按终端输出打开。清单中有 499 件模型，按摘要部署的 47 件由样例及测试共享。来源和许可随 [资源库](art-review/catalog/) 保存。开发工具的相对路径从 `workshop/` 解析。查询 [能力清单](workshop/contracts/registry.json) 和 [协议](workshop/contracts/README.md) 后，可用下列命令制作和核对工作副本。重复演练请换一个新的输出目录。
+第二条命令启动本机资源浏览器，按终端输出打开。清单中有 499 件 CC0 模型。通用夹具引用 40 件部署副本。来源和许可随 [资源库](art-review/catalog/) 保存。开发工具的相对路径从 `workshop/` 解析。查询 [能力清单](workshop/contracts/registry.json) 和 [协议](workshop/contracts/README.md) 后，可用下列命令制作和核对工作副本。重复演练请换一个新的输出目录。
 
 ```powershell
 npm run workshop -- init --from ../qa/fixtures/levels/lab/1 --out .cache/try/levels/lab/1
@@ -55,8 +48,8 @@ npm run workbench -- --local
 |---|---|
 | `workshop/engine`、`player`、`capabilities`、`contracts` | 物理与规则、播放、通用能力、协议和校验 |
 | `workshop/tools`、`author`、`author-player` | 开发工具、作者模板和独立播放器入口 |
-| `production/levels`、`production/models` | 默认三关及部署副本 |
-| `qa/fixtures/levels`、[内容清单](qa/fixtures/manifest.json) | 23 个回归修订，登记精确版本、父版、文件与资源摘要 |
+| `production/levels`、`production/models` | 生产目录可为空，模型按实际引用部署 |
+| `qa/fixtures/levels`、[内容清单](qa/fixtures/manifest.json) | 11 个回归修订，登记精确版本、父版、文件与资源摘要 |
 | `workshop/qa`、`workshop/experiments`、`qa/workbench` | 受控驱动、专项工具、验收链路测试 |
 | `.cache/`、`workshop/.cache/`、`workshop/evidence/` | 本机缓存、独立演练写区和当次输出，均不入 Git |
 
@@ -72,7 +65,7 @@ npm run workbench -- --local
 | `npm run test:observe` | 工坊观测配置下的测试 |
 | `npm run test:desk` | 只跑工作台单元测试 |
 | `npm run test:integration` | 数据位置、预览范围、独立库、端口冲突和三种验收模式 |
-| `npm run test:play` | 样例及指定夹具的加载、重置、模型请求和三关结算 |
+| `npm run test:play` | 生产关卡和夹具回归，空生产集拒绝执行 |
 | `npm run test:browser` | 播放器基础交互、工作台界面及资源浏览器 |
 | `npm run test:handoff -- A07` | 操作员交接。可将参数分别替换为 `E03` 和 `H10`，见 [交接边界](workshop/workbench/catalog/README.md) |
 
@@ -85,11 +78,13 @@ npm run workbench -- --local
 | 继续研发 | 上面的快速开始、[架构](docs/03-系统架构设计.md)、[模块](docs/04-功能模块设计.md) 和 [协议](docs/05-数据协议设计.md) |
 | 交给 AI 做游戏 | 构建并校验空白作者 ZIP，把 ZIP 与可信摘要交给作者。在解压目录按包内 README 和 AGENTS 工作 |
 | 接收和复核 | 先按 [工作台](workshop/workbench/README.md) 选择演练入口。查看 [验收标准](docs/02-验收标准.md) 中的身份和证据要求 |
-| 只想试玩 | 本仓用 `npm run preview`。独立作品可打开作者导出的 `game.html`，不需要研发工程 |
+| 只想试玩 | 登记生产内容后用 `npm run preview`。独立作品可打开作者导出的 `game.html`，不需要研发工程 |
 
 ## 生成空作者包
 
-从干净的 `main` 完成安装后，另需 Python 3.11 以上。下面是本地候选的示例版本，输出目录的父级须存在。首次装配后在新的可写目录解压，保留隐藏文件和随包依赖。需要可信的提交和 ZIP 摘要核对发行身份。
+当前仅可装配研发候选。创建新目录的上级后，执行 `npm --prefix workshop run release:author -- --candidate --version 1.1.0-rc.1 --out ../.cache/author-probe`。
+
+正式流程需要非空生产清单和干净的 `main`，另需 Python 3.11 以上。下面是本地候选的示例版本，输出目录的父级须存在。首次装配后在新的可写目录解压，保留隐藏文件和随包依赖。需要可信的提交和 ZIP 摘要核对发行身份。
 
 ```powershell
 npm run release:author -- 1.0.0-rc.1 ../author-build

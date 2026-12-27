@@ -1,11 +1,11 @@
-// Build a single offline experience from the real player and the three
+// Build a single offline experience from the real player and the two
 // frozen public samples. The optional observation build is private to QA.
 import {build} from 'esbuild'
 import {readFileSync as read, writeFileSync, mkdirSync, readdirSync} from 'node:fs'
 import {join, dirname, resolve} from 'node:path'
 import {fileURLToPath} from 'node:url'
 import {createHash} from 'node:crypto'
-import {bounds,trial} from './cases.mjs'
+import {bounds,trial,revision} from './cases.mjs'
 const here=dirname(fileURLToPath(import.meta.url))
 const ws=resolve(here,'../..')
 const hash=data=>createHash('sha256').update(data).digest('hex')
@@ -14,8 +14,8 @@ const observation=process.argv.includes('--observe')
 const target=resolve(process.argv[2]||join(ws,'evidence/lens-trial'))
 const data={}
 for(const id of Object.keys(bounds)){
-  const path='/levels/'+id+'/6/'
-  const get=name=>JSON.parse(text(join(ws,'../production',path,name)))
+  const path='/levels/'+id+'/'+revision[id]+'/'
+  const get=name=>JSON.parse(text(join(ws,'../qa/fixtures',path,name)))
   const art=get('art.json')
   data[path+'art.json']=art
   data[path+'level.json']=trial(get('level.json'),'C')
@@ -53,7 +53,7 @@ const debugStyle=observation?
   '@media(max-width:780px) and (orientation:portrait){#physics-overlay+button{left:4px!important;bottom:calc(var(--bottom) + 1px)!important;width:70px!important;font-size:12px!important;background:#ffffffcf}}':''
 const html=text(join(here,'trial.html'))
   .replace('<!--styles-->',()=>'<style>'+get('.css')+'\n'+text(join(here,'trial.css'))+debugStyle+'</style>')
-  .replace('<!--scripts-->',()=>'<script type="application/json" id="local-levels" data-first="L01@6">'+escape(data)+'</script>\n<script>'+get('.js').replace(/<\/script/gi,'<\\/script')+'</script>\n<!-- Grab3D Cozy / CC0\n'+license.replaceAll('--','—')+'-->')
+  .replace('<!--scripts-->',()=>'<script type="application/json" id="local-levels" data-first="gallery@1">'+escape(data)+'</script>\n<script>'+get('.js').replace(/<\/script/gi,'<\\/script')+'</script>\n<!-- Grab3D Cozy / CC0\n'+license.replaceAll('--','—')+'-->')
 mkdirSync(target,{recursive:true})
 const name=observation?'observe.html':'小小物境-三关九种视角.html'
 writeFileSync(join(target,name),html)

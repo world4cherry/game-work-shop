@@ -1,5 +1,6 @@
 // Re-read an entire camera play run without a browser. Never amend the source
 // traces. The proof challenges below act only on private in-memory copies.
+import '../retired-plan.mjs'
 import assert from 'node:assert/strict'
 import {createHash} from 'node:crypto'
 import {readFileSync,writeFileSync} from 'node:fs'

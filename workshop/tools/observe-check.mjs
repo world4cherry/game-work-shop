@@ -66,8 +66,8 @@ try{
   browser=await chromium.launch({channel:'msedge'})
   record.browser=browser.version()
   await serve(release)
-  for(const id of ['L01','L02','L03','interaction']){
-    await load('release',id,id==='interaction'?3:4)
+  for(const [id,rev] of [['gallery',1],['gallery',4],['lab',1],['interaction',3]]){
+    await load('release',id,rev)
     await page.click('#pause')
     assert.equal(await page.evaluate(()=>'observe' in window),false)
     assert.equal(await page.locator('#step,#physics-overlay').count(),0)
@@ -81,19 +81,19 @@ try{
   }
   record.checks.push('release')
   await serve(observe)
-  await load('observe','L01',4)
+  await load('observe','interaction',3)
   await page.waitForFunction(()=>window.observe().diagnostics.performance.intervalsMs.length>=5)
   const state=await read()
   const {performance:perf,blockers}=state.diagnostics
   assert(perf.meanFps>0&&perf.readyMs>0&&perf.p95Ms>0)
   assert.equal(perf.intervalsMs.length,perf.stepsPerFrame.length)
   assert(perf.stepsPerFrame.every(n=>Number.isInteger(n)&&n>=0))
-  const issue=blockers.find(b=>b.type==='at'&&b.ids.includes('book-red'))
-  assert(issue?.path.startsWith('/winCondition/')&&issue.actual>issue.expected)
+  const issue=blockers.find(b=>b.type==='stack')
+  assert(issue?.path.startsWith('/winCondition/'))
   const frame=state.frames.at(-1)
-  const book=frame.objects.find(o=>o.id==='book-red')
+  const book=frame.objects.find(o=>o.id==='cube-0')
   assert(book.colliders[0].enabled&&state.visible[book.id])
-  assert(Math.abs(Math.hypot(...book.position.map((v,i)=>v-issue.anchor[i]))-issue.actual)<1e-5)
+  assert(Math.abs(book.position[0]+1.53)<.01)
   const contact=state.frames.flatMap(f=>f.contacts).find(c=>[c.from,c.to].includes(book.id))
   assert(contact?.normal.length===3&&contact.point.length===3&&Number.isFinite(contact.gap))
   const [x,y]=state.screen[book.id]

@@ -1,6 +1,7 @@
 // Independently audit an existing scenes.mjs run. The requested angle is
 // reconstructed from the plan, never inferred from a returned camera or PNG.
 // node --import tsx ../qa/camera/scene-proof.mjs ABS_SCENES ABS_NEW_DIR
+import '../retired-plan.mjs'
 import assert from 'node:assert/strict'
 import {lstatSync,mkdirSync,readFileSync,realpathSync,writeFileSync} from 'node:fs'
 import {dirname,isAbsolute,join,relative,resolve,sep} from 'node:path'

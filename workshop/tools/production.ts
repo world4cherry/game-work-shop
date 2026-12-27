@@ -11,7 +11,7 @@ import {approvedCatalog} from './intake-assets'
 
 // Only the operator supports the legacy suite-specific defaults. In the
 // author bundle every completed draft needs its own capture and manifest.
-const formal=typeof __AUTHOR_KIT__!=='undefined'&&__AUTHOR_KIT__?null:new Set([...suites.current,...suites.history])
+const formal=typeof __AUTHOR_KIT__!=='undefined'&&__AUTHOR_KIT__?null:new Set<string>([...suites.current,...suites.history])
 const withPreview=typeof __AUTHOR_KIT__!=='undefined'&&__AUTHOR_KIT__?null:new Set([...formal!,...suites.lab,...suites.gallery,...suites.sample])
 const allowedFiles=new Set(['level.json','solution.json','acceptance.json','preview.webp',
   'layout.json','art.json','resources.json'])

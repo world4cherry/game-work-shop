@@ -1,3 +1,5 @@
+import {requireProduction as assertRegisteredWorks} from '../tools/project-paths.mjs'
+assertRegisteredWorks()
 // A stability check in addition to the normal suite. Never retry or discard a failed trial.
 import assert from 'node:assert/strict'
 import {spawnSync} from 'node:child_process'

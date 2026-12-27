@@ -14,9 +14,8 @@ function withFrame(level:Level,profile:Framing['profile']='natural@1'){
   return level
 }
 
-it('CA01 accepts 26 untouched legacy revisions and both previously supported perspective paths without injecting defaults',()=>{
-  const old=[1,2,3,4,6]
-  const revisions={L01:old,L02:old,L03:old,gallery:[...old,5],interaction:[1,2,3],lab:[1,2]}
+it('CA01 accepts generic fixture revisions and both previously supported perspective paths without injecting defaults',()=>{
+  const revisions={gallery:[1,2,3,4,5,6],interaction:[1,2,3],lab:[1,2]}
   const cameras:{[key:string]:number}={implicit:0,orthographic:0}
   for(const [id,versions] of Object.entries(revisions))for(const v of versions){
     const data:Level=JSON.parse(readFileSync(regressionLevels+'/'+id+'/'+v+'/level.json','utf8'))
@@ -25,7 +24,7 @@ it('CA01 accepts 26 untouched legacy revisions and both previously supported per
     expect(data).toEqual(before)
     expect(data.scene).not.toHaveProperty('framing')
     cameras[data.scene.camera??'implicit']++
-    if(v===6&&/^L0[1-3]$/.test(id)){
+    if(v===1){
       const refs=capabilityReferences(data)
       for(const profile of profiles){
         const candidate=withFrame(structuredClone(data),profile)
@@ -35,7 +34,7 @@ it('CA01 accepts 26 untouched legacy revisions and both previously supported per
       }
     }
   }
-  expect(cameras).toEqual({implicit:8,orthographic:18})
+  expect(cameras).toEqual({implicit:8,orthographic:3})
   for(const orbit of [undefined,{minZoom:1.5,maxZoom:2}]){
     const data=structuredClone(fixture) as Level
     data.scene.camera='perspective'

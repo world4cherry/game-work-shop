@@ -93,7 +93,7 @@ def run(key):
  call('export',key,fail='E_EXISTS')
  call('revise',key)
  call('list')
-for key in ['doctor','lab@1','gallery@1','L01@6','L02@6','L03@6']:
+for key in ['doctor','lab@1','gallery@1','gallery@2','gallery@3','gallery@4']:
  try:
   if key=='doctor':
    call('doctor','--static')

@@ -1,10 +1,9 @@
-// Physics and rule fixtures for the production revision. These do not count as T02 plays.
+// Physics and rule fixtures for Q01. These do not count as T02 plays.
 import R from '@dimforge/rapier3d-compat'
 import {afterEach, beforeAll, expect, it} from 'vitest'
 import {simulate} from '../engine/world.ts'
-import rail from '../../production/levels/L02/6/level.json'
-import route from '../../production/levels/L02/6/solution.json'
-import kitchen from '../../production/levels/L03/6/level.json'
+import {lanes,movingPair} from '../engine/mechanisms.fixture.ts'
+const rail=lanes(),kitchen=movingPair()
 
 let sim
 beforeAll(async () => { await R.init() })
@@ -20,15 +19,14 @@ function slide(car, destination) {
   sim.release(car)
 }
 
-// Use the route only for setup. Inspect the actual clearances independently.
+// Move the three independent sliders. Inspect the actual clearances independently.
 function clearTrack() {
   sim = simulate(structuredClone(rail))
   let car
-  for (const action of route.steps) {
-    if (action.type === 'down') car = sim.items.find(o => o.s.id === action.target)
-    if (action.type === 'up') slide(car, action.world)
+  for (car of sim.items.slice(0,3)) {
+    slide(car, [car.s.position[0],.4,2])
   }
-  expect(sim.moves).toBe(10)
+  expect(sim.moves).toBe(3)
   expect(sim.count).toBe(0)
   expect(sim.hold.elapsed).toBe(0)
   const targets = sim.items.filter(o => o.s.tags?.includes('obstacle'))
@@ -39,7 +37,7 @@ function clearTrack() {
   return car
 }
 
-it('G02@6 returns after exactly 0.300 s clear and needs 30 fresh steps after re-clearing', () => {
+it('Q01-rail returns after exactly 0.300 s clear and needs 30 fresh steps after re-clearing', () => {
   const car = clearTrack()
   const end = sim.snapshot().objects.find(o => o.id === car.s.id).position
   for (let i = 1; i <= 18; ++i) {
@@ -64,7 +62,7 @@ it('G02@6 returns after exactly 0.300 s clear and needs 30 fresh steps after re-
 })
 
 it.each(['missing', 'disabled', 'outside', 'touching', 'overlap'])(
-  'G02@6 interrupts 29 clear steps with a target %s', fault => {
+  'Q01-rail interrupts 29 clear steps with a target %s', fault => {
     const car = clearTrack()
     advance(29)
     expect(sim.hold.elapsed).toBe(29)
@@ -92,7 +90,7 @@ it.each(['missing', 'disabled', 'outside', 'touching', 'overlap'])(
   }
 )
 
-it.each([42, 43, 44])('G03@6 restores both speeds and counts only live hits for seed %i', seed => {
+it.each([42, 43, 44])('Q01-motion restores both speeds and counts only live hits for seed %i', seed => {
   for (const first of [0, 1]) {
     sim = simulate({...structuredClone(kitchen), seed})
     const positions = () => sim.snapshot().objects.map(o => o.position)
@@ -131,7 +129,7 @@ it.each([42, 43, 44])('G03@6 restores both speeds and counts only live hits for 
   }
 })
 
-it('G03@6 does not credit an escaped, resetting or disabled survivor', () => {
+it('Q01-motion does not credit an escaped, resetting or disabled survivor', () => {
   sim = simulate(structuredClone(kitchen))
   const [first, last] = sim.items
   expect(sim.click(first)).toBe(true)

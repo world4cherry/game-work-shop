@@ -32,6 +32,8 @@ export interface Identity {
 }
 export type QAInput=Identity & Report & {observeHash:string}
 export interface Entry extends Identity {
+  parentKey?:string|null
+  defaultEntry?:boolean
   submission?:Submission
   // Display reference from the verified receipt. Its hash already binds the batch.
   qaRun?:string
@@ -114,7 +116,7 @@ export interface TrackDisplay {
 }
 export interface State {
   mode:Mode
-  rehearsal?:{candidate:number;baseline:number;selected:number}
+  rehearsal?:{candidate:number|string;baseline:number|string;selected:number|string}
   entries:Item[]
   siteHash:string
   canShare:boolean

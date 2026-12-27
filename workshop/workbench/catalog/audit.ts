@@ -102,11 +102,9 @@ export async function readRun(path:string,entries:Entry[],items:Map<string,Revis
     assert(!args.some(arg=>arg.startsWith('--levels='))&&
       (!args.includes('--levels')||resolve(args[args.indexOf('--levels')+1])===resolve(levels)),
     '核验失败，运行来源目录不符')
-    const {scope,jobs}=schedule(args,levels)
-    const affectedKeys=new Set(jobs.map(job=>job.id+'@'+job.rev))
     // R07 --all resolves "current" when run. A later promotion must never
     // relabel that run (including its failures) against today's candidates.
-    if(scope==='current'&&saved.scope===scope&&Array.isArray(saved.jobs)&&saved.jobs.length){
+    if(!approved&&args.includes('--all')&&saved.scope==='current'&&Array.isArray(saved.jobs)&&saved.jobs.length){
       const original=new Set(saved.jobs.map((job:Job)=>job.id+'@'+job.rev))
       const prior=entries.filter(e=>e.group==='history'&&original.has(e.key))
       if(prior.length===original.size){
@@ -115,6 +113,8 @@ export async function readRun(path:string,entries:Entry[],items:Map<string,Revis
         return results
       }
     }
+    const {scope,jobs}=schedule(args,levels)
+    const affectedKeys=new Set(jobs.map(job=>job.id+'@'+job.rev))
     const selected=entries.filter(e=>affectedKeys.has(e.key))
     assert(selected.length&&affectedKeys.size===selected.length,'核验失败，目录中无此版本')
     affected=selected

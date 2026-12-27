@@ -17,23 +17,23 @@ describe('验收工作台试玩视口',()=>{
   it('仅接受当前模式下唯一的版本，拒绝缺失、重复和非法键',()=>{
     for(const diagnose of [false,true]){
       const path=diagnose?'/diagnose/':'/'
-      const url=new URL('http://localhost'+path+'?id=L01&v=4')
-      expect(frameKey(url,diagnose)).toBe('L01@4')
+      const url=new URL('http://localhost'+path+'?id=probe&v=4')
+      expect(frameKey(url,diagnose)).toBe('probe@4')
       expect(frameKey(url,!diagnose)).toBe('')
-      for (const search of ['?v=1','?id=L01','?id=L02&v=2&v=4','?id=L01&id=L02&v=1','?id=L01&v=0','?id=L01&v=01','?id=../L01&v=1']) {
+      for (const search of ['?v=1','?id=probe','?id=different&v=2&v=4','?id=probe&id=different&v=1','?id=probe&v=0','?id=probe&v=01','?id=../probe&v=1']) {
         url.search=search
         expect(frameKey(url,diagnose)).toBe('')
       }
     }
   })
   it('同页切关期间清除就绪状态，拒绝把错误页面标为就绪',()=>{
-    const doc={location:new URL('http://localhost/?id=L01&v=4'),contentType:'text/html',
+    const doc={location:new URL('http://localhost/?id=probe&v=4'),contentType:'text/html',
       querySelector:(q:string)=>q.startsWith('canvas'),body:{textContent:'{"error":"无法加载"}'}}
     const frame={contentDocument:doc} as unknown as HTMLIFrameElement
-    expect(readFrame(frame,false)).toEqual({key:'L01@4',ready:true,error:''})
-    doc.location.search='?id=L02&v=4'
+    expect(readFrame(frame,false)).toEqual({key:'probe@4',ready:true,error:''})
+    doc.location.search='?id=different&v=4'
     doc.querySelector=()=>false
-    expect(readFrame(frame,false)).toEqual({key:'L02@4',ready:false,error:''})
+    expect(readFrame(frame,false)).toEqual({key:'different@4',ready:false,error:''})
     doc.contentType='application/json'
     expect(readFrame(frame,false).error).toBe('无法加载')
     expect(readFrame(null,false).ready).toBe(false)
@@ -46,7 +46,7 @@ describe('工作台接口',()=>{
     const fetch=vi.fn().mockResolvedValueOnce(Response.json({error:'旧页面冲突'},{status:409}))
       .mockResolvedValueOnce(Response.json({mode:'演练'}))
     vi.stubGlobal('fetch',fetch)
-    await expect(api('decision',{key:'L01@4'})).rejects.toThrow('旧页面冲突')
+    await expect(api('decision',{key:'probe@4'})).rejects.toThrow('旧页面冲突')
     expect(fetch).toHaveBeenCalledWith('/api/decision',expect.objectContaining({
       method:'POST',cache:'no-store',headers:{'X-Workbench':'1','Content-Type':'application/json'}
     }))

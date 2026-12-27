@@ -1,3 +1,5 @@
+import {requireProduction as assertRegisteredWorks} from '../tools/project-paths.mjs'
+assertRegisteredWorks()
 import {combinedLevels} from '../tools/project-paths.mjs'
 const regressionLevels=combinedLevels()
 // AT18. Start only after at18-unpack.py. Never use a live user or author directory.

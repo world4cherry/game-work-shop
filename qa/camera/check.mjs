@@ -5,7 +5,7 @@ import {join,resolve,dirname} from 'node:path'
 import {pathToFileURL,fileURLToPath} from 'node:url'
 import {gzipSync} from 'node:zlib'
 import assert from 'node:assert/strict'
-import {registration,plan,sha,lens,initial,cameraSpec} from './geometry.mjs'
+import {registration,foundationPin,scene,plan,sha,lens,initial,cameraSpec} from './geometry.mjs'
 import {measure,review} from './inspect.mjs'
 
 const qa=dirname(fileURLToPath(import.meta.url)),root=resolve(qa,'../..')
@@ -38,7 +38,7 @@ const levels=revisions.map(({location,key,digest})=>{
   return level
 })
 const frozen={
-  registration,node:process.version,levels:levels.length,content:plan.content,
+  registration,foundationPin,node:process.version,levels:levels.length,content:plan.content,
   qa:Object.fromEntries(['check.mjs','geometry.mjs','inspect.mjs','expectations/plan.json'].map(identity(qa))),
   candidate:manifest(),started:new Date().toISOString()
 }
@@ -62,12 +62,11 @@ function run(group,key,fn){
   }
   records.push(JSON.stringify(record))
 }
-const oldFrames=plan.legacy.oldPerspective.map(id=>{
-  const l=structuredClone(levels.find(v=>v.id===id&&v.revision===6))
+const oldFrames=plan.legacy.oldPerspective.map(key=>{
+  const l=structuredClone(levels.find(v=>v.id+'@'+v.revision===key))
   l.scene.camera='perspective'
   return l
 })
-const level6=id=>structuredClone(levels.find(l=>l.id===id&&l.revision===6))
 const update=(row,spec,frame,hasOrbit,envelope)=>{
   const metrics=review(row,spec,frame,hasOrbit,envelope)
   alternatePlanes+=metrics.alternatePlanes
@@ -102,7 +101,7 @@ for(const l of [...levels,...oldFrames]) {
 }
 
 function preset(level,profile,adjust) {
-  const l=level6(level.id)
+  const l=scene(level.id)
   l.scene.camera=profile.type
   l.scene.framing={min:level.min.slice(),max:level.max.slice(),profile:profile.profile}
   adjust?.(l)
@@ -147,7 +146,7 @@ const primary=plan.levels.reduce((sum,l)=>{
   return sum+n*2
 },0)
 assert.equal(primary,plan.primary.cases)
-assert.equal(counts.legacy.executed,208)
+assert.equal(counts.legacy.executed,plan.legacy.cases)
 assert.equal(counts['legacy-perspective'].executed,16)
 assert.equal(counts.extra.executed,504)
 const data=gzipSync(records.join('\n')+'\n')

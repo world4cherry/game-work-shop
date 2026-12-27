@@ -1,0 +1,14 @@
+{
+  "schema": "foundation-camera/1",
+  "content": "fa9867b32865d6dbe55cce2d8e06f34913e37fe2c580992c6e5e7ce72774ebeb",
+  "legacy": {"revisions": 11, "cases": 88, "oldPerspective": ["interaction@3", "lab@1"]},
+  "scenes": [
+    {"id":"tilting","orbit":{"minPitch":28,"maxPitch":85,"minZoom":0.75,"maxZoom":1.8}},
+    {"id":"overhead","orbit":{"minPitch":68,"maxPitch":85,"minZoom":0.75,"maxZoom":1.8}},
+    {"id":"fixed"}
+  ],
+  "motion": {
+    "size":[1.4,0.6,0.8], "from":[-1,0.35,0], "to":[3.8,0.35,0],
+    "seconds":3.6, "line":2.9
+  }
+}

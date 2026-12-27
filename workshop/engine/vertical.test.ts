@@ -3,7 +3,8 @@ import R from '@dimforge/rapier3d-compat'
 import {Vector3} from 'three'
 import {simulate,type Level,type Sim,type Spec,type XYZ} from './world'
 import lab from '../../qa/fixtures/levels/interaction/3/level.json'
-import desk from '../../qa/fixtures/levels/L01/4/level.json'
+import {anchor} from './mechanisms.fixture'
+const desk=anchor()
 
 beforeAll(async()=>{await R.init()})
 let sim:Sim

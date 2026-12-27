@@ -5,14 +5,9 @@ import {validate} from '../contracts/validate'
 import {dt,simulate,type Level} from './world'
 import {PlayClock} from '../player/clock'
 import lab from '../../qa/fixtures/levels/interaction/2/level.json'
-import desk from '../../qa/fixtures/levels/L01/3/level.json'
-import rail from '../../qa/fixtures/levels/L02/3/level.json'
-import flies from '../../qa/fixtures/levels/L03/3/level.json'
 import vertical from '../../qa/fixtures/levels/interaction/3/level.json'
-import desk4 from '../../qa/fixtures/levels/L01/4/level.json'
-import rail4 from '../../qa/fixtures/levels/L02/4/level.json'
-import flies4 from '../../qa/fixtures/levels/L03/4/level.json'
 
+import {gauges,lanes,movingPair} from './mechanisms.fixture'
 beforeAll(async()=>{await R.init()})
 it.each([lab,vertical])('I16 I18 I51 stack settlement at 30/60/120 Hz, revision $revision',scene=>{
   const results=[30,60,120].map(hz=>{
@@ -43,7 +38,7 @@ it.each([lab,vertical])('I16 I18 I51 stack settlement at 30/60/120 Hz, revision 
   })
   expect(new Set(results).size).toBe(1)
 })
-it.each([lab,desk,rail,flies,vertical,desk4,rail4,flies4])('I25 I35 validates shipped $id@$revision and uses authored inertia',data=>{
+it.each([lab,vertical,gauges(),gauges(false),lanes(),movingPair()])('I25 I35 validates fixture $id@$revision and uses authored inertia',data=>{
   validate('Level',data)
   const sim=simulate(data as unknown as Level)
   try{

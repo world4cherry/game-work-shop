@@ -7,6 +7,7 @@
 // All six deliberately rejected 'check' commands must stop before starting replay.
 // Cover recovery is verified by the author visual command and the workbench
 // reader. No passing gameplay result or art decision is produced by this script.
+import '../retired-plan.mjs'
 import assert from 'node:assert/strict'
 import {createHash} from 'node:crypto'
 import {execFileSync,spawnSync} from 'node:child_process'

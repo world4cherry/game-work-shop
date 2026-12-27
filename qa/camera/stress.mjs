@@ -4,7 +4,7 @@ import {readFileSync,writeFileSync,mkdirSync} from 'node:fs'
 import {dirname,resolve,join} from 'node:path'
 import {fileURLToPath,pathToFileURL} from 'node:url'
 import {gzipSync} from 'node:zlib'
-import {sha,registration,plan,initial,lens,cameraSpec} from './geometry.mjs'
+import {sha,registration,scene,foundationPin,plan,initial,lens,cameraSpec} from './geometry.mjs'
 import {measure,review} from './inspect.mjs'
 import {motionCases} from './train.mjs'
 
@@ -23,7 +23,7 @@ const manifest=()=>hashes(workshop,['player/camera-projection.ts','player/camera
   'player/camera-presentation.ts','player/orbit.ts','player/clip.ts','player/camera-frame.ts','package-lock.json'])
 const started={registration,stress:sha(cfg),candidate:manifest(),started:new Date().toISOString(),
   qa:hashes(qa,['geometry.mjs','inspect.mjs','stress.mjs','train.mjs']),
-  fixtures:hashes(join(candidate,'production/levels'),['L01/6/level.json','L02/6/level.json','L03/6/level.json','L02/6/art.json'])}
+  fixtures:foundationPin}
 store('start.json',JSON.stringify(started,null,2)+'\n')
 const load=path=>import(pathToFileURL(join(workshop,path)).href)
 const {createCamera,viewCamera}=await load('player/camera-projection.ts')
@@ -45,9 +45,8 @@ function trial(id,execute) {
   rows.push(record)
 }
 function level(profile,sceneIndex=0) {
-  const {id,revision,min,max}=plan.levels[sceneIndex]
-  const path=join(candidate,'production/levels',id,String(revision),'level.json')
-  const l=JSON.parse(readFileSync(path))
+  const {id,min,max}=plan.levels[sceneIndex]
+  const l=scene(id)
   l.scene.camera=profile.type
   l.scene.framing={profile:profile.profile,min:min.slice(),max:max.slice()}
   return l

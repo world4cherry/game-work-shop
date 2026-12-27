@@ -3,10 +3,10 @@
 从工程根安装并构建，在 `workshop` 目录运行。以一次新的运行目录为一次尝试。
 
 ```powershell
-node --import tsx tools/replay.ts --id L01 --revision 6 --mode both
+node --import tsx tools/replay.ts --id lab --revision 1 --mode both --viewport 390x844
 node --import tsx tools/replay.ts --id lab --revision 1 --mode touch
 node --import tsx tools/replay.ts --id lab --revision 2 --seed 43 --mode touch --case solution
-node node_modules/vitest/vitest.mjs run tools/replay.test.ts tools/replay-browser.test.ts
+node node_modules/vitest/vitest.mjs run --exclude '**/.cache/**' tools/replay.test.ts tools/replay-browser.test.ts tools/input-proof.test.ts
 ```
 
 - 常规入口按 [目录解析](../../scripts/paths.mjs) 组合正式关卡与夹具。`--levels` 或 `LEVELS` 指向显式关卡目录。使用显式目录时，先核对模型相对位置及全部输入。`--all` 只覆盖所选目录。输入缺项或身份对不上时停止。种子覆盖只写运行副本，范围为 0 至 4294967295，不改变原文和预期。

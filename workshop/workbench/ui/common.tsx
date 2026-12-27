@@ -10,7 +10,7 @@ export const groups:Record<Group,string>={
 export function sourceLabel(item:Item,pair?:State['rehearsal']){
   if(pair && pair.selected!==pair.candidate){
     if(item.group==='current')return '演练旧版'
-    if(item.group==='history'&&item.revision===pair.candidate)return groups.current
+    if(item.group==='history'&&(typeof pair.candidate==='number'?item.revision===pair.candidate:pair.candidate.split('、').includes(item.key)))return groups.current
   }
   return groups[item.group]
 }

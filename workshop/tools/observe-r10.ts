@@ -281,6 +281,18 @@ export function verifyObservation(state:any,level:Level,dispatch?:{type:string}[
   check(list(input,raw.received),'/input')
   verifyInput(input,ids,frames,dispatch??state.dispatch)
   check(list(draws,state.rendered)&&draws.length>0&&draws[0]?.tick===0&&draws.at(-1)?.tick===state.tick,'/draws')
+  // Whole-object toggles take effect at pointerup, but their before/after
+  // snapshots belong to the next fixed frame. Pair each validated change
+  // with its own release, even if more events arrive before the next step.
+  let prior=0
+  const changes=toggles.map(({tick,id,after})=>{
+    const up=input.find((e:any)=>e.seq>prior&&e.tick===tick-1&&e.type==='pointerup'&&e.capturedId===id&&e.hitId===id)
+    const path='/frames/'+tick+'/toggle/'+id
+    check(up&&input.some((e:any)=>e.seq>prior&&e.seq<up.seq&&e.pointerId===up.pointerId&&e.hitId===id&&e.type==='pointerdown'),path+'/input')
+    prior=up.seq
+    return {tick,after,seq:up.seq as number,path}
+  })
+  let applied=0
   const materialCount=new Map<string,number>()
   for(const [i,d] of draws.entries()){
     const p='/draws/'+i
@@ -294,13 +306,15 @@ export function verifyObservation(state:any,level:Level,dispatch?:{type:string}[
       check(vector(d.screen?.[id],2)&&bool(d.visible?.[id]),p+'/screen/'+id)
       check(vector(d.scales?.[id]),p+'/scales/'+id)
     }
+    while(applied<changes.length&&changes[applied].seq<=d.received)applied++
+    const released=changes[applied-1]
+    check((!released||released.tick<=d.tick+1)&&
+      (applied===changes.length||changes[applied].tick>d.tick),p+'/toggleOrder')
     for(const id of switches.keys()){
       const lamp=d.lamps?.[id],path=p+'/lamps/'+id
       check(bool(lamp?.on)&&bool(lamp.highlighted)&&vector(lamp.position)&&vector(lamp.scale),path)
-      // A release may render before the next fixed step. Otherwise compare with that step.
-      const pending=input[d.received-1]
-      if(!pending||pending.tick<d.tick||pending.type!=='pointerup')
-        check(lamp.on===frames[d.tick].objects[ids.indexOf(id)].on,path+'/on')
+      const expected=released?.tick===d.tick+1?released.after[id]:frames[d.tick].objects[ids.indexOf(id)].on
+      check(lamp.on===expected,path+'/on')
       const n=lamp.emissive?.length
       check(n>0&&vector(lamp.emissive,n)&&vector(lamp.colors,n)&&vector(lamp.intensity,n)&&
         (!i||materialCount.get(id)===n),path+'/emissive')
@@ -314,13 +328,8 @@ export function verifyObservation(state:any,level:Level,dispatch?:{type:string}[
   verifyPartTrace(input,frames,draws,ids)
   verifyControlTrace(frames,input,level)
   verifySignalTrace(frames,level)
-  let prior=0
-  for(const {tick,id,after} of toggles){
-    const up=input.find((e:any)=>e.seq>prior&&e.tick===tick-1&&e.type==='pointerup'&&e.capturedId===id&&e.hitId===id)
-    const path='/frames/'+tick+'/toggle/'+id
-    check(up&&input.some((e:any)=>e.seq>prior&&e.seq<up.seq&&e.pointerId===up.pointerId&&e.hitId===id&&e.type==='pointerdown'),path+'/input')
-    prior=up.seq
-    const first=draws.find((d:any)=>d.received>=up.seq)
+  for(const {seq,after,path} of changes){
+    const first=draws.find((d:any)=>d.received>=seq)
     check(first&&[...switches.keys()].every(key=>!first.lamps[key].highlighted&&first.lamps[key].on===after[key]),
       path+'/firstDraw')
   }

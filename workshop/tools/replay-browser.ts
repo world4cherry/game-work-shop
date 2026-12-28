@@ -403,9 +403,17 @@ export async function drive(page:Page,touch:boolean,test:Trial,offset:number,log
       const u=x,v=y
       const previous=test.steps[step-1]
       const immediate=pendingPush&&previous?.type==='down'&&previous.durationMs===0
+      // Until a short linear stroke leaves the player's push/lift slop,
+      // include the previous receipt in the sample interval. Never catch
+      // up missed intervals. Once outside, keep the usual delay after
+      // every receipt so a stalled browser cannot bunch the release.
+      const linearPush=pendingPush&&previous?.type==='down'&&previous.durationMs>0&&previous.durationMs<500
+      let lastSent=performance.now()
       for(let i=1;i<=10;i++){
         const sample=motionSample(i,s.durationMs,performance.now()-pressStart,immediate)
-        await wait(sample.wait)
+        const starting=linearPush&&Math.hypot(Math.fround(x)-Math.fround(u),Math.fround(y)-Math.fround(v))<=(touch?8:4)
+        await wait(starting?Math.max(0,lastSent+sample.wait-performance.now()):sample.wait)
+        lastSent=performance.now()
         if(i===10&&s.part)await send('move',a,b)
         else if(immediate)await send('move',u+(a-u)*sample.fraction,v+(b-v)*sample.fraction)
         else await send('move',u+(a-u)*i/10,v+(b-v)*i/10)

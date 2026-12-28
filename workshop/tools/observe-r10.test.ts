@@ -132,6 +132,34 @@ observe('E08 traces each independent switch and stable material around actual ra
   for(const e of data.input)log.input.push({step:0,type:e.type.slice(7),x:e.x,y:e.y,ms:e.time})
   await expect(log.capture()).rejects.toThrow('E_TRACE /draws/2/lamps/orb/emissive')
   expect(log.state.draws.length).toBe(data.draws.length)
+
+  // Two switch releases (plus a second toggle of the first switch) can fall
+  // in one fixed step. Each draw sees only the releases it already received.
+  const base=trace().draws.length
+  for(const id of ['orb','orb2','orb']){
+    const point=trace().draws.at(-1)!.screen[id]
+    event('pointerdown',point)
+    draw()
+    event('pointerup',point)
+    draw()
+  }
+  const unfinished=structuredClone(trace())
+  sim.step()
+  draw()
+  verifyObservation(trace(),level)
+  const history=trace().draws.slice(base).map(d=>[d.lamps.orb.on,d.lamps.orb2.on])
+  expect(history).toEqual([[true,true],[false,true],[false,true],[false,false],[false,false],[true,false],[true,false]])
+  expect(()=>verifyObservation(unfinished,level)).toThrow('E_TRACE')
+  for(const [offset,id] of [[1,'orb2'],[2,'orb'],[3,'orb'],[4,'orb2'],[5,'orb']] as const){
+    const bad=structuredClone(trace())
+    const lamp=bad.draws[base+offset].lamps[id]
+    lamp.on=!lamp.on
+    lamp.emissive.fill(lamp.on?0xffbc43:0)
+    expect(()=>verifyObservation(bad,level)).toThrow('E_TRACE /draws/'+(base+offset)+'/lamps/'+id+'/on')
+  }
+  const missing=structuredClone(trace())
+  missing.input[missing.input.length-1].hitId='orb2'
+  expect(()=>verifyObservation(missing,level)).toThrow('E_TRACE')
 })
 
 observe('E08 preserves the moving target center and occlusion on a missed release',()=>{

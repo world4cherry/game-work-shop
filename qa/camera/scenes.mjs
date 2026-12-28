@@ -1,21 +1,24 @@
-// 2 × 4 × 4 × 4 + 4 × 4 = 144 scene/overlay pairs at step 0.
+// Four displays × four lenses × (one fixed and four orbit views).
 // Additional limits are counted separately. Keep the ordinary G10 evidence separate.
 import assert from 'node:assert/strict'
 import {join} from 'node:path'
-import {run,hash,sizes,store} from './browser.mjs'
+import {run,hash,sizes,store,sample} from './browser.mjs'
 import {checkRadius} from './scene-lens.mjs'
+import {inputs} from './scene-inputs.mjs'
 
+import {trial} from '../../workshop/experiments/lens-comparison/cases.mjs'
 const pose=p=>p.evaluate(()=>{
   const {raw,seed,tick,frames,visuals,projection,orbit,gesture,framing,viewReady,resources}=window.observe(-2)
   return {raw,seed,tick,frames,visuals,projection,orbit,gesture,framing,viewReady,resources}
 })
 const extra=[
-  ['low',-45,28,1],['high',-45,85,1],['out',-90,28,.75],['in',-90,85,1.8]
+  ['low',-45,30,1],['high',-45,85,1],['out',-90,30,.75],['in',-90,85,1.8]
 ]
 const [folder,only]=process.argv.slice(2)
 await run(folder,async({open,dir,info})=>{
+  info.inputs=inputs()
   const scales=new Map()
-  for(const id of ['L01','L02','L03'])for(const [width,height] of sizes){
+  for(const id of ['gallery','interaction'])for(const [width,height] of sizes){
     if(only&&only!==id+'-'+width)continue
     for(const code of ['legacy','A','B','C']){
       const name=[id,width,code].join('-')
@@ -24,15 +27,15 @@ await run(folder,async({open,dir,info})=>{
         await page.evaluate(()=>{document.querySelector('main').style.transition='none'})
         const start=await pose(page)
         assert.equal(start.raw.id,id)
-        assert.equal(start.raw.revision,6)
+        assert.equal(start.raw.revision,id==='gallery'?1:3)
         assert.equal(start.tick,0)
         assert.equal(start.frames.length,1)
-        assert.equal(!!start.orbit,id!=='L03')
+        assert.equal(!!start.orbit,id!=='gallery')
         store(dir,name+'-before.json',start)
         const rows=start.orbit?[0,-45,-90,-180].map(y=>['main',y,start.orbit.pitch,1]):[['main',0,null,1]]
         if(start.orbit&&(width===360||width===1280)&&code!=='legacy')rows.push(...extra)
         for(const [group,yaw,p,zoom] of rows){
-          const pitch=id==='L02'?Math.max(68,p):p
+          const pitch=p
           const key=[name,group,Math.abs(yaw)].join('-')
           const shot={objectId:null,view:'scene',matchCenter:code!=='legacy',
             angle:start.orbit?{yaw,pitch,zoom}:undefined,viewport:{width,height}}
@@ -77,8 +80,30 @@ await run(folder,async({open,dir,info})=>{
       }finally{await page.close()}
     }
   }
+  // The authored sample has an explicit support. Exercise creation of the
+  // implicit support as a separate test input, outside the comparison album.
+  if(!only)for(const [width,height] of sizes)for(const code of ['legacy','A','B','C']){
+    const level=sample('gallery'),art=sample('gallery','art')
+    level.objects=level.objects.filter(o=>o.id!=='floor')
+    const table=art.placements.find(p=>p.bind==='floor')
+    delete table.bind
+    table.position=[0,0,0]
+    const name=['support',width,code].join('-')
+    const {page,errors}=await open({id:'gallery',width,height,visual:true,art,
+      level:code==='legacy'?level:trial(level,code)})
+    try{
+      store(dir,name+'-before.json',await pose(page))
+      const seen=await page.evaluate(viewport=>window.captureVisual({
+        objectId:null,view:'scene',matchCenter:false,viewport}),{width,height})
+      assert.equal(seen.colliderCount,2,name)
+      await page.evaluate(()=>window.captureVisual(null))
+      store(dir,name+'-after.json',await pose(page))
+      assert.deepEqual(errors,[])
+    }finally{await page.close()}
+  }
   const main=info.cases.filter(c=>c.group==='main').length
-  assert.equal(main,only?only.startsWith('L03')?4:16:144)
-  if(!only)assert.equal(info.cases.length-main,48)
+  assert.equal(main,only?only.startsWith('gallery')?4:16:80)
+  if(!only)assert.equal(info.cases.length-main,24)
+  assert.deepEqual(inputs(),info.inputs,'capture inputs changed')
   console.log({main,extra:info.cases.length-main})
 })

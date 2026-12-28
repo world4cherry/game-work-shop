@@ -2,7 +2,7 @@
 <html lang="zh-CN">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>小小物境 · 三关画面对照</title>
+<title>工坊 · 镜头对照</title>
 <style>
 *{box-sizing:border-box}
 body{margin:0;background:#f4f5f0;color:#163d35;font:15px/1.62 "Microsoft YaHei UI",system-ui,sans-serif}
@@ -31,10 +31,10 @@ a{display:block;cursor:zoom-in}
 .hint{border-top:1px solid #d8e2d7;padding-top:15px}
 @media(max-width:700px){#images,#images.portrait{grid-template-columns:1fr}main{padding-top:16px}button,select{font-size:13px;padding:8px}}
 </style>
-<header><h1><svg viewBox="0 0 36 36" aria-hidden="true"><rect width="36" height="36" rx="10" fill="#0c6956"/><path d="M18 5 29 11.5V24L18 31 7 24V11.5ZM7 11.5 18 18l11-6.5M18 18v13" stroke="white" stroke-width="2" stroke-linejoin="round" fill="none"/></svg>小小物境 · 三关画面对照</h1><p>工程验收　/　第 6 修订　/　初始物理帧</p></header>
+<header><h1><svg viewBox="0 0 36 36" aria-hidden="true"><rect width="36" height="36" rx="10" fill="#0c6956"/><path d="M18 5 29 11.5V24L18 31 7 24V11.5ZM7 11.5 18 18l11-6.5M18 18v13" stroke="white" stroke-width="2" stroke-linejoin="round" fill="none"/></svg>工坊 · 镜头对照</h1><p>工程验收　/　固定视角与环绕视角　/　初始物理帧</p></header>
 <main>
 <div class="row">
-<nav aria-label="关卡"><button data-level="L01">整理书桌</button><button data-level="L02">清理铁轨</button><button data-level="L03">送蜜蜂回家</button></nav>
+<nav aria-label="场景"><button data-level="interaction">积木 · 修订 3</button><button data-level="gallery">静物 · 修订 1</button></nav>
 <section><label>画面尺寸<select id="size"><option value="1280">1280 × 720</option><option value="390">390 × 844</option><option value="360">360 × 800</option><option value="430">430 × 932</option></select></label><label><input id="overlay" type="checkbox">叠加碰撞体</label><label><input id="blind" type="checkbox">隐藏镜头名称</label></section>
 </div>
 <div class="row">
@@ -49,9 +49,9 @@ const cases=/* manifest */[]
 const q=s=>document.querySelector(s)
 const labels={legacy:'原版',A:'A · 正交',B:'B · 弱透视',C:'C · 自然透视'}
 const size=q('#size'),extra=q('#extra'),overlay=q('#overlay'),blind=q('#blind')
-let level='L01',yaw=-45
+let level='interaction',yaw=-45
 function show(){
-  const fixed=level==='L03',n=Number(size.value)
+  const fixed=level==='gallery',n=Number(size.value)
   const special=(n===1280||n===360)&&!fixed
   if(!special)extra.value='main'
   const regular=extra.value==='main'
@@ -84,7 +84,7 @@ function show(){
     item.append(title,link)
     root.append(item)
   }
-  q('#note').textContent=(fixed?'本关固定视角，飞行位置取初始帧。':regular?'原版沿用原取景，A、B、C 使用统一中心倍率。':'边界图只对照 A、B、C。主动放大可能裁切边缘。')+' 点击图片可查看原始 PNG。'
+  q('#note').textContent=(fixed?'静物采用固定视角，画面取初始物理帧。':regular?'原版沿用原取景，A、B、C 使用统一中心倍率。':'边界图只对照 A、B、C。主动放大可能裁切边缘。')+' 点击图片可查看原始 PNG。'
 }
 document.querySelectorAll('[data-level]').forEach(b=>b.onclick=()=>{level=b.dataset.level;show()})
 document.querySelectorAll('[data-pose]').forEach(b=>b.onclick=()=>{yaw=Number(b.dataset.pose);show()})

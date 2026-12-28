@@ -1,14 +1,53 @@
-// Check the rendered train against the original mesh, the registered camera
-// geometry and the native player's draw history. No player code is imported.
+// Independent reconstruction. This file uses only the calibration registration,
+// measurement files and Node built-ins. No player, geometry engine or browser.
 import assert from 'node:assert/strict'
 import {readFileSync as read} from 'node:fs'
-import {plan,registration,sha,sub,dot,lens,cameraSpec} from './geometry.mjs'
+import {resolve,join} from 'node:path'
+import {pathToFileURL} from 'node:url'
+import {plan,foundation,registration,foundationPin,calibration,sha,sub,dot,lens,cameraSpec} from './geometry.mjs'
 
-const stress=read(new URL('expectations/stress-plan.json',import.meta.url))
-assert.equal(sha(stress),'5cbc543be36f9e4714929048d1ffd3b0d029e5369f246a4065a9c50c0f86379a')
-const {parent,trial}=JSON.parse(stress)
+const pressure=read(new URL('expectations/pressure.v2.json',import.meta.url))
+assert.equal(sha(pressure),'660f9bb9fec9360d1df7fbb01cb3ca191b78f8e01ca058ab055a0bfa9ad650ad','E_PRESSURE_PLAN')
+const {parent,trial}=JSON.parse(pressure)
 assert.equal(parent,registration)
-const blank={top:0,bottom:0,left:0,right:0}
+const label='标尺已越线'
+export const matrix=plan.profiles.flatMap(({key})=>[
+  {key,name:'oblique',yaw:-45,zoom:1,windows:[[1280,720]]},
+  {key,name:'depart',yaw:-90,zoom:1.8,windows:[[1280,720]]},
+  {key,name:'approach',yaw:90,zoom:1.8,windows:[[1280,720]]},
+  {key,name:'rotate',yaw:-45,zoom:1.8,windows:[[390,844],[844,390],[390,844]],touch:true}
+])
+export const group=r=>r.key+'-'+r.name
+export const json=value=>JSON.stringify(value)+'\n'
+const box=(at,size,color)=>({shape:'box',at,size,color})
+
+// Both ends of the asymmetric two-piece marker are registered. The extended
+// start tests a clipped initial pose in addition to the standard crossing.
+export function documents(run){
+  const id='calibration-'+group(run),revision=1,title='运动标尺',task='点击蓝色按钮，观察标尺是否完整越线'
+  const original=calibration(trial.scene,run.key),{size,from,to,line}=foundation.motion
+  const position=run.name==='depart'?[-to[0],from[1],from[2]]:from.slice()
+  const level={id,revision,schemaVersion:1,seed:71,
+    scene:{...original.scene,title,task,template:'studio@1',gravity:[0,0,0]},
+    objects:[
+      {id:'marker',prefab:'box@1',position,size,physics:{type:'kinematic'}},
+      {id:'start',prefab:'box@1',position:[0,.2,1.5],size:[1.12,.32,.94],
+        physics:{type:'fixed'},behaviors:[{type:'click',action:'toggle'}]}
+    ],zones:[],winCondition:{type:'compare',target:'start',property:'on',op:'==',value:true},
+    onWin:[{type:'showSuccess',message:label,motion:original.onWin[0].motion}]}
+  const [w,h,d]=size
+  const art={schemaVersion:1,title,task,credit:'标尺校准',
+    palette:{sky:'#F3EFE4',base:'#CADBD4',accent:'#1C6D74'},navigation:[],placements:[],assets:[],
+    models:[
+      {bind:'marker',parts:[box([-.15,0,0],[w-.3,h,d],'#E06432'),box([(w-.3)/2,.07,0],[.3,h-.14,d-.32],'#73392B')]},
+      {bind:'start',parts:[box([0,0,0],level.objects[1].size,'#2969C8')]},
+      {parts:[box([0,-.07,0],[9.2,.14,2.1],'#BADAD4'),box([line,.008,0],[.045,.016,2.1],'#06382E'),
+        ...Array.from({length:17},(_,i)=>box([(i-8)/2,.01,.86],[.024,.02,i%2?.17:.32],'#34635E'))]}
+    ]}
+  const navigation={schemaVersion:1,entries:[{id,revision,label:title}],defaultKey:id+'@'+revision}
+  return {level,art,navigation}
+}
+
 const {min,max,abs,hypot}=Math
 const close=(a,b,e,label)=>assert(abs(a-b)<=e,label+' '+a+' vs '+b)
 const same=(a,b,e,label)=>{
@@ -19,42 +58,22 @@ const row=(m,i)=>[m[i],m[i+4],m[i+8]]
 const size=v=>hypot(...v)
 const angle=(v,u)=>Math.acos(min(1,max(-1,dot(v,u)/size(v)/size(u))))*180/Math.PI
 
-// The pinned locomotive is a single untransformed mesh with float32 positions.
-// Decode its actual vertices from the tested HTML; neither an AABB nor the
-// collision box can prove that the silhouette touches but never crosses a side.
-export function witness(html,level,art){
-  const start=html.indexOf('id="local-levels"')
-  assert(start>0)
-  const assets=JSON.parse(html.slice(html.indexOf('>',start)+1,html.indexOf('</script>',start)))
-  assert.deepEqual(assets['/levels/L02/6/art.json'],art)
-  const frame=plan.levels.find(item=>item.id==='L02')
-  const framing={min:frame.min,max:frame.max,profile:'natural@1'}
-  assert.deepEqual(assets['/levels/L02/6/level.json'],{...level,scene:{...level.scene,camera:'perspective',framing}})
-  const placement=art.placements.find(p=>p.bind==='train')
-  assert.equal(art.assets.find(a=>a.id===placement.asset).sha256,trial.glb)
-  assert(placement.pivot==='center'&&placement.yaw===180&&!placement.stretch)
-  const data=Buffer.from(assets['/models/'+trial.glb+'.glb'],'base64')
-  assert.equal(sha(data),trial.glb)
-  const end=20+data.readUInt32LE(12),gltf=JSON.parse(data.subarray(20,end))
-  const points=[]
-  for(const primitive of gltf.meshes[0].primitives){
-    const a=gltf.accessors[primitive.attributes.POSITION],v=gltf.bufferViews[a.bufferView]
-    assert(a.type==='VEC3'&&a.componentType===5126&&!a.sparse&&v.buffer===0)
-    const offset=end+8+(v.byteOffset??0)+(a.byteOffset??0)
-    for(let i=0;i<a.count;i++)
-      points.push([0,1,2].map(k=>data.readFloatLE(offset+i*(v.byteStride??12)+k*4)))
-  }
-  assert.equal(points.length,trial.vertexCount)
-  const extents=op=>[0,1,2].map(k=>op(...points.map(p=>p[k])))
-  const lo=extents(min),hi=extents(max)
-  const scale=placement.extent/max(...sub(hi,lo))
-  for(const p of points)for(let i=0;i<3;i++)
-    p[i]=(p[i]-(lo[i]+hi[i])/2)*scale*(i===1?1:-1)+placement.position[i]
+export function witness(run,actual){
+  assert.deepEqual(actual,documents(run),'wrong calibration documents')
+  const {level,art}=actual
   const motion=level.onWin[0].motion
-  assert.equal(motion.target,'train')
-  assert(motion.finish.axis==='x'&&motion.finish.direction===1)
-  const from=level.objects.find(o=>o.id==='train').position.map(Math.fround)
-  return {level,framing,motion,from,points,low:extents(min),high:extents(max)}
+  assert.equal(motion.target,trial.target)
+  const from=level.objects.find(o=>o.id===trial.target).position.map(Math.fround)
+  const points=[]
+  for(const part of art.models.find(m=>m.bind===trial.target).parts){
+    assert.equal(part.shape,'box')
+    for(let bits=0;bits<8;bits++)points.push(part.at.map((x,i)=>
+      Math.fround(x+(bits&(1<<i)?1:-1)*Math.fround(part.size[i]/2))))
+  }
+  const extents=op=>[0,1,2].map(k=>op(...points.map(p=>p[k])))
+  const low=extents(min),high=extents(max)
+  same(sub(high,low),foundation.motion.size,1e-6,'marker size')
+  return {level,motion,from,points,low,high}
 }
 
 // Required axial displacement in metres (perspective) or fractional increase
@@ -71,11 +90,9 @@ function demand(points,position,spec,l){
 }
 
 function segment(model,run,pose,frame,previous){
-  const {level,framing,points,motion}=model
-  const profile=plan.profiles.find(p=>p.key===run.key)
-  const scene={...level.scene,camera:profile.type,framing:{...framing,profile:profile.profile}}
+  const {level,points,motion}=model
   const {width,height}=frame.rect,viewport=[width,height]
-  const l=lens({...level,scene},viewport,true,{uniform:run.uniform,insets:blank})
+  const l=lens(level,viewport,true)
   const spec=cameraSpec(l,pose,viewport)
   const required=demand(points,frame.position,spec,l)
   const start=max(previous,required)
@@ -87,7 +104,10 @@ function checkCamera(frame,view,seconds){
   const {l,spec,start,end,elapsed}=view
   const {framing:f,rect}=frame
   assert.equal(f.profile,l.profile)
-  assert.deepEqual(f.insets,blank)
+  assert.equal(f.uniform,false)
+  assert.equal(f.insets.left,0)
+  assert.equal(f.insets.right,0)
+  close(max(f.insets.top,f.insets.bottom),rect.height/2-plan.projection.bufferPx-l.b,1e-7,'HUD reservation')
   close(f.scale,l.scale,l.scale*plan.thresholds.scaleRelative,'centre scale')
   same([f.safe.halfWidth,f.safe.halfHeight],[l.a,l.b],1e-7,'safe limits')
   same([rect.width,rect.height],spec.viewport,1e-7,'viewport')
@@ -123,17 +143,17 @@ function checkMesh(points,position,m,rect,safe,screen){
   const col=i=>x0*m[i]+y0*m[i+4]+z0*m[i+8]+m[i+12]
   const x=col(0),y=col(1),z=col(2),w=col(3)
   same(screen,[rect.left+rect.width*(1+x/w)/2,rect.top+rect.height*(1-y/w)/2],
-    plan.thresholds.endpointPx,'projected train centre')
+    plan.thresholds.endpointPx,'projected marker centre')
   for(const [a,b,c] of points){
     const cw=w+a*m[3]+b*m[7]+c*m[11],cz=z+a*m[2]+b*m[6]+c*m[10]
-    if(!(cw>0&&abs(cz)<cw))throw Error('train clipped at depth')
+    if(!(cw>0&&abs(cz)<cw))throw Error('marker clipped at depth')
     minDepth=min(minDepth,cz/cw)
     maxDepth=max(maxDepth,cz/cw)
     const dx=abs((x+a*m[0]+b*m[4]+c*m[8])/cw)*rect.width/2
     const dy=abs((y+a*m[1]+b*m[5]+c*m[9])/cw)*rect.height/2
     overflow=max(overflow,dx-safe.a,dy-safe.b)
   }
-  assert(overflow<=trial.cropPx,'train cropped by '+overflow+' CSS pixels')
+  assert(overflow<=trial.cropPx,'marker cropped by '+overflow+' CSS pixels')
   return {overflow,minDepth,maxDepth}
 }
 
@@ -141,6 +161,7 @@ export function verify(model,run,data){
   const {motion,from,points,low,high}=model
   const {history,draws,events,samples,before}=data
   const {seconds,to}=motion
+  checkSession(model,run,data)
   assert.deepEqual(before.orbit,run.orbit)
   assert.equal(before.framing.displayFactor,1)
   assert(!before.dialog&&!before.active)
@@ -161,7 +182,7 @@ export function verify(model,run,data){
     assert.equal(f.rendered,before.rendered+i+1,'observer missed a draw')
     assert.equal(f.framing.generation,before.framing.generation)
     assert.equal(f.framing.draw,before.framing.draw+i+1,'unexpected extra render')
-    assert.equal(f.framing.uniform,run.uniform)
+    assert.equal(f.framing.uniform,false)
     assert.deepEqual(f.orbit,run.orbit)
     assert.equal(d.seq,f.rendered)
     assert.equal(d.tick,events[0].tick)
@@ -169,9 +190,12 @@ export function verify(model,run,data){
     assert.equal(f.framing.tick,d.tick)
     assert.deepEqual(d.projection,{...f.rect,matrix:f.framing.matrix})
     assert.equal(f.elapsed,h.elapsed)
-    if(i)assert(f.elapsed>=samples[i-1].elapsed)
+    if(i){
+      assert(f.elapsed>=samples[i-1].elapsed,'elapsed reversal')
+      assert(f.now>samples[i-1].now,'duplicate frame')
+    }
     const expected=from.map((x,k)=>x+(to[k]-x)*f.elapsed/seconds)
-    same(f.position,expected,1e-6,'train motion')
+    same(f.position,expected,1e-6,'marker motion')
     same(h.position,expected,1e-6,'recorded movement')
     same(h.bounds.min,low.map((x,k)=>x+expected[k]),1e-6,'near bounds')
     same(h.bounds.max,high.map((x,k)=>x+expected[k]),1e-6,'far bounds')
@@ -180,17 +204,17 @@ export function verify(model,run,data){
     if(!windows.length||windows.at(-1).join()!==f.size.join())windows.push(f.size)
     if(!view||view.revision!==f.framing.revision){
       view=segment(model,run,run.orbit,f,previous)
-      if(!i&&run.yaw===-90)assert(view.required>0,'expected an initially clipped train')
+      if(!i&&run.yaw===-90)assert(view.required>0,'expected an initially clipped marker')
     }
     const camera=checkCamera(f,view,seconds)
     assert(camera.extra>=previous-1e-7,'zoom-in during presentation')
     previous=camera.extra
-    const mesh=checkMesh(points,f.position,f.framing.matrix,f.rect,view.l,d.screen.train)
+    const mesh=checkMesh(points,f.position,f.framing.matrix,f.rect,view.l,d.screen.marker)
     checks.push({...camera,...mesh,tail:h.bounds.min[0],elapsed:f.elapsed})
   }
   assert.deepEqual(windows,run.windows,'missed a viewport change')
   const line=motion.finish.line
-  assert(checks[0].tail<=line&&checks.at(-1).tail>line,'train tail did not pass the line')
+  assert(checks[0].tail<=line&&checks.at(-1).tail>line,'marker tail did not pass the line')
   if(run.zoom===1)assert(previous<1e-7,'unnecessary camera adjustment')
   if(abs(run.yaw)===90)assert(previous>1e-5,'expected additional framing')
   return {
@@ -202,4 +226,118 @@ export function verify(model,run,data){
       maxCropPx:max(0,...checks.map(c=>c.overflow)),events:events.length
     }
   }
+}
+
+function checkSession(model,run,data){
+  const {initial,final,fresh,orbit}=run
+  const key=group(run),expected=matrix.find(m=>group(m)===key)
+  assert(expected,'unknown scenario')
+  for(const [field,value] of Object.entries(expected))assert.deepEqual(run[field],value)
+  assert.deepEqual(run.errors,[])
+  assert.match(run.dialog,/挑战成功/)
+  assert(run.dialog.includes(label))
+  assert.deepEqual(initial.orbit,{yaw:0,pitch:68,zoom:1})
+  close(orbit.yaw,run.yaw,.32,'requested yaw')
+  assert.equal(orbit.pitch,68)
+  assert.equal(orbit.zoom,run.zoom)
+  for(const state of [initial,final,fresh]){
+    assert(state.ready&&!state.controlled)
+    assert.equal(state.level,model.level.id)
+    assert.equal(state.framing.profile,model.level.scene.framing.profile)
+  }
+  assert(!initial.active&&!fresh.active&&final.active)
+  assert.deepEqual(final.orbit,orbit)
+  assert.deepEqual(fresh.orbit,initial.orbit,'restart orbit')
+  assert.deepEqual(fresh.screen,initial.screen,'restart projection')
+  assert.deepEqual(fresh.framing.eye,initial.framing.eye)
+  assert.deepEqual(fresh.framing.matrix,initial.framing.matrix)
+  assert.equal(fresh.framing.displayFactor,1)
+  assert(fresh.framing.generation>initial.framing.generation)
+  assert.equal(fresh.status,initial.status)
+  assert.equal(fresh.received,0)
+  assert.equal(fresh.events,0)
+  assert(!fresh.dialog&&final.dialog)
+  same(fresh.position,model.from,1e-6,'restart position')
+  const type=run.touch?'touch':'mouse'
+  const down=data.input.filter(e=>e.type==='pointerdown'&&e.hitId==='start')
+  const up=data.input.filter(e=>e.type==='pointerup'&&e.capturedId==='start')
+  assert(down.length===1&&up.length===1,'unpaired trigger')
+  const a=down[0],b=up[0]
+  assert(a.visible&&a.pointerType===type&&b.pointerType===type&&a.pointerId===b.pointerId&&b.hitId==='start','wrong trigger')
+  assert(a.seq<b.seq&&a.tick<=b.tick&&b.tick+1===data.events[0]?.tick,'trigger ordering')
+  assert(data.input.some(e=>e.gesture==='camera'&&e.type==='pointermove'),'missing camera gesture')
+}
+
+export function controls(model,run,data){
+  const rejected=[]
+  for(const [name,mutate,reason] of [
+    ['missing-draw',(_,d)=>d.samples.splice(1,1),/missing presentation draw/],
+    ['motion',(_,d)=>d.samples[1].position[0]+=.1,/marker motion/],
+    ['boundary',(_,d)=>d.history[1].bounds.min[0]-=.5,/near bounds/],
+    ['camera',(_,d)=>d.samples[1].framing.eye[0]+=.5,/non-axial retreat|presentation adjustment|orthographic displacement/],
+    ['screen',(_,d)=>d.draws[1].screen.marker[0]+=3,/projected marker centre/],
+    ['repeated-success',(_,d)=>d.history[1].pageShown=true,/duplicate success page/],
+    ['restart',r=>r.fresh.orbit.zoom=1.3,/restart orbit/],
+    ['wrong-hit',(_,d)=>d.input.find(e=>e.capturedId==='start'&&e.type==='pointerup').hitId=null,/wrong trigger/]
+  ]){
+    const r=structuredClone(run),d=structuredClone(data)
+    mutate(r,d)
+    assert.throws(()=>verify(model,r,d),reason,name)
+    rejected.push(name)
+  }
+  verify(model,run,data)
+  return rejected
+}
+
+export function audit(directory,report=JSON.parse(read(join(directory,'report.json')))){
+  const load=(file,digest)=>{
+    const bytes=read(join(directory,file))
+    assert.equal(sha(bytes),digest,'changed evidence '+file)
+    return bytes
+  }
+  const opening=JSON.parse(load('start.json',report.opening))
+  assert.deepEqual(opening.matrix,matrix)
+  assert.equal(opening.registration,registration)
+  assert.equal(opening.foundationPin,foundationPin)
+  assert.equal(opening.pressure,sha(pressure))
+  assert.equal(report.rows.length,matrix.length)
+  let frames=0,rejections=0
+  for(const [i,recipe] of matrix.entries()){
+    const name=group(recipe),row=report.rows[i]
+    assert.equal(row.file,name+'.json')
+    const {run,data}=JSON.parse(load(row.file,row.sha256))
+    assert(run.pass&&row.pass)
+    assert.equal(group(run),name)
+    const expected=documents(recipe)
+    for(const [part,doc] of Object.entries(expected)){
+      const file='levels/'+expected.level.id+'/1/'+part+'.json'
+      assert.deepEqual(JSON.parse(load(file,opening.inputs[file])),doc)
+    }
+    const phases=['before','start',recipe.touch?'landscape':'middle','end','won','restart']
+    assert.deepEqual(Object.keys(run.images).sort(),phases.map(p=>name+'-'+p+'.png').sort())
+    for(const [file,digest] of Object.entries(run.images)){
+      const png=load(file,digest)
+      assert.equal(png.subarray(0,8).toString('hex'),'89504e470d0a1a0a')
+      assert.deepEqual([png.readUInt32BE(16),png.readUInt32BE(20)],file.endsWith('-landscape.png')?recipe.windows[1]:recipe.windows[0])
+    }
+    const model=witness(recipe,expected),result=verify(model,run,data)
+    assert.deepEqual(row.result,result.summary)
+    assert.deepEqual(run.result,result.summary)
+    assert.deepEqual(data.checks,result.checks)
+    assert.deepEqual(run.rejected,controls(model,run,data))
+    frames+=result.summary.frames
+    rejections+=run.rejected.length
+  }
+  assert.equal(frames,report.frames)
+  assert.equal(report.passed,matrix.length)
+  assert.equal(report.sourceStable,true)
+  return {cases:matrix.length,frames,rejections}
+}
+if(process.argv[1]&&pathToFileURL(resolve(process.argv[1])).href===import.meta.url){
+  assert.equal(process.argv.length,3,'ride-proof.mjs EVIDENCE_DIRECTORY')
+  const dir=resolve(process.argv[2]),report=JSON.parse(read(join(dir,'report.json')))
+  assert.equal(report.pass,true)
+  const result=audit(dir,report)
+  assert.deepEqual(result,report.audit)
+  console.log(JSON.stringify(result))
 }

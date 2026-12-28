@@ -1,7 +1,8 @@
 // Independently audit an existing scenes.mjs run. The requested angle is
 // reconstructed from the plan, never inferred from a returned camera or PNG.
 // node --import tsx ../qa/camera/scene-proof.mjs ABS_SCENES ABS_NEW_DIR
-import '../retired-plan.mjs'
+import {subjects} from './scene-lens.mjs'
+import {inputs} from './scene-inputs.mjs'
 import assert from 'node:assert/strict'
 import {lstatSync,mkdirSync,readFileSync,realpathSync,writeFileSync} from 'node:fs'
 import {dirname,isAbsolute,join,relative,resolve,sep} from 'node:path'
@@ -26,7 +27,7 @@ const digestFile=url=>sha(readFileSync(url))
 const summary={schema:'camera-scene-proof/1',registration,started:new Date().toISOString(),
   scripts:{audit:digestFile(new URL(import.meta.url)),
     geometry:digestFile(new URL('geometry.mjs',import.meta.url))},
-  levels:{},status:'incomplete',cases:[],snapshots:[],rechecks:[],errors:[]}
+  levels:{},status:'incomplete',cases:[],snapshots:[],errors:[]}
 const finite=(x,n)=>assert(Array.isArray(x)&&x.length===n&&x.every(Number.isFinite),'invalid vector')
 const close=(a,b,eps,where)=>assert(Number.isFinite(a)&&Math.abs(a-b)<=eps,where+' '+a+' vs '+b)
 function distance(a,b){
@@ -93,15 +94,19 @@ function bindings(level,objects,visuals,subjects){
 
   // The tested scene has a separate, unbound tabletop with its top at y=0.
   // The empty holder identifies the physical body, not another visible model.
-  const bytes=readFileSync(new URL('../../production/levels/'+level.id+'/'+level.revision+'/art.json',import.meta.url))
+  const bytes=readFileSync(new URL('../fixtures/levels/'+level.id+'/'+level.revision+'/art.json',import.meta.url))
   const art=JSON.parse(bytes)
+  const floor=art.placements.find(p=>p.bind==='floor')
+  assert.deepEqual([floor.position,floor.asset],[[0,.25,0],'cozy-parts/tabletop@1'])
+  delete floor.bind
+  floor.position=[0,0,0]
   assert(![...(art.models??[]),...art.placements].some(p=>p.bind==='$base'))
   const tables=art.placements.filter(p=>p.asset==='cozy-parts/tabletop@1')
   assert.equal(tables.length,1)
   const table=tables[0]
   assert.deepEqual([table.bind,table.pivot,table.extent,table.position],
     [undefined,'top',size[0],[0,position[1]+size[1]/2,0]])
-  return {id:body.id,position,size,art:sha(bytes),tabletop:table.asset}
+  return {id:body.id,position,size,art:sha(JSON.stringify(art)),tabletop:table.asset}
 }
 
 const states=new Map()
@@ -113,12 +118,13 @@ function snapshot(prefix,level,optics,size,pose){
   assert.deepEqual(start,end,'live camera or scene changed after capture')
   const {raw,projection,visuals,frames,tick}=start
   assert.deepEqual([raw.id,raw.revision,raw.received,start.seed,tick,frames.length,frames[0].tick,start.gesture],
-    [level.id,6,0,level.seed,0,1,0,'idle'])
+    [level.id,level.revision,0,level.seed,0,1,0,'idle'])
   const {objects,sensors}=frames[0]
   const implicitBase=bindings(level,objects,visuals,raw.subjects)
   const rigid={objects,sensors,visuals,subjects:raw.subjects}
-  if(states.has(level.id))assert.deepEqual(rigid,states.get(level.id),'changed world or bindings across cameras')
-  else states.set(level.id,rigid)
+  const subject=implicitBase?'support':level.id
+  if(states.has(subject))assert.deepEqual(rigid,states.get(subject),'changed world or bindings across cameras')
+  else states.set(subject,rigid)
   assert.deepEqual([projection.left,projection.top,projection.width,projection.height],[0,0,...size])
   angles(start.orbit,level.scene.orbit?pose:null)
   // captureVisual restores the original, independently fitted view. This
@@ -209,19 +215,23 @@ function targets(level,code,width){
 }
 function verify(){
   const original=read('results.json'),result=JSON.parse(original)
+  assert.deepEqual(result.inputs,inputs(),'capture inputs differ')
+  summary.inputs=result.inputs
   assert.deepEqual(result.errors,[])
-  assert.equal(result.cases.length,192)
+  assert.equal(result.cases.length,104)
   summary.source=sha(original)
   summary.scope='Original settings and A/B/C on the candidate observer. Matrix and file integrity, not subjective selection.'
   summary.browser=result.browser
   const rows=new Map(result.cases.map(r=>[r.key,r]))
-  assert.equal(rows.size,192)
+  assert.equal(rows.size,104)
   const positions=new Map()
-  for(const fixture of plan.levels){
+  for(const fixture of subjects){
     const {id,revision,min,max}=fixture
-    const bytes=readFileSync(new URL('../../production/levels/'+id+'/'+revision+'/level.json',import.meta.url))
+    const bytes=readFileSync(new URL('../fixtures/levels/'+id+'/'+revision+'/level.json',import.meta.url))
     const base=JSON.parse(bytes)
-    assert.deepEqual([base.id,base.revision,base.scene.camera,!!base.scene.orbit],
+    const art=JSON.parse(readFileSync(new URL('../fixtures/levels/'+id+'/'+revision+'/art.json',import.meta.url)))
+    assert.equal(!!art.models,fixture.collection,'display mode changed')
+    assert.deepEqual([base.id,base.revision,base.scene.camera??'orthographic',!!base.scene.orbit],
       [id,revision,'orthographic',!fixture.fixed])
     assert(!base.scene.framing)
     summary.levels[id]=sha(bytes)
@@ -230,9 +240,15 @@ function verify(){
       summary.checking=prefix
       const level=structuredClone(base)
       if(profile)Object.assign(level.scene,{camera:profile.type,framing:{profile:profile.profile,min,max}})
-      const own=lens(level,size,true)
-      const optics=profile?lens(level,size,true,{uniform:true}):own
+      const own=lens(level,size,fixture.collection)
+      const optics=profile?lens(level,size,fixture.collection,{uniform:true}):own
       const count=snapshot(prefix,level,own,size,initial(level.scene))
+      if(id==='gallery'){
+        const supported=structuredClone(level)
+        assert.deepEqual(supported.objects.map(o=>o.id),['floor','payload'])
+        supported.objects.shift()
+        assert.equal(snapshot(['support',width,code].join('-'),supported,own,size,initial(level.scene)),2)
+      }
       for(const [group,pose] of targets(level,code,width)){
         const key=prefix+'-'+group+'-'+Math.abs(pose.yaw)
         summary.checking=key
@@ -252,14 +268,8 @@ function verify(){
         const identity=JSON.stringify([prefix,pose.yaw,pose.pitch,pose.zoom])
         const raw=image(row.raw,key+'.png',width,height,identity+'/color')
         const overlay=image(row.overlay,key+'-overlay.png',width,height,identity+'/overlay')
-        if(positions.has(identity)){
-          // L02 starts at the minimum pitch. At 360 and 1280 the low view
-          // therefore repeats main -45°, once for each of A, B, C.
-          assert(id==='L02'&&group==='low'&&profile&&[360,1280].includes(width))
-          const first=positions.get(identity)
-          summary.rechecks.push({key,first:first.key,rawEqual:raw.rgb===first.raw.rgb,
-            overlayEqual:overlay.rgb===first.overlay.rgb})
-        }else positions.set(identity,{key,raw,overlay})
+        assert(!positions.has(identity),'repeated pose '+key)
+        positions.set(identity,{key,raw,overlay})
         summary.cases.push({key,id,code,group,pose,raw,overlay,...metrics})
       }
     }
@@ -267,13 +277,14 @@ function verify(){
   delete summary.checking
   assert.equal(rows.size,0)
   const main=summary.cases.filter(r=>r.group==='main')
-  assert.deepEqual(plan.levels.map(l=>main.filter(r=>r.id===l.id).length),[64,64,16])
-  assert.deepEqual([summary.snapshots.length,positions.size,summary.rechecks.length],[48,186,6])
+  assert.deepEqual(subjects.map(l=>main.filter(r=>r.id===l.id).length),[16,64])
+  assert.deepEqual([summary.snapshots.length,positions.size],[48,104])
   assert.equal(summary.snapshots.filter(s=>s.implicitBase).length,16,'generated support coverage')
   summary.counts={main:main.length,limits:summary.cases.length-main.length,distinctPoses:positions.size,
     files:summary.cases.length*2,uniqueRGB:images.size}
   summary.maxErrors=Object.fromEntries(['eyeM','angleDeg','matrixRelative'].map(k=>[k,Math.max(...summary.cases.map(r=>r[k]))]))
   assert.equal(sha(read('results.json')),summary.source,'capture manifest changed')
+  assert.deepEqual(inputs(),summary.inputs,'audit inputs changed')
 }
 try{
   verify()

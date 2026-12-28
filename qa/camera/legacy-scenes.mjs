@@ -7,6 +7,7 @@ import {join,resolve} from 'node:path'
 import {hash,run,store} from './browser.mjs'
 import {verifyCheckout} from '../../scripts/verify-clean.mjs'
 import {plan,registration,cameraSpec,corners,initial,lens} from './geometry.mjs'
+import {subjects} from './scene-lens.mjs'
 
 const [root,shots,output]=process.argv.slice(2)
 assert(root&&shots&&output,'BASE_ROOT SCENES NEW_OUTPUT')
@@ -20,8 +21,8 @@ const receipt=resolve(base,'../candidate.json'),result=join(scenes,'results.json
 const data=read(result),legacy=data.cases.filter(r=>r.code==='legacy')
 const T=plan.thresholds
 assert.deepEqual(data.errors,[])
-assert.equal(legacy.length,36)
-assert.equal(new Set(legacy.map(r=>r.key)).size,36)
+assert.equal(legacy.length,20)
+assert.equal(new Set(legacy.map(r=>r.key)).size,20)
 const byKey=new Map(legacy.map(r=>[r.key,r]))
 function identity(){
   const pinned=read(receipt)
@@ -34,8 +35,8 @@ function identity(){
   assert(old['dist-test/index.html']&&Object.keys(old).some(k=>k.endsWith('.js')))
   for(const [file,sha] of Object.entries(old))assert.equal(digest(join(work,file)),sha,file)
   const shared={}
-  for(const {id} of plan.levels){
-    const path='production/levels/'+id+'/6/'
+  for(const {id,revision} of subjects){
+    const path='qa/fixtures/levels/'+id+'/'+revision+'/'
     const files=[path+'level.json',path+'art.json']
     for(const {sha256} of read(join(base,path+'art.json')).assets){
       const model='production/models/'+sha256+'.glb'
@@ -159,19 +160,19 @@ async function compare(page,dir,key,suffix,target,{width,height}){
 await run(output,async({dir,info,open})=>{
   info.identity=startIdentity
   assert.equal(info.browser,data.browser)
-  for(const region of plan.levels)for(const size of plan.viewports){
+  for(const region of subjects)for(const size of plan.viewports){
     const {id}=region,[width,height]=size
     const name=[id,width,'legacy'].join('-')
-    const level=read(join(base,'production/levels',id,'6','level.json'))
+    const level=read(join(base,'qa/fixtures/levels',id,String(region.revision),'level.json'))
     assert(!level.scene.framing)
     const angles=region.fixed?[0]:[0,-45,-90,-180]
     const {page,errors}=await open({id,width,height,code:'legacy',build,visual:true})
     try{
       await page.evaluate(()=>{document.querySelector('main').style.transition='none'})
-      assert(await page.evaluate(()=>devicePixelRatio===1&&document.body.classList.contains('collection')))
+      assert.deepEqual(await page.evaluate(()=>[devicePixelRatio,document.body.classList.contains('collection')]),[1,region.collection])
       const start=await state(page)
       store(dir,name+'-before.json',start)
-      assert.deepEqual([start.raw.id,start.raw.revision,start.seed,start.tick],[id,6,level.seed,0])
+      assert.deepEqual([start.raw.id,start.raw.revision,start.seed,start.tick],[id,region.revision,level.seed,0])
       const before=read(join(scenes,name+'-before.json')),after=read(join(scenes,name+'-after.json'))
       assert.deepEqual(comparable(start),comparable(before),name+' state')
       assert.deepEqual(comparable(after),comparable(before),name+' candidate state')
@@ -199,7 +200,7 @@ await run(output,async({dir,info,open})=>{
           assert.equal(c.tick,0)
           assert.equal(c.colliderCount,colliders.length)
         }
-        const expected=cameraSpec(lens(level,size,true),pose,size)
+        const expected=cameraSpec(lens(level,size,region.collection),pose,size)
         const audit=geometry([seen.camera,row.seen.camera],expected,points,!!region.fixed)
         const pass=audit.pass&&!raw.changed&&!overlay.changed
         info.cases.push({key,pass,shot,seen,objects:objects.length,audit,raw,overlay})
@@ -223,6 +224,6 @@ await run(output,async({dir,info,open})=>{
     overlayOnly:rows.filter(r=>!r.raw.changed&&r.overlay.changed).map(r=>r.key),
     passed:rows.filter(r=>r.pass).length}
   console.log(info.totals)
-  assert.equal(info.totals.count,36)
-  assert.equal(info.totals.passed,36,'compare the delta regions and geometry in results.json')
+  assert.equal(info.totals.count,20)
+  assert.equal(info.totals.passed,20,'compare the delta regions and geometry in results.json')
 },work)

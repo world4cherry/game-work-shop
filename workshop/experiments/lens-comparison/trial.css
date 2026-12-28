@@ -127,7 +127,7 @@ dialog button{background:var(--green);color:#fff;font-weight:600;padding:12px 18
  .equal{font-size:12px;justify-content:center;gap:9px;min-height:32px}
  #closer{font-size:12px;padding-block:7px}
  .switch{transform:scale(.85)}
- body[data-level="L03"]{--bottom:108px}
+ body:has(#fixed:not([hidden])){--bottom:108px}
 }
 @media(max-height:740px) and (orientation:portrait){
  :root{--top:99px;--start:85px;--end:62px;--bottom:134px}

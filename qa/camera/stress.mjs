@@ -4,16 +4,19 @@ import {readFileSync,writeFileSync,mkdirSync} from 'node:fs'
 import {dirname,resolve,join} from 'node:path'
 import {fileURLToPath,pathToFileURL} from 'node:url'
 import {gzipSync} from 'node:zlib'
-import {sha,registration,scene,foundationPin,plan,initial,lens,cameraSpec} from './geometry.mjs'
+import {sha,registration,opticalFile,foundationFile,profile,calibration,foundationPin,plan,initial,lens,cameraSpec} from './geometry.mjs'
 import {measure,review} from './inspect.mjs'
-import {motionCases} from './train.mjs'
+import {motionCases} from './marker.mjs'
 
 const qa=dirname(fileURLToPath(import.meta.url)),root=resolve(qa,'../..')
 const [directory,...extra]=process.argv.slice(2)
 assert(directory&&!extra.length,'stress.mjs NEW_OUTPUT')
 const candidate=root,workshop=join(candidate,'workshop')
-const cfg=readFileSync(join(qa,'expectations/stress-plan.json')),stress=JSON.parse(cfg)
-assert.equal(sha(cfg),'5cbc543be36f9e4714929048d1ffd3b0d029e5369f246a4065a9c50c0f86379a')
+const pressureFile='expectations/pressure.v2.json'
+const cfg=readFileSync(join(qa,pressureFile))
+assert.equal(sha(cfg),'660f9bb9fec9360d1df7fbb01cb3ca191b78f8e01ca058ab055a0bfa9ad650ad','E_PRESSURE_PLAN')
+const stress=JSON.parse(cfg)
+assert.equal(stress.schema,'calibration-pressure/2')
 assert.equal(stress.parent,registration)
 const out=resolve(directory)
 mkdirSync(out)
@@ -21,9 +24,11 @@ const store=(name,data)=>writeFileSync(join(out,name),data,{flag:'wx'})
 const hashes=(dir,paths)=>Object.fromEntries(paths.map(f=>[f,sha(readFileSync(join(dir,f)))]))
 const manifest=()=>hashes(workshop,['player/camera-projection.ts','player/camera-framing.ts',
   'player/camera-presentation.ts','player/orbit.ts','player/clip.ts','player/camera-frame.ts','package-lock.json'])
+const qaFiles=()=>hashes(qa,['geometry.mjs','inspect.mjs','stress.mjs','marker.mjs',opticalFile,foundationFile,pressureFile])
 const started={registration,stress:sha(cfg),candidate:manifest(),started:new Date().toISOString(),
-  qa:hashes(qa,['geometry.mjs','inspect.mjs','stress.mjs','train.mjs']),
+  qa:qaFiles(),
   fixtures:foundationPin}
+assert.equal(started.candidate['package-lock.json'],plan.lock)
 store('start.json',JSON.stringify(started,null,2)+'\n')
 const load=path=>import(pathToFileURL(join(workshop,path)).href)
 const {createCamera,viewCamera}=await load('player/camera-projection.ts')
@@ -44,14 +49,8 @@ function trial(id,execute) {
   }
   rows.push(record)
 }
-function level(profile,sceneIndex=0) {
-  const {id,min,max}=plan.levels[sceneIndex]
-  const l=scene(id)
-  l.scene.camera=profile.type
-  l.scene.framing={profile:profile.profile,min:min.slice(),max:max.slice()}
-  return l
-}
-const [A,B,C]=plan.profiles
+const level=(preset,id=stress.extra.scene)=>calibration(id,preset.key)
+const A=profile('A'),B=profile('B'),C=profile('C')
 const {layout,offsetCenter,limitedYaw,poses}=stress.extra
 const compare=(v,l,pose,options={})=>{
   const benchmark=lens(l,layout,true,options)
@@ -82,8 +81,8 @@ for(const [limit,label] of [[180,'continuous'],[limitedYaw,'limited']]) {
   }
 }
 
-for(let i=0;i<3;i++)for(const uniform of [false,true])trial('switch/'+i+'/'+uniform,record=>{
-  const l=level(A,i),unchanged=JSON.stringify(l)
+for(const {id} of plan.levels)for(const uniform of plan.primary.uniform)trial('switch/'+id+'/'+uniform,record=>{
+  const l=level(A,id),unchanged=JSON.stringify(l)
   const v=viewCamera(l),ref=v.orbit
   v.fit(...layout,true)
   const pose=v.orbit?{yaw:45,pitch:74,zoom:1.25}:initial(l.scene)
@@ -97,7 +96,7 @@ for(let i=0;i<3;i++)for(const uniform of [false,true])trial('switch/'+i+'/'+unif
     assert.equal(live.revision,previous+1)
     assert.equal(live.profile,p.profile)
     assert.equal(ref,v.orbit,'stale orbit reference')
-    const metrics=compare(v,level(p,i),pose,options)
+    const metrics=compare(v,level(p,id),pose,options)
     record.changes.push({profile:p.key,scale:live.scale,metrics})
   }
   assert.equal(JSON.stringify(l),unchanged)
@@ -132,8 +131,8 @@ for(const name of stress.extra.invalid)trial('reject/'+name,record=>{
 
 // Direct view-generation and clipping checks at nonzero viewport offsets.
 // Changes in a returned observation must not change later observations.
-for(let i=0;i<3;i++)for(const p of plan.profiles)trial('frame/'+i+'/'+p.key,record=>{
-  const l=level(p,i)
+for(const {id} of plan.levels)for(const p of plan.profiles)trial('frame/'+id+'/'+p.key,record=>{
+  const l=level(p,id)
   const v=viewCamera(l),frame=paintedCamera()
   const [w,h]=layout,[left,top]=plan.extra.offset,rect={left,top,width:w,height:h}
   v.fit(w,h,true)
@@ -237,9 +236,8 @@ const damage={
   'reset-on-victory':()=>collect(C,initial(level(C).scene)).row,
   'old-cover-view':()=>collect(B).row
 }
-const reasons=['lens type','camera eye','absolute fit','matrix row 0','camera eye','matrix row 1','zoom',
-  'rigid landmark','endpoint pixels','inverse ray','clipping','endpoint pixels','camera eye','camera eye']
-for(const [i,fault] of plan.faults.entries())trial('fault/'+fault,record=>{
+assert.deepEqual(Object.keys(damage).sort(),[...plan.faults].sort())
+for(const fault of plan.faults)trial('fault/'+fault,record=>{
   audit(control)
   const changed=structuredClone(control)
   const broken=damage[fault](changed)??changed
@@ -248,7 +246,7 @@ for(const [i,fault] of plan.faults.entries())trial('fault/'+fault,record=>{
   assert.notEqual(record.changed,record.control)
   assert.throws(()=>audit(broken),error=>{
     record.rejectedBy=error.message.split('\n')[0]
-    return record.rejectedBy.startsWith(reasons[i])
+    return record.rejectedBy.startsWith(plan.rejections[fault])
   })
   record.restored=audit(control)
   if(fault==='all-fov'){
@@ -263,7 +261,7 @@ for(const [i,fault] of plan.faults.entries())trial('fault/'+fault,record=>{
     }
   }
 })
-motionCases({trial,level,stress,candidate,T,viewCamera,presentationLens})
+motionCases({trial,stress,T,viewCamera,presentationLens})
 const data=gzipSync(rows.map(row=>JSON.stringify(row)).join('\n')+'\n')
 store('checks.jsonl.gz',data)
 const counts={}
@@ -274,10 +272,11 @@ for(const r of rows) {
   counts[k].passed+=Number(r.pass)
 }
 assert.equal(new Set(rows.map(r=>r.id)).size,rows.length)
-assert.equal(counts.motion.executed,stress.trial.cases)
-assert.equal(counts.fault.executed,plan.faults.length)
+assert.deepEqual(Object.fromEntries(Object.entries(counts).map(([id,c])=>[id,c.executed])),stress.counts)
+assert.equal(rows.length,stress.total)
 const result={...started,finished:new Date().toISOString(),counts,failed:failures.length,
-  raw:sha(data),sourceStable:JSON.stringify(manifest())===JSON.stringify(started.candidate)}
+  raw:sha(data),sourceStable:JSON.stringify(manifest())===JSON.stringify(started.candidate)
+    &&JSON.stringify(qaFiles())===JSON.stringify(started.qa)}
 store('result.json',JSON.stringify(result,null,2)+'\n')
 store('failures.json',JSON.stringify(failures,null,2)+'\n')
 console.log(JSON.stringify({counts,failed:failures.length,sourceStable:result.sourceStable,first:failures.slice(0,4)}))

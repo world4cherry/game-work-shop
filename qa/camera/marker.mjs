@@ -1,18 +1,19 @@
 // Rigid calibration box. Do not load historical layouts or gameplay assets.
 import assert from 'node:assert/strict'
-import {plan,foundation,initial,lens,cameraSpec,sub,dot} from './geometry.mjs'
+import {plan,foundation,scene,calibration,initial,lens,cameraSpec,sub,dot} from './geometry.mjs'
 
 function marker(T) {
   const geometry=new T.BoxGeometry(...foundation.motion.size)
   return {body:new T.Mesh(geometry,new T.MeshBasicMaterial()),points:geometry.getAttribute('position').array}
 }
 
-function checkFrame(row,view,spec,points,start,safe,budget){
+function checkFrame(row,view,spec,points,start,safe,budget,seconds){
   const c=view.camera
   c.updateMatrixWorld(true)
   const m=c.projectionMatrix.clone().multiply(c.matrixWorldInverse).elements
   const [w,h]=spec.viewport
   let overflow=-Infinity,minD=Infinity,maxD=-Infinity,tail=Infinity
+  let left=Infinity,top=Infinity,right=-Infinity,bottom=-Infinity
   for(let i=0;i<points.length;i+=3){
     const x=start[0]+points[i],y=start[1]+points[i+1],z=start[2]+points[i+2]
     const cx=x*m[0]+y*m[4]+z*m[8]+m[12]
@@ -23,6 +24,11 @@ function checkFrame(row,view,spec,points,start,safe,budget){
     tail=Math.min(tail,x)
     minD=Math.min(minD,cz/cw)
     maxD=Math.max(maxD,cz/cw)
+    const px=(1+cx/cw)*w/2,py=(1-cy/cw)*h/2
+    left=Math.min(left,px)
+    top=Math.min(top,py)
+    right=Math.max(right,px)
+    bottom=Math.max(bottom,py)
     overflow=Math.max(overflow,Math.abs(cx/cw)*w/2-safe.a,Math.abs(cy/cw)*h/2-safe.b)
   }
   assert(overflow<=budget.cropPx,'marker outside safe area '+overflow)
@@ -42,22 +48,30 @@ function checkFrame(row,view,spec,points,start,safe,budget){
   else assert(Math.abs(retreat)<1e-7,'moved orthographic camera')
   assert(extra>=row.previous-1e-7,'zoom-in during victory')
   row.previous=extra
-  row.frames.push({eye,angle,tail,overflow,minD,maxD,extra})
+  // Retain the measured matrix and screen bounds. A separate reviewer can
+  // project the registered box corners without loading the rendering stack.
+  row.frames.push({seconds,position:start,viewport:spec.viewport,matrix:m,
+    bounds:{left,top,right,bottom},eye,angle,tail,overflow,minD,maxD,extra})
 }
-export function motionCases({trial,level,stress,T,viewCamera,presentationLens}){
+export function motionCases({trial,stress,T,viewCamera,presentationLens}){
   const fixture=stress.trial,{body,points}=marker(T)
-  const base=level(plan.profiles[0],1),motion=base.onWin[0].motion
+  assert.equal(fixture.shape,'box')
+  assert.equal(points.length,fixture.vertexCount*3)
+  assert.deepEqual(plan.profiles.map(p=>p.profile).sort(),[...fixture.profiles].sort())
+  const base=scene(fixture.scene),motion=base.onWin[0].motion
   const from=base.objects.find(o=>o.id===motion.target).position
-  assert.equal(motion.target,'marker')
+  assert.equal(motion.target,fixture.target)
   assert.equal(motion.finish.axis,'x')
   assert.equal(motion.finish.direction,1)
-  for(const profile of plan.profiles)for(const [i,angles] of fixture.orientations.entries()){
-    for(const [j,sizes] of fixture.layouts.entries())trial(['motion',profile.key,i,j].join('/'),record=>{
-      const l=level(profile,1)
+  for(const profile of plan.profiles)for(const angles of fixture.orientations){
+    for(const sizes of fixture.layouts)trial(['motion',profile.key,angles,sizes.map(s=>s.join('x')).join('-')].join('/'),record=>{
+      const l=calibration(fixture.scene,profile.key)
       if(angles==='fixed')delete l.scene.orbit
       const pose=angles==='fixed'?initial(l.scene):{yaw:angles[0],pitch:angles[1],zoom:angles[2]}
       const v=viewCamera(l)
       v.orbit?.pose(pose)
+      Object.assign(record,{scene:fixture.scene,profile:profile.key,pose,fixed:!l.scene.orbit,
+        size:foundation.motion.size,layouts:sizes})
       let active,safe,spec
       record.previous=0
       record.frames=[]
@@ -75,7 +89,7 @@ export function motionCases({trial,level,stress,T,viewCamera,presentationLens}){
           active=presentationLens(v.camera,v.framing.read(),body,motion,seconds,before)
         }
         active.apply(seconds)
-        checkFrame(record,v,spec,points,pos,safe,fixture)
+        checkFrame(record,v,spec,points,pos,safe,fixture,seconds)
       }
       assert(record.frames[0].tail<=motion.finish.line&&record.frames.at(-1).tail>motion.finish.line,'tail did not pass')
       if(angles==='fixed')assert.equal(v.orbit,undefined)
@@ -83,6 +97,7 @@ export function motionCases({trial,level,stress,T,viewCamera,presentationLens}){
       active.restore()
       assert(Math.hypot(...sub(v.camera.position.toArray(),spec.eye))<1e-6)
       assert(Math.abs(v.camera.projectionMatrix.elements[0]*spec.viewport[0]/2-spec.focus)<1e-6)
+      record.restored=true
     })
   }
   body.geometry.dispose()

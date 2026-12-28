@@ -12,12 +12,12 @@ export function emptyView(t) {
   const tmp = mkdtempDisposableSync(join(cache, 'empty-production-'))
   t.after(() => tmp.remove())
   const dir = tmp.path
-  for (const name of ['scripts','qa/retired-plan.mjs','qa/camera','qa/dual','qa/fixture-manifest.mjs',
+  for (const name of ['scripts','qa/camera','qa/dual','qa/fixture-manifest.mjs',
     ...['tools','workbench','contracts','engine','player','capabilities','qa','experiments/lens-comparison',
       'package.json','tsconfig.json'].map(n=>'workshop/'+n)]) {
     cpSync(join(root,name), join(dir,name), {recursive:true})
   }
-  const fixture = foundationBytes(regular(registry))
+  const fixture = foundationBytes(regular(registry),root)
   mkdirSync(join(dir,'qa/fixtures'), {recursive:true})
   writeFileSync(join(dir,'qa/fixtures/manifest.json'), fixture)
   const write = (p,data) => writeFileSync(join(dir,p), JSON.stringify(data))

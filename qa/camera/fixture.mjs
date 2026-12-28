@@ -5,7 +5,7 @@ import {createRequire} from 'node:module'
 import {mkdirSync,readFileSync,writeFileSync} from 'node:fs'
 import {dirname,isAbsolute,relative,resolve} from 'node:path'
 import {fileURLToPath} from 'node:url'
-import {registration,sha} from './geometry.mjs'
+import {registration,foundationPin,opticalFile,foundationFile,plan as optics,sha} from './geometry.mjs'
 import {angles,levelFor,lenses,limits,surfaces,viewport} from './fixture-plan.mjs'
 import {invariant,reviewCut,reviewEvents,reviewPose} from './fixture-review.mjs'
 
@@ -24,9 +24,8 @@ const save=(name,bytes)=>{
   files[name]=sha(bytes)
 }
 const json=(name,data)=>save(name,JSON.stringify(data,null,2)+'\n')
-const results={schema:'camera-wall-fixture/1',started:new Date().toISOString(),
-  expected:{lenses:lenses.length,poses:lenses.length*angles.length,
-    inputs:lenses.length*angles.length*surfaces.length*2,cuts:lenses.length},
+const results={schema:'camera-wall-fixture/2',registration,foundationPin,started:new Date().toISOString(),
+  expected:optics.browser.expected,
   complete:false,sourceStable:false,inputs:0,poses:[],cuts:[],failures:[],files}
 const logs=[]
 let browser,page,step='bundle',source
@@ -53,12 +52,15 @@ try{
   const script=bundle.outputFiles.find(f=>f.path.endsWith('.js')).text
   const paths=[...new Set([
     ...Object.keys(bundle.metafile.inputs).map(p=>resolve(ws,p)).filter(p=>!p.includes('node_modules')),
-    ...['fixture.mjs','fixture-plan.mjs','fixture-review.mjs','geometry.mjs','expectations/plan.json'].map(p=>resolve(here,p)),
+    ...['fixture.mjs','fixture-plan.mjs','fixture-review.mjs','geometry.mjs',opticalFile,foundationFile].map(p=>resolve(here,p)),
     resolve(ws,'package-lock.json')
   ])].sort()
   source=()=>signatures(paths)
   results.source=source()
-  const plan={registration,source:results.source,bundle:sha(script),viewport,lenses,angles,limits,surfaces}
+  assert.equal(results.source['qa/camera/fixture-plan.mjs'],optics.browser.fixturePlan,'E_BROWSER_PLAN')
+  assert.equal(results.source['workshop/package-lock.json'],optics.lock)
+  assert.equal(lenses.length,results.expected.lenses)
+  const plan={registration,foundationPin,source:results.source,bundle:sha(script),viewport,lenses,angles,limits,surfaces}
   json('plan.json',plan)
   step='launch'
   browser=await chromium.launch({channel:'msedge',headless:true})

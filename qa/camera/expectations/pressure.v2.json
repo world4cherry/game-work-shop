@@ -1,0 +1,27 @@
+{
+  "schema": "calibration-pressure/2",
+  "parent": "4fa89786849e879de37bef2585a0c9ca78fe96bff4985cf291dac951acbe4ae5",
+  "scope": "Headless orientation, framing, clipping and moving-box geometry",
+  "counts": {"orbit":36,"switch":6,"reject":6,"frame":9,"fault":14,"motion":45},
+  "total": 116,
+  "trial": {
+    "scene": "overhead", "target": "marker", "shape": "box", "vertexCount": 24,
+    "layouts": [
+      [[1280,720]],
+      [[390,844]],
+      [[360,800],[844,390],[360,800]]
+    ],
+    "orientations": [[0,68,1],[-45,68,1.8],[90,85,1.8],[-180,76.5,0.75],"fixed"],
+    "frames": 217, "layoutSwitches": [72,144],
+    "profiles": ["parallel@1","mild@1","natural@1"],
+    "angleDeg": 0.001, "cropPx": 0.00001
+  },
+  "extra": {
+    "scene": "tilting",
+    "offsetCenter": [0.4,0.8,-0.7],
+    "limitedYaw": 67,
+    "poses": [[0,28,1],[179,40,1.2],[183,45,1.7],[-198,49,1],[360,-10,0.1],[405,95,6]],
+    "layout": [1000,720],
+    "invalid": ["zero-safe-area","negative-inset","no-depth","far-clip","nan-pose","unknown-profile"]
+  }
+}

@@ -1,6 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { readFileSync, lstatSync, readdirSync, mkdirSync, writeFileSync, mkdtempSync } from 'node:fs'
+import { readFileSync, lstatSync, readdirSync, mkdirSync, writeFileSync, mkdtempSync, mkdtempDisposableSync, cpSync } from 'node:fs'
 import { join, resolve } from 'node:path'
 import {
   requireProduction, readRoster, levelDir, registry, combinedLevels, inspectContent, sourceLevels,
@@ -16,10 +16,14 @@ import { preview, browserReady } from '../workshop/tools/serve.mjs'
 import {foundationBytes} from './fixture-manifest.mjs'
 import {emptyView} from './empty-view.mjs'
 
-const manifest = JSON.parse(regular(registry))
+const raw = regular(registry)
+const manifest = JSON.parse(raw)
+const pinned = foundationBytes(raw, root)
+const base = JSON.parse(pinned)
 const levels = combinedLevels()
 const {suites,scope:productionScope} = readRoster()
-const current = suites.current
+const {current,history} = suites
+const formal = [...current,...history]
 const json = file => JSON.parse(regular(file))
 
 test('registered art reproduces author bytes, seals bound parts and rejects supplied assets', () => {
@@ -47,29 +51,52 @@ test('registered art reproduces author bytes, seals bound parts and rejects supp
   }
 })
 
-test('a production registration never absorbs a changed historical fixture', () => {
-  const pinned = foundationBytes(regular(registry))
-  const changed = JSON.parse(pinned)
-  const extra = 'f'.repeat(64)
-  changed.revisions.unshift({key:'probe@1', location:'production', models:[extra]})
-  changed.models.push(extra)
-  assert.deepEqual(foundationBytes(Buffer.from(JSON.stringify(changed))), pinned)
-  changed.revisions[0].location = 'unknown'
-  assert.throws(() => foundationBytes(Buffer.from(JSON.stringify(changed))), /E_FIXTURES location/)
-  changed.revisions[0].location = 'production'
-  changed.revisions.find(r => r.location === 'fixture').digest = '0'.repeat(64)
-  assert.throws(() => foundationBytes(Buffer.from(JSON.stringify(changed))), /E_FIXTURES/)
+test('a production registration never absorbs a changed historical fixture', t => {
+  assert.deepEqual(foundationBytes(pinned),pinned)
+  assert.throws(()=>foundationBytes(Buffer.concat([pinned,Buffer.from(' ')])),/E_FIXTURES changed bytes/)
+  for(const first of [true,false]){
+    const {rootDir,put,tool,groups}=roster(first,t)
+    const bytes=regular(join(rootDir,'qa/fixtures/manifest.json'))
+    const index=JSON.parse(bytes)
+    assert.equal(index.models.length,41)
+    assert.deepEqual(foundationBytes(bytes,rootDir),pinned)
+    assert.throws(()=>foundationBytes(bytes),/E_FIXTURES location/)
+    if(first) continue
+    const reject=(change,reason)=>{
+      const rows=structuredClone(index.revisions)
+      change(rows)
+      assert.throws(()=>foundationBytes(Buffer.from(JSON.stringify({...index,revisions:rows})),rootDir),reason)
+    }
+    reject(rows=>rows.push(rows[2]),/E_FIXTURES duplicate/)
+    reject(rows=>rows.splice(2,1),/E_FIXTURES missing/)
+    reject(rows=>rows[0].location='fixture',/E_FIXTURES location/)
+    reject(rows=>rows[2].location='production',/E_FIXTURES location/)
+    reject(rows=>rows[2].location='unknown',/E_FIXTURES location/)
+    reject(rows=>rows.push({...rows[2],key:'rogue@1'}),/E_FIXTURES changed baseline/)
+    reject(rows=>rows[3].digest='0'.repeat(64),/E_FIXTURES changed baseline/)
+    reject(rows=>rows.pop(),/E_FIXTURES changed baseline/)
+    reject(rows=>rows.reverse(),/E_FIXTURES changed baseline/)
+    reject(rows=>rows[2].digest='0'.repeat(64),/E_FIXTURES dataRef/)
+    tool('suites',{...groups,history:['a@2','interaction@1']})
+    assert.throws(()=>foundationBytes(bytes,rootDir),/E_FIXTURES changed baseline/)
+    tool('suites',groups)
+    put('qa/fixtures/levels/a/2/solution.json',{changed:true})
+    assert.throws(()=>foundationBytes(bytes,rootDir),/E_CONTENT/)
+  }
+  const incomplete=roster(false,t,'solution.json')
+  const bytes=regular(join(incomplete.rootDir,'qa/fixtures/manifest.json'))
+  assert.throws(()=>foundationBytes(bytes,incomplete.rootDir),/E_FIXTURES missing a@2\/solution.json/)
 })
 
 test('registered content has a unique location, complete union, exact bytes and no linked copies', () => {
   const {files,index} = inspectContent()
   assert.deepEqual(index, manifest)
-  const base = JSON.parse(foundationBytes(regular(registry)))
   assert.deepEqual([base.revisions.length, base.models.length], [11,40])
   const deployed = manifest.revisions.filter(r => r.location === 'production')
-  assert.equal(files.size, 56 + deployed.reduce((n,r)=>n+(r.art?7:5),0) + manifest.models.length)
-  assert.equal(manifest.revisions.length, 11 + current.length)
-  assert.equal(manifest.revisions.filter(r => r.desk).length, 9 + current.length)
+  const editions = manifest.revisions.filter(r => formal.includes(r.key))
+  assert.equal(files.size, 56 + editions.reduce((n,r)=>n+(r.art?7:5),0) + manifest.models.length)
+  assert.equal(manifest.revisions.length, 11 + formal.length)
+  assert.equal(manifest.revisions.filter(r => r.desk).length, 9 + formal.length)
   assert.deepEqual(deployed.map(r => r.key).sort(), [...current].sort())
   for (const [name, bytes] of files) {
     const file = resolve(levels, '..', name)
@@ -104,18 +131,19 @@ test('all production contracts plus 11 fixtures, including 9 art and 8 authored 
         assert.equal(sha(file),asset.sha256)
       }
     }
-    if (row.location === 'fixture' && id === 'interaction') {
+    const fixture = !formal.includes(row.key)
+    if (fixture && id === 'interaction') {
       assert.deepEqual(readdirSync(dir).sort(), ['art.json','layout.json','level.json','preview.webp'])
       interactions++
       continue
     }
-    const doc = verifyDelivery(join(levels,id,v),{draft:row.location === 'fixture'})
+    const doc = verifyDelivery(join(levels,id,v),{draft:fixture})
     assert.equal(doc.info.hash, row.digest, row.key)
     assert.deepEqual(doc.level, level)
     authored++
   }
-  const newArt = manifest.revisions.filter(r => r.location==='production' && r.art).length
-  assert.deepEqual([arts,authored,interactions],[9+newArt,8+current.length,3])
+  const newArt = manifest.revisions.filter(r => formal.includes(r.key) && r.art).length
+  assert.deepEqual([arts,authored,interactions],[9+newArt,8+formal.length,3])
   assert.deepEqual([...union].sort(),manifest.models)
 })
 
@@ -146,9 +174,15 @@ test('foundation refuses production entry points even when a fixture is requeste
   assert.throws(()=>requireProduction(), /E_NO_PRODUCTION/)
   for(const key of [undefined,'lab@1','unregistered@1'])
     await assert.rejects(startPreview(key,0), /E_NO_PRODUCTION/)
-  // Direct QA entry points must reject before they read archived levels or start a browser.
-  for (const path of ['camera/browser','camera/cover-cross','camera/play-audit','camera/ride','camera/scene-proof',
-    'dual/run','dual/clock-compare']) {
+  const {cameraScope,checkCameraSteps}=await load('qa/camera/scope.mjs')
+  for(const suite of ['full','compat','cover']) assert.throws(()=>cameraScope(suite), /E_NO_PRODUCTION/)
+  for(const suite of ['geometry','browser','scenarios','budget']) assert.equal(cameraScope(suite),null)
+  assert.throws(()=>cameraScope('unknown'),/camera:/)
+  const steps=[{step:'check',status:0},{step:'stress',status:1}]
+  assert.deepEqual(checkCameraSteps('geometry',steps),['stress'])
+  for(const broken of [[],steps.slice(0,1),steps.toReversed(),[steps[0],steps[0]]])
+    assert.throws(()=>checkCameraSteps('geometry',broken),/E_CAMERA_STEPS/)
+  for (const path of ['dual/run','dual/clock-compare']) {
     await assert.rejects(load('qa/'+path+'.mjs'), /E_NO_PRODUCTION/, path)
   }
   const {restore} = await load('workshop/tools/release.ts')
@@ -179,8 +213,11 @@ test('live preview exposes exactly the selected roster or fails closed on an emp
 
 // A self-contained independent inventory with two unrelated initial editions
 // or exactly one replacement. Digests are computed over these temporary bytes.
-function roster(first=false) {
-  const rootDir=mkdtempSync(join(root,'.cache','roster-'))
+function roster(first=false,includeFixtures,missing) {
+  const prefix=join(root,'.cache','roster-')
+  const tmp=includeFixtures && mkdtempDisposableSync(prefix)
+  if(tmp) includeFixtures.after(()=>tmp.remove())
+  const rootDir=tmp?.path ?? mkdtempSync(prefix)
   const put=(p,obj)=>{
     const path=join(rootDir,p)
     mkdirSync(resolve(path,'..'),{recursive:true})
@@ -193,29 +230,54 @@ function roster(first=false) {
   const history=first?[]:['a@2']
   const parent=first?null:'a@2'
   const entries=[{key:current[0],parent},{key:'b@1',parent:null}]
-  const revisions=[]
-  for(const key of [...current,...history,'lab@1']){
+  const revisions=[],assets=[]
+  const groups={current,history,lab:['lab@1'],gallery:[],interaction:[],sample:[]}
+  for(const key of [...current,...history,...(includeFixtures?[]:groups.lab)]){
     const [id,v]=key.split('@'),production=current.includes(key)
     const folder=(production?'production':'qa/fixtures')+'/levels/'+id+'/'+v+'/'
     const docs={'level.json':{id,revision:Number(v),scene:{},objects:[]}}
-    if(production)Object.assign(docs,{'acceptance.json':{cases:[{id:'blocked',expected:{settlements:0}}]},
+    if(production||history.includes(key))Object.assign(docs,{'acceptance.json':{cases:[{id:'blocked',expected:{settlements:0}}]},
       'preview.webp':'synthetic metadata','resources.json':{},'solution.json':{}})
+    const models=[]
+    if(includeFixtures&&key===current[0]){
+      const extra=sha('"synthetic asset"\n')
+      put('production/models/'+extra+'.glb','synthetic asset')
+      docs['level.json'].scene.art='art@1'
+      docs['layout.json']={}
+      docs['art.json']={assets:[{sha256:extra}],navigation:[]}
+      models.push(extra)
+      assets.push(extra)
+    }
+    if(missing&&history.includes(key))delete docs[missing]
     const rows=Object.keys(docs).sort().map(name=>{
       const bytes=put(folder+name,docs[name])
       return [sha(bytes),bytes.length,name].join('\t')+'\n'
     })
     revisions.push({key,location:production?'production':'fixture',parent:key===current[0]?parent:null,
-      desk:true,files:rows.length,art:false,models:[],digest:sha(rows.join(''))})
+      desk:true,files:rows.length,art:!!docs['art.json'],models,digest:sha(rows.join(''))})
   }
-  const hash=sha(put('qa/fixtures/manifest.json',{schemaVersion:1,revisions,models:[]}))
+  if(includeFixtures){
+    for(const row of base.revisions){
+      const dir='qa/fixtures/levels/'+row.key.replace('@','/')
+      cpSync(join(root,dir),join(rootDir,dir),{recursive:true})
+    }
+    for(const digest of base.models){
+      const file='production/models/'+digest+'.glb'
+      cpSync(join(root,file),join(rootDir,file))
+    }
+    revisions.push(...base.revisions)
+    assets.push(...base.models)
+    Object.assign(groups,{lab:suites.lab,gallery:suites.gallery,interaction:suites.interaction,sample:suites.sample})
+  }
+  const hash=sha(put('qa/fixtures/manifest.json',{schemaVersion:1,revisions,models:assets.sort()}))
   put('scripts/source-policy.json',{mode:'production'})
   const tool=(name,data)=>put('workshop/tools/'+name+'.json',data)
-  tool('suites',{current,history,lab:['lab@1'],gallery:[],interaction:[],sample:[]})
+  tool('suites',groups)
   const scope={schemaVersion:1,dataRef:'content-v1-'+hash,entries,defaultKey:'b@1'}
   tool('review-scope',scope)
   tool('review-policy',Object.fromEntries(current.map(k=>[k,{negative:['blocked'],random:false}])))
   tool('candidate-cases',Object.fromEntries(current.map(k=>[k,['blocked']])))
-  return {rootDir,put,scope,tool}
+  return {rootDir,put,scope,tool,groups}
 }
 test('first editions and one repaired revision use exact parents and a non-first default',()=>{
   const initial=requireProduction(roster(true).rootDir)

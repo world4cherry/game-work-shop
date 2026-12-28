@@ -28,20 +28,22 @@ async function responses(page,build,code){
   await page.waitForSelector('canvas[data-ready]')
   await page.evaluate(()=>document.fonts.ready)
   page.off('response',collect)
-  const expected=code==='legacy'?sample('L01'):trial(sample('L01'),code)
+  const expected=code==='legacy'?sample('interaction'):trial(sample('interaction'),code)
   const urls={}
   for(const response of requests){
     const path=new URL(response.url()).pathname
-    if(!/\.js$|\.glb$|\/level\.json$/.test(path))continue
+    if(!/\.js$|\.glb$|\/(?:level|art)\.json$/.test(path))continue
     const bytes=await response.body()
     urls[path]=hash(bytes)
     if(path.endsWith('.js'))assert.equal(urls[path],hash(readFileSync(join(build,path))))
     if(path.endsWith('.glb'))assert.equal(urls[path],path.split('/').pop().slice(0,-4))
     if(path.endsWith('/level.json'))assert.deepEqual(JSON.parse(bytes),expected)
+    if(path.endsWith('/art.json'))assert.deepEqual(JSON.parse(bytes),sample('interaction','art'))
   }
-  assert(urls['/levels/L01/6/level.json'])
+  assert(urls['/levels/interaction/3/level.json'])
+  assert(urls['/levels/interaction/3/art.json'])
   assert(Object.keys(urls).some(p=>p.endsWith('.js')))
-  for(const asset of sample('L01','art').assets)assert(urls['/models/'+asset.sha256+'.glb'])
+  for(const asset of sample('interaction','art').assets)assert(urls['/models/'+asset.sha256+'.glb'])
   assert.equal(await page.evaluate(()=>typeof window.observe),'undefined')
   return {profile:expected.scene.framing?.profile??'legacy',urls}
 }
@@ -74,10 +76,14 @@ await run(folder,async({dir,info,open})=>{
   const samples={legacy:[],C:[]}
   for(let i=0;i<3;i++)for(const code of ['legacy','C']){
     const build=resolve('dist')
-    const {page,errors}=await open({id:'L01',code,...view,build})
+    const {page,errors}=await open({id:'interaction',code,...view,build})
     const key=code+'-'+(i+1)
     try{
       const actual=await responses(page,build,code)
+      const common=Object.fromEntries(Object.entries(actual.urls).filter(([k])=>!k.endsWith('/level.json')))
+      common.index=hash(readFileSync(join(build,'index.html')))
+      if(info.common)assert.deepEqual(common,info.common,'player, model or art changed')
+      else info.common=common
       const start=await page.evaluate(()=>{
         const canvas=document.querySelector('canvas')
         const w=canvas.width,h=canvas.height
@@ -107,12 +113,17 @@ await run(folder,async({dir,info,open})=>{
       await page.waitForTimeout(3000)
       const recording=page.evaluate(()=>new Promise(done=>{
         const frames=[]
-        let hidden=false
+        let hidden=document.visibilityState!=='visible'
+        const hide=()=>{if(document.visibilityState!=='visible')hidden=true}
+        document.addEventListener('visibilitychange',hide)
         const draw=t=>{
           if(document.visibilityState!=='visible')hidden=true
           frames.push(t)
           if(t-frames[0]<60000)requestAnimationFrame(draw)
-          else done({frames,hidden})
+          else{
+            document.removeEventListener('visibilitychange',hide)
+            done({frames,hidden})
+          }
         }
         requestAnimationFrame(draw)
       }))
@@ -137,6 +148,8 @@ await run(folder,async({dir,info,open})=>{
       samples[code].push(row.p95)
     }finally{await page.close()}
   }
+  assert.equal(info.cases.length,6)
+  assert(info.cases.every(x=>x.build===info.common.index&&x.elapsed>=60000&&x.count>0))
   info.medians={reference:median(samples.legacy),candidate:median(samples.C)}
   info.ratio=info.medians.candidate/info.medians.reference
   console.log(info.medians,info.ratio)

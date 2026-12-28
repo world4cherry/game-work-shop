@@ -1,5 +1,5 @@
 // Run from workshop after building dist and dist-test:
-// node --import tsx ../qa/camera/g10.mjs ABSOLUTE_NEW_DIRECTORY [--plan] [L01-legacy L01-A ...]
+// node --import tsx ../qa/camera/g10.mjs ABSOLUTE_NEW_DIRECTORY [--plan] [gallery@1-legacy gallery@1-A ...]
 // node --import tsx ../qa/camera/g10.mjs EXISTING_DIRECTORY --audit
 // The trial tree never becomes a production revision. The source/build digest
 // identifies a local engineering run only, not a shipped author ZIP.
@@ -9,7 +9,7 @@ import {spawnSync} from 'node:child_process'
 import {existsSync,lstatSync,mkdirSync,readFileSync,readdirSync,realpathSync,writeFileSync} from 'node:fs'
 import {dirname,isAbsolute,join,relative,resolve,sep} from 'node:path'
 import {fileURLToPath} from 'node:url'
-import {trial} from '../../workshop/experiments/lens-comparison/cases.mjs'
+import {inspectContent,registry} from '../../scripts/paths.mjs'
 import {verifyDelivery} from '../../workshop/tools/production.ts'
 import {selection,captureViews} from '../../workshop/tools/author-capture.ts'
 import {measure,settings,subjects} from '../../workshop/tools/author-quality.ts'
@@ -18,7 +18,7 @@ import {captureLayout,referenceLens} from '../../workshop/tools/framing-audit.ts
 import {captureVisualViews} from '../../workshop/tools/visual-views.ts'
 import {auditVisualViews,visualBases,visualPlanForViews} from '../../workshop/tools/visual-views-audit.ts'
 import {cameraSpec,lens as predictedLens,initial} from './geometry.mjs'
-import {point} from './browser.mjs'
+import {point,selected as fixture} from './browser.mjs'
 
 const script=fileURLToPath(import.meta.url)
 const root=resolve(dirname(script),'../..'),workshop=join(root,'workshop')
@@ -26,7 +26,9 @@ const [target,...args]=process.argv.slice(2)
 assert.equal(resolve(process.cwd()),workshop,'run from the workshop directory')
 assert(target&&isAbsolute(target),'supply an absolute evidence path')
 const out=resolve(target)
-const variants=['L01-legacy',...['L01','L02','L03'].flatMap(id=>['A','B','C'].map(code=>id+'-'+code))]
+const samples=['gallery@1','gallery@2','gallery@3']
+const profiles={A:'parallel@1',B:'mild@1',C:'natural@1'}
+const variants=samples.flatMap(key=>['legacy',...Object.keys(profiles)].map(code=>key+'-'+code))
 const viewports=['390x844','1280x720','360x800','430x932']
 const sha=bytes=>createHash('sha256').update(bytes).digest('hex')
 const digest=value=>sha(JSON.stringify(value))
@@ -35,7 +37,25 @@ const write=(file,data)=>writeFileSync(file,data,{flag:'wx'})
 const save=(file,value)=>write(file,JSON.stringify(value,null,2)+'\n')
 const failure=error=>({error:String(error),stack:error?.stack??null})
 const sourceNames=['level.json','art.json','layout.json','acceptance.json','solution.json']
-const source=id=>verifyDelivery(join(root,'production/levels',id,'6'))
+// Read the registered levels and their shared models without changing the
+// checkout, including when re-reading the evidence on a clean machine.
+const content=inspectContent()
+function source(p){
+  const row=content.index.revisions.find(r=>r.key===p.s.key&&r.location==='fixture')
+  assert(row?.art,'missing registered art fixture '+p.s.key)
+  const data=new Map(sourceNames.map(name=>[name,content.files.get('levels/'+p.id+'/'+p.s.v+'/'+name)]))
+  const models=new Map(row.models.map(hash=>[hash+'.glb',content.files.get('models/'+hash+'.glb')]))
+  assert([...data.values(),...models.values()].every(Buffer.isBuffer))
+  return {data,models,level:JSON.parse(data.get('level.json')),info:{hash:row.digest,models:[...models.keys()]}}
+}
+function trial(original,code){
+  if(code==='legacy')return original
+  assert(Object.hasOwn(profiles,code))
+  const camera=code==='A'?'orthographic':'perspective'
+  const framing={profile:profiles[code],min:[-4,-.5,-3.5],max:[4,3.5,3.5]}
+  const orbit=code==='A'?{}:{orbit:{minPitch:30,maxPitch:85,minZoom:.75,maxZoom:1.8}}
+  return {...original,scene:{...original.scene,camera,framing,...orbit}}
+}
 const verify=(s,draft=false)=>verifyDelivery(s.dir,{draft})
 
 // Use the same sorted, LF-terminated format as tools/hash.mjs.
@@ -61,7 +81,7 @@ function tree(dir,entries=['.']){
 }
 function identity(record){
   const inputs=['player','engine','contracts','tools','author-player','package.json','package-lock.json',
-    'workbench/art/review.ts','experiments/lens-comparison/cases.mjs']
+    'workbench/art/review.ts']
   const code=tree(workshop,inputs)
   const players={}
   for(const [target,dir] of [['release','dist'],['observe','dist-test']]){
@@ -77,19 +97,22 @@ function identity(record){
   }
   if(record)write(join(out,'sources.tsv'),code.text)
   else assert.equal(readFileSync(join(out,'sources.tsv'),'utf8'),code.text)
-  const binding={scope:'local-engineering-g10',code:code.sha256,script:sha(readFileSync(script)),players}
+  const binding={scope:'local-engineering-g10',code:code.sha256,script:sha(readFileSync(script)),players,
+    content:sha(readFileSync(registry)),samples,geometry:sha(readFileSync(join(dirname(script),'geometry.mjs'))),
+    browser:sha(readFileSync(join(dirname(script),'browser.mjs')))}
   return {...binding,kitHash:digest(binding)}
 }
 
 function paths(name){
   assert(variants.includes(name),'unknown trial '+name)
-  const [id,code]=name.split('-')
+  const [key,code]=name.split('-')
+  const {id,v}=fixture(key)
   const dir=join(out,name),levels=join(dir,'data/levels'),models=join(dir,'data/models')
-  const s={...selection(id+'@6'),dir:join(levels,id,'6')}
+  const s={...selection(key),dir:join(levels,id,v)}
   return {name,id,code,dir,levels,models,s,cover:join(dir,'cover'),views:join(dir,'views')}
 }
 function checkSource(p,doc,original){
-  const trialLevel=p.code==='legacy'?original.level:trial(original.level,p.code)
+  const trialLevel=trial(original.level,p.code)
   assert.deepEqual(doc.level,trialLevel)
   for(const key of sourceNames){
     if(key==='level.json'&&p.code!=='legacy')continue
@@ -99,7 +122,7 @@ function checkSource(p,doc,original){
   for(const [name,bytes] of original.models)assert(doc.models.get(name).equals(bytes))
 }
 function prepare(p){
-  const original=source(p.id)
+  const original=source(p)
   mkdirSync(p.dir)
   mkdirSync(p.s.dir,{recursive:true})
   for(const dir of [p.models,p.cover,p.views])mkdirSync(dir)
@@ -124,6 +147,7 @@ function planFor(p,doc,binding){
   const art=read(join(p.s.dir,'art.json'))
   const ids=['models','placements'].flatMap(key=>(art[key]??[]).map((o,i)=>o.bind??'/'+key+'/'+i))
   assert.deepEqual([...objectIds].sort(),[...new Set(ids)].sort(),'all visual objects must be present')
+  assert.equal(objectIds.length,8,'unexpected number of registered subjects')
   assert.equal(groups.length,5)
   assert.equal(groups[4].shots.length,6*objectIds.length)
   assert.equal(angles.length,doc.level.scene.orbit?1:0)
@@ -138,8 +162,8 @@ function anchors(doc,observation,shot,inputs,collection){
   const size=[viewport.width,viewport.height]
   // A scene without explicit framing omits the layout flag in the inspection plan.
   // The default lens still uses the delivered art's collection layout.
-  const models=JSON.parse(doc.data.get('art.json').toString('utf8').replace(/^\uFEFF/,'')).models
-  const isCollection=Array.isArray(models)
+  const art=JSON.parse(doc.data.get('art.json').toString('utf8').replace(/^\uFEFF/,''))
+  const isCollection=Array.isArray(art.models)
   if(doc.level.scene.framing)assert.equal(collection,isCollection,'collection layout differs from source')
   const oracle=cameraSpec(predictedLens(doc.level,size,isCollection),initial(doc.level.scene),size,
     [viewport.left??0,viewport.top??0])
@@ -153,7 +177,11 @@ function anchors(doc,observation,shot,inputs,collection){
   }
   const points=[]
   let maxPx=0
-  for(const {id,position} of doc.level.objects){
+  // Both physics centers are on the vertical midline. Include the world-space
+  // bases of all six unbound decorations to test horizontal projection too.
+  const decor=art.placements.flatMap((entry,i)=>entry.bind?[]:[{id:'/placements/'+i,position:entry.position}])
+  assert.equal(decor.length,6)
+  for(const {id,position} of [...doc.level.objects,...decor]){
     const reference=oracle.project(position)
     const left=viewport.left??0,top=viewport.top??0
     const pixels=[reference.inside?reference.screen:null,...matrices.map(matrix=>{
@@ -170,7 +198,7 @@ function anchors(doc,observation,shot,inputs,collection){
     points.push({id,position,pixels,delta})
     maxPx=Math.max(maxPx,delta)
   }
-  assert(points.length,'no comparable world marker')
+  assert(points.some(p=>p.position[0]<0)&&points.some(p=>p.position[0]>0),'missing off-axis markers')
   return {maxPx,points}
 }
 function png(path,width,height){
@@ -229,7 +257,7 @@ function negatives(p,doc,manifest,expected,inspection){
 }
 
 function review(p,binding){
-  const doc=verify(p.s),original=source(p.id)
+  const doc=verify(p.s),original=source(p)
   checkSource(p,doc,original)
   const {expected,inputs,groups,angles}=planFor(p,doc,binding)
   assert.deepEqual(read(join(p.dir,'inputs.json')),JSON.parse(JSON.stringify(inputs)))
@@ -240,7 +268,13 @@ function review(p,binding){
   assert(cover.equals(doc.data.get('preview.webp')),'cover and copied draft diverged')
   const requests=read(join(p.cover,'requests.json'))
   assert.deepEqual(requests.map(r=>r.build),['dist','dist-test'])
-  for(const r of requests)assert.deepEqual(r.errors,[])
+  for(const r of requests){
+    assert.deepEqual(r.errors,[])
+    const url=new URL(r.url)
+    assert.equal(url.hostname,'127.0.0.1')
+    assert.deepEqual([...url.searchParams].sort(),[['id',p.id],['nav','1'],['v',p.s.v]])
+    assert(r.requests.includes('/levels/'+p.id+'/'+p.s.v+'/level.json'))
+  }
   const layouts=[]
   let first
   for(const size of viewports){
@@ -266,6 +300,7 @@ function review(p,binding){
       findings:record.report.issues.map(r=>({phase:r.phase,id:r.id,code:r.code,severity:r.severity}))})
   }
   const rejected=negatives(p,doc,manifest,expected,first)
+  assert.equal(rejected.length,p.code==='legacy'?7:p.code==='A'?12:13)
   const scenePairs=manifest.views.filter(v=>v.objectId===null).length
   const objectPairs=manifest.views.length-scenePairs
   assert.equal(scenePairs,4*(1+angles.length))
@@ -381,7 +416,10 @@ function run(names,planning){
       'Anchor deltas compare world projections, not image feature recognition.',
       'Dynamic positions, live input and artistic sign-off are separate evidence.']}
   save(join(out,'summary.json'),summary)
-  console.log(summary.status,summary.totals)
+  if(planning){
+    const planned=results.filter(r=>r.status==='planned')
+    console.log(summary.status,{plannedCases:planned.length,plannedPairs:planned.reduce((n,r)=>n+r.pairs,0)})
+  }else console.log(summary.status,summary.totals)
   if(failed)process.exitCode=1
 }
 

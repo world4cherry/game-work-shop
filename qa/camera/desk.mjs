@@ -1,9 +1,9 @@
-// Isolated display check on the actual local workbench. The three temporary
+// Isolated display check on the actual local workbench. The two temporary
 // scene JSON responses are browser fixtures, never versions or sign-off data.
 import {join} from 'node:path'
 import assert from 'node:assert/strict'
 import {startDesk} from '../../workshop/workbench/server.ts'
-import {trial,profiles} from '../../workshop/experiments/lens-comparison/cases.mjs'
+import {trial,profiles,revision} from '../../workshop/experiments/lens-comparison/cases.mjs'
 import {run,store,sample,point} from './browser.mjs'
 function vertices(c){
   const [x,y,z,w]=c.orientation
@@ -24,7 +24,7 @@ await run(process.argv[2],async({dir,browser,info})=>{
       page.setDefaultTimeout(12000)
       page.on('pageerror',e=>errors.push(e.message))
       page.on('dialog',d=>d.accept())
-      await page.route(/\/levels\/L0[123]\/6\/level\.json$/,route=>{
+      await page.route(/\/levels\/(?:interaction\/3|gallery\/1)\/level\.json$/,route=>{
         const id=route.request().url().split('/').at(-3)
         return route.fulfill({json:trial(sample(id),code)})
       })
@@ -53,16 +53,19 @@ await run(process.argv[2],async({dir,browser,info})=>{
         return (await t('player').elementHandle()).contentFrame()
       }
       try{
-        await page.goto(desk.origin+'/desk/')
+        await page.goto(desk.origin+'/desk/?key=interaction%403')
         await page.waitForFunction(()=>document.querySelector('iframe')?.contentDocument?.querySelector('canvas[data-ready]'))
         await t('diagnose').click()
-        for(const id of ['L01','L02','L03']){
-          if(id!=='L01')await t('level-'+id+'@6').click()
+        for(const id of ['interaction','gallery']){
+          if(id==='gallery'){
+            await page.getByLabel('目录分组').selectOption(id)
+            await t('level-'+id+'@'+revision[id]).click()
+          }
           const f=await frame(id)
           await control('碰撞体').click()
-          const overlay=id==='L03'?'inspection-overlay':'physics-overlay'
+          const overlay=id==='gallery'?'inspection-overlay':'physics-overlay'
           await f.locator('#'+overlay).waitFor({state:'visible'})
-          if(id==='L03')await control('暂停').click()
+          if(id==='gallery')await control('暂停').click()
           for(const width of [1500,1240]){
             await page.setViewportSize({width,height:width===1500?920:754})
             await page.waitForTimeout(650)
@@ -81,7 +84,7 @@ await run(process.argv[2],async({dir,browser,info})=>{
             assert.deepEqual([layer.left,layer.top,layer.width,layer.height],[0,0,...inner])
             assert(rect.left>0&&rect.top>0&&lines.length)
             const scale=[rect.width/inner[0],rect.height/inner[1]]
-            const target=objects.find(o=>o.id===({L01:'book-red',L02:'rock',L03:'fly-left'})[id])
+            const target=objects.find(o=>o.id===(id==='interaction'?'cube-0':'payload'))
             const errorsPx=vertices(target.colliders[0]).map(p=>{
               const [a,b]=point(projection,p)
               return Math.min(...lines.map(([x,y])=>Math.hypot((x-a)*scale[0],(y-b)*scale[1])))
@@ -93,7 +96,7 @@ await run(process.argv[2],async({dir,browser,info})=>{
           }
           // Force a real iframe resize, in addition to outer-container scaling.
           // Pause cannot make an old canvas, projection or collider overlay valid.
-          if(id!=='L03')await control('暂停').click()
+          if(id!=='gallery')await control('暂停').click()
           await f.waitForFunction(()=>window.observe(-2).paused)
           const snap=()=>f.evaluate(overlay=>{
             const z=window.observe(-2),c=document.getElementById(overlay)
@@ -140,6 +143,6 @@ await run(process.argv[2],async({dir,browser,info})=>{
       }finally{await page.close()}
     }
   }finally{desk.close()}
-  assert.equal(info.cases.length,18)
-  assert.equal(info.pause.length,9)
+  assert.equal(info.cases.length,12)
+  assert.equal(info.pause.length,6)
 })

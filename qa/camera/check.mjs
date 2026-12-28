@@ -6,7 +6,7 @@ import {join,resolve,dirname} from 'node:path'
 import {pathToFileURL,fileURLToPath} from 'node:url'
 import {gzipSync} from 'node:zlib'
 import assert from 'node:assert/strict'
-import {registration,foundationPin,scene,plan,sha,lens,initial,cameraSpec} from './geometry.mjs'
+import {registration,foundationPin,opticalFile,foundationFile,calibration,plan,sha,lens,initial,cameraSpec} from './geometry.mjs'
 import {measure,review} from './inspect.mjs'
 
 const qa=dirname(fileURLToPath(import.meta.url)),root=resolve(qa,'../..')
@@ -19,16 +19,19 @@ const saveJSON=(name,data)=>save(name,JSON.stringify(data,null,2)+'\n')
 const identity=dir=>name=>[name,sha(readFileSync(join(dir,name)))]
 const candidateFiles=['package-lock.json','player/camera-projection.ts','player/camera-framing.ts','player/orbit.ts']
 const manifest=()=>Object.fromEntries(candidateFiles.map(identity(join(candidate,'workshop'))))
-const content=foundationBytes(regular(join(root,'qa/fixtures/manifest.json')))
+const content=foundationBytes(regular(join(root,'qa/fixtures/manifest.json')),root)
 assert.equal(sha(content),plan.content)
 assert.equal(sha(regular(join(root,'workshop/package-lock.json'))),plan.lock)
 const revisions=JSON.parse(content).revisions
 assert.equal(revisions.length,plan.legacy.revisions)
 assert.equal(new Set(revisions.map(r=>r.key)).size,revisions.length)
-const levels=revisions.map(({location,key,digest})=>{
+const editions=new Map(revisions.map(r=>[r.key,r]))
+assert.deepEqual([...editions.keys()].sort(),[...plan.legacy.keys].sort(),'unexpected calibration revisions')
+const levels=new Map(plan.legacy.keys.map(key=>{
+  const {location,digest}=editions.get(key)
+  assert.equal(location,'fixture')
   const [id,v]=key.split('@')
-  const prefix=location==='fixture'?'qa/fixtures/levels':'production/levels'
-  const folder=join(root,prefix,id,v)
+  const folder=join(root,'qa/fixtures/levels',id,v)
   const rows=readdirSync(folder).sort().map(name=>{
     const b=regular(join(folder,name))
     return [sha(b),b.length,name].join('\t')+'\n'
@@ -36,11 +39,12 @@ const levels=revisions.map(({location,key,digest})=>{
   assert.equal(sha(rows.join('')),digest,'unregistered input '+key)
   const level=JSON.parse(regular(join(folder,'level.json')))
   assert.equal(level.id+'@'+level.revision,key)
-  return level
-})
+  return [key,level]
+}))
+const qaFiles=()=>Object.fromEntries(['check.mjs','geometry.mjs','inspect.mjs',opticalFile,foundationFile].map(identity(qa)))
 const frozen={
-  registration,foundationPin,node:process.version,levels:levels.length,content:plan.content,
-  qa:Object.fromEntries(['check.mjs','geometry.mjs','inspect.mjs','expectations/plan.json'].map(identity(qa))),
+  registration,foundationPin,node:process.version,levels:levels.size,content:plan.content,
+  qa:qaFiles(),
   candidate:manifest(),started:new Date().toISOString()
 }
 saveJSON('start.json',frozen)
@@ -64,7 +68,8 @@ function run(group,key,fn){
   records.push(JSON.stringify(record))
 }
 const oldFrames=plan.legacy.oldPerspective.map(key=>{
-  const l=structuredClone(levels.find(v=>v.id+'@'+v.revision===key))
+  assert(levels.has(key),'missing perspective fixture '+key)
+  const l=structuredClone(levels.get(key))
   l.scene.camera='perspective'
   return l
 })
@@ -74,7 +79,7 @@ const update=(row,spec,frame,hasOrbit,envelope)=>{
   for(const [k,v] of Object.entries(metrics))if(k!=='alternatePlanes')maxErrors[k]=Math.max(maxErrors[k]??0,v)
   return metrics
 }
-for(const l of [...levels,...oldFrames]) {
+for(const l of [...levels.values(),...oldFrames]) {
   const legacyView=l.scene.camera==='perspective'?'legacy-perspective':'legacy'
   const frame={min:[-4,-.5,-3.5],max:[4,2,3.5]}
   for(const size of plan.viewports)for(const collection of plan.legacy.layouts){
@@ -101,13 +106,6 @@ for(const l of [...levels,...oldFrames]) {
   }
 }
 
-function preset(level,profile,adjust) {
-  const l=scene(level.id)
-  l.scene.camera=profile.type
-  l.scene.framing={min:level.min.slice(),max:level.max.slice(),profile:profile.profile}
-  adjust?.(l)
-  return l
-}
 function verify(record,l,size,collection,options,pose,offset=[0,0]){
   const optics=lens(l,size,collection,options)
   const spec=cameraSpec(optics,pose,size,offset)
@@ -122,7 +120,7 @@ function verify(record,l,size,collection,options,pose,offset=[0,0]){
   assert.equal(JSON.stringify(l),original,'modified level')
 }
 for(const level of plan.levels)for(const profile of plan.profiles){
-  const l=preset(level,profile)
+  const l=calibration(level.id,profile.key)
   const start=initial(l.scene)
   for(const uniform of plan.primary.uniform)for(const size of plan.viewports){
     const group=level.id+(uniform?'-uniform':'-best')
@@ -148,12 +146,14 @@ const primary=plan.levels.reduce((sum,l)=>{
 },0)
 assert.equal(primary,plan.primary.cases)
 assert.equal(counts.legacy.executed,plan.legacy.cases)
-assert.equal(counts['legacy-perspective'].executed,16)
-assert.equal(counts.extra.executed,504)
+assert.equal(counts['legacy-perspective'].executed,plan.legacy.perspectiveCases)
+assert.equal(counts.extra.executed,plan.extra.cases)
+assert.equal(keys.size,plan.total)
 const data=gzipSync(records.join('\n')+'\n')
 save('records.jsonl.gz',data)
 const result={...frozen,finished:new Date().toISOString(),primary,counts,total:keys.size,failed:failures.length,
-  maxErrors,alternatePlanes,records:sha(data),sourceStable:JSON.stringify(manifest())===JSON.stringify(frozen.candidate)}
+  maxErrors,alternatePlanes,records:sha(data),sourceStable:JSON.stringify(manifest())===JSON.stringify(frozen.candidate)
+    &&JSON.stringify(qaFiles())===JSON.stringify(frozen.qa)}
 saveJSON('failures.json',failures)
 saveJSON('result.json',result)
 console.log(JSON.stringify({primary,counts,total:keys.size,maxErrors,alternatePlanes,failed:failures.length,sourceStable:result.sourceStable,first:failures.slice(0,3)}))

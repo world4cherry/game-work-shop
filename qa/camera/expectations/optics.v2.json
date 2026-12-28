@@ -1,0 +1,75 @@
+{
+  "schema": "calibration-optics/2",
+  "scope": "Independent analytical projection, fixture compatibility and private browser calibration",
+  "foundationPin": "d1ad4c2d65ea1b192df2d059b4a23c30e9f8b959e906c1e4dd0f25c5ceecd583",
+  "lock": "ee3a34e7a7d75f49358a15629968bae78186c3c6680644a77398f738c1c430ad",
+  "scenes": {
+    "tilting": {
+      "revision": 1, "min": [-4,-0.5,-3.5], "max": [4,3.5,3.5],
+      "pitch": [28,"initial",85], "zoom": [0.75,1,1.8], "countPerMode": 864
+    },
+    "overhead": {
+      "revision": 1, "min": [-4.6,-0.42,-3.5], "max": [4.6,1.5,3.5],
+      "pitch": [68,76.5,85], "zoom": [0.75,1,1.8], "countPerMode": 864
+    },
+    "fixed": {
+      "revision": 1, "min": [-4,-0.5,-3.5], "max": [4,2.5,3.5],
+      "fixed": true, "countPerMode": 12
+    }
+  },
+  "profiles": [
+    {"key":"A","profile":"parallel@1","type":"orthographic","radius":"legacy"},
+    {"key":"B","profile":"mild@1","type":"perspective","radius":3.25},
+    {"key":"C","profile":"natural@1","type":"perspective","radius":1.4375}
+  ],
+  "yaw": [-180,-135,-90,-45,0,45,90,135],
+  "viewports": [[1280,720],[390,844],[360,800],[430,932]],
+  "primary": {"collection":true,"uniform":[false,true],"cases":3480},
+  "legacy": {
+    "keys": [
+      "gallery@1","gallery@2","gallery@3","gallery@4","gallery@5","gallery@6",
+      "interaction@1","interaction@2","interaction@3","lab@1","lab@2"
+    ],
+    "layouts": [false,true], "perspectiveCases": 16
+  },
+  "extra": {
+    "layouts": [false,true],
+    "viewports": [[844,390],[1000,720],[860,541],[861,541],[1280,540],[1280,720],[390,844]],
+    "insets": {"top":51,"right":42,"bottom":89,"left":70},
+    "offset": [23.375,12.125], "cases": 504
+  },
+  "total": 4088,
+  "projection": {
+    "near": 0.1, "far": 100, "margin": 0.01, "bufferPx": 8,
+    "anchor": [0,0.4,0], "yawGain": -0.32, "pitchGain": 0.24
+  },
+  "thresholds": {
+    "eyeM": 0.00001, "matrixRelative": 0.000001, "angleDeg": 0.000001,
+    "scaleRelative": 0.000001, "endpointPx": 0.5, "worldM": 0.001,
+    "squareRelative": 0.005, "straightPx": 1, "ratioRelative": 0.01
+  },
+  "rejections": {
+    "lens-type": "lens type",
+    "compensated-distance": "camera eye",
+    "all-fov": "absolute fit",
+    "wrong-aspect": "matrix row 0",
+    "mirrored-yaw": "camera eye",
+    "wrong-principal": "matrix row 1",
+    "double-zoom": "zoom",
+    "non-rigid-corner": "rigid landmark",
+    "stale-viewport": "endpoint pixels",
+    "stale-inverse": "inverse ray",
+    "behind-camera": "clipping",
+    "stale-sample": "endpoint pixels",
+    "reset-on-victory": "camera eye",
+    "old-cover-view": "camera eye"
+  },
+  "browser": {
+    "fixturePlan": "92642887f6ca3c7dc13bf67b5246b2315604668262e79c12e039b22002d24f7e",
+    "expected": {"lenses":5,"poses":20,"inputs":200,"cuts":5}
+  },
+  "budget": {
+    "viewport": [1280,720], "minutes": 1, "pairs": 3, "camera": "natural@1",
+    "reference": "unframed", "maxMedianP95Ratio": 1.1, "channel": "msedge", "visibility": "visible"
+  }
+}

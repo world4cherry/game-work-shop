@@ -2,12 +2,13 @@
 // Input is the directory created by experiments/at18-unpack.py. Never run a command
 // in that directory. Only its original inventory is copied to two new workspaces.
 // node --import tsx <absolute cover-cross.mjs> <AT18 folder> <new sibling folder>
+// Append --plan for read-only package, source and input verification.
 // Repeat with --audit at the end to read and verify a completed run, without
 // launching a browser or repeating any CLI action. Keep logs outside both folders.
 // All six deliberately rejected 'check' commands must stop before starting replay.
 // Cover recovery is verified by the author visual command and the workbench
 // reader. No passing gameplay result or art decision is produced by this script.
-import '../retired-plan.mjs'
+import {fixtureLevels,inspectContent} from '../../scripts/paths.mjs'
 import assert from 'node:assert/strict'
 import {createHash} from 'node:crypto'
 import {execFileSync,spawnSync} from 'node:child_process'
@@ -18,15 +19,15 @@ import {fileURLToPath,pathToFileURL} from 'node:url'
 import {crc32,inflateSync} from 'node:zlib'
 
 const [unpacked,destination,mode,...extra]=process.argv.slice(2)
-assert(unpacked&&destination&&!extra.length&&(!mode||mode==='--audit'),
-  'node --import tsx <cover-cross.mjs> <AT18 directory containing unpack.json and kit> <new directory> [--audit]')
+assert(unpacked&&destination&&!extra.length&&(!mode||['--plan','--audit'].includes(mode)),
+  'node --import tsx <cover-cross.mjs> <AT18 directory containing unpack.json and kit> <new directory> [--plan|--audit]')
 assert.equal(process.versions.node.split('.')[0],'24')
 const audit=mode==='--audit'
 const direct=p=>realpathSync.native(resolve(p))
-const workshop=direct('.'),repo=dirname(workshop),source=join(repo,'production/levels/L01/6')
+const key='gallery@1',[id,v]=key.split('@'),revision=Number(v)
+const workshop=direct('.'),repo=dirname(workshop),source=join(fixtureLevels,id,v)
 const unp=direct(unpacked),kit=join(unp,'kit'),script=direct(fileURLToPath(import.meta.url))
 const out=join(direct(dirname(resolve(destination))),basename(resolve(destination)))
-const key='L01@6',id='L01',subject='mug'
 const sizes=['390x844','1280x720','360x800','430x932']
 const profiles={B:'mild@1',C:'natural@1'}
 const sourceFiles=['level.json','layout.json','solution.json','acceptance.json']
@@ -42,7 +43,8 @@ const read=p=>{
 const json=b=>JSON.parse(b.toString('utf8').replace(/^\uFEFF/,''))
 const load=p=>json(read(p))
 const put=(p,b)=>{assert(!audit);writeFileSync(p,b,{flag:'wx'})}
-const save=(p,x)=>put(p,JSON.stringify(x,null,2)+'\n')
+const serialize=x=>JSON.stringify(x,null,2)+'\n'
+const save=(p,x)=>put(p,serialize(x))
 const slash=x=>x.split(sep).join('/')
 const now=()=>new Date().toISOString()
 const local=p=>slash(relative(out,p))
@@ -83,11 +85,15 @@ function sourceIdentity(){
   const git=(...args)=>execFileSync('git',['--no-optional-locks',...args],{cwd:workshop,env,
     windowsHide:true,encoding:'utf8',maxBuffer:8*1024*1024})
   const files=git('ls-files','-z','--cached','--others','--exclude-standard','--',...scope).split('\0').filter(Boolean)
-  const inputs=lines(files.map(name=>{
+  // The candidate builder excludes tracked files already removed on disk.
+  // Never treat an arbitrary missing or unreadable file as a deletion.
+  const removed=new Set(meta.state==='engineering-candidate'?git('ls-files','--deleted','-z').split('\0'):[])
+  const inputs=lines(files.filter(name=>!removed.has(name)).map(name=>{
     const b=read(resolve(workshop,name))
     return [slash(relative(repo,resolve(workshop,name))),sha(b),b.length]
   }))
   return {inputs:sha(inputs),commit:git('rev-parse','HEAD').trim(),lock:sha(read(join(workshop,'package-lock.json'))),
+    branch:git('branch','--show-current').trim(),dirty:!!git('status','--porcelain','--untracked-files=all'),
     script:sha(read(script)),trial:sha(read(join(workshop,'experiments/lens-comparison/cases.mjs'))),
     files:Object.fromEntries([...sourceFiles,'art.json'].map(n=>[n,sha(read(join(source,n)))]))}
 }
@@ -109,7 +115,7 @@ assert.equal(meta.origin.branch,'main')
 const zip='AI-Level-Authoring-v'+meta.version+'.zip'
 for(const root of builds)assert.equal(sha(read(join(root,zip))),meta.sha256,'archive '+root)
 const origin=sourceIdentity()
-for(const field of ['commit','lock','inputs'])assert.equal(origin[field],meta.origin[field],field+' differs from ZIP build')
+for(const field of ['branch','dirty','commit','lock','inputs'])assert.equal(origin[field],meta.origin[field],field+' differs from ZIP build')
 const contents=read(join(kit,'CONTENTS.sha256'))
 assert.equal(sha(contents),meta.contents)
 const inventory=new Map([['CONTENTS.sha256',meta.contents]])
@@ -134,24 +140,32 @@ function verifyKit(root,copyTo){
 }
 const {openArt}=await getModule('workbench/art/review.ts')
 const {trial}=await getModule('experiments/lens-comparison/cases.mjs')
+const registered=inspectContent().index.revisions.find(row=>row.key===key)
+assert(registered&&registered.location==='fixture','registered fixture required')
 const original=load(join(source,'level.json'))
-const levels=Object.fromEntries(Object.keys(profiles).map(code=>[code,trial(original,code)]))
+assert.equal(original.id,id)
+assert.equal(original.revision,revision)
+const orbit={minPitch:30,maxPitch:85,minZoom:.75,maxZoom:1.8}
+const scene={...original.scene,orbit}
+const levels=Object.fromEntries(Object.keys(profiles).map(code=>[code,trial({...original,scene},code)]))
 for(const [code,profile] of Object.entries(profiles)){
-  assert.deepEqual(levels[code],{...original,scene:{...original.scene,camera:'perspective',
+  assert.deepEqual(levels[code],{...original,scene:{...scene,camera:'perspective',
     framing:{profile,min:[-4,-.5,-3.5],max:[4,3.5,3.5]}}})
 }
-const placement=load(join(source,'layout.json')).placements.find(o=>o.bind===subject)
-assert(placement&&!placement.stretch)
+const placements=load(join(source,'layout.json')).placements.filter(o=>o.bind&&!o.stretch&&
+  original.objects.some(obj=>obj.id===o.bind&&obj.physics.type==='dynamic'))
+assert.equal(placements.length,1,'one bound dynamic sample required')
+const [placement]=placements,subject=placement.bind
 const catalog=read(join(kit,'runtime/catalog/assets.json'))
 assert.equal(sha(catalog),inventory.get('runtime/catalog/assets.json'))
 const asset=json(catalog).assets.find(a=>a.id===placement.asset)
 assert(asset&&asset.size.length===3&&asset.size.every(x=>x>0))
-const sample={schemaVersion:1,id,revision:6,stage:'sample',instances:[{id:subject,sample:'cup'}],
-  samples:[{id:'cup',category:'mug',size:asset.size.map(x=>placement.extent*x/Math.max(...asset.size)),
+const sample={schemaVersion:1,id,revision,stage:'sample',instances:[{id:subject,sample:'specimen'}],
+  samples:[{id:'specimen',category:asset.id.split('/').at(-1).split('@')[0],size:asset.size.map(x=>placement.extent*x/Math.max(...asset.size)),
     version:1,axes:['x','y','z'],tolerance:.02,fit:'uniform',purpose:'相机采集身份隔离演练',
     reference:asset.id+' '+asset.sha256,unit:'m'}]}
 const expected={
-  schemaVersion:1,scope:'L01@6 B/C cover and sample evidence integrity only',origin,key,profiles,
+  schemaVersion:1,scope:key+' B/C cover and sample evidence integrity only',origin,key,profiles,
   zip:unpack.zip,players:unpack.players,version:meta.version,contents:unpack.contents,unpack:sha(read(join(unp,'unpack.json'))),
   variants:Object.fromEntries(Object.keys(profiles).map(code=>[code,digest(levels[code])])),sample,
   workbench:'openArt.state in rehearsal mode, no decisions',author:'tools/level.mjs visual, first check must refuse before replay',
@@ -206,7 +220,7 @@ function pixels(bytes,size){
 function paths(code){
   const dir=join(out,code),root=join(dir,'kit'),project=join(root,'projects',id)
   return {code,dir,root,project,baseline:join(dir,'original'),logs:join(dir,'calls'),
-    home:join(dir,'empty-home'),level:join(project,'data/levels/L01/6'),work:join(project,'selfcheck')}
+    home:join(dir,'empty-home'),level:join(project,'data/levels',id,v),work:join(project,'selfcheck')}
 }
 const marker=key+'.capture.json'
 function identify(p){
@@ -230,7 +244,8 @@ function identify(p){
   for(const r of req){
     assert.deepEqual(r.errors,[])
     assert.equal(new URL(r.url).hostname,'127.0.0.1')
-    assert(r.requests.includes('/levels/L01/6/level.json'))
+    assert.deepEqual([...new URL(r.url).searchParams].sort(),[['id',id],['nav','1'],['v',v]])
+    assert(r.requests.includes('/levels/'+id+'/'+v+'/level.json'))
   }
   const images={},lenses={}
   for(const size of sizes){
@@ -246,7 +261,7 @@ function identify(p){
       assert.deepEqual(json(get('colliders.json')),{initial:o.frames[0],current:o.frames.at(-1),projection:o.projection})
     }
     assert.equal(o.viewReady,true)
-    assert.deepEqual(o.raw,{id,revision:6})
+    assert.deepEqual(o.raw,{id,revision})
     assert.equal(o.seed,original.seed)
     assert.equal(o.frames.length,32)
     assert.equal(o.projection.width+'x'+o.projection.height,size)
@@ -268,8 +283,7 @@ function identify(p){
     if(name==='level.json')assert.deepEqual(load(join(p.level,name)),levels[p.code])
     else assert.equal(sha(read(join(p.level,name))),origin.files[name])
   }
-  // The historical document places assets before models. compose appends it
-  // last. Compare all decoded values, independently of property order and -0.
+  // Compare composed art independently of object property order and -0.
   const art=dir=>JSON.parse(JSON.stringify(load(join(dir,'art.json'))))
   assert.deepEqual(art(p.level),art(source))
   assert.deepEqual(load(join(p.work,key+'.visual.json')),sample)
@@ -339,7 +353,7 @@ function prepare(p){
     else put(join(p.level,name),read(join(source,name)))
   }
   save(join(p.work,key+'.visual.json'),sample)
-  assert.deepEqual(cli(p,'list'),[{id,revisions:[6]}])
+  assert.deepEqual(cli(p,'list'),[{id,revisions:[revision]}])
   cli(p,'compose')
   assert.equal(cli(p,'draft').draft,true)
   const layout=cli(p,'layout')
@@ -463,9 +477,9 @@ function verifyRow(row,t,byCode,commands){
     if(entry.op==='check'){
       // The CLI saves its inner result before it reports the error. Match
       // that exact attempt and make sure the replay worker was never called.
-      const match=saved.stderr.match(/(?:^|\r?\n)记录 projects[\\/]L01[\\/]selfcheck[\\/](\d{13}-[a-zA-Z0-9]{6})(?:\r?\n|$)/)
-      assert(match,'missing first-check attempt')
-      const dir=join(p.work,match[1]),cmd=load(join(dir,'command.json')),result=load(join(dir,'result.json'))
+      const match=saved.stderr.match(/(?:^|\r?\n)记录 projects[\\/]([^\\/\r\n]+)[\\/]selfcheck[\\/](\d{13}-[a-zA-Z0-9]{6})(?:\r?\n|$)/)
+      assert(match&&match[1]===id,'missing or mismatched first-check attempt')
+      const dir=join(p.work,match[2]),cmd=load(join(dir,'command.json')),result=load(join(dir,'result.json'))
       assert.equal(cmd.op,'check')
       assert.deepEqual(cmd.args,[key])
       assert.equal(result.kitHash,r.identity.cap.kitHash)
@@ -614,7 +628,11 @@ const summaryPath=join(out,'summary.json'),payloadPath=join(out,'payload.tsv')
 const payload=()=>manifest(out,['summary.json','payload.tsv'])
 const summaryHash=()=>sha(read(summaryPath))
 const planPath=join(out,'plan.json')
-if(audit){
+if(mode==='--plan'){
+  verifyKit(kit)
+  console.log(JSON.stringify({scope:plan.scope,zip:plan.zip,files:inventory.size,origin,
+    tasks:tasks.length,firstChecks:tasks.filter(t=>t.firstCheck).length,plan:sha(serialize(plan))},null,2))
+}else if(audit){
   assert.equal(direct(out),out)
   const summary=load(summaryPath)
   assert.equal(summary.status,'verified')

@@ -4,26 +4,50 @@ import {createHash} from 'node:crypto'
 import assert from 'node:assert/strict'
 
 export const sha = bytes=>createHash('sha256').update(bytes).digest('hex')
-const source = readFileSync(new URL('expectations/plan.json',import.meta.url))
+export const opticalFile='expectations/optics.v2.json'
+export const foundationFile='expectations/foundation.json'
+const source = readFileSync(new URL(opticalFile,import.meta.url))
 export const registration = sha(source)
-assert.equal(registration,'818ad718049f5e00655d338eee7b42acbc004c90fd1dcec6d2e2c0e6e2d06939')
-// Keep the historical lens parameters and tolerances sealed. Only the
-// independent foundation registration supplies scene inputs and counts.
+assert.equal(registration,'4fa89786849e879de37bef2585a0c9ca78fe96bff4985cf291dac951acbe4ae5','E_OPTICAL_PLAN')
 const optics = JSON.parse(source)
-const data = readFileSync(new URL('expectations/foundation.json',import.meta.url))
+assert.equal(optics.schema,'calibration-optics/2')
+const data = readFileSync(new URL(foundationFile,import.meta.url))
 export const foundationPin = sha(data)
-assert.equal(foundationPin,'d1ad4c2d65ea1b192df2d059b4a23c30e9f8b959e906c1e4dd0f25c5ceecd583')
+assert.equal(foundationPin,optics.foundationPin,'E_CALIBRATION_SCENES')
 export const foundation = JSON.parse(data)
-assert.equal(foundation.scenes.length,optics.levels.length)
-export const plan = {...optics,content:foundation.content,legacy:{...optics.legacy,...foundation.legacy},
-  levels:foundation.scenes.map(({id},i)=>({...optics.levels[i],id,revision:1}))}
+assert.equal(foundation.schema,'foundation-camera/1')
+const scenes=new Map(foundation.scenes.map(entry=>[entry.id,entry]))
+assert.equal(scenes.size,foundation.scenes.length)
+assert.deepEqual([...scenes.keys()].sort(),Object.keys(optics.scenes).sort())
+const levels=Object.entries(optics.scenes).map(([id,frame])=>{
+  assert.equal(Boolean(frame.fixed),!scenes.get(id).orbit,'orbit mismatch '+id)
+  return {id,...frame}
+})
+const compatibility={...optics.legacy,...foundation.legacy}
+assert.equal(new Set(compatibility.keys).size,compatibility.revisions)
+assert.equal(compatibility.keys.length,compatibility.revisions)
+assert(compatibility.oldPerspective.every(key=>compatibility.keys.includes(key)))
+export const plan={...optics,content:foundation.content,legacy:compatibility,levels,faults:Object.keys(optics.rejections)}
+const profiles=new Map(plan.profiles.map(p=>[p.key,p]))
+assert.equal(profiles.size,plan.profiles.length)
+export function profile(key){
+  assert(profiles.has(key),'unknown calibration profile '+key)
+  return profiles.get(key)
+}
 export function scene(id){
-  const entry=foundation.scenes.find(row=>row.id===id)
+  const entry=scenes.get(id)
   assert(entry,'unknown calibration scene')
   const {from,to,seconds,line}=foundation.motion
-  return {id,revision:1,scene:{art:'art@1',...(entry.orbit?{orbit:{...entry.orbit}}:{})},
+  return {id,revision:optics.scenes[id].revision,scene:{art:'art@1',...(entry.orbit?{orbit:{...entry.orbit}}:{})},
     objects:[{id:'marker',position:from.slice()}],
     onWin:[{motion:{target:'marker',to:to.slice(),seconds,finish:{axis:'x',direction:1,line}}}]}
+}
+// Each caller receives fresh arrays, including when a case mutates the frame.
+export function calibration(id,key){
+  const level=scene(id),preset=profile(key),{min,max}=optics.scenes[id]
+  level.scene.camera=preset.type
+  level.scene.framing={profile:preset.profile,min:min.slice(),max:max.slice()}
+  return level
 }
 const {near,far,margin,bufferPx} = plan.projection
 const {min,max,abs,sin,cos,hypot,atan2,acos,sqrt,PI} = Math

@@ -1,6 +1,6 @@
 // CA01. Compare two independent controlled builds with identical real inputs.
 // The fixtures are outside the scored CT sessions. No official file is changed.
-import {readFileSync,readdirSync,writeFileSync} from 'node:fs'
+import {readFileSync,readdirSync,writeFileSync,realpathSync,lstatSync} from 'node:fs'
 import {join,resolve,relative} from 'node:path'
 import {randomUUID} from 'node:crypto'
 import {gzipSync} from 'node:zlib'
@@ -8,27 +8,31 @@ import assert from 'node:assert/strict'
 import {execute,viewport} from '../../workshop/qa/ct-drive.mjs'
 import {validate,canonical,compare} from '../../workshop/qa/ct-check.mjs'
 import {preview,browserReady} from '../../workshop/tools/serve.mjs'
-import {run,hash,store} from './browser.mjs'
+import {run,hash,store,fixtureKeys} from './browser.mjs'
 import {plan} from './geometry.mjs'
 import {combinedLevels} from '../../scripts/paths.mjs'
 
 const [baseline,candidate,destination,pattern='.*']=process.argv.slice(2)
-const roots=[baseline,candidate].map(p=>resolve(p))
+const roots=[baseline,candidate].map(p=>{
+  const dir=resolve(p)
+  assert.equal(realpathSync.native(dir),dir,'use a physical build directory')
+  return dir
+})
 assert.notEqual(roots[0],roots[1])
 const levels=combinedLevels()
 const read=path=>JSON.parse(readFileSync(path,'utf8'))
 const data=(id,v,key)=>read(join(levels,id,String(v),key+'.json'))
-const entries=[]
-for(const name of readdirSync(levels,{withFileTypes:true})){
-  if(!name.isDirectory())continue
-  for(const revision of readdirSync(join(levels,name.name)).filter(d=>/^\d+$/.test(d))){
-    const {id,revision:v}=data(name.name,revision,'level')
-    assert.deepEqual([id,String(v)],[name.name,revision])
-    entries.push({id,v,fixture:false})
-  }
+function entry(key,fixture){
+  const [id,number]=key.split('@'),v=Number(number)
+  const source=data(id,v,'level')
+  assert.deepEqual([source.id,source.revision],[id,v])
+  return {id,v,fixture}
 }
+const keys=fixtureKeys.toSorted()
+assert.deepEqual(keys,[...plan.legacy.keys].sort())
+const entries=keys.map(k=>entry(k,false))
 assert.equal(entries.length,plan.legacy.revisions)
-for(const id of plan.legacy.oldPerspective)entries.push({id,v:6,fixture:true})
+for(const key of plan.legacy.oldPerspective)entries.push(entry(key,true))
 const matrix=entries.flatMap(({id,v,fixture})=>['mouse','touch'].map(mode=>{
   const name=[id,v,fixture?'perspective':'original',mode].join('-')
   const lesson=id==='interaction'
@@ -41,10 +45,15 @@ const matrix=entries.flatMap(({id,v,fixture})=>['mouse','touch'].map(mode=>{
   const view=id==='gallery'||id==='lab'?{width:390,height:844}:viewport(mode)
   return {id,v,mode,fixture,name,test,view}
 }))
-assert.equal(new Set(matrix.map(t=>t.name)).size,56)
+assert.equal(new Set(matrix.map(t=>t.name)).size,26)
 function digest(dir){
-  const listing=readdirSync(dir,{recursive:true,withFileTypes:true}).filter(f=>f.isFile()).map(f=>{
+  assert(lstatSync(join(dir,'index.html')).isFile())
+  const tree=readdirSync(dir,{recursive:true,withFileTypes:true})
+  assert(tree.every(f=>f.isDirectory()||f.isFile()),'no symbolic links in a controlled build')
+  const listing=tree.filter(f=>f.isFile()).map(f=>{
     const file=join(f.parentPath,f.name)
+    const stat=lstatSync(file)
+    assert(stat.isFile()&&stat.nlink===1&&realpathSync.native(file)===file,'independent plain files required')
     return [relative(dir,file).replaceAll('\\','/'),hash(readFileSync(file))]
   }).sort()
   return hash(JSON.stringify(listing))
@@ -92,6 +101,13 @@ await run(destination,async({dir,browser,info})=>{
           validate(job,t,png,levels)
           side.tick=t.last.tick
           side.draws=t.draws.length
+          // Agreement alone would not catch a shared camera regression.
+          assert(t.draws.length>0)
+          for(const {projection:{matrix:m}} of t.draws){
+            const w=Math.hypot(m[3],m[7],m[11])
+            if(fixture)assert(Math.abs(w-1)<1e-6,'perspective depth lost')
+            else assert(w<1e-6&&Math.abs(m[15]-1)<1e-6,'unexpected perspective')
+          }
           side.events=t.frames.at(-1).events
           side.hits=t.input.filter(e=>e.type==='pointerdown').map(e=>e.hitId)
           assert.equal(side.events,id==='interaction'?0:1)
@@ -111,6 +127,7 @@ await run(destination,async({dir,browser,info})=>{
       try{
         assert.equal(snapshots.length,2,row.sides.find(s=>!s.pass)?.failure)
         compare(...snapshots)
+        assert.equal(row.sides[0].png,row.sides[1].png,'controlled end frames differ')
         row.pass=true
       }catch(error){row.failure=error.message}
       console.log(name,row.pass?'MATCH':row.failure?.slice(0,320))

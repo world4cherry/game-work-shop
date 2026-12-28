@@ -25,7 +25,7 @@ cv2.setNumThreads(1)
 cv2.ocl.setUseOpenCL(False)
 
 SIZES = [(390, 844), (1280, 720), (360, 800), (430, 932)]
-CASES = ["L01-legacy"] + [f"L0{i}-{v}" for i in (1, 2, 3) for v in "ABC"]
+CASES = [f"gallery@{i}-{v}" for i in (1, 2, 3) for v in ("legacy", "A", "B", "C")]
 RADIUS = 8
 LIMIT = 1.0
 MIN_NCC, MIN_GAP = .97, .02
@@ -33,26 +33,24 @@ MIN_STD, MIN_SPAN, MIN_COLOR, MIN_EIGEN = 15, 80, .1, 10
 SHIFTS = [(2, 0), (-2, 0), (0, 2), (0, -2), (1, 1)]
 WINDOW_OFFSETS = [(1, 0), (-1, 0), (0, 1), (0, -1), *SHIFTS[:4], (-1, 1)]
 
-# Fixed choices across all cameras and sizes. Each entry specifies a named
-# texture, art placement, world offset from its base, and crop half-extents
-# in metres of screen-plane scale. No search through markers for a best pass.
-# Two disjoint portions of ONE saucer rim. The extra fixed cactus only has
-# clear captures, since both sets of collider lines paint over its silhouette.
-SAUCER = "cozy-parts/saucer@1"
-CACTUS = "cozy-home/potted-cactus@1"
+# The same two front placements and physical crop size across every camera,
+# size and revision. Center at half the displayed model height, derived from
+# extent * catalog.size[1] / max(catalog.size). The rear row is intersected
+# by the table collider in perspective. Never search candidates for a box.
+HALF_WIDTH, HALF_HEIGHT = .24, .40
+ROBOT = ("robot", 6, "cozy-kids-room-toys/toy-robot@1", .65)
 MARKERS = {
-    "L01": [
-        ("rim-left", 3, SAUCER, (-.36, .07, .45), .26, .30),
-        ("rim-right", 3, SAUCER, (.39, .07, .45), .26, .30),
-        ("fixed-cactus", 4, CACTUS, (0, .55, 0), .32, .50),
+    1: [
+        ROBOT,
+        ("crayons", 5, "cozy-kids-room-toys/crayon-set@1", .625),
     ],
-    "L02": [
-        ("rear-pot-base", 11, CACTUS, (0, .07, .11), .325, .185),
-        ("front-pot", 12, CACTUS, (0, .34, 0), .40, .40),
+    2: [
+        ("teacup", 6, "cozy-kitchen-food/tea-cup@1", .30342384),
+        ("milk", 5, "cozy-kitchen-food/milk-bottle@1", .625),
     ],
-    "L03": [
-        ("cake", 4, "cozy-home/cake@1", (.08, .35, 0), .38, .36),
-        ("donut", 6, "cozy-home/donut@1", (0, .085, 0), .43, .32),
+    3: [
+        ROBOT,
+        ("rocket", 5, "cozy-kids-room-toys/toy-rocket@1", .625),
     ],
 }
 
@@ -66,18 +64,12 @@ def sha(data):
     return hashlib.sha256(data).hexdigest()
 
 
-def region(marker, art, level, matrix, size):
-    name, index, asset, offset, rx, ry = marker
+def region(marker, art, matrix, size):
+    name, index, asset, half_height = marker
     placement = art["placements"][index]
     require(placement["asset"] == asset and placement["pivot"] == "base", name)
-    p = np.add(placement["position"], offset)
-    if name == "fixed-cactus":
-        require(placement["bind"] == "pot", name)
-        pot, = (obj for obj in level["objects"] if obj["id"] == "pot")
-        require(pot["physics"]["type"] == "fixed" and not pot.get("rotation"), name)
-        p += pot["position"]
-    else:
-        require("bind" not in placement, name + " must be static")
+    p = np.add(placement["position"], (0, half_height, 0))
+    require("bind" not in placement, name + " must be static")
 
     # Projection ONLY seeds the reference crop. Candidate locations, peak
     # quality and displacement come from decoded pixels, never re-projection.
@@ -88,19 +80,15 @@ def region(marker, art, level, matrix, size):
     scale = w * .5 * mat[0, 0] / depth
     cx = round((1 + x / depth) * w * .5 - .5)
     cy = round((1 - y / depth) * h * .5 - .5)
-    dx, dy = round(rx * scale), round(ry * scale)
+    dx, dy = round(HALF_WIDTH * scale), round(HALF_HEIGHT * scale)
     require(min(dx, dy) >= 4, "undersized " + name)
     return cx - dx, cy - dy, cx + dx + 1, cy + dy + 1
 
 
 def texture(tile, name):
     b, g, r = tile.astype(np.int16).transpose(2, 0, 1)
-    if name.startswith("rim-"):
-        color = (g - r > 25) & (g > b)
-    elif name in ("cake", "donut"):
-        color = (r - g > 30) & (b - g > 5)
-    else:
-        color = (g < 140) & (r < 160) & (b < 150)
+    chroma = np.maximum(np.maximum(b, g), r) - np.minimum(np.minimum(b, g), r)
+    color = (chroma > 28) | ((g < 140) & (r < 160) & (b < 150))
     y = cv2.cvtColor(tile, cv2.COLOR_BGR2GRAY).astype(np.float64)
     gx = (y[1:-1, 2:] - y[1:-1, :-2]) * .5
     gy = (y[2:, 1:-1] - y[:-2, 1:-1]) * .5
@@ -138,7 +126,7 @@ def locate(image, box, name, template, shift=(0, 0)):
     hit = window[v:v + ref.shape[0], u:u + ref.shape[1]]
     actual, _, _, metrics = texture(hit, name)
     # One Lucas-Kanade translation refinement using only the patch interior,
-    # so a line just outside a pot cannot pull its peak toward the overlay.
+    # so a nearby collider line cannot pull its peak toward the overlay.
     error = (ref - actual)[1:-1, 1:-1].ravel()
     residual = np.linalg.solve(tensor, grad.T @ error)
     require(np.isfinite(residual).all() and max(abs(residual)) <= .5,
@@ -161,8 +149,6 @@ def check_marker(images, name, box):
     template = texture(patch, name)
     hits, controls = {}, {}
     for key, image in images.items():
-        if name == "fixed-cactus" and key in ("viewOverlay", "layoutOverlay"):
-            continue
         hit = hits[key] = locate(image, box, name, template)
         if key == "view":
             require(hit["grid"] == [(x0 + x1) / 2, (y0 + y1) / 2], "reference")
@@ -226,7 +212,7 @@ class Evidence:
         require(self.binding == self.summary["binding"]
                 and self.binding["scope"] == "local-engineering-g10", "binding")
         require(sorted(row["name"] for row in self.summary["results"]) == sorted(CASES),
-                "all ten trials required")
+                "all twelve trials required")
 
     def read(self, key, expected=None):
         path = self.root / key
@@ -239,8 +225,10 @@ class Evidence:
 
     def trial(self, row):
         name = row["name"]
-        ident, variant = name.split("-")
-        data_dir = f"data/levels/{ident}/6/"
+        key, variant = name.rsplit("-", 1)
+        ident, version = key.split("@")
+        revision = int(version)
+        data_dir = f"data/levels/{ident}/{version}/"
 
         def load(path, expected=None):
             return json.loads(self.read(name + "/" + path, expected))
@@ -248,18 +236,20 @@ class Evidence:
         audit = load("audit.json", row["audit"])
         views = load("views/visual-views.json", audit["manifest"])
         require(row["status"] == "verified" and audit["name"] == name
-                and views["key"] == ident + "@6" and row["hash"] == views["hash"] == audit["hash"]
+                and views["key"] == key and row["hash"] == views["hash"] == audit["hash"]
                 and all(self.binding[k] == views[k] == audit[k] for k in ("kitHash", "players")),
                 "trial identity " + name)
         level, art = load(data_dir + "level.json"), load(data_dir + "art.json")
         profile = dict(A="parallel@1", B="mild@1", C="natural@1", legacy=None)[variant]
         require(level["scene"].get("framing", {}).get("profile") == profile
-                and level["id"] == ident and level["revision"] == 6, "camera trial " + name)
+                and level["id"] == ident and level["revision"] == revision
+                and any(entry["revision"] == revision for entry in art["navigation"]),
+                "camera trial " + name)
         requests = load("cover/requests.json")
         require([req["build"] for req in requests] == ["dist", "dist-test"]
                 and all(not req["errors"] and parse_qs(urlsplit(req["url"]).query)
-                        == {"id": [ident], "v": ["6"], "nav": ["1"]} for req in requests),
-                "collection layout " + name)
+                        == {"id": [ident], "v": [version], "nav": ["1"]} for req in requests),
+                "gallery layout " + name)
         for w, h in SIZES:
             size = f"{w}x{h}"
             viewport = dict(width=w, height=h)
@@ -268,12 +258,12 @@ class Evidence:
             audit_size, = (s for s in audit["layouts"] if s["size"] == size)
             obs = load(f"cover/inspection-{size}.json")["observation"]
             matrix = shot["camera"]["matrix"]
-            require(shot["tick"] == 0 and obs["raw"] == dict(id=ident, revision=6)
+            require(shot["tick"] == 0 and obs["raw"] == dict(id=ident, revision=revision)
                     and obs["seed"] == views["seed"] == level["seed"]
                     and obs["viewport"] == viewport and obs["projection"] == dict(
                         viewport, left=0, top=0, matrix=matrix), "unknown viewport or camera " + size)
             if profile:
-                require(views["collection"] and obs["viewReady"] and obs["framing"]["pixelRatio"] == 1
+                require(views["collection"] is False and obs["viewReady"] and obs["framing"]["pixelRatio"] == 1
                         and obs["framing"]["profile"] == profile, "framing " + size)
 
             images, records = {}, {}
@@ -306,8 +296,8 @@ class Evidence:
                         "missing overlay " + name + " " + size)
 
             marks = []
-            for spec in MARKERS[ident]:
-                box = region(spec, art, level, matrix, (w, h))
+            for spec in MARKERS[revision]:
+                box = region(spec, art, matrix, (w, h))
                 try:
                     mark = check_marker(images, spec[0], box)
                     mark["windowAccepted"] = check_boundary(images["view"], spec[0], box)
@@ -334,12 +324,12 @@ def main(root):
                   webp=sum("webp" in m["hits"] for m in marks),
                   pairwise=len(pairs), rejectedTwoPx=4 * len(controls), rejectedDiagonal=len(controls),
                   windowAcceptedOnePx=windows.count(True), windowRejected=windows.count(False))
-    require(counts == dict(groups=40, images=170, covers=10, markers=96, layout=96,
-                           overlayEach=80, webp=24, pairwise=584, rejectedTwoPx=1120,
-                           rejectedDiagonal=280, windowAcceptedOnePx=384, windowRejected=480),
+    require(counts == dict(groups=48, images=204, covers=12, markers=96, layout=96,
+                           overlayEach=96, webp=24, pairwise=672, rejectedTwoPx=1248,
+                           rejectedDiagonal=312, windowAcceptedOnePx=384, windowRejected=480),
             f"unexpected coverage {counts}")
     return dict(
-        status="verified", scope="CA13 static image landmarks in local G10 collection captures",
+        status="verified", scope="CA13 static image landmarks in local G10 gallery captures",
         scriptSha256=sha(Path(__file__).read_bytes()), summarySha256=ev.summary_sha,
         payloadSha256=ev.summary["payload"], binding=ev.binding,
         versions=dict(python=sys.version.split()[0], numpy=np.__version__, opencv=cv2.__version__),
@@ -358,9 +348,8 @@ def main(root):
             "Separately test the full decision on offset windows of each default PNG. windowAccepted follows windowOffsets.",
         ],
         limits=[
-            "These static regions were selected on g1002. Local uniqueness only. Not a full-frame test.",
-            "Two L01 rim patches belong to one saucer. Its separate fixed cactus is obscured on both overlays.",
-            "L02 rear pot uses the base below the collider line. Moving pieces, bees and their shadows are excluded.",
+            "Two static decorations per revision, shared across all cameras and sizes. Local uniqueness only.",
+            "Moving objects and orbit shots are outside this landmark comparison.",
             "Release ticks are unknown. View and inspection ticks describe their respective diagnostics only.",
             "WebP tested only at 390x844. No other layouts, live input, reopen, ZIP, device or approval claim.",
         ], groups=groups)

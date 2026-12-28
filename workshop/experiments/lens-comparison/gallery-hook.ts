@@ -64,10 +64,10 @@ export async function gallery(...args:Parameters<typeof create>){
   const closer=$<HTMLButtonElement>('#closer')
   closer.hidden=!orbit
   document.body.dataset.level=level.id
-  document.title=level.scene.title+' · 小小物境视角对照'
+  document.title=$('h1').textContent+' · 视角对照'
   $('.orbit').hidden=!orbit
   $('#fixed').hidden=!!orbit
-  $('#help').textContent=orbit?'拖动空白处旋转，滚轮或双指缩放。切换镜头保留当前进度。':'点击飞行中的蜜蜂。切换镜头时，蜜蜂会继续飞行。'
+  $('#help').textContent=orbit?'拖动空白处旋转，滚轮或双指缩放。切换镜头保留当前进度。':'拖动目标，比较三种投影下的落点。切换镜头时保留进度。'
   if(config){
     pitch.min=String(config.minPitch??25)
     pitch.max=String(config.maxPitch??85)
@@ -146,7 +146,7 @@ export async function gallery(...args:Parameters<typeof create>){
     if(e.altKey||e.ctrlKey||e.metaKey||e.repeat)return
     const key=e.key.toUpperCase()
     if(Object.hasOwn(lenses,key)&&available())choose(key as Code)
-    if(/^[123]$/.test(key)&&available())document.querySelectorAll<HTMLAnchorElement>('nav a')[Number(key)-1]?.click()
+    if(/^[1-9]$/.test(key)&&available())document.querySelectorAll<HTMLAnchorElement>('nav a')[Number(key)-1]?.click()
   })
   // Update labels only when the player has painted a new angle.
   const render=ui.render
@@ -155,6 +155,19 @@ export async function gallery(...args:Parameters<typeof create>){
     showPose()
     return result
   }
+  // The player creates the links after gallery() returns. Preserve the comparison
+  // settings across offline navigation, including the first click after opening.
+  const navigation=new MutationObserver(()=>{
+    for(const link of document.querySelectorAll<HTMLAnchorElement>('nav a')){
+      const u=new URL(link.href)
+      u.searchParams.set('cam',code)
+      u.searchParams.set('fit',uniform.checked?'same':'own')
+      if(!document.body.hasAttribute('data-blind'))u.searchParams.set('names','1')
+      link.href=u.href
+    }
+  })
+  navigation.observe($('nav'),{childList:true})
+  signal.addEventListener('abort',()=>navigation.disconnect(),{once:true})
   choose(code)
   disclose(!document.body.hasAttribute('data-blind'))
   signal.addEventListener('abort',()=>{clearTimeout(alertTimer);$('#notice').hidden=true},{once:true})

@@ -30,15 +30,24 @@ node tools/level.mjs capabilities rule
 
 把需求拆为动作、判定和反馈。记录[设计依据](LEVEL-DESIGN.md)，逐项核对[能力](CAPABILITIES.md)和[素材](ASSETS.md)。先选[投影和取景](LEVEL-FORMAT.md#取景预设)，再决定是否启用 `scene.orbit`。默认草稿是固定正交。解释为何保留或更换、可活动的范围、最近和最远操作、故意遮挡及如何复测。预设属于字段值，不写入能力引用。
 
+先用[相邻开关练习](LEVEL-DESIGN.md#相邻开关练习)检查设计。写下一个判断依据、一次真实操作、一个可见变化、一种能在本局纠正的错误，再写出最接近成功的反例。没有操作或误碰一次也会过关时，先检查初态、规则和目标是否符合需求。
+
+实物操作在创建前多查两项。先找能实现动作的控件，再看指定版本的模型是否有匹配部件。下面以收音机旋钮为例。
+
+```sh
+node tools/level.mjs author search control knob
+node tools/level.mjs author parts nvidia-simready/appliance-radio-old-a01@1
+```
+
+在[部件表](PARTS.md#从实物选择操作)找到对应标识，核对 `verified`、`drive` 和可用动作版本交集。若玩家需要拧动，请分别检查圆弧手势与实际刻度。缺少关节或所需动作时先记录[能力缺口](LIMITATIONS.md)。
+
 只为新作品执行下列命令。
 
 ```sh
 node tools/level.mjs create my-game 42
 ```
 
-把 `my-game` 换成项目 ID。可用字母、数字、下划线、连字符和点，首位为字母或数字，末尾不能有点，最长 96 位。可省略种子，默认为 42。已存在的项目不会被覆盖。按返回路径进入编辑器，命令仍从根目录运行。
-
-没有图形环境时可先用 `node tools/level.mjs doctor --static` 核对安装。完整预览、自检和导出仍需要浏览器及 WebGL。
+把 `my-game` 换成项目 ID，长度 1–96 个 ASCII 字符。首位用英文字母或数字，之后还可用下划线、连字符和点，末尾不能有点。保留名 `CON`、`PRN`、`AUX`、`NUL`、`COM0` 至 `COM9` 和 `LPT0` 至 `LPT9` 不分大小写，带点后缀也会被拒绝。例如 `my-game` 可用，`COM8.demo` 会被拒绝。种子取 0 至 4294967295 的整数，省略时为 42。已存在的项目不会被覆盖。按返回路径进入编辑器，命令仍从根目录运行。
 
 ## 写出游戏
 
@@ -50,7 +59,6 @@ node tools/level.mjs create my-game 42
 4. 启用模型时增加 `layout.json`，遵循[布局说明](LAYOUT.md)。未启用时不要创建该文件。
 
 新草稿故意没有可通关的预设，未填完会校验失败。可单独检查单个文件，例如 `node tools/level.mjs validate Level projects/my-game/data/levels/my-game/1/level.json`。
-
 
 ## 静态检查
 

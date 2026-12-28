@@ -1,5 +1,9 @@
 # 美术素材许可
 
+本版作者工具包的运行目录有 515 件模型，含 NVIDIA SimReady 16 件和 Grab3D 499 件。以下保留原始来源、所用版本和加工说明。检索时使用目录中的模型 ID，来源链接中的大小写以原站为准。
+
+交付前复开实际作品。按使用的模型逐项检查“素材署名”中的来源及变更记录。使用 NVIDIA 模型时，导出器会把 CC BY 4.0 许可全文放入 `game.html` 和 `site/index.html`。分发静态站点时保持目录结构完整。
+
 ## NVIDIA SimReady
 
 © NVIDIA · [appliance_radio_old_a01](https://huggingface.co/datasets/nvidia/simready-assets/tree/c87614185fef57102b9c9dc1d44b5fa7a2a5d844/appliance_radio_old_a01) · [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)。原始 USD 转为米制 Y 向上 GLB，调整节点轴心，压缩贴图，简化材质，移除高密度扬声器网罩。原始版本为 `c87614185fef57102b9c9dc1d44b5fa7a2a5d844`。作者包内 `runtime/catalog/simready.json` 登记来源与摘要，`runtime/catalog/CC-BY-4.0.txt` 是原始许可全文，含免责声明。导出使用该模型的作品时保留“素材署名”入口及其说明。

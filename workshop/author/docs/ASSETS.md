@@ -36,17 +36,19 @@ node tools/level.mjs assets chair
 
 Grab3D 的 499 件使用 `cozy` 风格，NVIDIA 的 16 件使用 `realistic` 风格。515 个运行模型共 371,155,016 字节。标签只用于检索，仍需看实物和碰撞图。不同来源按件核验，作品内的“素材署名”根据目录生成。各包作者和许可见[素材许可](../licenses/ASSETS.md)。
 
+**先分清模型数和部件数。** 本版的部件记录覆盖 11 件模型，其中 6 件来自 NVIDIA，5 件来自 Grab3D。共 37 条部件记录，32 条已经核准且可驱动。其余 10 件 NVIDIA 模型仍可用作整物，整件模型没有部件表时，`author parts` 返回 `pending` 和非零退出码。顶层 `verified` 的模型也可能含有待标定或只读的部件。实际制作时按完整 ID 查看[部件状态和动作](PARTS.md#判断可用范围)，不能把整件入库当成所有部件可操作。
+
 ### 按操作选择 NVIDIA 原件
 
 先用 `assets` 查中文名或目录中的短名。以下 ID 均带前缀 `nvidia-simready/` 和后缀 `@1`。将完整 ID 传给 `author parts`，按返回值绑定。两种给皂器的初始偏移和行程不同，即使部件同名也要重新取数。
 
-| 需要的操作 | 短名 | 已标定角色或使用方式 |
+| 需要的操作 | 短名 | 稳定部件键或使用方式 |
 |---|---|---|
 | 按压泵头 | `cleaning-soapdispenser-d01`、`cleaning-soapdispenser-e01` | `pump` 支持按压 |
 | 拨动墙壁开关 | `fixture-switch-old-a01` | `rocker` 支持开关 |
 | 壶盖和壶身开关 | `kitchenware-kettle-x01` | `lid` 为铰链，`power` 为开关 |
 | 旋钮、压杆、按钮 | `appliance-toaster-a01` | `dial` 旋转，`lever` 滑动，`cancel` 按压 |
-| 多部件设备 | `appliance-radio-old-a01` | 按钮、旋钮、拨杆、滑门、天线和提手。逐项查动作和状态 |
+| 多部件设备 | `appliance-radio-old-a01` | 调频 `knob6`、音量 `knob2`。旋钮、按键、拨杆、滑门、天线和提手逐项查验，先[读面板](PARTS.md#读懂面板和刻度) |
 | 整物排列与分拣 | `decor-book-taiwanese-c10`、`decor-book-taiwanese-c12`、`food-produce-orange-j01`、`food-produce-banana-r01` | 绑定整物，校准朝向、拾取面与碰撞体 |
 | 受力与支撑 | `stationery-magnet-red-a01`、`misc-golfball-a03`、`box-cube-a07`、`pallet-rackable-solid-top-blue-a02`、`table-metal-stainless-a03`、`utensil-servingtray-plastic-a01` | 物理和支撑面单独声明。磁贴模型没有自动磁力，盘内承托面低于盘沿 |
 
@@ -85,10 +87,12 @@ node tools/level.mjs choose projects/my-game/selfcheck/choose.json
 
 从结果取 `placements` 数组放入 `layout.json` 对应字段。`items` 用于复核来源、尺寸和建议形状，`assets` 元数据由组合工具生成。多个槽位复用同一模型时，每个可交互实例仍要绑定不同的对象。
 
+`choose` 不会替作者填写 `partBindings`。在每个需要部件互动的摆放项上确认 `bind` 指向机身，再把自定角色映射到稳定部件键。可选 `partRequirements` 声明需要的动作版本。[布置与复测](LAYOUT.md#核对可动部件)时先看模型本地轴，再看转向后的实际正面。
+
 ## 3. 校准尺寸和抓取点
 
 - `size`、`center` 是模型原坐标中的 XYZ 包围盒尺寸与中心，Y 朝上。目录以米记，仍要按场景校准实际比例。
-- 缩放后、旋转前各轴长度等于原长乘以 `extent / max(size)`，再逐轴乘可选的 `stretch`。`yaw` 绕 Y 轴旋转，单位为度。
+- 缩放后、旋转前各轴长度等于原长乘以 `extent / max(size)`，再逐轴乘可选的 `stretch`。绑定可动部件时三轴必须为相同正数，也可以省略 `stretch`。`yaw` 绕 Y 轴旋转，单位为度。
 - 装饰物省略 `bind`，按世界坐标放置。可操控物件设置 `bind` 为对象 ID，此时 `position` 是**相对刚体中心**的偏移。用 `pivot: "center"` 对齐中心，用 `base` 或 `top` 对齐底面或顶面。切换枢轴后重算偏移。
 - `suggestedCollider` 给出起点，实际刚体、碰撞形状及行为在 `level.json` 声明。视觉网格不会自动生成碰撞体。检查轮廓、可抓取区域、开口、接触面及投影，必要时使用多个简单碰撞体。
 - 在实际画面中核对朝向、穿插、遮挡和操作反馈。对比同一尺寸的碰撞叠图，修改布局后重新生成派生文件并复测。

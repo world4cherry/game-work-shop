@@ -14,6 +14,13 @@ node tools/level.mjs layout my-game@1
 
 首次使用基础预制体且没有派生文件时可跳过 `compose`。模型组合会核对素材并生成 `art.json` 与 `data/models/` 中的模型。重新组合会将原有派生美术、封面、资源清单和采集引用移入本次尝试的 `archived/`。**组合成功后要重新运行 cover 和 check。** 不手改派生文件。
 
+## 核对可动部件
+
+1. **机身与角色**　`placements[].bind` 对应 `objects[].id`。按[模型版本](PARTS.md#给单个实例分配角色)核对 `partBindings`。模型的 `partId`、布局角色和控件 ID 分开记录。即便复用同一个模型，每个实例的机身也要独立核对。
+2. **缩放与旋转**　部件模型保持正数等比缩放。将模型旋转到关卡朝向，观察标定轴、旋转枢轴、静止端和活动端。布局的 `pivot` 用来放置整件模型，无法修正关节轴心。外观尺寸合适后再检查接地与碰撞。
+3. **核对组合**　执行 `compose` 后，`art.json` 中的 `assets[].parts` 仅记录所用部件表的版本和摘要，与 `author parts` 返回的 `descriptor.version` 和 `descriptor.sha256` 对照。逐角色核对 `placements[].partBindings` 和查询结果中的 `parts`。纯整物使用时无需强加部件资料。改动从源布局和机身配置开始，勿修改派生文件。
+4. **实测触达**　检查默认视角、最窄屏和转镜后的拾取。分别测试静止、中途和端点，确认手指没有盖住唯一线索，按钮按下后仍能有效释放。对照[实收手势](INTERACTION.md#验证跟手动作)和[三维质量说明](VISUAL-QUALITY.md)，把故意遮挡与意外死角分开记录。
+
 ## 2. 读取建议位置
 
 `layout` 在 `selfcheck/<尝试号>/layout-result.json` 保存建议和初态检查，保留原始源文件。没有计划时按当前草稿检查。要辅助排布，在 `selfcheck/layout-plan.json` 写入含 `constraints` 数组的对象。该计划由项目内各修订共用，切换修订后先核对 ID 和约束。它与美术文件 `layout.json` 的位置和用途不同。

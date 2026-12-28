@@ -69,6 +69,8 @@
 
 需要操作模型部件时，在对象上单列 `controls`，填 1–128 项。先指定 `scene.art` 为 `art@1`，在对应模型布局里绑定角色，再按[部件指南](PARTS.md)填写行程和操作方式。控件与机身 drag 可共用，和同一机身的 click 冲突。
 
+以门铃上键为例。布局的 `placements[]` 用 `bind=panel` 指向机身，`partBindings` 把角色 `actuator` 绑定到模型的 `upper`。控件的 `id` 是 `ring`，`part` 填 `actuator`。输入步骤指定 `target=panel` 与 `part=actuator`，联动端口指定 `object=panel` 与 `control=ring`。详见[按键片段](PARTS.md#给角色配置控件)。
+
 每个对象的 `behaviors` 最多 4 项，每种 `type` 只能出现一次。同一对象的 drag 与 click、wander 均冲突，click 和 wander 可以搭配。行为、控件、规则和反馈的 `version` 默认为 1。用[能力清单](../runtime/contracts/registry.json)核对类别、依赖、冲突和参数单位。以下片段只展示一项行为的字段组合。
 
 ```json
@@ -102,16 +104,18 @@
 | targetsValid | `tag`、`requirePresent: true` |
 | allReleased、still | 各含 `tag`。still 可填 `linear`、`angular` 两个速度上限 |
 | at、angle | 各含 `target` 和 `tolerance`。at 填 `position`，angle 填 `axis`（x、y、z、up）和 `value`，up 表示与世界竖直方向的夹角，取 0–180° |
-| compare | `target`、`property`、`op`、`value`。属性为 x、y、z、speed、angularSpeed、on、alive、locked 或 dragging。on 需要 toggle |
+| compare | `target`、`property`、`op`、`value`。属性为 x、y、z、speed、angularSpeed、on、alive、locked 或 dragging。`on` 只读取带 `click` 且 `action=toggle` 的整物。部件开关见下文 |
 | state | `source` 填信号 ID，另填 `op`、`value`。布尔只用 == 或 !=。数值可选同信号的 `unit`，between 用两元素区间，approx 必填非负 `tolerance`，其余省略容差 |
 | eliminated | `tag`、`op`、`value`。组内至少一个对象应支持点击消灭 |
 | countInZone | `tag`、`zone`、`op`、`value`。区域 ID 必须存在 |
 | row | `tag`、`centerY`、`tolerance`、`angle`、`maxGap`。至少两个有尺寸、无吸附的动态体。可选 `assist` 启用时要求根条件 hold 包裹 all，成员均可竖直提起且只属于一个辅助组 |
 | stack | `tag`、`floor`。使用向下重力、固定支撑及两个以上等尺寸动态块。每个均为单一正立箱体，允许块竖直移动，不允许吸附锁定。若有块使用 pushLift，其余块也须允许自由旋转 |
 
-数值比较支持 `<`、`<=`、`>`、`>=`、`between`（升序两数数组）和 `approx`（另填非负 `tolerance`）。速度及计数也允许 `==`、`!=`。计数值必须为非负整数。布尔量仅支持 `==`、`!=`，使用 JSON 布尔值。不要写自定义脚本或未安装的 predicate。
+数值比较支持 `<`、`<=`、`>`、`>=`、`between`（升序两数数组）和 `approx`（另填非负 `tolerance`）。速度、`eliminated`、`countInZone` 和数值型 `state` 也允许 `==`、`!=`，坐标不允许。`eliminated` 与 `countInZone` 的比较值必须为非负整数。布尔量仅支持 `==`、`!=`，使用 JSON 布尔值。不要写自定义脚本或未安装的 predicate。
 
 清空区域的判定应写成 hold 包裹 all，并列同标签的 targetsValid、allReleased 和该区 countInZone 等于 0。stack 要在 hold 包裹的 all 中与同标签 targetsValid、allReleased、still 并列。对有掉落和回弹风险的玩法，实际复测未松手、短暂经过和落下后的结果。
+
+机身上的 `controls[].type=toggle` 要用 `signals` 中的 `input`，指定机身 `object`、控件 `control` 和 `property=on`。用 `state` 对照这个布尔信号。弹回式按钮若需保持逻辑状态，改为让 `activate` 翻转 `flag`，再读取该标记。见[信号与联动](PARTS.md#信号与联动)。
 
 `onWin` 为恰好一项的数组，项内 `type` 固定为 `showSuccess`，可写 `message`。需要终局移动时才加 `motion`，其中 `target` 为对象 ID，`to` 为终点向量，`seconds` 为 0.001–5 秒。可选 `finish` 填 `axis`、`direction`（1 或 −1）和 `line`，终点必须越过指定平面。
 
@@ -119,7 +123,7 @@
 
 仅 `scene.art` 为 `art@1` 时写 `layout.json`。必填 `schemaVersion: 1`、`title`、`task`、`credit`、`palette`、`navigation`、`placements`。标题、任务和署名各 1–80 字符。`palette` 含 `sky`、`base`、`accent` 三个六位十六进制颜色。`navigation` 最多 12 项，每项填 `label`、`revision` 和可选的 `id`。单关只指向本版。
 
-- `placements` 最多 80 项。每项含 `asset`、`position`（各轴 −30 至 30）、`extent`（0.01–20）、`yaw`（−360 至 360）、`pivot`，可选 `bind`、`stretch`（三轴各 0.01–20）。定位和选材见[素材指南](ASSETS.md)。
+- `placements` 最多 80 项。每项含 `asset`、`position`（各轴 −30 至 30）、`extent`（0.01–20）、`yaw`（−360 至 360）、`pivot`，可选 `bind`、`stretch`（三轴各 0.01–20）。绑定部件时须指定机身 `bind`、`partBindings`，缩放限正数等比，可用 `partRequirements` 指定所需动作版本。定位和选材见[素材指南](ASSETS.md)。
 - 可选 `models` 提供 1–100 组程序化几何。每组含非空 `parts` 和可选 `bind`，共计最多 600 个部件。每个部件含 `shape`、`at`、`size`、`color`，可选 `rotation`、`radius`、`tube`、`flutter`。支持 box、ball、cylinder、cone、ring、torus、capsule。
 - 仅用程序化几何时保留 `placements: []`。省略 `models` 时，`placements` 和 `navigation` 均须非空。每个对象在两个数组中合计最多绑定一次。带行为的物体和终局运动目标都须绑定。
 
@@ -127,4 +131,4 @@
 
 `solution.json` 除四个公共字段外，填整局 `timeoutMs` 和 `steps`（1–4096 步）。每步含 `type`、`durationMs`、`timeoutMs`。时长从 0 起，超时从 1 起，上限均为 3600000，单位为整数毫秒。拖动按 down、move、up 排列，完整松手。click 代表单击。wait 不带位置。其余动作必须且只能选一种定位方式，分别为 `target`（可带 `part` 及一个可选 `anchor` 或 `deltaView`，详见[交互步骤](INTERACTION.md)）、`world`、`x` 与 `y` 组合，或仅供 click 使用的 `repeat: true`。重复点击需有前次按下记录。
 
-`acceptance.json` 除四个公共字段外，填 `cases`（1–4096 项）。每项含唯一 `id`、`source: "author"`、`initial: "reset"`、`steps`、`observeMs`（1–3600000 毫秒）及 `expected`。空步骤可检查初态。反例用 `expected.settlements` 为 0，`expected.tolerance` 为非负数，`expected.raw` 为非空对象。键是末帧路径，例如 `objects/item/alive` 或 `objects/item/position/1`，值为布尔值或有限数。以实测结果验证断言能区分错误操作与正确通关。
+`acceptance.json` 除四个公共字段外，填 `cases`（1–4096 项）。每项含唯一 `id`、`source: "author"`、`initial: "reset"`、`steps`、`observeMs`（1–3600000 毫秒）及 `expected`。作者自测至少一项要求零结算。空步骤可检查初态，另用有效操作验证[近失误](TESTING.md#从错误倒推反例)。反例用 `expected.settlements` 为 0，`expected.tolerance` 为非负数，`expected.raw` 为非空对象。键是末帧路径，例如 `objects/item/alive` 或 `objects/item/position/1`，值为布尔值或有限数。以实测结果验证断言能区分错误操作与正确通关。

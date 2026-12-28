@@ -1,6 +1,6 @@
 # 排错
 
-- **环境**　先确认 `node --version` 为 24 系列或更新版本。保留随包提供的 `node_modules`。使用可写的普通目录，路径过长时移至较短的目录，避免链接、云端占位文件和大小写不一致的路径。
+- **环境**　先确认 `node --version` 与本包推荐的 Node.js 24 一致。保留随包提供的 `node_modules`。使用可写的普通目录，路径过长时移至较短的目录，避免链接、云端占位文件和大小写不一致的路径。
 - **浏览器**　默认通过 Playwright 启动 Microsoft Edge。也可显式指定兼容 Chromium 可执行文件的绝对路径。浏览器与字体由本机提供。必须可以运行本机回环服务、WebGL 和中文字体渲染。
 - **完整性**　`E_INTEGRITY`、`E_DEPENDENCY` 或固定目录缺件时先备份作品，用同版本干净工具包复原。不要手改 `runtime-manifest.json`。升级工具包后重新采集和自测。
 
@@ -24,7 +24,7 @@ node tools/level.mjs doctor
 
 | 提示或现象 | 处理 |
 |---|---|
-| E_ARGS、E_PATH | 从包根执行 `list`，核对 ID、版本、文件类型和大小写，避免保留设备名和目录链接 |
+| E_ARGS、E_PATH | 从包根执行 `list`，核对 ID、版本、文件类型和大小写，避开[保留设备名](QUICKSTART.md#选型和新建)和目录链接 |
 | E_MINITEMS | 空白草稿尚未填入对象、操作或反例，按提示路径补齐必要内容 |
 | E_SCHEMA、E_REF、E_SOURCE、E_NEGATIVE | 按错误路径修复[源数据](LEVEL-FORMAT.md)，保证身份和种子一致，至少有一条作者用例预期零结算 |
 | E_CAPABILITY、E_DESIGN | 先查[能力](CAPABILITIES.md)类别、精确主版本和设计引用路径。`natural@1` 是取景字段值，`art@1` 是布局字段值，不要把它们填成能力引用 |
@@ -41,5 +41,16 @@ node tools/level.mjs doctor
 | E_BROWSER_MISSING、图形不可用 | 读 `environment` 的 `firstFailure`，静态完整时走[移交](TRANSFER.md)，保留未绘制、未验收的说明 |
 | E_PLAN_CHANGED | 指定原计划及对应摘要继续，或另立新计划、新目录和可信摘要。不得替换旧记录 |
 | E_EXISTS | 保留已有输出。使用 `revise` 建新版本，或把旧导出完整备份到别处 |
+
+## 能运行但操作不对
+
+| 现象 | 从哪里查起 | 复验办法 |
+|---|---|---|
+| 开局或随手一点就赢 | 核对初态、目标是否已经满足、计数是激活还是持续读取、判断是否过宽 | 加[空等和近失误](TESTING.md#从错误倒推反例)。记录少一步时玩家看到什么，如何纠正 |
+| 整物动了，按钮没有动 | 对照 `author parts` 和 `partBindings`。检查机身 ID、角色、控件 ID 是否混用，模型前方是否有遮挡 | 按下时比对 `hitPart`、`hitPartId` 与 `capturedPartId`。查 `E_PART_PENDING`、`E_PART_ROLE`、`wrong-part` 或 `E_CAPTURE` 的首个位置 |
+| 旋钮只能左右拉，或从中心开始拧不动 | 检查是否保留默认 `horizontalDrag`、轴心投影是否有效、`fallback` 是否生效 | 按[跟手动作](INTERACTION.md#验证跟手动作)从外缘绕心走弧线，确认实收 `partGesture`，检查两端和反向 |
+| 刻度 1、3 对不上 | 先比对指针和 `q`，再查 `steps`、`index`、`map`、`reverse`。不要先翻转数值掩盖指针错位 | 逐档截图，在同一帧记录位置、档位和输出。换视角重测 |
+| 松手按钮弹起或电源丢失 | `press` 本来就回弹。要保留通电状态，查 `activate` 是否只翻转一次 `flag`，指示与判定是否读同一个来源 | 保持按住、移出松手、有效松手和再次激活分别检查。需要物理锁定时查[能力边界](LIMITATIONS.md#机械操作的边界) |
+| 禁用后仍算有效或刚解锁就结算 | 对照 `enabled`、按下时的资格、保持是否中断及原有计数。禁用不会清空已提交状态 | 确认真的点到[锁定的部件](INTERACTION.md#锁定操作的反例)，解锁后再按下验证 |
 
 答复用户时区分工具故障和玩法缺口，提供失败命令、修订、环境、首个差异及[可行替代](LIMITATIONS.md)。

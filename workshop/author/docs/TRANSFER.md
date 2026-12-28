@@ -1,6 +1,6 @@
 # 无图形主机制作与本地续验
 
-在两端各自解压经独立渠道核实过的相同版本、相同摘要的工具包。选较短的可写目录，保留原包。仅用接收方自己的工具运行，禁止从来包安装依赖或启动脚本。下文的 GAME、HASH、PLANHASH 等是占位符。全部命令从本端工具包根目录执行。
+在两端各自解压经独立渠道核实过的相同版本、相同摘要的工具包。选较短的可写目录，保留原包。仅用接收方自己的工具运行，禁止从来包安装依赖或启动脚本。下文的 GAME、HASH、PLANHASH 等是占位符。`HASH` 取单份移交 JSON 的 SHA-256，`PLANHASH` 取批验计划的 SHA-256，均为 64 位小写十六进制。不要填作者包 ZIP、运行文件集合或导出清单的摘要。全部命令从本端工具包根目录执行。
 
 ## 1. 分辨能做的工作
 
@@ -40,7 +40,9 @@ node tools/level.mjs transfer verify ../inbox/a.json HASH
 node tools/level.mjs transfer receive ../inbox/a.json HASH
 ```
 
-verify 比对协议、源文件、任务、双播放器和包身份，不创建项目。receive 再次核验，用本机工具复建并写入 projects 下的新项目。已有同名项目时换一个空白解压目录。失败现场保留在 .author-check。检查返回的 key、seed、files、tasks 和 pending。按[测试说明](TESTING.md)重新完成采图、自检、复核和导出。批验无需先 receive。
+1. `verify` 比对协议、源文件、任务、双播放器和包身份，不创建项目。查看 `key`、`seed`、`files`、`tasks` 和 `pending`，对照另行确认的任务。含[机械操作](PARTS.md)时还要对照移交 JSON 的 `sources` 及本机 `author parts` 的结果，人工核对模型、布局角色、手势、端点及待验动作，明确[现有能力边界](LIMITATIONS.md)。有差异先停在这里。
+2. `receive` 再次核验，检查同名项目后才用本机工具复建。成功时写入 `projects/` 下的新项目，核对 `selfcheck/transfer.json`。身份、摘要或重名在复建前被拒时，可能没有本次临时目录。已进入复建的失败现场在 `.author-check/` 下。保留退出码、原件和现有记录。
+3. 已有同名项目时换一个空白解压目录。按[测试说明](TESTING.md)重新完成采图、自检、复核和导出。批验无需先 `receive`。同一机器用两个目录走通流程只证明本机可以复建。异机续验还需记录两端环境和实际执行结果。
 
 若 `E_VERSION`，核对两端发行版本、全量清单、播放器和可信 ZIP 摘要。若 `E_HASH` 或 `E_MANIFEST`，保留原来件，向发端索取同一任务的原件与独立摘要。`E_EXISTS` 时不要覆盖同名项目。受信收端用 `environment` 和 `doctor` 复核本机，再用实际修订键按[快速开始](QUICKSTART.md)逐项重验。
 

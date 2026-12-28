@@ -2,6 +2,8 @@
 
 用自然语言需求制作三维浏览器游戏。交给玩家可试玩的文件，给后续作者留下可编辑的项目，给验收人提供可复核的结果。先读 [作者工作约定](AGENTS.md) 和 [快速开始](docs/QUICKSTART.md)。不需要 Git、历史项目、授权服务或联网安装。
 
+这是空白创作工具。先确认运行环境，再把需求写成一句可试玩的目标。玩家从哪里看出下一步，该做什么动作，做错后怎样在这一局修回来？预先想出一种“只差一步”的情况，写清它为何还不能过关。可从[相邻开关练习](docs/LEVEL-DESIGN.md#相邻开关练习)学习设计，再按本次目标重新选材和验证。
+
 ## 先确认手里的包
 
 通过独立可信渠道核对发行 ZIP 的 SHA-256 及版本。把完整包解压到一个可写的普通目录，保留隐藏文件、随包依赖和原 ZIP。进入解压根，准备 Node.js 24。核对 `package.json`、全量清单 `CONTENTS.sha256` 和实物。不要修改固定文件。换包时使用另一个空目录。
@@ -33,6 +35,8 @@ node tools/level.mjs capabilities scene
 node tools/level.mjs author search scene 取景
 node tools/level.mjs author search "*" 旋转视角
 ```
+
+要操作模型上的旋钮、滑杆或按键，先按[部件指南](docs/PARTS.md#从实物选择操作)查询准确的模型版本，再创建作品。例子可用 `node tools/level.mjs author parts nvidia-simready/appliance-radio-old-a01@1`。先找真实面板上的用途，再核对 `partId`、可驱动状态和动作版本。最后确认手势、行程、刻度和松手后的状态。目录能查到模型，并不保证每个部件都能动。
 
 `scene.camera` 选择投影，`scene.framing` 选择取景和活动范围，`scene.orbit` 决定是否可转。三者分别核对。再查玩家动作、状态、判定和反馈。使用 `node tools/level.mjs help` 查看命令。写入限 `projects/<id>/`，导出由工具生成到 `output/`。
 

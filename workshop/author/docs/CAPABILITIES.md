@@ -44,6 +44,13 @@ node tools/level.mjs assets 厨房
 | rule | at、angle、compare、eliminated、countInZone、stack、row | 位姿、属性、计数、叠放及排列 |
 | feedback | showSuccess、impact、indicator、signalAudio | 结算、碰撞音效、指示和声音 |
 
+## 先分清动作发生在哪里
+
+- **只换观察角度**。查 `orbit@1`。从空白处转镜或缩放，再拾取原目标。物体本身的姿态应保持不变。
+- **整件物品运动**。查 `drag@1` 与物体自由度。通过位移、姿态、接触与速度核实受力结果。如果只需点整物切换状态，使用 `click@1` 的 `toggle` 动作。
+- **机身上的部件运动**。旋钮、拨杆、滑杆、按键先查[实物操作](PARTS.md#从实物选择操作)。模型要有已核准的可驱动部件，且 `supports` 与 `installed` 有符合需求的同版本控件。按下回弹用 `press@1`，端点保持用 `toggle@1`。旋钮绕心、拉杆沿轴需分别选手势。再查[信号与联动](PARTS.md#信号与联动)决定如何保持状态和反馈。
+- **部件改变玩法**。按[相邻开关练习](LEVEL-DESIGN.md#相邻开关练习)把几个输入合成同一个可观察的判据。用同一来源显示进度并判定完成，另测一次误操作和恢复。
+
 ## 按玩法查能力
 
 先找玩家动作，再查物理条件和成功依据。表中第一列的词可以逐个用于 `author search "*"`。第二列给出要检查的能力或[字段](LEVEL-FORMAT.md)，第三列提示怎样区分真的达标和看起来达标。若只想查原始描述符，用 `capabilities` 或 `author list`。要看组合、近义词和缺口说明，用 `author search`。

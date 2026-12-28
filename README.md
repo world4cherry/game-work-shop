@@ -1,114 +1,142 @@
-# 供 AI 使用的工坊
+# AI 3D 互动游戏工坊
 
-这个仓库用于制作、试玩和验收三维物理互动关卡。AI 作者可以查找对象与能力、校验关卡描述、在播放器中验证操作。研发人员在这里维护引擎、资源、测试和本机验收工作台。发行给作者的空包有单独的内容范围。
+AI 和关卡设计者可以用这套工坊制作在浏览器里运行的 3D 互动游戏。用 JSON 选模型、绑定可动部件、配置物理行为和通关条件，再用鼠标和模拟触摸回放正解与反例。验证通过后，可把单关导出为离线 `game.html` 或静态网站。
 
-## 第一次运行
+**当前处于基础研发阶段（`foundation`）。** [生产清单](workshop/tools/suites.json)中没有正式关卡。仓库保留 [11 个回归修订](qa/fixtures/manifest.json)，其中 9 个可在工作台只读试玩。要马上体验推、提、掉落和堆叠，请打开工作台中的 **`interaction@3`（积木实验场）**。新装配的作者包从空项目开始。
 
-使用含本仓自身提交的 Git 检出、Node.js 24.x 和 npm 11.x。以下命令从仓库根目录执行。安装依赖需要能访问 npm 源或有对应的完整缓存。浏览器自动化使用已安装的 Microsoft Edge，需要允许本机子进程、回环端口、WebGL 和 WebAssembly。手动试玩使用支持这些能力的浏览器。
+| 你手上有什么 | 下一步 |
+| --- | --- |
+| 工坊源码 | 按下方步骤安装并打开工作台，查看引擎、资源和回归场景 |
+| 解压好的 AI 作者包 | 从包内 `README.md` 和 `AGENTS.md` 开始，按[首次制作指南](workshop/author/docs/QUICKSTART.md)操作 |
+| 导出的作品 | 双击 `game.html`，或按[试玩交付说明](workshop/author/docs/EXPORT.md)启动随附站点 |
+
+## 从源码试玩
+
+在 Git 检出的仓库根目录使用 **Node.js 24.x 和 npm 11.x**。`setup` 在 `workshop/` 和 `art-review/catalog/` 分别执行 `npm ci`，需要可用的 npm 源或完整依赖缓存（可设置 `WORKSHOP_NPM_CACHE`）。试玩浏览器需要支持 WebGL 2 和 WebAssembly。
 
 ```powershell
 npm run setup
 npm run check
 npm run build
-npm run test:foundation
-```
-
-当前处于 `foundation` 研发阶段。生产清单为空，旧签收不沿用。内部夹具和工具自检使用专门的验收入口，结果写入 `.cache/foundation/` 下独立目录。正式功能待登记生产内容后启用。空清单时 `npm run preview`、正式发行、生产验收必须返回失败。
-
-`setup` 先检查工程数据，再按两份开发锁文件分别执行 `npm ci`。不用在根目录运行 `npm install`。作者运行环境另有自己的锁文件。工程缓存默认写到根目录的 `.cache/`，可用 `WORKSHOP_NPM_CACHE` 指定安装缓存。构建依次产生播放器、观测版、工作台界面和受控验证用的播放器。
-
-## 查询能力、浏览资源与打开工作台
-
-下面先按“书本”查物理对象能力，再启动模型浏览器。对象的交互类型与 GLB 外观可以分别选择。
-
-```powershell
-npm run workshop -- list object 书本
-npm --prefix art-review/catalog run view
-```
-
-第二条命令启动本机资源浏览器，按终端输出打开。清单中有 515 件模型，其中 499 件为既有 CC0，另有 16 件 [NVIDIA SimReady](art-review/simready/README.md) 按 CC BY 4.0 署名。通用夹具引用 40 件部署副本。来源和许可随 [资源库](art-review/catalog/) 保存。开发工具的相对路径从 `workshop/` 解析。查询 [能力清单](workshop/contracts/registry.json) 和 [协议](workshop/contracts/README.md) 后，可用下列命令制作和核对工作副本。重复演练请换一个新的输出目录。
-
-```powershell
-npm run workshop -- init --from ../qa/fixtures/levels/lab/1 --out .cache/try/levels/lab/1
-npm run workshop -- validate --dir .cache/try/levels/lab/1
-npm run workshop -- diff --from ../qa/fixtures/levels/lab/1 --to .cache/try/levels/lab/1
-npm run workshop -- --help
-```
-
-使用成品模型不需要重新加工。可选的 `art-review/catalog/parts.py` 需要 Python、NumPy、SciPy 和另备的加工输入。向它传入包含 `compact/` 的独立工作目录，产物写到该目录新建的 `parts/`，包括待核对的 `cozy-shapes.json`。工具不自动替换仓内模型和播放器数据。
-
-```powershell
 npm run workbench -- --local
 ```
 
-打开 http://127.0.0.1:4192/desk/ 。首次使用为空的演练记录，关卡来自仓内数据。可用 `--port 4193` 换端口。Windows 也可从 `workshop/R09.cmd` 启动。该入口会准备构建并打开浏览器。普通、批量、美术复核的配置和恢复说明见 [工作台](workshop/workbench/README.md)。
+打开终端打印的地址，默认是 http://127.0.0.1:4192/desk/ 。端口占用时追加 `--port 4193`。服务运行期间保留终端，用 Ctrl+C 退出。
 
-## 数据放在哪里
+- **[`interaction@3`](qa/fixtures/levels/interaction/3/level.json)**　直接拖动能推积木，长按半秒再移动能提起积木。把三块积木叠稳，松手后保持一秒。拖动空白处转动视角，滚轮或双指缩放。
+- **[`lab@2`](qa/fixtures/levels/lab/2/level.json)**　把两颗球都移到目标区外。拖出最后一颗时先按住，再松手等半秒，观察区域清空和实际通关的区别。
+- **`gallery@1` 至 `gallery@6`**　从「小熊的书桌」到「木桌上的果实」，对照相同交互在不同美术场景中的表现。
 
-| 位置 | 用途 |
-|---|---|
-| `workshop/engine`、`player`、`capabilities`、`contracts` | 物理与规则、播放、通用能力、协议和校验 |
-| `workshop/tools`、`author`、`author-player` | 开发工具、作者模板和独立播放器入口 |
-| `production/levels`、`production/models` | 生产目录可为空，模型按实际引用部署 |
-| `qa/fixtures/levels`、[内容清单](qa/fixtures/manifest.json) | 11 个回归修订，登记精确版本、父版、文件与资源摘要 |
-| `workshop/qa`、`workshop/experiments`、`qa/workbench` | 受控驱动、专项工具、验收链路测试 |
-| `.cache/`、`workshop/.cache/`、`workshop/evidence/` | 本机缓存、独立演练写区和当次输出，均不入 Git |
+工作台的演练记录不用于正式签收。换演练库、批量验收和美术复核见[工作台指南](workshop/workbench/README.md)。
 
-## 怎样验证改动
+## 可以组合哪些玩法
 
-先完成安装及构建，再按需要逐项执行。运行浏览器或大量文件用例时建议让前一项结束，保留原始超时阈值和失败输出。
+[能力注册表](workshop/contracts/registry.json)登记了 **9 类 38 项能力**。[按玩法查能力](workshop/author/docs/CAPABILITIES.md)适合选型，[验收标准](docs/02-验收标准.md)逐项对应实现和测试。
 
-| 命令 | 检查内容 |
-|---|---|
-| `npm run verify:source` | 工程数据、锁文件、声明、模型及部署副本的完整性 |
-| `npm run check` | 完整性、TypeScript、资源库及关卡美术引用 |
-| `npm test` | 工坊默认测试及资源库测试 |
-| `npm run test:observe` | 工坊观测配置下的测试 |
-| `npm run test:desk` | 只跑工作台单元测试 |
-| `npm run test:integration` | 数据位置、预览范围、独立库、端口冲突和三种验收模式 |
-| `npm run test:play` | 生产关卡和夹具回归，空生产集拒绝执行 |
-| `npm run test:browser` | 播放器基础交互、工作台界面及资源浏览器 |
-| `npm run test:handoff -- A07` | 操作员交接。可将参数分别替换为 `E03` 和 `H10`，见 [交接边界](workshop/workbench/catalog/README.md) |
+| 玩法 | 可以配置什么 | 设计时要验证什么 |
+| --- | --- | --- |
+| 搬运、整理与堆叠 | 重力、碰撞、拖动、吸附、推动与提起、区域计数、姿态和堆叠 | 用 `pushLift` 偏心推动可转动的刚体，检查落下、滑动和支撑。仍被拿着或尚未稳定时不能过关 |
+| 观察与寻找 | 正交或透视取景，`scene.orbit` 限制转镜角度与缩放范围 | 换视角后目标仍能被选中。双指缩放改变镜头，整物转动由刚体约束和受力决定 |
+| 机械操作 | `press` 按压、`toggle` 切换、`rotate` 旋转、`slide` 滑动、`hinge` 开合 | 对照模型的轴、支点、端点和刻度，检查手势方向、松手状态和取消操作 |
+| 多步骤机关 | 用信号与 `link` 联动控件、指示器和声音，用 `state`、`all`、`hold` 等组合条件 | 测试顺序错误、短暂经过目标和缺少最后一步，确认玩家能看懂反馈并重试 |
 
-自动化演练使用独立临时记录、浏览器和测试输入。保留需要的记录再清理本机写区，尤其注意 `.cache/workbench/` 中可能有实际工作记录。研发命令成功仅说明相应范围的验证结果。
+[模型库](art-review/catalog/README.md)有 **515 件 GLB**，包括 499 件 Grab3D 模型和 16 件 [NVIDIA SimReady 模型](art-review/simready/README.md)。两组分别使用 CC0 和 CC BY 4.0，使用时保留[所需署名](workshop/author/licenses/ASSETS.md)。
 
-## 按角色选择入口
+其中 **11 件模型**有[部件记录](workshop/contracts/parts/records.ts)，共 37 个部件，其中 **32 个**已验证且可驱动。选材时分别核对外观、物理碰撞体和可动部件。
 
-| 现在要做的事 | 从这里开始 |
-|---|---|
-| 继续研发 | 上面的快速开始、[架构](docs/03-系统架构设计.md)、[模块](docs/04-功能模块设计.md) 和 [协议](docs/05-数据协议设计.md) |
-| 交给 AI 做游戏 | 构建并校验空白作者 ZIP，把 ZIP 与可信摘要交给作者。在解压目录按包内 README 和 AGENTS 工作 |
-| 接收和复核 | 先按 [工作台](workshop/workbench/README.md) 选择演练入口。查看 [验收标准](docs/02-验收标准.md) 中的身份和证据要求 |
-| 只想试玩 | 登记生产内容后用 `npm run preview`。独立作品可打开作者导出的 `game.html`，不需要研发工程 |
-
-## 生成空作者包
-
-当前仅可装配研发候选。创建新目录的上级后，执行 `npm --prefix workshop run release:author -- --candidate --version 1.1.0-rc.1 --out ../.cache/author-probe`。检查部件可运行包内 `node tools/level.mjs author parts cozy-home/spray-bottle@1`。
-
-正式流程需要非空生产清单和干净的 `main`，另需 Python 3.11 以上。下面是本地候选的示例版本，输出目录的父级须存在。首次装配后在新的可写目录解压，保留隐藏文件和随包依赖。需要可信的提交和 ZIP 摘要核对发行身份。
+从仓库根目录查询对象和控件，或启动模型浏览器（默认端口 4196，查看后用 Ctrl+C 退出）。
 
 ```powershell
-npm run release:author -- 1.0.0-rc.1 ../author-build
-$commit = git rev-parse HEAD
-npm run verify:author -- $commit ../author-build
+npm run workshop -- list object 书本
+npm run workshop -- list control
+npm --prefix art-review/catalog run view
 ```
 
-在**作者 ZIP 的解压目录**检查空包。常规作者无需 Git 或 npm 安装。完整图形检查要求 Microsoft Edge 或兼容 Chromium、WebGL 2 与中文字体。静态可用时可先查能力和编辑数据。
+当前还不支持真实拆卸与装回、自动导入任意 USD 关节，或让活动部件直接承重、推挤其他刚体。设计前先查[能力边界](workshop/author/docs/LIMITATIONS.md)。
+
+## 让 AI 制作一个关卡
+
+作者包提供模型、命令行工具、配置规范和播放器。你使用的 AI 负责理解需求、设计玩法和编写配置。包内不含大语言模型服务或账号。
+
+### 从源码装配空白作者包
+
+已拿到完整作者包可跳过这一步。研发人员在 `main` 上完成 `setup` 后，从仓库根目录运行下面的 PowerShell 命令。`0.0.0-rc.1` 只作本地演练编号。重复装配要换一个尚不存在的输出目录。
+
+```powershell
+npm --prefix workshop run release:author -- --candidate --version 0.0.0-rc.1 --out ../.cache/author-probe
+```
+
+输出在仓库的 `.cache/author-probe/`，包含 ZIP、`SHA256SUMS` 和 `build.json`。确认 `state` 为 `engineering-candidate`。交给 AI 试用时提供完整 ZIP、可信摘要和玩法需求，保留包内依赖与隐藏文件。正式发行另有验收流程。
+
+### 在作者包里查部件、建草稿
+
+以下命令都在**解压后的作者包根目录**执行。使用 Node.js 24，无需安装 npm 依赖。首次 `list` 应返回 `[]`。
 
 ```powershell
 node tools/level.mjs environment --static
 node tools/level.mjs doctor --static
 node tools/level.mjs list
-node tools/level.mjs author search scene 取景
-node tools/level.mjs doctor
+node tools/level.mjs capabilities
+node tools/level.mjs author search control 旋钮
+node tools/level.mjs author parts nvidia-simready/appliance-radio-old-a01@1
 ```
 
-新包列表应为空。按包内 `docs/QUICKSTART.md` 创建游戏、验证正反例、返修和导出。玩家只需试玩文件。制作中的项目与审批档案应单独保存。
+创建前先写清玩家根据什么线索作选择，做错后能看见什么变化，怎样在这一局纠正。可以先看[相邻开关练习](workshop/author/docs/LEVEL-DESIGN.md#相邻开关练习)，再为自己的玩法设计一个[近失误反例](workshop/author/docs/TESTING.md#从错误倒推反例)。实物操作还要比对模型面板和部件查询结果。
 
-## 完整复验和文档
+```powershell
+node tools/level.mjs create my-game 42
+```
 
-从干净 `main` 可执行 `npm run test:acceptance -- 1.0.0-rc.1 ../verification`。它会在全新外部目录做两次安装装配、工程测试、双轨、相机及作者交付验证，需要指定的 Windows 图形环境、PowerShell 7 和 Python 图像库。设备、人工评审、跨系统和独立作者试用另验。先看 [验证方案](docs/06-测试与验证方案.md) 与 [构建发布](docs/07-构建与发布规范.md)。日常修改另可执行 `npm run test:dual`、`npm run qa:camera`、`npm run test:author`、`npm run test:release`。`npm run verify:clean -- --pristine` 检查交付前未安装的原始树。
+`create` 只建草稿。接下来编辑 `projects/my-game/data/levels/my-game/1/` 中的文件。以收音机调台为例，下面是配置思路，仓库中没有预制的收音机关卡。
 
-- [需求规格](docs/01-产品需求规格.md) 和 [验收标准](docs/02-验收标准.md) 说明角色、能力、通过条件及测试入口。
-- [代码及产品评审](docs/08-代码及产品评审报告.md)、[版本验证](docs/09-版本验证报告.md) 和 [已知问题](docs/10-已知问题及后续计划.md) 说明当前实测范围和限制。
-- [协作规范](docs/11-研发团队及协作规范.md) 与 [AGENTS.md](AGENTS.md) 用于维护。新版本更新当前结论，原始轨迹、截图、档案、发行物和过程日志不进入 Git。
+| 文件 | 作者要完成的设计 |
+| --- | --- |
+| `layout.json` | 在 `level.json` 启用 `scene.art` 的 `art@1` 后，用 `placements[].bind` 绑定机身。按面板文字核对 `partBindings`，调频（TUNING）选 `knob6`，音量（VOLUME）选 `knob2`。只选 `verified` 且允许 `drive` 的部件，核对 `supports` 与 `installed` 的交集 |
+| `level.json` | 在 `objects[].controls` 中为调频旋钮设置 `"type": "rotate"` 和 `"gesture": "arcDrag"`，按刻度设有限角度和模拟频率范围。结合模式、频率和天线位置给出信号强弱提示，松手并稳定达标才通关 |
+| `solution.json` | 写出能实际重放的选模式、调节和松手步骤。操作步骤引用布局中的部件角色，换视角后重新核对取点 |
+| `acceptance.json` | 至少写一条 `expected.settlements` 为 0 的反例，例如选错模式却把频率调准，或拖动中短暂扫过目标频段。用信号值核对未通关的原因 |
+
+把真实操作写进[部件配置](workshop/author/docs/PARTS.md)和[回放步骤](workshop/author/docs/INTERACTION.md)。
+
+- **按键与开关**　`button1` 对应磁带区的 PAUSE，支持 `press`，行程约 8.77 毫米，松手回弹。`requireReturn` 只控制再次按下的时机。若要额外设计供电开关，可选独立开关模型的 `rocker`。按键触发 `link` 翻转 `flag` 能保持逻辑状态，按键本身仍会回弹。
+- **旋钮与滑杆**　默认手势是水平拖动。跟手绕中心转用 `arcDrag`，从可见外缘起手。沿轴滑动用 `axisDrag`。三档等分要设 `"steps": 2`，核对最小、中间和最大档。`reverse` 只反转数值映射。
+
+### 验证后再交给玩家
+
+1. **静态检查**　按[关卡格式](workshop/author/docs/LEVEL-FORMAT.md)填完草稿。含模型时先运行 `node tools/level.mjs compose my-game@1`，再将 `compose` 依次换成 `draft`、`layout` 和 `inputs`。纯几何新草稿可从 `draft` 开始。没有图形环境时按[移交指南](workshop/author/docs/TRANSFER.md)继续。
+2. **试玩与回放**　在有 Edge 或兼容 Chromium、中文字体和 WebGL 2 的机器运行 `node tools/level.mjs doctor` 和 `node tools/level.mjs environment`。按[测试指南](workshop/author/docs/TESTING.md)依次执行 `preview`、`cover`、`check`、`verified`，核对画面和两种输入的正反例。
+3. **导出**　当前修订的 `check` 完整通过后，运行 `node tools/level.mjs export my-game@1`，复开 `output/my-game/1/game.html` 和 `site/`。真机手感、可读性和挑战度还需实际试玩。
+
+## 研发与验收
+
+回到**仓库根目录**执行以下命令。先完成安装和构建。浏览器自动化需要 Edge、可用的本机回环端口及创建子进程的权限。
+
+| 目的 | 命令 |
+| --- | --- |
+| 核对源文件、文档、类型和模型引用 | `npm run check`。单独核对文档索引和能力映射可运行 `npm run verify:docs` |
+| 基础阶段回归 | `npm run test:foundation`，详见[基础验证](qa/foundation/README.md) |
+| 默认、观测及集成测试 | `npm test`、`npm run test:observe`、`npm run test:integration` |
+| 播放器、工作台与资源浏览器 | `npm run test:browser` |
+| 双轨工具自测与相机检查 | `npm run test:dual`、`npm run qa:camera`、`npm run qa:camera -- browser`。完整场景和性能采样另见[相机专项](qa/camera/README.md)中的 `-- scenarios` 和 `-- budget` |
+| 交接演练 | `npm run test:handoff`，核对操作员演练、E03 受控作者样例及 H10 模拟签发、接收和重复接收 |
+
+要试改回归场景，先复制到新目录。`npm run workshop` 的相对路径从 `workshop/` 解析。下面三条命令分别创建副本、校验并与原修订比较，未修改时应返回 `equal: true`。
+
+```powershell
+npm run workshop -- init --from ../qa/fixtures/levels/lab/1 --out .cache/try/levels/lab/1
+npm run workshop -- validate --dir .cache/try/levels/lab/1
+npm run workshop -- diff --from ../qa/fixtures/levels/lab/1 --to .cache/try/levels/lab/1
+```
+
+**出现 `E_NO_PRODUCTION` 时**，先检查[生产登记](workshop/tools/suites.json)。当前生产清单为空，`npm run preview`、`npm run test:play`、`npm run qa:dual`、`npm run test:acceptance` 和根目录的 `npm run release:author` 会按设计停止。已有作品可在作者包内预览。`npm run verify:author` 用于核验正式流程装配的待审包，不能用来批准研发候选。
+
+| 要查的内容 | 入口 |
+| --- | --- |
+| 引擎与数据 | [系统架构](docs/03-系统架构设计.md) · [能力实现](workshop/capabilities/) · [数据协议](docs/05-数据协议设计.md) · [协议源文件](workshop/contracts/) |
+| 关卡设计与画面 | [玩法设计](workshop/author/docs/LEVEL-DESIGN.md) · [布局与碰撞](workshop/author/docs/LAYOUT.md) · [美术复核](workshop/author/docs/VISUAL-QUALITY.md) |
+| 正式验收与发行 | [测试方案](docs/06-测试与验证方案.md) · [构建发布](docs/07-构建与发布规范.md)。登记生产内容和独立计划后再执行完整流程 |
+| 协作与交接 | [仓库约定](AGENTS.md) · [协作规范](docs/11-研发团队及协作规范.md) · [验收交接](workshop/workbench/catalog/README.md) |
+
+[产品需求](docs/01-产品需求规格.md)定义交付对象，[模块说明](docs/04-功能模块设计.md)解释操作与反馈，[已知问题与待验项目](docs/10-已知问题及后续计划.md)列出当前限制。学习最小关卡的判断逻辑可看[包裹入位](workshop/contracts/README.md#示例包裹入位)，对照松手、擦边和停稳三个条件。
+
+本机缓存、演练记录、审批档案和构建产物不随源码提交。清理前先确认 `.cache/workbench/` 等目录中是否有需要保留的工作记录。

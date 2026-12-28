@@ -6,13 +6,18 @@ import {root} from './paths.mjs'
 const read=file=>readFileSync(resolve(root,file),'utf8')
 const json=file=>JSON.parse(read(file))
 const docs=readdirSync(resolve(root,'docs')).sort()
-assert.equal(docs.length,11)
+assert.deepEqual(docs,[
+  '01-产品需求规格.md','02-验收标准.md','03-系统架构设计.md','04-功能模块设计.md',
+  '05-数据协议设计.md','06-测试与验证方案.md','07-构建与发布规范.md',
+  '10-已知问题及后续计划.md','11-研发团队及协作规范.md'
+])
 const indices=n=>Array.from({length:n},(_,i)=>String(i+1).padStart(2,'0'))
-assert.deepEqual(docs.map(x=>x.slice(0,2)),indices(11))
-const files=['README.md','AGENTS.md','qa/trials/README.md','qa/author/README.md','qa/camera/README.md',
-  'qa/dual/README.md','art-review/catalog/README.md',...docs.map(x=>'docs/'+x),
-  ...['AUTHOR','REPLAY','ADMISSION','CHANNEL','HANDOFF','HANDOFF-APPROVAL','BATCH-METERING']
-    .map(name=>'workshop/tools/'+name+'.md')]
+// Author-package links target its assembled directory and are checked there.
+const files=['README.md','AGENTS.md',...docs.map(x=>'docs/'+x),
+  ...['qa/trials','qa/author','qa/camera','qa/dual','qa/foundation','qa/foundation/bench',
+      'art-review/catalog','art-review/simready','workshop/workbench','workshop/workbench/catalog',
+      'workshop/contracts','workshop/tools'].flatMap(dir=>
+    readdirSync(resolve(root,dir)).filter(name=>name.endsWith('.md')).map(name=>dir+'/'+name))]
 const base=realpathSync.native(root)
 let links=0
 for(const file of files){
@@ -46,6 +51,8 @@ assert.deepEqual(matrix.map(line=>{
 const schemas=readdirSync(resolve(root,'workshop/contracts')).filter(x=>x.endsWith('.schema.json'))
 assert.equal(schemas.length,5)
 const data=read('docs/'+docs[4])
+const example=data.replaceAll('\r','').split('## 最小关卡示例\n')[1]?.split('```json\n')[1]?.split('```')[0]
+assert.equal(example,read('workshop/contracts/examples/level.json').replaceAll('\r',''),'protocol example differs')
 for(const schema of schemas)assert(data.includes('contracts/'+schema+')'),'missing '+schema)
 const scripts=json('package.json').scripts
 for(const id of ['setup','check','build','test','test:acceptance','verify:author','release:author','workbench','preview']){

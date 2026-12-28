@@ -209,11 +209,12 @@ it.each([true,false])('anchors rail marks to the scaled visual while picking the
   camera.lookAt(0,0,0)
   camera.updateMatrixWorld()
   const block=new Mesh(new BoxGeometry(1,1,1),new MeshStandardMaterial())
-  block.position.y=-.055
-  block.scale.set(1,.37,2.375)
+  // The offset mesh has a top at -.07 + .4/2 = .13 in either orientation.
+  block.position.y=-.07
+  block.scale.set(.96,.4,2.4)
   if(!vertical)block.rotation.y=Math.PI/2
   const body=new Group().add(block)
-  const marks=railArrows(body,vertical?[1,.37,2.375]:[2.375,.37,1],vertical)
+  const marks=railArrows(body,vertical?[.96,.4,2.4]:[2.4,.4,.96],vertical)
   body.add(marks)
   const scene=new Scene().add(body)
   scene.updateMatrixWorld()

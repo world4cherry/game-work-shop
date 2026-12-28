@@ -1,6 +1,6 @@
 // Check the delivered meshes, including yaw and pivot. Transforming the raw
 // bounding box instead of each vertex overestimates the rotated mug handle.
-import {gauges} from '../engine/mechanisms.fixture.ts'
+import {insertionFixture} from '../engine/placement.fixture.ts'
 import {globSync,readFileSync} from 'node:fs'
 import {it,expect} from 'vitest'
 import {Box3,Matrix4,Vector3} from 'three'
@@ -22,23 +22,24 @@ function checkTop(top,{min,max}){
       throw Error('table support corner '+x+' '+z)
 }
 
-it('Cylinder carry poses screen both orders of insertion at current and previously obstructed heights',()=>{
-  const level=gauges(),data=new Map(),models=new Map()
-  for(const rod of level.objects.filter(o=>o.tags?.includes('pen'))){
+it('checks insertion clearance against the seated neighbour in both orders',()=>{
+  const level=insertionFixture(),data=new Map(),models=new Map()
+  const rods=level.objects.filter(o=>o.tags?.includes('rod'))
+  expect(rods.map(o=>o.id)).toEqual(['rod-a','rod-b'])
+  for(const rod of rods){
     const anchor=rod.behaviors.find(b=>b.type==='snap')
     const target=level.winCondition.child.children.find(c=>c.type==='at'&&c.target===rod.id)
     expect(anchor.position).toEqual(target.position)
     expect(anchor.position[1]-rod.size[1]/2).toBeCloseTo(.18,4)
+    expect(rod.behaviors.find(b=>b.type==='drag').carryHeight).toBe(2.3)
   }
   const horizontal=()=>visualQuality({level,data,models}).issues.filter(c=>
     c.code==='sweep'&&c.evidence.source==='carry-snap'&&c.evidence.segment===1&&c.evidence.snapped)
   expect(horizontal()).toEqual([])
-  // Simulate the previous height in memory only. The actual gestures still
-  // need replay because this straight line is one possible approach.
-  for(const o of level.objects)if(o.behaviors?.some(b=>b.type==='snap'&&b.viaTop))
-    o.behaviors.find(b=>b.type==='drag').carryHeight=2.22
+  // Lowering the horizontal rod by 8 cm brings its underside below the seated tip.
+  for(const rod of rods)rod.behaviors.find(b=>b.type==='drag').carryHeight=2.22
   const risks=horizontal()
-  for(const [id,other] of [['pen-gold','pen-plum'],['pen-plum','pen-gold']])
+  for(const [id,other] of [['rod-a','rod-b'],['rod-b','rod-a']])
     for(const mode of ['parts','proxies'])
       expect(risks).toContainEqual(expect.objectContaining({id,status:'review',evidence:expect.objectContaining({id:other,mode})}))
 })
@@ -61,7 +62,7 @@ it.each(layouts)('Cozy mesh and physical envelope of %s',file=>{
     const {asset,sha,scale,toLocal}=details
     // Flat construction pieces, goal markers and fitted book covers have
     // intentional authored proportions. Figurines must keep their native ratio.
-    if(/\/(locomotive|cute-bee|baby-bottle|mug|teddy-bear|potted-cactus|marble|apple|burger)@/.test(asset))
+    if(/\/(locomotive|mug|teddy-bear|potted-cactus|marble|apple|burger)@/.test(asset))
       expect(Math.max(...scale)/Math.min(...scale),asset).toBeCloseTo(1,5)
     if(asset===table)expect(bind).toBeTruthy()
     if(!bind)continue
@@ -104,9 +105,12 @@ it.each(layouts)('Cozy mesh and physical envelope of %s',file=>{
     })
     if(asset.includes('/block-'))expect(colliders[0].shape).toBe('box')
     if(asset.includes('/marble@'))expect(colliders[0].shape).toBe('ball')
-    if(asset.includes('/baby-bottle@')){
+    // Both slim parts in the interaction revisions lie horizontally on the support.
+    if(/^cozy-parts\/crayon-[ab]@1$/.test(asset)){
       expect(colliders[0].shape).toBe('cylinder')
       expect(Math.abs(spec.rotation[2])).toBe(90)
+      const pose=bodyGeometry(spec).world
+      expect(pose.max[1]-pose.min[1]).toBeCloseTo(spec.size[0],5)
     }
   }
 })

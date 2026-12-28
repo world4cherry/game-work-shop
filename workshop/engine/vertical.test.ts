@@ -4,7 +4,6 @@ import {Vector3} from 'three'
 import {simulate,type Level,type Sim,type Spec,type XYZ} from './world'
 import lab from '../../qa/fixtures/levels/interaction/3/level.json'
 import {anchor} from './mechanisms.fixture'
-const desk=anchor()
 
 beforeAll(async()=>{await R.init()})
 let sim:Sim
@@ -157,14 +156,14 @@ it.each([.65,1.1,1.985,2.11,2.235,3,4,6])('I38 centered drop from %s stays withi
 })
 
 it('I45 no-motion cutoff uses the same float32 pose for preview and release',()=>{
-  const level=structuredClone(desk) as unknown as Level
-  level.objects.find(i=>i.id==='book-red')!.position=[-2.5,.11,-2]
+  const level=anchor()
+  level.objects[0].position=[-2.5,.11,0]
   sim=simulate(level)
-  const o=sim.items.find(i=>i.s.id==='book-red')!
+  const o=sim.items[0]
   expect(sim.grab(o)).toBe(true)
   sim.move(o,o.start,undefined,.65)
   sim.step()
-  sim.move(o,[-2.5+.010000001,.11,-2],undefined,.65)
+  sim.move(o,[-2.5+.010000001,.11,0],undefined,.65)
   sim.step()
   expect(o.body.translation().x-o.start[0]).toBeLessThan(.01)
   expect(sim.canPlace(o)).toBe(false)

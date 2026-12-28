@@ -1,148 +1,97 @@
-// Physics and rule fixtures for Q01. These do not count as T02 plays.
 import R from '@dimforge/rapier3d-compat'
-import {afterEach, beforeAll, expect, it} from 'vitest'
+import {beforeAll, expect, it} from 'vitest'
+import {sensorProbe} from '../engine/guides.fixture.ts'
 import {simulate} from '../engine/world.ts'
-import {lanes,movingPair} from '../engine/mechanisms.fixture.ts'
-const rail=lanes(),kitchen=movingPair()
+import {validate} from '../contracts/validate.ts'
 
-let sim
 beforeAll(async () => { await R.init() })
-afterEach(() => sim?.dispose())
-function advance(n) {
-  for (let i = 0; i < n; ++i) sim.step()
-}
 
-function slide(car, destination) {
-  expect(sim.grab(car)).toBe(true)
-  sim.move(car, destination)
-  sim.step()
-  sim.release(car)
-}
-
-// Move the three independent sliders. Inspect the actual clearances independently.
-function clearTrack() {
-  sim = simulate(structuredClone(rail))
-  let car
-  for (car of sim.items.slice(0,3)) {
-    slide(car, [car.s.position[0],.4,2])
-  }
-  expect(sim.moves).toBe(3)
-  expect(sim.count).toBe(0)
-  expect(sim.hold.elapsed).toBe(0)
-  const targets = sim.items.filter(o => o.s.tags?.includes('obstacle'))
-  expect(targets).toHaveLength(3)
-  for (const target of targets) {
-    expect(Math.abs(target.body.translation().z) - target.size[2] / 2).toBeGreaterThan(.6)
-  }
-  return car
-}
-
-it('Q01-rail returns after exactly 0.300 s clear and needs 30 fresh steps after re-clearing', () => {
-  const car = clearTrack()
-  const end = sim.snapshot().objects.find(o => o.id === car.s.id).position
-  for (let i = 1; i <= 18; ++i) {
+function withClearSensor(check) {
+  const level = sensorProbe()
+  validate('Level', level)
+  const sim = simulate(level)
+  const [probe] = sim.targets
+  const advance = n => { for (let i = 0; i < n; i++) sim.step() }
+  function slide(z) {
+    expect(sim.grab(probe)).toBe(true)
+    sim.move(probe, [0, .25, z])
     sim.step()
+    sim.release(probe)
+  }
+  try {
+    expect(sim.count).toBe(1)
+    slide(2)
+    // Measure physical faces independently from the occupancy counter.
+    const {objects, sensors: [sensor]} = sim.snapshot()
+    const part = objects.find(o => o.id === probe.s.id).colliders[0]
+    const gap = part.position[2] - part.size[2] / 2 - (sensor.center[2] + sensor.size[2] / 2)
+    expect(gap).toBeCloseTo(.625, 6)
+    expect(sim.moves).toBe(1)
     expect(sim.count).toBe(0)
-    expect(sim.hold.elapsed).toBe(i)
-    expect(sim.hold.events).toBe(0)
-  }
-  slide(car, car.s.position)
-  expect(sim.count).toBe(1)
-  expect(sim.hold.elapsed).toBe(0)
-  advance(30)
-  expect(sim.hold.events).toBe(0)
-  slide(car, end)
-  advance(29)
-  expect(sim.hold.elapsed).toBe(29)
-  expect(sim.hold.events).toBe(0)
-  sim.step()
-  expect(sim.hold.events).toBe(1)
-  expect(sim.grab(car)).toBe(false)
-  expect(sim.undoRail()).toBe(false)
-})
+    expect(sim.hold.elapsed).toBe(0)
+    check({sim, probe, slide, advance})
+  } finally { sim.dispose() }
+}
 
-it.each(['missing', 'disabled', 'outside', 'touching', 'overlap'])(
-  'Q01-rail interrupts 29 clear steps with a target %s', fault => {
-    const car = clearTrack()
-    advance(29)
-    expect(sim.hold.elapsed).toBe(29)
-    const body = car.body
-    if (fault === 'missing') sim.world.removeRigidBody(body)
-    else if (fault === 'disabled') body.setEnabled(false)
-    else {
-      // Off-grid positions are unreachable with normal rail input.
-      const edge = (rail.zones[0].size[2] + car.size[2]) / 2
-      const z = fault === 'outside' ? 7 : fault === 'touching' ? edge : edge - .0001
-      const pose = {...body.translation(), z}
-      body.setTranslation(pose, true)
-      body.setNextKinematicTranslation(pose)
+it('sensor re-entry at 18 ticks requires a fresh 30 ticks after release', () => {
+  withClearSensor(({sim, probe, slide, advance}) => {
+    for (let i = 1; i <= 18; i++) {
+      sim.step()
+      expect(sim.count).toBe(0)
+      expect(sim.hold.elapsed).toBe(i)
+      expect(sim.hold.events).toBe(0)
     }
-    sim.step()
-    if (fault === 'outside') {
-      expect(car.resetting).toBe(true)
-      expect(car.escapePosition[2]).toBe(7)
-      expect(body.translation().z).toBeCloseTo(car.s.position[2], 5)
-    }
-    if (fault === 'touching' || fault === 'overlap') expect(sim.count).toBe(1)
+    slide(0)
+    expect(sim.count).toBe(1)
     expect(sim.hold.elapsed).toBe(0)
     advance(30)
     expect(sim.hold.events).toBe(0)
+    slide(2)
+    advance(29)
+    expect(sim.hold.elapsed).toBe(29)
+    expect(sim.hold.events).toBe(0)
+    sim.step()
+    expect(sim.hold.events).toBe(1)
+    expect(sim.grab(probe)).toBe(false)
+    expect(sim.undoRail()).toBe(false)
+  })
+})
+
+it.each(['removal', 'disable', 'escape', 'exact contact', '0.0001 m overlap'])(
+  'sensor interrupts a 29 tick hold on %s', fault => {
+    withClearSensor(({sim, probe, advance}) => {
+      advance(29)
+      expect(sim.hold.elapsed).toBe(29)
+      expect(sim.hold.events).toBe(0)
+      const body = probe.body
+      if (fault === 'removal') sim.world.removeRigidBody(body)
+      else if (fault === 'disable') body.setEnabled(false)
+      else {
+        // Fault injection only. The sensor ends at z = 1 and the half width is .375 m.
+        const z = fault === 'escape' ? 7 : fault === 'exact contact' ? 1.375 : 1.375 - .0001
+        const at = {...body.translation(), z}
+        body.setTranslation(at, true)
+        body.setNextKinematicTranslation(at)
+      }
+      sim.step()
+      const sample = sim.snapshot().objects.find(o => o.id === probe.s.id)
+      if (fault === 'removal' || fault === 'disable') {
+        expect(sample.present).toBe(fault !== 'removal')
+        expect(sample.enabled).toBe(false)
+        expect(sim.count).toBe(0)
+      } else if (fault === 'escape') {
+        expect(sample.resetting).toBe(true)
+        expect(sample.escapePosition[2]).toBe(7)
+        expect(sample.position).toEqual(probe.s.position)
+      } else {
+        expect(sample.position[2]).toBeCloseTo(fault === 'exact contact' ? 1.375 : 1.3749, 6)
+        expect(sample.zones).toEqual(['sensor'])
+        expect(sim.count).toBe(1)
+      }
+      expect(sim.hold.elapsed).toBe(0)
+      expect(sim.hold.events).toBe(0)
+      advance(30)
+      expect(sim.hold.events).toBe(0)
+    })
   }
 )
-
-it.each([42, 43, 44])('Q01-motion restores both speeds and counts only live hits for seed %i', seed => {
-  for (const first of [0, 1]) {
-    sim = simulate({...structuredClone(kitchen), seed})
-    const positions = () => sim.snapshot().objects.map(o => o.position)
-    const before = positions()
-    expect(sim.items.every(o => o.alive)).toBe(true)
-    expect(sim.hold.events).toBe(0)
-    sim.step()
-    const after = positions()
-    const speed = (a, b) => Math.hypot(...a.map((v, j) => v - b[j])) * 60
-    expect(speed(before[0], after[0])).toBeCloseTo(3.35, 4)
-    expect(speed(before[1], after[1])).toBeCloseTo(4.10, 4)
-    expect(sim.hold.detail.actual).toBe(0)
-    expect(sim.click(sim.items[first])).toBe(true)
-    expect(sim.click(sim.items[first])).toBe(false)
-    const last = 1 - first
-    const waypoint = sim.items[last].waypoint
-    sim.step()
-    const moved = positions()[last]
-    // Seed 43 reaches a waypoint partway through the first accelerated step.
-    // Require the remaining distance on that step and full speed on the next.
-    if (waypoint && speed(after[last], waypoint) < 5.10) {
-      moved.forEach((v, i) => expect(v).toBeCloseTo(waypoint[i], 6))
-      sim.step()
-      expect(speed(moved, positions()[last])).toBeCloseTo(5.10, 4)
-    } else {
-      expect(speed(after[last], moved)).toBeCloseTo(5.10, 4)
-    }
-    expect(sim.hold.detail.actual).toBe(1)
-    expect(sim.hold.events).toBe(0)
-    expect(sim.click(sim.items[last])).toBe(true)
-    sim.step()
-    expect(sim.hold.detail.actual).toBe(2)
-    expect(sim.hold.events).toBe(1)
-    expect(sim.click(sim.items[last])).toBe(false)
-    sim.dispose()
-  }
-})
-
-it('Q01-motion does not credit an escaped, resetting or disabled survivor', () => {
-  sim = simulate(structuredClone(kitchen))
-  const [first, last] = sim.items
-  expect(sim.click(first)).toBe(true)
-  last.body.setTranslation({x: 6, y: 1, z: 0}, true)
-  expect(sim.click(last)).toBe(false)
-  sim.step()
-  expect(last.resetting).toBe(true)
-  expect(last.alive).toBe(true)
-  expect(sim.click(last)).toBe(false)
-  sim.step()
-  expect(sim.hold.detail.actual).toBe(1)
-  last.body.setEnabled(false)
-  expect(sim.click(last)).toBe(false)
-  advance(60)
-  expect(sim.hold.events).toBe(0)
-})

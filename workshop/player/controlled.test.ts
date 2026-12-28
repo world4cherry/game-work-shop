@@ -1,14 +1,12 @@
 import R from '@dimforge/rapier3d-compat'
 import {beforeAll,expect,it,vi} from 'vitest'
 import {simulate,dt,type Level,type Sim} from '../engine/world'
-import {movingPair} from '../engine/mechanisms.fixture'
-const beeFixture=movingPair()
+import {movingTargets} from '../engine/motion.fixture'
 import lab from '../../qa/fixtures/levels/lab/1/level.json'
 import {PlayClock} from './clock'
 import {ControlledTime,controlledSession} from './controlled'
 
 beforeAll(async()=>{await R.init()})
-const bees=beeFixture as unknown as Level
 
 function harness(){
   const time=new ControlledTime(),clock=new PlayClock(0,dt,.35)
@@ -166,7 +164,7 @@ async function threeRuns(level:Level,exercise:Parameters<typeof replay>[2]){
 
 it.each([42,43,44].flatMap(seed=>[0,1].map(first=>({seed,first}))))(
   'AT04 identical motion, one elimination each, first success at 46, seed $seed first $first',async({seed,first})=>{
-    await threeRuns({...bees,seed},async(sim,go)=>{
+    await threeRuns({...movingTargets(),seed},async(sim,go)=>{
       const targets=sim.items.filter(o=>o.click?.action==='eliminate')
       const a=targets[first],b=targets[1-first]
       await go(12)
@@ -209,7 +207,7 @@ it('AT04 released HOLD interrupted at 18 needs 30 new consecutive steps and only
 })
 
 it.each([30,60,120])('AT09 %d Hz live clock matches CT by physical tick with the original startup cap',hz=>{
-  const realtime=simulate(structuredClone(bees)),fixed=simulate(structuredClone(bees))
+  const realtime=simulate(movingTargets()),fixed=simulate(movingTargets())
   const live=new PlayClock(0,dt,.35),ct=new PlayClock(0,dt,.35),time=new ControlledTime()
   function step(){
     realtime.step()

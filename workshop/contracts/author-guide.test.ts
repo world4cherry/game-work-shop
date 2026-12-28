@@ -2,6 +2,7 @@ import {it,expect} from 'vitest'
 import {readFileSync} from 'node:fs'
 import {capabilityReferences,findCapabilities,inspectCombination,searchAssets,searchCapabilities} from './author'
 import {assessDesign} from './author-guide'
+import {barrierFixture,compoundFixture,insertionFixture,rowFixture} from '../engine/placement.fixture'
 
 const query=(term:string)=>searchCapabilities('*',term).results
 const hit=(term:string,ref:string)=>query(term).find(c=>c.ref===ref)!
@@ -66,22 +67,32 @@ it('keeps assets separate and excludes missing license and proof',()=>{
   expect(query(first.id.split('@')[0])).toHaveLength(0)
 })
 
-import {gauges} from '../engine/mechanisms.fixture'
-const design={
-  task:'几何验证',key:'gauges@1',catalog:'当前装配表',budget:'within',permission:'verified',
-  challenge:'区分推动和拿起，横排容差越宽越容易误判',controls:'鼠标和单指按住，短移推动，长按拿起',
-  recovery:'重新摆放，保持中断清零，可重置',observation:'无人提示时能否理解方块横排不限定顺序',questions:[],
-  goals:[
-    ['横排','对齐横排',['drag','row'],'换序整齐','错行','X 顺序、Z 差及姿态','移开回退'],
-    ['笔','插入两根圆杆',['drag','snap','at','angle'],'两支入筒','倾斜在筒外','位置和角度','重新拿起'],
-    ['杯','复合件直立到位',['drag','snap','at','angle'],'直立到位','杯未放下','中心和倾角','重新放置'],
-    ['释放','释放后保持稳定',['hold','all','targetsValid','allReleased','still'],'释放后稳定','手托','速度与保持时长','计时重启']
-  ].map(([id,requirement,refs,positive,negative,measure,feedback])=>({
-    id,requirement,refs:(refs as string[]).map(s=>s+'@1'),scope:'data',basis:'核验实验对象的配置',positive,negative,measure,feedback
-  }))
+const plans=[
+  {fixture:rowFixture,requirement:'将方块排成一行',refs:['drag','row'],
+    positive:'交换顺序仍能对齐',negative:'两端深度差过大',measure:'X 顺序、整段 Z 跨度、净距及姿态',feedback:'移开后只计连续的一段'},
+  {fixture:insertionFixture,requirement:'从上方放入两根圆杆',refs:['drag','snap','at','angle'],
+    positive:'两种顺序均能放入',negative:'从侧面平推',measure:'释放高度、锚点位置和三轴角度',feedback:'抬高后再从上方放下'},
+  {fixture:compoundFixture,requirement:'将偏心件直立放到目标点',refs:['drag','snap','at','angle'],
+    positive:'绕竖轴转动后仍直立',negative:'到位但倾斜',measure:'中心和局部向上轴的倾角',feedback:'调整朝向后重放'},
+  {fixture:barrierFixture,requirement:'越过挡墙后放下圆柱',refs:['drag','at'],
+    positive:'举过墙顶后落在目标点',negative:'低位横移被挡',measure:'底面高度和落点',feedback:'先抬高再越过挡墙'}
+]
+function designFor({fixture,...goal}:typeof plans[number]){
+  const level=fixture()
+  const design={
+    task:goal.requirement+'，释放后保持稳定',key:level.id+'@'+level.revision,catalog:'当前装配表',
+    budget:'within',permission:'verified',challenge:goal.negative,controls:'鼠标或单指短移推动，长按拿起',
+    recovery:goal.feedback,observation:'玩家能否根据反馈修正动作',questions:[],
+    goals:[{...goal,id:'place'},{id:'release',requirement:'释放后保持稳定',
+      refs:['hold','all','targetsValid','allReleased','still'],positive:'释放后稳定',
+      negative:'仍被拿着',measure:'速度和保持时长',feedback:'中断后重新计时'}
+    ].map(item=>({...item,refs:item.refs.map(ref=>ref+'@1'),scope:'data',basis:'核验实验对象的配置'}))
+  }
+  return {level,design}
 }
-it('traces each test goal to the actual task and capability references',()=>{
-  const level=gauges()
+it.each(plans)('traces the task and capability references for $requirement',plan=>{
+  const {level,design}=designFor(plan)
+  expect(level.scene.task).toBe(design.task)
   const actual=capabilityReferences(level).map(r=>r.ref)
   for(const goal of design.goals){
     expect(level.scene.task).toContain(goal.requirement)
@@ -90,6 +101,7 @@ it('traces each test goal to the actual task and capability references',()=>{
   expect(assessDesign(design)).toMatchObject({proposal:'A',issues:[]})
 })
 it('distinguishes extension review, core work and unresolved issues without approving production',()=>{
+  const {design}=designFor(plans[0])
   const goal=design.goals[0]
   const plan=(scope:string)=>({...design,goals:[{...goal,scope}]})
   expect(assessDesign(plan('extension')).proposal).toBe('B')

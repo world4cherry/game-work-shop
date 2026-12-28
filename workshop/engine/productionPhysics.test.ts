@@ -7,7 +7,9 @@ import {PlayClock} from '../player/clock'
 import lab from '../../qa/fixtures/levels/interaction/2/level.json'
 import vertical from '../../qa/fixtures/levels/interaction/3/level.json'
 
-import {gauges,lanes,movingPair} from './mechanisms.fixture'
+import {rowFixture,insertionFixture,compoundFixture,barrierFixture} from './placement.fixture'
+import {lanes} from './guides.fixture'
+import {movingTargets} from './motion.fixture'
 beforeAll(async()=>{await R.init()})
 it.each([lab,vertical])('I16 I18 I51 stack settlement at 30/60/120 Hz, revision $revision',scene=>{
   const results=[30,60,120].map(hz=>{
@@ -38,7 +40,21 @@ it.each([lab,vertical])('I16 I18 I51 stack settlement at 30/60/120 Hz, revision 
   })
   expect(new Set(results).size).toBe(1)
 })
-it.each([lab,vertical,gauges(),gauges(false),lanes(),movingPair()])('I25 I35 validates fixture $id@$revision and uses authored inertia',data=>{
+// Specify the expected population independently. Losing a tag or a collider
+// must fail this test rather than quietly skip the corresponding assertion.
+const physicalInputs=[
+  {level:lab,rods:2,offset:1,pins:0},
+  {level:vertical,rods:2,offset:1,pins:0},
+  {level:rowFixture(),rods:0,offset:0,pins:0},
+  {level:insertionFixture(),rods:2,offset:0,pins:0},
+  {level:insertionFixture(false),rods:2,offset:0,pins:0},
+  {level:compoundFixture(),rods:0,offset:1,pins:0},
+  {level:barrierFixture(),rods:0,offset:0,pins:1},
+  {level:lanes(),rods:0,offset:0,pins:0},
+  {level:movingTargets(),rods:0,offset:0,pins:0}
+]
+it.each(physicalInputs)('I25 I35 validates fixture $level.id@$level.revision and uses authored inertia',({level:data,rods,offset,pins})=>{
+  let horizontal=0,verticalPins=0,offCenter=0
   validate('Level',data)
   const sim=simulate(data as unknown as Level)
   try{
@@ -53,19 +69,27 @@ it.each([lab,vertical,gauges(),gauges(false),lanes(),movingPair()])('I25 I35 val
       expect(Math.min(inertia.m11,inertia.m22,inertia.m33)).toBeGreaterThan(0)
       const actual=sample.objects.find(a=>a.id===o.s.id)!
       expect(new Vector3(...actual.position).distanceTo(new Vector3(...o.s.position))).toBeLessThan(.015)
-      if(o.s.id==='mug'){
+      if(o.s.physics.parts){
+        offCenter++
         expect(actual.colliders.map(a=>a.shape)).toEqual(['cylinder','box','box','box'])
         const dx=actual.worldCom![0]-actual.position[0]
         expect(dx).toBeGreaterThan(.005)
         expect(dx).toBeLessThan(.06)
       }
-      if(o.s.id==='log'||o.s.tags?.includes('pen')){
+      if(o.s.physics.collider?.shape==='cylinder'){
         expect(actual.collider.shape).toBe('cylinder')
         actual.collider.size.forEach((v,i)=>expect(v).toBeCloseTo(o.size[i],5))
         const axis=new Vector3(0,1,0).applyQuaternion(o.body.rotation())
-        expect(Math.abs(axis.y)).toBeLessThan(.005)
+        if(o.s.id==='pin'){
+          verticalPins++
+          expect(axis.y).toBeGreaterThan(.995)
+        }else{
+          horizontal++
+          expect(Math.abs(axis.y)).toBeLessThan(.005)
+        }
       }
     }
+    expect([horizontal,offCenter,verticalPins]).toEqual([rods,offset,pins])
   }finally{sim.dispose()}
 })
 it.each(['cube-0','cube-2'])('I32 clear pickup path at 30 degrees for %s',id=>{

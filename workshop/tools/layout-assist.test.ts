@@ -21,20 +21,19 @@ it('recomputes the author report in the desk without changing the geometry or in
   expect(shared).toEqual({...internal,limits:[...internal.limits.slice(0,-1),shared.limits.at(-1)]})
 })
 
-import {gauges} from '../engine/mechanisms.fixture'
+import {insertionFixture} from '../engine/placement.fixture'
 function geometryFixture(){
-  const doc=delivery('gallery/4'),level=gauges()
+  const doc=delivery('gallery/4'),level=insertionFixture()
   level.scene.art='art@1'
   const art=JSON.parse(doc.data.get('art.json')!.toString())
   const marble=art.assets.find((a:{id:string})=>a.id==='cozy-parts/marble@1')
   art.assets=[marble]
-  art.models=[]
-  art.placements=[]
-  for(const o of level.objects.filter(o=>o.behaviors?.length)){
-    if(o.tags?.includes('pen')){
-      art.placements.push({asset:marble.id,position:[0,0,0],extent:1.94,stretch:[.113,1,.113],bind:o.id,pivot:'center',yaw:0})
-    }else art.models.push({bind:o.id,parts:[{shape:'box',size:o.size,at:[0,0,0],color:'#888888'}]})
-  }
+  // The model intentionally differs from the lip's 1.55 m collision width.
+  art.models=[{bind:'lip',parts:[{shape:'box',size:[1.5,.96,.16],at:[0,0,0],color:'#888888'}]}]
+  const rods=level.objects.filter(o=>o.tags?.includes('rod'))
+  expect(rods.map(o=>o.id)).toEqual(['rod-a','rod-b'])
+  art.placements=rods.map(o=>({asset:marble.id,position:[0,0,0],extent:1.96,
+    stretch:[.24/1.96,1,.24/1.96],bind:o.id,pivot:'center',yaw:0}))
   const data=new Map(doc.data)
   data.set('art.json',Buffer.from(JSON.stringify(art)))
   return {...doc,data,level}
@@ -108,7 +107,9 @@ it('resolves actual gallery vertices, top/base/center pivots, stretch, yaw and l
 it('reads procedural model geometry, independent of collider size',()=>{
   const doc=geometryFixture()
   const m=assistLayout(doc).initial.models
-  expect(m.some(model=>model.path.startsWith('/models/'))).toBe(true)
+  const lip=m.find(model=>model.path==='/models/0'&&model.bind==='lip')!
+  expect(lip.world.max[0]-lip.world.min[0]).toBeCloseTo(1.5,5)
+  expect(doc.level.objects.find(o=>o.id==='lip')!.size![0]).toBe(1.55)
   expect(m.every(model=>model.world.max.every((v,i)=>v>model.world.min[i]))).toBe(true)
 })
 
@@ -232,14 +233,14 @@ it('clips a framed box on the near plane before dividing by w and rejects a box 
 
 it('warns about the default carry and snapped geometry without changing author input verdicts',()=>{
   const doc=geometryFixture()
-  const check=()=>settings('.','gauges@1',doc).inputs
+  const check=()=>settings('.',doc.level.id+'@'+doc.level.revision,doc).inputs
   const legacy=check()
   expect(legacy).not.toHaveProperty('framing')
   expect(assistLayout(doc).issues.some(i=>i.code.startsWith('framing-'))).toBe(false)
   doc.level.scene.camera='perspective'
   doc.level.scene.framing={profile:'natural@1',min:[-4,-.5,-3.5],max:[4,1.5,3.5]}
   const layout=assistLayout(doc),report=check()
-  for(const id of ['pen-gold','pen-plum']){
+  for(const id of ['rod-a','rod-b']){
     for(const stage of ['carry','snap']){
       const match=expect.objectContaining({id,stage,axes:['y'],source:'colliders'})
       expect(layout.issues).toContainEqual(expect.objectContaining({id,code:'framing-outside',severity:'review',evidence:match}))
@@ -283,4 +284,3 @@ it('separates actual box overlap, support risk, intentional contacts and possibl
     .toContainEqual(expect.objectContaining({code:'overlap',severity:'error'}))
   expect(bodyGeometry(d.level.objects[0]).world.min[1]).toBe(-.5)
 })
-

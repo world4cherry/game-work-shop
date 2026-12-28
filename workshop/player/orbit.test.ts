@@ -218,25 +218,28 @@ it('CA08 a grazing ray freezes a rail, re-entry rebases it and release on the sk
 })
 
 it.each(['direct','repeat','release','release-from-sky','wheel','drift','move-again','physical','regrab','sky-cancel','sky-return'])(
-  'CA08 keeps a re-entered crayon independent from the raised opening, %s',mode=>{
+  'CA08 keeps a re-entered rod independent from the raised opening, %s',mode=>{
     vi.useFakeTimers({toFake:['setTimeout','clearTimeout','performance']})
+    // Quarter-unit grid. The two-unit rod lies on its side and seats upright
+    // a quarter unit above the floor. Sight the opening below its final centre.
+    const socketX=2.75,socketZ=-2.25,mouthY=1
     const {pointer,orbit,ui,sim,project,input,bodies,wheel,level}=sceneInput(true,[{
-      id:'crayon',prefab:'box@1',position:[2.74,.11,1.93],size:[.22,1.94,.22],rotation:[90,0,72],
-      physics:{type:'dynamic',pushable:true,lockRotation:false,collider:{shape:'cylinder',size:[.22,1.94,.22]}},
+      id:'rod',prefab:'box@1',position:[2.25,.125,2],size:[.25,2,.25],rotation:[90,0,60],
+      physics:{type:'dynamic',pushable:true,lockRotation:false,collider:{shape:'cylinder',size:[.25,2,.25]}},
       behaviors:[
         {type:'drag',plane:'XZ',gesture:'pushLift',canPush:true,carryHeight:2.3,maxPushForce:1.8,
           releaseSpeed:0,liftMode:'vertical'},
-        {type:'snap',position:[2.5,1.15,-2],rotation:[0,0,0],radius:1.32,lock:true,
-          heightTolerance:1.55,aimHeight:.979,viaTop:true}
+        {type:'snap',position:[socketX,1.25,socketZ],rotation:[0,0,0],radius:1.32,lock:true,
+          heightTolerance:1.55,aimHeight:mouthY,viaTop:true}
       ]
     }],[],180,undefined,'natural@1')
     orbit.rotate(0,-200)
     expect(orbit.read().pitch).toBe(28)
     ui.render()
-    const crayon=sim.items[1]
-    const offCenter=()=>bodies[1].localToWorld(new T.Vector3(0,-.5,-.11))
+    const rod=sim.items[1]
+    const offCenter=()=>bodies[1].localToWorld(new T.Vector3(0,-.5,-.125))
     const grip=offCenter()
-    const mouth=project(new T.Vector3(2.5,.979,-2))
+    const mouth=project(new T.Vector3(socketX,mouthY,socketZ))
     pointer('pointerdown',...project(grip))
     vi.advanceTimersByTime(650)
     input.sync()
@@ -262,11 +265,11 @@ it.each(['direct','repeat','release','release-from-sky','wheel','drift','move-ag
         expect(show()).toContain('松手归位')
         expect(ui.guide?.state).toBe('snap')
         pointer('pointerup',...mouth)
-        expect(crayon.locked).toBe(true)
-        expect(crayon.body.translation()).toMatchObject({x:2.5,z:-2})
+        expect(rod.locked).toBe(true)
+        expect(rod.body.translation()).toMatchObject({x:socketX,z:socketZ})
       }else{
         pointer('pointerup',...sky)
-        expect(crayon.locked).toBe(false)
+        expect(rod.locked).toBe(false)
       }
       expect(input.pressed).toBeUndefined()
       return
@@ -274,20 +277,20 @@ it.each(['direct','repeat','release','release-from-sky','wheel','drift','move-ag
     if(mode==='direct'){
       pointer('pointermove',...mouth)
       pointer('pointerup',...mouth)
-      expect(crayon.locked).toBe(true)
-      expect(crayon.body.translation()).toMatchObject({x:2.5,z:-2})
+      expect(rod.locked).toBe(true)
+      expect(rod.body.translation()).toMatchObject({x:socketX,z:socketZ})
       return
     }
-    pointer('pointermove',...project(grip.clone().add(new T.Vector3(-2.45,0,0))))
+    pointer('pointermove',...project(grip.clone().add(new T.Vector3(-2.25,0,0))))
     sim.step()
     ui.render()
-    const [x,y,z]=crayon.destination
-    expect(Math.hypot(x-crayon.start[0],z-crayon.start[2])).toBeGreaterThan(1.32)
-    expect(Math.hypot(x-2.5,z+2)).toBeGreaterThan(4)
+    const [x,y,z]=rod.destination
+    expect(Math.hypot(x-rod.start[0],z-rod.start[2])).toBeGreaterThan(1.32)
+    expect(Math.hypot(x-socketX,z-socketZ)).toBeGreaterThan(4)
     expect(ui.aim({clientX:600,clientY:2}).direction.y).toBeGreaterThan(-.05)
     pointer('pointermove',600,2)
     if(mode!=='release-from-sky')pointer('pointermove',...mouth)
-    expect(crayon.destination).toEqual([x,y,z])
+    expect(rod.destination).toEqual([x,y,z])
     if(mode==='repeat')pointer('pointermove',...mouth)
     if(mode==='wheel')wheel(-100)
     if(mode==='drift')pointer('pointermove',mouth[0]+.03,mouth[1])
@@ -297,22 +300,22 @@ it.each(['direct','repeat','release','release-from-sky','wheel','drift','move-ag
       const point=ui.aim({clientX:mouth[0],clientY:mouth[1]}).intersectPlane(plane,new T.Vector3())!
       if(mode==='physical'){
         // The pointer is away from the mouth but the physical pose is inside it.
-        const end=project(point.add(new T.Vector3(2.5-x,0,-2-z)))
+        const end=project(point.add(new T.Vector3(socketX-x,0,socketZ-z)))
         pointer('pointermove',...end)
         pointer('pointerup',...end)
-        expect(crayon.locked).toBe(true)
+        expect(rod.locked).toBe(true)
         return
       }
       pointer('pointermove',...project(point.add(new T.Vector3(.4,0,0))))
-      expect(crayon.destination[0]).toBeCloseTo(x+.4,4)
-      expect(crayon.destination[2]).toBeCloseTo(z,4)
+      expect(rod.destination[0]).toBeCloseTo(x+.4,4)
+      expect(rod.destination[2]).toBeCloseTo(z,4)
       return
     }
-    expect(Math.hypot(crayon.destination[0]-x,crayon.destination[2]-z)).toBeLessThan(.01)
-    if(mode==='wheel')expect(crayon.destination[1]).toBeCloseTo(y+.2)
+    expect(Math.hypot(rod.destination[0]-x,rod.destination[2]-z)).toBeLessThan(.01)
+    if(mode==='wheel')expect(rod.destination[1]).toBeCloseTo(y+.2)
     pointer('pointerup',...mouth)
-    const at=crayon.body.translation()
-    expect(crayon.locked).toBe(false)
+    const at=rod.body.translation()
+    expect(rod.locked).toBe(false)
     expect(Math.hypot(at.x-x,at.z-z)).toBeLessThan(.01)
     if(mode==='regrab'){
       for(let n=0;n<120;n++)sim.step()
@@ -325,24 +328,27 @@ it.each(['direct','repeat','release','release-from-sky','wheel','drift','move-ag
       ui.render()
       pointer('pointermove',...mouth)
       pointer('pointerup',...mouth)
-      expect(crayon.locked).toBe(true)
+      expect(rod.locked).toBe(true)
     }
   })
 
 it.each(['wheel','helper'].flatMap(device=>['release','repeat','resume','raising','past-deadline'].map(mode=>({device,mode}))))(
   'CA08 rejects hidden height changes over the sky, $device $mode',({device,mode})=>{
     vi.useFakeTimers({toFake:['setTimeout','clearTimeout','performance']})
+    // Centre rises from .11 to .65. At 1/3 and 2/3 of the 150 ms lift
+    // the smoothstep fractions 7/27 and 20/27 give .25 and .51 exactly.
+    const startX=-1.25,startZ=1.75
     const {pointer,orbit,ui,sim,project,input,wheel}=sceneInput(true,[{
-      id:'book-red',prefab:'book@1',position:[-.75,.11,1.55],size:[1.35,.22,1.9],rotation:[0,-18,0],
-      physics:{type:'dynamic',mass:.42,pushable:true,lockRotation:false},
-      behaviors:[{type:'drag',plane:'XZ',gesture:'pushLift',canPush:true,carryHeight:.65,maxPushForce:10.08,
+      id:'flat-piece',prefab:'box@1',position:[startX,.11,startZ],size:[1.5,.22,1.75],rotation:[0,-30,0],
+      physics:{type:'dynamic',mass:.5,pushable:true,lockRotation:false},
+      behaviors:[{type:'drag',plane:'XZ',gesture:'pushLift',canPush:true,carryHeight:.65,maxPushForce:12,
         releaseSpeed:0,liftMode:'vertical'}]
     }],[],180,undefined,'natural@1',{width:390,height:844,art:true})
     orbit.rotate(0,-200)
     expect(orbit.read().pitch).toBe(28)
     ui.render()
     const book=sim.items[1]
-    const [x,y]=project(new T.Vector3(-.75,.22,1.55))
+    const [x,y]=project(new T.Vector3(startX,.22,startZ))
     const rising=mode==='raising'||mode==='past-deadline'
     pointer('pointerdown',x,y)
     vi.advanceTimersByTime(rising?550:650)
@@ -369,7 +375,7 @@ it.each(['wheel','helper'].flatMap(device=>['release','repeat','resume','raising
       sim.step()
       expect(book.body.translation().y).toBeCloseTo(.65,4)
       expect(input.carryHeight).toBeCloseTo(.65,4)
-      expect(Math.hypot(book.body.translation().x+.75,book.body.translation().z-1.55)).toBeLessThan(.01)
+      expect(Math.hypot(book.body.translation().x-startX,book.body.translation().z-startZ)).toBeLessThan(.01)
       pointer('pointerup',x,y)
       expect(book.body.translation().y).toBeCloseTo(.65,4)
       return
@@ -393,7 +399,7 @@ it.each(['wheel','helper'].flatMap(device=>['release','repeat','resume','raising
     }
     expect(book.destination[1]).toBeCloseTo(mode==='resume'?.75:.65,4)
     expect(input.carryHeight).toBeCloseTo(mode==='resume'?.75:.65,4)
-    expect(Math.hypot(book.destination[0]+.75,book.destination[2]-1.55)).toBeLessThan(.01)
+    expect(Math.hypot(book.destination[0]-startX,book.destination[2]-startZ)).toBeLessThan(.01)
     pointer('pointerup',x,y)
   })
 
@@ -515,16 +521,17 @@ it.each(profiles)('CA10 %s cancels a translated canvas before its next impulse o
 // perspective view it need not project back to the locked world axis.
 function framedRail(profile:LensProfile,axis:'x'|'z',yaw:number,device:string,atEnd=false){
   const x=axis==='x'
-  const at=(n:number):[number,number,number]=>x?[2+n,.285,1.5]:[2.5,.285,n]
+  // One-unit stations leave .05 clearance. The off-centre grip is on top.
+  const at=(n:number):[number,number,number]=>x?[2+n,.3,1.5]:[2.5,.3,n]
   const {input,project,pointer,sim,orbit,ui,captured}=sceneInput(false,[{
-    id:'car',prefab:'box@1',size:[.95,.37,.95],position:at(0),
+    id:'car',prefab:'box@1',size:[.95,.4,.95],position:at(0),
     physics:{type:'kinematic',translations:[x,false,!x]},
     behaviors:[{type:'drag',plane:'XZ',rail:x?[0,atEnd?2:3,1]:[-2,atEnd?0:1,1]}]
-  },wall(new T.Vector3(...at(-1)),[.95,.37,.95])],[],180,undefined,profile,{width:360,height:800,art:true})
+  },wall(new T.Vector3(...at(-1)),[.95,.4,.95])],[],180,undefined,profile,{width:360,height:800,art:true})
   orbit.pose({yaw,pitch:68,zoom:1})
   ui.render()
   const car=sim.items[1]
-  const grip=(n:number)=>new T.Vector2(...project(new T.Vector3(...at(n)).add(new T.Vector3(.27,.185,-.19))))
+  const grip=(n:number)=>new T.Vector2(...project(new T.Vector3(...at(n)).add(new T.Vector3(.27,.2,-.19))))
   const along=grip(1).sub(grip(0)).normalize()
   const normal=new T.Vector2(-along.y,along.x)
   const send=(type:string,n=0,drift=0)=>{
@@ -1243,21 +1250,22 @@ it.each([
   {dx:0,up:12,cancel:false}
 ])('returns a lifted dynamic object after taps only, move=$dx, up=$up',({dx,up,cancel})=>{
   const {sim,pointer,project}=sceneInput(false,[
-    {id:'pencil',prefab:'box@1',position:[2,.11,1.93],size:[1.94,.22,.22],
+    {id:'bar',prefab:'box@1',position:[1.75,.125,1.5],size:[2,.25,.25],
       physics:{type:'dynamic'},behaviors:[{type:'drag',plane:'XZ',lift:.9}]}
   ])
-  const pencil=sim.items[1]
-  const [x,y]=project(new T.Vector3(2,.22,1.93))
+  const bar=sim.items[1]
+  const [x,y]=project(new T.Vector3(1.75,.25,1.5))
   pointer('pointerdown',x,y)
   sim.step()
-  expect(pencil.body.translation().z).toBeCloseTo(2.68)
+  // Camera direction (0,12,10) gives a .9 * 10/12 = .75 shift in depth.
+  expect(bar.body.translation().z).toBeCloseTo(2.25)
   if(dx) pointer('pointermove',x+dx,y)
   sim.step()
   pointer('pointerup',x+up,y)
   for(let i=0;i<90;i++) sim.step()
-  expect(pencil.dragging).toBe(false)
-  expect(pencil.body.translation().z).toBeCloseTo(cancel?1.93:2.68,2)
-  expect(pencil.body.translation().x).toBeCloseTo(cancel?2:2+up/100,2)
+  expect(bar.dragging).toBe(false)
+  expect(bar.body.translation().z).toBeCloseTo(cancel?1.5:2.25,2)
+  expect(bar.body.translation().x).toBeCloseTo(cancel?1.75:1.75+up/100,2)
 })
 
 it('places the shadow on the elevated support below the book, ignoring the sensor',()=>{

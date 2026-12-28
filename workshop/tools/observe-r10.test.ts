@@ -7,8 +7,7 @@ import {controls} from '../player/input'
 import {bindView,disposeTrees} from '../player/stage'
 import {drawSample} from '../player/diagnostics'
 import lab from '../../qa/fixtures/levels/lab/2/level.json'
-import {movingPair} from '../engine/mechanisms.fixture'
-const moving=movingPair()
+import {movingTargets} from '../engine/motion.fixture'
 import {verifyObservation} from './observe-r10'
 import {recorder} from './replay-browser'
 
@@ -163,18 +162,36 @@ observe('E08 traces each independent switch and stable material around actual ra
 })
 
 observe('E08 preserves the moving target center and occlusion on a missed release',()=>{
-  const level=structuredClone(moving) as unknown as Level
-  const {sim,trace,draw,event,reject}=fixture(level)
-  const id=level.objects[0].id,point=trace().draws[0].screen[id]
-  event('pointerdown',point)
-  for(let i=0;i<150;i++)sim.step()
-  draw()
-  event('pointerup',point)
-  sim.step()
-  draw()
-  expect(trace().input[1]).toMatchObject({capturedId:id,hitId:'$base',captured:{visible:true}})
-  reject('input/0/x','input/1/y','input/0/center','input/1/captured/visible',
-    'draws/1/visible/'+id,'draws/1/screen/'+id,'draws/1/received','draws/1/projection/matrix','draws/1/scales/'+id)
+  for(const occluded of [false,true]){
+    const level=movingTargets(1)
+    // At 2.5 s the target passes under this surface, clear of its initial click point.
+    if(occluded)level.objects.push({id:'screen',prefab:'box@1',size:[.8,.15,.8],
+      position:[-1.15,2,-.5],physics:{type:'kinematic'}})
+    const {sim,trace,draw,event,reject}=fixture(level)
+    const id=level.objects[0].id,point=trace().draws[0].screen[id]
+    event('pointerdown',point)
+    for(let i=0;i<150;i++)sim.step()
+    draw()
+    const current=trace().draws[1].screen[id]
+    expect(current).not.toEqual(point)
+    expect(trace().draws[1].visible[id]).toBe(!occluded)
+    event('pointerup',point)
+    sim.step()
+    draw()
+    expect(trace().input[0]).toMatchObject({hitId:id,visible:true})
+    expect(trace().input[1]).toMatchObject({capturedId:id,hitId:'$base',captured:{center:current,visible:!occluded}})
+    if(occluded){
+      event('pointerdown',current)
+      event('pointerup',current)
+      sim.step()
+      draw()
+      expect(trace().input[2].hitId).toBe('screen')
+    }
+    expect(sim.items[0].alive).toBe(true)
+    expect(sim.hold.events).toBe(0)
+    reject('input/0/x','input/1/y','input/0/center','input/1/captured/visible',
+      'draws/1/visible/'+id,'draws/1/screen/'+id,'draws/1/received','draws/1/projection/matrix','draws/1/scales/'+id)
+  }
 })
 
 observe('E08 joins checkpoints by independent physics, draw and receipt cursors',async()=>{

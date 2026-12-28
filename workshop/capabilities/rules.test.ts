@@ -6,11 +6,11 @@ import sample from '../contracts/examples/level.json'
 const level = sample as Level
 const engine = (winCondition:Condition) => new RuleEngine({...level, winCondition})
 const object = (updates:Partial<RuleObject> = {}):RuleObject => ({
-  id:'rock1',position:[0,0,0],rotation:[0,0,0],velocity:[0,0,0],angularVelocity:[0,0,0],
+  id:'parcel',position:[0,0,0],rotation:[0,0,0],velocity:[0,0,0],angularVelocity:[0,0,0],
   enabled:true,dragging:false,resetting:false,alive:true,on:false,locked:false,zones:[],...updates
 })
-const still:Condition = {type:'still',tag:'obstacle'}
-const switched:Condition = {type:'compare',target:'rock1',property:'on',op:'==',value:true}
+const still:Condition = {type:'still',tag:'cargo'}
+const switched:Condition = {type:'compare',target:'parcel',property:'on',op:'==',value:true}
 const hold:Condition = {type:'hold',seconds:0.5,child:still}
 
 describe('A06 numeric and state predicates',()=>{
@@ -44,7 +44,7 @@ describe('A06 numeric and state predicates',()=>{
     expect(engine({...still,linear:0}).step([object({velocity:[1e-18,0,0]})])).toBe(0)
   })
   it('measures shortest angle including wrap, exact boundary and near miss',()=>{
-    const rule:Condition={type:'angle',target:'rock1',axis:'y',value:1,tolerance:10}
+    const rule:Condition={type:'angle',target:'parcel',axis:'y',value:1,tolerance:10}
     const e=engine(rule)
     expect(e.step([object({rotation:[0,11.1,0]})])).toBe(0)
     expect(e.detail).toMatchObject({ok:false,expected:10,reason:expect.any(String)})
@@ -54,18 +54,18 @@ describe('A06 numeric and state predicates',()=>{
     expect(wrap.detail?.actual).toBe(2)
   })
   it('uses anchor distance and both velocity thresholds, not overlap',()=>{
-    const e=engine({type:'all',children:[still,{type:'at',target:'rock1',position:[0,0,0],tolerance:.5}]})
+    const e=engine({type:'all',children:[still,{type:'at',target:'parcel',position:[0,0,0],tolerance:.5}]})
     expect(e.step([object({position:[.4,.4,0]})])).toBe(0)
     expect(e.step([object({angularVelocity:[.101,0,0]})])).toBe(0)
     expect(e.step([object({velocity:[.051,0,0]})])).toBe(0)
     expect(e.step([object({velocity:[.05,0,0],angularVelocity:[.1,0,0],position:[.5,0,0]})])).toBe(1)
   })
   it('counts repeated hits on a zone once per original object',()=>{
-    const e=engine({type:'countInZone',tag:'obstacle',zone:'track',op:'==',value:1})
-    expect(e.step([object({zones:['track','track']})])).toBe(1)
+    const e=engine({type:'countInZone',tag:'cargo',zone:'dock',op:'==',value:1})
+    expect(e.step([object({zones:['dock','dock']})])).toBe(1)
   })
   it('never counts a disabled live target as eliminated',()=>{
-    const e=engine({type:'eliminated',tag:'obstacle',op:'==',value:1})
+    const e=engine({type:'eliminated',tag:'cargo',op:'==',value:1})
     expect(e.step([object({enabled:false})])).toBe(0)
     expect(e.step([object({enabled:false,alive:false})])).toBe(1)
     expect(e.step([object({enabled:false,alive:false})])).toBe(0)
@@ -73,19 +73,22 @@ describe('A06 numeric and state predicates',()=>{
 })
 
 describe('A06 fixed-step clocks',()=>{
+  const placed = (changes:Partial<RuleObject>={}) => object({position:[2,.4,0],zones:['dock'],...changes})
   it.each<[string,RuleObject[]]>([
-    ['missing',[]],['invalid',[object({enabled:false})]],['non-finite',[object({rotation:[0,NaN,0]})]],
-    ['outside fixed target',[object({position:[100,1,0]})]],
-    ['resetting',[object({resetting:true})]],['held',[object({dragging:true})]],['inside',[object({zones:['track']})]]
+    ['missing',[]],['invalid',[placed({enabled:false})]],['non-finite',[placed({rotation:[0,NaN,0]})]],
+    ['outside fixed target',[placed({position:[100,1,0]})]],
+    ['resetting',[placed({resetting:true})]],['held',[placed({dragging:true})]],
+    ['outside zone',[placed({zones:[]})]],['off center',[placed({position:[1.2,.4,0]})]],
+    ['still moving',[placed({velocity:[.051,0,0]})]]
   ])('clears the complete hold on %s',(_,bad)=>{
     const e=new RuleEngine(level)
-    for(let i=1;i<=29;i++) expect(e.step([object()])).toBe(0)
+    for(let i=1;i<=29;i++) expect(e.step([placed()])).toBe(0)
     expect(e.elapsed).toBe(29)
     expect(e.step(bad)).toBe(0)
     expect(e.elapsed).toBe(0)
-    for(let i=1;i<=29;i++) expect(e.step([object()])).toBe(0)
-    expect(e.step([object()])).toBe(1)
-    expect(e.step([object()])).toBe(0)
+    for(let i=1;i<=29;i++) expect(e.step([placed()])).toBe(0)
+    expect(e.step([placed()])).toBe(1)
+    expect(e.step([placed()])).toBe(0)
     expect(e.events).toBe(1)
   })
   it('counts siblings independently, including branches after a failed ALL child',()=>{

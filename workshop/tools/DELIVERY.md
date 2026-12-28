@@ -1,17 +1,19 @@
 # R10 离线生产工具与单关交付单
 
-本版供 E03 演练。只用已交付的 `lab@1` 几何与 `gallery@1` 模型样例。原始题面、独立断言、历史对话和签收记录不进包。演练成绩单列，不能用于 P02–P05。需要 Node 24、已安装 Microsoft Edge 和本机回环端口。不需要联网、npm 安装或重新编译播放器。
+本版供 E03 演练。只用已交付的 `lab@1` 几何与 `gallery@1` 模型样例。原始题面、独立断言、会话和签收记录不进包。演练结果只证明样例自检与交接，不能抵扣生产验收、独立试用或签发。需要 Node 24、已安装 Microsoft Edge 和本机回环端口。不需要联网、npm 安装或重新编译播放器。
 
-公开包从本页操作，参阅 [能力查询及设计单](AUTHOR.md)。签发任务包另有独立的[交付说明](TASK-DELIVERY.md)。
+E03 作者从本页操作，能力查询及设计单见包内 `AUTHOR.md`。签发任务包另有独立说明，源码为 `tools/TASK-DELIVERY.md`，装配后在包根仍名为 `DELIVERY.md`。
 
 ## 集成者发包
 
-第三批的受控演练使用 `node tools/kit-pack.mjs <新目录> --task <签发根> <任务单> [父交付目录]`。任务单、批准快照和签发根由集成者提供。仅返修传入已授权的 `levels/<id>/<修订>`，由程序重核并按清单复制。任务包不含演练答案库。包根的 DELIVERY.md 自动选用任务说明。公开分发仅限作者包、单独给出的摘要和当次任务。签发根、批准档案、私有预期、负责人决定和历史会话不得打包。未经批准的正式生产与盲测一律阻塞。
+本节供研发仓集成者在 `workshop` 下使用。`tools/AUTHOR.md` 汇总入口。E03 和 H10 装配时都将 `contracts/AUTHOR.md` 复制到包根。E03 的 `DELIVERY.md` 截取本页的首读、操作员步骤及交付单，H10 的同名文件来自 `tools/TASK-DELIVERY.md`。这两种包与通用作者 ZIP 单独交接。
+
+H10 使用 `node tools/kit-pack.mjs <新目录> --task <签发根> <任务单> [父交付目录]`，仅接受 `purpose=rehearsal`。任务单、批准快照和签发根由集成者提供。仅返修传入已授权的 `levels/<id>/<修订>`，程序重核并按清单复制。只向获准作者提供本次任务包和单独核实的清单摘要。签发根、批准档案、私有预期、负责人决定和历史会话不得打包。演练授权不用于正式生产或盲测。
 
 由集成者在 Linux 受控环境设置 `WORKSHOP_KIT_HASH`，执行 `bash tools/isolated-author.sh <受信运行时> <作者包> <全新空写区> <作者命令及参数>`。留存宿主的启动与结束、挂载、子进程及只读清单检查记录。可沿用同一会话执行多条作者指令。另行记录作者会话来源、上下文、工具及连接、人工介入事件。所有工具实测只用于工程演练，不能独立证明整场 AI 会话隔离。
 
 
-在已完成同源双构建的 `workshop` 内执行。输出目录必须全新，父目录须已存在。工具只复制已有播放器。以下两个入口传入目标路径时共用打包实现。无参数时各自保留 A07 旧演练。
+E03 要求已完成同源双构建。输出目录必须全新，父目录须已存在。工具只复制已有播放器。以下两个入口传入目标路径时共用打包实现。不传参数时，`operator-kit.mjs` 创建 A07 独立操作包，`handoff.mjs` 则执行下方 M1 兼容演练。
 
 ```powershell
 $kit = Join-Path (Resolve-Path ../.cache) ('kit-' + [guid]::NewGuid().ToString('N'))
@@ -21,7 +23,7 @@ node tools/operator-kit.mjs $kit
 
 需要预算时在命令末尾增加经批准的 JSON 文件路径。可用字段 `installation`、`level` 和 `collection` 均为非负整数字节。缺值仅报告实测。安装量为整个离线目录含清单的逻辑字节，已安装的 Node、浏览器和工作区输出另计。单关运行量包括 `level.json`、`art.json` 和引用模型。合集对模型按 SHA-256 去重，播放器和导航单列。任一已给上限被超过都返回非零。
 
-保留打包输出的 `digest`、`origin`、`players`、`audit`、`installation` 和预算。只发本次包、摘要和受控任务号。包内 `public.tsv` 列除自身外的所有文件，`dist.tsv` 和 `dist-test.tsv` 各自列整包。对照发包记录在外部核验 `public.tsv` 的 SHA-256。发包失败时禁止发送残留目录。
+保留打包输出的 `digest`、`origin`、`players`、`audit`、`installation` 和预算。只发本次包、摘要和受控任务号。包内 `public.tsv` 列除自身外的所有文件，`dist.tsv` 和 `dist-test.tsv` 只列各自的正式播放器和观测播放器文件。对照发包记录在外部核验 `public.tsv` 的 SHA-256。发包失败时禁止发送残留目录。
 
 把工具包作为只读目录挂载给操作员，另供空白可写工作区，两者互不包含。先由环境负责人验证整个会话及其子进程不能修改基座、越界读取或访问私有区。工具的路径检查、清单和部分子命令使用的 Node 权限参数只能辅助排错。权限未证实，独立演练记阻塞。Linux 受限环境可由集成者预设 `WORKSHOP_BROWSER_PATH` 为本机受信 Chromium 可执行文件绝对路径，记录实际浏览器版本。工具只监听 127.0.0.1。
 
@@ -76,7 +78,7 @@ node $run usage lab@1 gallery@1
 
 ## 兼容旧版 M1 公开工具
 
-仅在收到旧版 `author/public` 目录时使用本节。R10 独立操作员跳至交付单。
+仅在收到 M1 兼容目录 `author/public` 时使用本节。装配工具无参数运行 `node tools/handoff.mjs` 时会自行演练并打印运行目录。进入其中的 `author` 目录，使用 `public/DELIVERY.md` 和 `public/author-run.mjs`。A07 按自己的 `README.md` 操作。
 
 每关使用独立会话和新的外置工作区。集成者仅交付 author 目录和对应中文任务。public 是只读工具与候选播放器，data 存本关新增数据，selfcheck 存作者自检、失败历史与成本单。不要把自检、工具或独立验收材料放入发布目录。所有命令在 author 执行，需要 Node 24。成功返回 0，失败保留原输出和非零退出码。
 
@@ -87,7 +89,7 @@ node public/author-run.mjs validate Level public/contracts/examples/level.json
 node public/author-run.mjs author edit public/contracts/examples/level.json public/contracts/examples/edits.json selfcheck/new.json
 ```
 
-样例只供查询和编辑演练。按五份 Schema 编写公开任务数据。将下面变量替换为实际 ID 和修订号，保持 Level、Solution、Acceptance 的 ID、修订、种子一致。配置只允许注册能力。对应版本不存在时先创建新目录，禁止覆盖旧版。
+`public/contracts/examples/level.json` 是最小协议示例 `receiving-pad@1`，把方块 `parcel` 拖至接收区 `dock` 中央，松手后保持稳定 0.5 秒。该示例只供协议校验和编辑演练，不随通用作者空包提供。按五份 Schema 编写获准的任务数据。将下面变量替换为实际 ID 和修订号，保持 Level、Solution、Acceptance 的关卡键和种子一致。配置只允许注册能力。对应版本不存在时先创建新目录，禁止覆盖旧版。
 
 ```powershell
 $id = 'example'

@@ -1,6 +1,6 @@
 # 作者速查与一页设计单
 
-适用于收到只读包的作者。在独立写区完成交付说明中的预检后使用。沿用 DELIVERY.md 设置的 `$run`，它指向本包的 author-run.mjs。所有下列查询无需已有作品，成功退出码为 0。缺包或校验失败先联系发包人。
+适用于 E03 限定样例和 H10 签发演练。E03 只操作下发样例，H10 只按本次 `task.json` 授权范围工作。在独立写区完成包内 `DELIVERY.md` 的预检，沿用其中设置的 `$run`，它指向只读包的 `author-run.mjs`。下列查询无需已有作品，成功退出码为 0。缺包或校验失败先联系发包人。
 
 ```powershell
 node "$run" author list rule
@@ -9,10 +9,12 @@ node "$run" author inspect drag@1 pointer@1
 node "$run" author assets 厨房
 ```
 
-1. `list` 列出已装配描述符，第一条例举规则。类别可选 scene、material、object、interaction、behavior、rule、feedback。省略类别即列全量。主版本精确查询填写完整且大小写一致的 ID@主版本。未知版本退出 1，按提示复查。
+1. `list` 列出已装配描述符，第一条例举规则。类别可选 scene、material、object、interaction、behavior、control、link、rule、feedback。省略类别即列全量。主版本精确查询填写完整且大小写一致的 ID@主版本。未知版本退出 1，按提示复查。
 2. `search` 返回命中字段 via、参数、状态、事件和使用前提。第二条应能找到 click@1 的切换动作和状态检查要求。空单位表示无单位，默认值为 null 时核对范围文字与协议必填项。没有匹配时读 next 换同义词或列出类别。仍缺时提交原需求、检索词和缺口，不能据此要求改核心。
 3. `inspect` 是同一对象的依赖和冲突预检。第三条应列出拖拽与指针依赖。冲突或未装配退出 1。仅登记的说明、素材和文字建议都不能安装行为。组合仍须用 `author refs` 校验完整 Level，再核对实收事件、可见反馈和重置。不同对象可使用不同手势。
 4. `assets` 只搜索公开素材。第四条返回按标签查询的候选及受限数量，未收录的词可返回零项。按来源、许可、尺寸、原点、碰撞建议和字节挑选，用 choose 再验文件与预算。已装配与任务授权分开核对，不确定时停止并确认。
+
+查询部件时可运行 `node "$run" author parts nvidia-simready/appliance-radio-old-a01@1`。对照 `partId`、`status`、`access` 和动作版本。只有部件已验证、允许驱动且支持所需的已装配动作时，才继续设计角色绑定。模型存在不代表任务允许使用。角色名由布局定义，回放用角色，信号用控件 ID。
 
 ## 一页设计单
 
@@ -28,7 +30,9 @@ node "$run" author assets 厨房
 - **可行性**　A 仅使用标准工具、已装配能力、数据和获准静态资源。B 需新增通用能力，列第二种用途、限制与兼容风险，停下交基座组独立审批。C 涉及修改核心或既有语义，停止并报告。未确定权限、目标冲突、关键歧义或预算问题先列澄清项。一般布局、配色和难度由作者提出并自证。不能自行批准扩展。
 - **证据**　写明所用版本、实测与预期的差异、待解决项和许可凭据。审美和难度留待实际体验，禁止冒填。
 
-可选的 `author assess` 读取作者写区的一份设计 JSON。将设计记录放在 `selfcheck/design.json`，通过 `node "$run" author assess selfcheck/design.json` 提交预审，避免在关卡数据目录混入说明文件。顶层 `task, key, catalog, challenge, controls, recovery, observation` 为非空文字，`questions` 为未决问题字符串数组。仅在已有依据时填写 `budget="within"`、`permission="verified"`。`goals` 为非空数组，每项的 `id, requirement, basis, positive, negative, measure, feedback` 分别为编号、要求、依据、正例、反例、原始量及反馈说明。另填 `scope` 为 data、extension 或 core，以及已用能力 ID@主版本的 `refs` 数组。预审仅对纯数据候选退出 0，其余退出 1 并说明移交或缺失项。它检查记录完整性和装配引用，实际权限、内容和预算由接收方核验。
+按本包 `DELIVERY.md` 的要求使用 `author assess`。E03 演练可选，H10 任务要求在正式写入前先做。它读取作者写区的一份设计 JSON。将设计记录放在 `selfcheck/design.json`，通过 `node "$run" author assess selfcheck/design.json` 提交预审，避免在关卡数据目录混入说明文件。顶层 `task, key, catalog, challenge, controls, recovery, observation` 为非空文字，`questions` 为未决问题字符串数组。仅在已有依据时填写 `budget="within"`、`permission="verified"`。`goals` 为非空数组，每项的 `id, requirement, basis, positive, negative, measure, feedback` 分别为编号、要求、依据、正例、反例、原始量及反馈说明。另填 `scope` 为 data、extension 或 core，以及已用能力 ID@主版本的 `refs` 数组。预审仅在纯数据设计的声明和引用通过检查时退出 0，其余退出 1 并说明移交或缺失项。工具识别到真实拆装需求时优先判 C，单填 `scope=data` 无法消除缺口。它检查记录完整性和装配引用，实际权限、内容和预算由接收方核验。
+
+有机械动作时补充部件的标字、真实运动方向、松手状态以及接近成功的错误操作。需要绕中心拖动时，说明如何核对实际手势和取点。遇到机械锁扣、部件拆装等未核实需求，写明缺口及体验影响。
 
 ## 无提示观察表
 

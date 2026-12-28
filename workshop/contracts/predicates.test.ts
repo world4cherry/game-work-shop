@@ -13,10 +13,10 @@ import registry from './registry.json'
 
 vi.mock('./assembly',()=>import('./testing/e02.fixture'))
 const pkg=trustedPredicates[0]
-const node:PredicateNode={type:'predicate',id:pkg.id,version:2,target:'rock1',params:{limit:0.5}}
+const node:PredicateNode={type:'predicate',id:pkg.id,version:2,target:'parcel',params:{limit:0.5}}
 const level=(rule:Level['winCondition']=node):Level=>({...structuredClone(sample) as Level,winCondition:rule})
 const object=(speed:number):RuleObject=>({
-  id:'rock1',position:[0,0,0],rotation:[0,0,0],velocity:[speed,0,0],angularVelocity:[0,0,0],
+  id:'parcel',position:[0,0,0],rotation:[0,0,0],velocity:[speed,0,0],angularVelocity:[0,0,0],
   enabled:true,dragging:false,resetting:false,alive:true,on:false,locked:false,zones:[]
 })
 
@@ -32,8 +32,9 @@ it('E02 lists exactly one additional version and preserves the original descript
   }])
   expect(capabilityReferences(level())).toContainEqual({ref:'still@1',category:'rule',paths:['/winCondition/id']})
   validate('Level',sample)
-  const old=new RuleEngine(sample as Level)
-  for(let i=1;i<=31;i++)expect(old.step([object(0)])).toBe(Number(i===30))
+  const standard=new RuleEngine(sample as Level)
+  const parcel:RuleObject={...object(0),position:[2,.4,0],zones:['dock']}
+  for(let i=1;i<=31;i++)expect(standard.step([parcel])).toBe(Number(i===30))
 })
 
 it('E02 observes the declared fields and effective parameters, without exposing any live state',()=>{
@@ -42,7 +43,7 @@ it('E02 observes the declared fields and effective parameters, without exposing 
   const engine=new RuleEngine(input)
   const body=object(.501)
   expect(engine.step([body])).toBe(0)
-  expect(engine.detail).toMatchObject({type:'predicate',ok:false,target:'rock1',
+  expect(engine.detail).toMatchObject({type:'predicate',ok:false,target:'parcel',
     expected:{ref:'E02TestPredicate@2',params:{limit:.5,requireAlive:true}}})
   const snapshot=engine.detail!.actual
   expect(snapshot).toEqual({velocity:[.501,0,0],alive:true})

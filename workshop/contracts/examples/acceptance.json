@@ -1,7 +1,28 @@
 {
-  "schemaVersion":1,"levelId":"rail-demo","revision":1,"seed":42,
-  "cases":[{
-    "id":"idle","source":"author","initial":"reset","steps":[],"observeMs":900,
-    "expected":{"raw":{"inZone":1},"tolerance":0,"settlements":0}
-  }]
+  "schemaVersion":1,"levelId":"receiving-pad","revision":1,"seed":42,
+  "cases":[
+    {
+      "id":"idle","source":"author","initial":"reset","steps":[],"observeMs":1100,
+      "expected":{"raw":{"inZone":0,"objects/parcel/dragging":false},"tolerance":0,"settlements":0}
+    },
+    {
+      "id":"held","source":"author","initial":"reset",
+      "steps":[
+        {"type":"down","target":"parcel","durationMs":0,"timeoutMs":1800},
+        {"type":"move","world":[2,0.4,0],"durationMs":550,"timeoutMs":2000}
+      ],
+      "observeMs":1100,
+      "expected":{"raw":{"inZone":1,"objects/parcel/dragging":true},"tolerance":0,"settlements":0}
+    },
+    {
+      "id":"edge","source":"author","initial":"reset",
+      "steps":[
+        {"type":"down","target":"parcel","durationMs":0,"timeoutMs":1800},
+        {"type":"move","world":[1.2,0.4,0],"durationMs":550,"timeoutMs":2000},
+        {"type":"up","world":[1.2,0.4,0],"durationMs":0,"timeoutMs":1200}
+      ],
+      "observeMs":1100,
+      "expected":{"raw":{"inZone":1,"objects/parcel/dragging":false},"tolerance":0,"settlements":0}
+    }
+  ]
 }

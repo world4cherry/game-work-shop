@@ -1,7 +1,11 @@
-# 工具包导航
+# 根据手上的材料选择入口
 
-- 面向一般 AI 制关的公开工具包从 [包内说明](../author/README.md) 和它生成的 AGENTS.md 开始。研发仓的 [发行规范](../../docs/07-构建与发布规范.md) 说明怎样生成它。
-- 研发集成时使用 [能力检索与组合](../contracts/AUTHOR.md)。签发的任务工具包从 [任务首读](TASK-DELIVERY.md) 开始。限定样例复验见 [交付说明](DELIVERY.md)。两者与一般公开空包适用的任务和读写区不同。
-- 集成者按 [任务登记](HANDOFF.md)、[封存核对](ADMISSION.md)、[受控通道](CHANNEL.md)、[批准复原](HANDOFF-APPROVAL.md)、[批量计量](BATCH-METERING.md) 办理。回放验证见 [操作手册](REPLAY.md)。
+| 输入 | 先读什么 | 操作方式 |
+| --- | --- | --- |
+| 完整的通用 AI 作者 ZIP | 包内 [README](../author/README.md) 和 `AGENTS.md` | 在解压根运行 `node tools/level.mjs`。工程侧装配见[构建规范](../../docs/07-构建与发布规范.md) |
+| A07 独立操作包 | [操作员说明](OPERATOR.md) | 在 `workshop` 下无参数运行 `node tools/operator-kit.mjs`。从打印的 `author` 目录读 `README.md`，用 `npm run workshop --` 操作 `lab@1` |
+| M1 兼容演练 | [交付说明](DELIVERY.md)的兼容章节 | 在 `workshop` 下无参数运行 `node tools/handoff.mjs`。进入打印目录下的 `author`，使用 `public/DELIVERY.md` 和 `public/author-run.mjs` |
+| E03 限定样例包 | [交付说明](DELIVERY.md) | 给装配工具传入新目录，不带 `--task`。只演练 `lab@1` 和 `gallery@1`，下发时截取适用章节，按包内 `DELIVERY.md` 操作 |
+| H10 签发任务包 | [任务说明](TASK-DELIVERY.md)、[布局](LAYOUT.md)、[输入](INPUT.md) | 集成者按[任务登记和绑定](HANDOFF.md)使用 `--task` 装配。仅限已授权的 `rehearsal` 任务，按包内 `DELIVERY.md` 和 `task.json` 操作 |
 
-这份导航留在研发仓。分发时使用各装配器明确选取的手册。
+本页留在研发仓。E03 和 H10 的包内 `AUTHOR.md` 都来自[受控作者速查](../contracts/AUTHOR.md)，二者使用 `author-run.mjs`，按发放范围工作。A07 和 M1 的协议编辑示例 `receiving-pad@1` 不随通用作者 ZIP 提供。各项演练都不产生生产签收。集成者另查[材料核验](ADMISSION.md)、[隔离通道](CHANNEL.md)、[批准复原](HANDOFF-APPROVAL.md)、[批量计量](BATCH-METERING.md)和[回放](REPLAY.md)。

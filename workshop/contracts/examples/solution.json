@@ -1,10 +1,10 @@
 {
-  "schemaVersion":1,"levelId":"rail-demo","revision":1,"seed":42,
-  "timeoutMs":6000,
+  "schemaVersion":1,"levelId":"receiving-pad","revision":1,"seed":42,
+  "timeoutMs":9000,
   "steps":[
-    {"type":"down","target":"rock1","durationMs":0,"timeoutMs":800},
-    {"type":"move","x":340,"y":422,"durationMs":500,"timeoutMs":1200},
-    {"type":"up","x":340,"y":422,"durationMs":0,"timeoutMs":800},
-    {"type":"wait","durationMs":800,"timeoutMs":1200}
+    {"type":"down","target":"parcel","durationMs":0,"timeoutMs":1800},
+    {"type":"move","world":[2,0.4,0],"durationMs":550,"timeoutMs":2000},
+    {"type":"up","world":[2,0.4,0],"durationMs":0,"timeoutMs":1200},
+    {"type":"wait","durationMs":1400,"timeoutMs":2400}
   ]
 }

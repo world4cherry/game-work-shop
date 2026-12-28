@@ -230,6 +230,7 @@ it('separates real references, field values and same-object conflicts',()=>{
   expect(inspectCombination(['snap@1']).closure).toEqual(['snap@1','drag@1','pointer@1'])
   expect(inspectCombination(['click@1','drag@1']).issues.join()).toContain('E_CONFLICT')
   const level=structuredClone(sample)
+  level.scene.template='railway@1'
   level.scene.orbit={}
   level.objects[0].physics.material='wood'
   level.objects.push({...structuredClone(level.objects[0]),id:'test',behaviors:[{type:'click',action:'toggle'}]})

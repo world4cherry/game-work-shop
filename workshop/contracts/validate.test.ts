@@ -45,18 +45,21 @@ it('validates registry as a closed set', () => {
 })
 const invalidLevels: [string, (l:any) => void, string][] = [
   ['duplicate ID', l => l.objects.push(l.objects[0]), '/objects/1/id E_DUPLICATE'],
-  ['cross-kind duplicate', l => l.zones[0].id='rock1', '/zones/0/id E_DUPLICATE'],
+  ['cross-kind duplicate', l => l.zones[0].id='parcel', '/zones/0/id E_DUPLICATE'],
   ['unknown prefab', l => l.objects[0].prefab='ghost@1', '/prefab E_ENUM'],
   ['unknown behavior', l => l.objects[0].behaviors[0].type='warp', '/type E_CONST'],
   ['unknown builtin version', l => l.winCondition.version=2, '/version E_CONST'],
   ['physics dependency', l => l.objects[0].physics.type='fixed', '/physics/type E_DEPENDENCY'],
   ['NaN position', l => l.objects[0].position[0]=NaN, '/position/0 E_TYPE'],
   ['invalid mass', l => l.objects[0].physics.mass=0, '/physics/mass E_MINIMUM'],
-  ['bad size', l => l.objects[0].size=[1,2,1], '/size E_SPHERE'],
+  ['bad size', l => {l.objects[0].prefab='ball@1';l.objects[0].size=[1,2,1]}, '/size E_SPHERE'],
   ['empty tag', l => l.objects[0].tags=[], '/0/tag E_TARGET'],
   ['different target set', l => l.winCondition.child.children[1].tag='other', '/1/tag E_TARGET'],
   ['missing zone', l => l.winCondition.child.children[2].zone='no', '/2/zone E_REF'],
-  ['missing guard', l => l.winCondition.child.children.shift(), '/children E_MINITEMS'],
+  ['missing guard', l => {
+    const [,released,zone]=l.winCondition.child.children
+    l.winCondition.child.children=[released,{...zone,value:0}]
+  }, '/children E_MINITEMS'],
   ['disabled guard', l => l.winCondition.child.children[0].requirePresent=false, '/requirePresent E_CONST'],
   ['script property', l => l.objects[0].script='throw new Error()', '/script E_ADDITIONALPROPERTIES'],
   ['script string', l => l.objects[0].tags.push('alert(1)'), '/tags/1 E_PATTERN']

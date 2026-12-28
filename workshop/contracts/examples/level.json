@@ -1,16 +1,21 @@
 {
-  "schemaVersion": 1, "id": "rail-demo", "revision": 1, "seed": 42,
-  "scene": {"template": "railway@1", "gravity": [0,-9.81,0]},
-  "objects": [
-    {"id":"rock1", "prefab":"rock@1", "tags":["obstacle"],
-     "position":[0,0.5,0], "physics":{"type":"dynamic","mass":2},
-     "behaviors":[{"type":"drag","plane":"XZ"}]}
-  ],
-  "zones":[{"id":"track","shape":"box","center":[0,1,0],"size":[3,2,12]}],
+  "schemaVersion": 1, "id": "receiving-pad", "revision": 1, "seed": 42,
+  "scene": {
+    "template":"studio@1", "gravity":[0,-9.81,0],
+    "title":"包裹入位", "task":"将方块拖到接收区中央，松手后让它停稳半秒"
+  },
+  "objects": [{
+    "id":"parcel", "prefab":"box@1", "tags":["cargo"],
+    "position":[0,0.4,0], "size":[0.8,0.8,0.8], "physics":{"type":"dynamic","mass":2},
+    "behaviors":[{"type":"drag","plane":"XZ"}]
+  }],
+  "zones":[{"id":"dock","shape":"box","center":[2,0.6,0],"size":[1.6,1.6,2]}],
   "winCondition":{"type":"hold","seconds":0.5,"child":{"type":"all","children":[
-    {"type":"targetsValid","tag":"obstacle","requirePresent":true},
-    {"type":"allReleased","tag":"obstacle"},
-    {"type":"countInZone","tag":"obstacle","zone":"track","op":"==","value":0}
+    {"type":"targetsValid","tag":"cargo","requirePresent":true},
+    {"type":"allReleased","tag":"cargo"},
+    {"type":"countInZone","tag":"cargo","zone":"dock","op":"==","value":1},
+    {"type":"at","target":"parcel","position":[2,0.4,0],"tolerance":0.35},
+    {"type":"still","tag":"cargo"}
   ]}},
   "onWin":[{"type":"showSuccess"}]
 }

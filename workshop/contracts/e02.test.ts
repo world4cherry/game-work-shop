@@ -109,7 +109,7 @@ it('E02 rejects duplicate IDs across majors, unresolved dependencies, cycles and
 it('E02 production cannot execute test packages, descriptors, built-ins via the envelope or supplied scripts',()=>{
   for(const id of ['E02TestPredicate','still','missing']){
     const level=fixture()
-    level.winCondition={type:'predicate',id,version:id==='still'?1:2,target:'rock1',params:{limit:1}}
+    level.winCondition={type:'predicate',id,version:id==='still'?1:2,target:'parcel',params:{limit:1}}
     expect(()=>validate('Level',level)).toThrow('/winCondition/id E_CAPABILITY')
     expect(()=>new RuleEngine(level)).toThrow('E_CAPABILITY')
     Object.assign(level.winCondition,{script:'return true'})

@@ -160,13 +160,16 @@ it.each(bad)('rejects %s',(_,mutate,path)=>{
 })
 
 it('requires positive clearance guards inside one hold/all, but supports occupied-zone predicates',()=>{
-  const zero = sample.winCondition.child.children[2]
+  const [valid,released,zone] = sample.winCondition.child.children
+  const zero = {...zone,value:0}
   const occupied = {...zero,op:'>',value:0}
+  const clearance = {...sample.winCondition,child:{type:'all',children:[valid,released,zero]}}
+  validate('Level',{...sample,winCondition:clearance})
   validate('Level',{...sample,winCondition:occupied})
   for (const rule of [
     zero, {...zero,op:'<',value:1}, {type:'not',child:occupied},
-    {type:'any',children:[sample.winCondition,zero]},
-    {...sample.winCondition,child:{...sample.winCondition.child,type:'any'}},
-    {...sample.winCondition,child:{type:'all',children:[zero,zero,zero]}}
+    {type:'any',children:[clearance,zero]},
+    {...clearance,child:{...clearance.child,type:'any'}},
+    {...clearance,child:{type:'all',children:[zero,zero,zero]}}
   ]) expect(()=>validate('Level',{...sample,winCondition:rule})).toThrow('E_DEPENDENCY')
 })

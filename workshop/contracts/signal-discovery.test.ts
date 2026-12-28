@@ -42,8 +42,8 @@ it('traces resolved units and identities across the event, state test and multip
   level.objects[0].controls=[{type:'press',id:'go.1',part:'button',min:0,max:.01,initial:0,pressed:.01}]
   level.signals=[{id:'ready',kind:'between',sources:['count.1'],range:[1,3]},
     {id:'count.1',kind:'counter',unit:'count',initial:0,min:0,max:3}]
-  level.links=[{type:'link',on:{object:'rock1',control:'go.1',event:'activate'},write:'count.1',op:'increment'}]
-  level.outputs=[{type:'indicator',source:'ready',mode:'lamp',object:'rock1',control:'go.1'},
+  level.links=[{type:'link',on:{object:'parcel',control:'go.1',event:'activate'},write:'count.1',op:'increment'}]
+  level.outputs=[{type:'indicator',source:'ready',mode:'lamp',object:'parcel',control:'go.1'},
     {type:'signalAudio',source:'count.1',mode:'gain',label:'增益',range:[0,3]}]
   level.winCondition={type:'state',source:'ready',op:'==',value:true}
   const rows=authorReferences(level)
@@ -54,6 +54,6 @@ it('traces resolved units and identities across the event, state test and multip
   expect(plans).toHaveLength(1)
   expect(plans[0]).toMatchObject({signalPlan:{
     signals:[{path:'/signals/1',id:'count.1',resolvedUnit:'count'},{path:'/signals/0',id:'ready',resolvedUnit:null}],
-    controls:[{object:'rock1',control:'go.1',part:'button'}],
+    controls:[{object:'parcel',control:'go.1',part:'button'}],
     links:[{path:'/links/0',write:'count.1'}],outputs:[{path:'/outputs/0'},{path:'/outputs/1'}]}})
 })

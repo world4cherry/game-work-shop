@@ -2,18 +2,18 @@
   {
     "op": "add",
     "object": {
-      "id": "sampleBook",
-      "prefab": "book@1",
-      "position": [2, 0.1, 0],
+      "id": "spare",
+      "prefab": "box@1",
+      "position": [-2, 0.5, 0],
       "physics": {"type":"dynamic"},
       "behaviors": [{"type":"drag","plane":"XZ"}]
     }
   },
   {
     "op": "clone",
-    "id": "sampleBook",
+    "id": "spare",
     "newId": "copy",
-    "fields": {"position":[-2,0.2,0]}
+    "fields": {"position":[0,0.2,-2]}
   },
   {
     "op": "update",

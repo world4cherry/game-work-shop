@@ -1,5 +1,6 @@
 import {matches,type Detail} from '../capabilities/rules'
 import type {Condition,Level,RuleObject} from '../engine/types'
+import {orbitLimits} from './orbit'
 
 // Only conjunctions can be split into unconditional obligations. Preserve the
 // exact same leaf order when reading the rule engine's parallel detail tree.
@@ -49,6 +50,13 @@ function todo(node:Detail):string{
 
 export function placementGoals(level:Level){
   const root=level.winCondition
+  // Small, real controls can be easier to see after a zoom. Only advertise
+  // gestures that are enabled, and leave object/hold instructions intact.
+  const limits=level.scene.orbit&&orbitLimits(level.scene.orbit)
+  const orbitHint=limits&&level.objects.some(o=>o.controls?.length)?[
+    limits.minZoom<limits.maxZoom?'双指或滚轮缩放':'',
+    limits.yawLimit>0||limits.minPitch<limits.maxPitch?'拖动空白处转视角':''
+  ].filter(Boolean).join('　·　'):''
   const rules=leaves(root.type==='hold'?root.child:root).map(node=>{
     const ids='tag' in node ? level.objects.filter(o=>o.tags?.includes(node.tag)).map(o=>o.id)
       : 'target' in node ? [node.target] : []
@@ -77,7 +85,7 @@ export function placementGoals(level:Level){
         if(!result.ok)gate ||= todo(result)
         continue
       }
-      if(!result.ok)task ||= todo(result)
+      if(!result.ok)task ||= node.type==='state'&&orbitHint?orbitHint:todo(result)
       if(!total)continue
       for(const id of ids){
         const o=byId.get(id)

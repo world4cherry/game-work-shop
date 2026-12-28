@@ -2,3 +2,46 @@ body.gallery{--ink:#192f32;color:var(--ink);background:radial-gradient(ellipse a
 body.gallery #track.part-meter{position:relative;overflow:hidden;background:#17434a29}
 body.gallery #track.part-meter div{background:#087762}
 body.gallery #track.part-meter:after{content:'';position:absolute;inset:0;background:repeating-linear-gradient(90deg,transparent 0,transparent calc(var(--tick) - 1px),#ffffffbd calc(var(--tick) - 1px),#ffffffbd var(--tick))}
+
+/* The single-game export has one replay action. Give the input targets the
+   same usable size on mobile and desktop and keep space for attribution. */
+body.gallery:not(.collection) .bar button {width:44px;height:44px}
+body.gallery:not(.collection) nav.external:has(a:only-child) {
+  width:max-content;min-width:152px;padding:3px;border-radius:26px;
+  box-shadow:0 2px 10px #19313914;background:#fff9;
+}
+body.gallery:not(.collection) nav.external a:only-child {
+  display:flex;flex:1;align-items:center;justify-content:center;min-height:44px;
+  padding:7px 25px;letter-spacing:.06em;font-size:14px;border-radius:24px;
+}
+body.gallery:not(.collection) main small {font-size:12px;letter-spacing:.14em}
+body.gallery:not(.collection) main p {max-width:33em;line-height:1.55;text-wrap:balance}
+body.gallery:not(.collection) #status {letter-spacing:.035em}
+/* Keep the objective visible at close range. Move it clear of the control
+   surface when the player lowers the camera, turns or zooms in. */
+body.gallery.close-view:not(.collection) main {top:24px;width:min(55vw,700px)}
+body.gallery.close-view:not(.collection) main :is(h1,small) {display:none}
+body.gallery.close-view:not(.collection) main p,
+body.gallery.close-view:not(.collection) #status {
+  width:fit-content;max-width:100%;margin:0 auto;background:#fffef5ed;
+  border-radius:14px;box-shadow:0 0 0 5px #fffef5ed;
+}
+body.gallery.close-view:not(.collection) main p {
+  font-size:14px;line-height:1.4;white-space:normal;padding:1px 6px;
+}
+@media(max-width:860px) {
+  body.gallery.close-view:not(.collection) main {top:max(80px,env(safe-area-inset-top));width:91%}
+  body.gallery.close-view:not(.collection) main p {font-size:12px}
+}
+body.gallery:not(.collection) .rail-controls {
+  display:flex;gap:10px;align-items:center;justify-content:center;
+  padding:3px 3px 3px 15px;max-width:100%;background:#ffffffdf;border-radius:25px;
+}
+body.gallery:not(.collection) #undo-rail {
+  flex:none;white-space:nowrap;font-size:14px;border-radius:22px;
+  width:auto;padding:0 14px;min-width:80px;height:44px;
+}
+@media(max-width:600px) and (min-height:550px) {
+  body.gallery:not(.collection) main {top:clamp(82px,12vh,128px)}
+  body.gallery:not(.collection) footer {bottom:max(22px,env(safe-area-inset-bottom))}
+}

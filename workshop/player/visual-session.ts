@@ -134,6 +134,9 @@ export function visualSession(level:Level,sim:Sim,{stage,bodies,visuals}:Source,
   document.body.append(board)
   const ctx=board.getContext('2d',{willReadFrequently:true})!
   const studio=new T.Scene()
+  // The gameplay scene owns this texture and its disposal.
+  studio.environment=scene.environment
+  studio.environmentIntensity=scene.environmentIntensity
   for(const node of scene.children)if(node instanceof T.Light)studio.add(node.clone())
   signal.addEventListener('abort',()=>{
     board.remove()

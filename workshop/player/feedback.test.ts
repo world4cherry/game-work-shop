@@ -4,10 +4,34 @@ import {afterEach,beforeAll,expect,it} from 'vitest'
 import {simulate,type Level,type Sim,type Spec,type Zone} from '../engine/world'
 import type {Condition} from '../engine/types'
 import {placementGoals} from './placement'
-import {playerFeedback} from './feedback'
+import {isCloseView,playerFeedback} from './feedback'
 import sample from '../contracts/examples/level.json'
 
+it('compacts the heading at a low device angle, a turn or zoom and restores it on reset',()=>{
+  const base={yaw:0,pitch:50.19,zoom:1}
+  for(const delta of [{pitch:26},{pitch:60},{zoom:1.15},{yaw:-35},{yaw:35}])
+    expect(isCloseView(base,{...base,...delta})).toBe(true)
+  expect(isCloseView(base,{yaw:3,pitch:47,zoom:.96})).toBe(false)
+  expect(isCloseView(base,base)).toBe(false)
+})
 const sessions:Sim[]=[]
+it('teaches available orbit controls on an idle device without hiding release and win cues',()=>{
+  const level=structuredClone(sample) as Level
+  level.objects[0].controls=[{id:'dial',part:'dial',type:'rotate',min:0,max:1,initial:0}]
+  level.winCondition={type:'state',source:'ready',op:'==',value:true}
+  const no={type:'state' as const,actual:false,expected:true,ok:false}
+  const read=()=>placementGoals(level)
+  delete level.scene.orbit
+  expect(read().read(no).pending).toBe('请调整目标状态')
+  level.scene.orbit={}
+  expect(read().read(no).pending).toBe('双指或滚轮缩放　·　拖动空白处转视角')
+  expect(read().read({...no,type:'release',children:[no]}).pending).toBe('请松手')
+  expect(read().read({...no,ok:true}).pending).toBe('等待确认')
+  level.scene.orbit={minZoom:1,maxZoom:1}
+  expect(read().read(no).pending).toBe('拖动空白处转视角')
+  delete level.objects[0].controls
+  expect(read().read(no).pending).toBe('请调整目标状态')
+})
 beforeAll(async()=>{await R.init()})
 afterEach(()=>{for(const sim of sessions.splice(0))sim.dispose()})
 

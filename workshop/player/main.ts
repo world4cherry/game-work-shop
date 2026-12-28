@@ -6,7 +6,7 @@ import {view} from './view'
 import {PlayClock} from './clock'
 import {ControlledTime,controlledSession} from './controlled'
 import {placementGoals} from './placement'
-import {controlFeedback,playerFeedback} from './feedback'
+import {controlFeedback,isCloseView,playerFeedback} from './feedback'
 import {buildEffects} from './effects'
 import {mountSignalPanel,readOutputs,signalLevels,type Reading} from './signal-outputs'
 import './signal-outputs.css'
@@ -143,9 +143,8 @@ function run(level:Level,goals:ReturnType<typeof placementGoals>,sim:Sim,ui:Retu
     return true
   }
   function frameHeading(view:typeof initialView){
-    if((pushLift||rail)&&initialView&&view){
-      const {zoom,yaw,pitch}=view
-      document.body.classList.toggle('close-view',zoom>1.05||Math.abs(yaw)>8||pitch>initialView.pitch+6)
+    if((pushLift||rail||sim.hasControls)&&initialView&&view){
+      document.body.classList.toggle('close-view',isCloseView(initialView,view))
     }
   }
   function render(){
@@ -416,7 +415,12 @@ async function restart(){
       ? await (await import('./gallery')).gallery(sim,level,canvas,signal,external)
       : view(sim,level,canvas,signal)
     signal.throwIfAborted()
-    if(group)$('small').textContent=showGroup(nav,group,id,v,q.has('nav'))
+    if(group){
+      const position=showGroup(nav,group,id,v,q.has('nav'))
+      // A single model scene already has the author's own caption. Its
+      // collection number need not be 01 just because it was exported alone.
+      if(group.entries.length!==1||!level.scene.art)$('small').textContent=position
+    }
     $('main').hidden=false
     run(level,goals,sim,ui,signal,fail,startedAt)
   }catch(error){fail(error)}

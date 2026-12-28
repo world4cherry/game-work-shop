@@ -110,12 +110,15 @@ export function withCredits(html, rows, byText) {
     '</div></details>'
   const css='<style>#model-credits{position:fixed;left:10px;bottom:max(10px,env(safe-area-inset-bottom));z-index:4;'+
     'font:13px/1.6 system-ui;color:#124b45;background:#fff;border-radius:12px;box-shadow:0 2px 10px #11353426}'+
-    '#model-credits summary{cursor:pointer;padding:6px 10px;font-weight:700}#model-credits>div{width:min(510px,100vw - 24px);'+
+    '#model-credits summary{cursor:pointer;padding:12px 10px;min-height:44px;box-sizing:border-box;font-weight:700}#model-credits>div{width:min(510px,100vw - 24px);'+
     'max-height:65dvh;overflow:auto;user-select:text;overflow-wrap:anywhere;padding:0 14px 12px}'+
     '#model-credits section{border-top:1px solid #c9dddb;padding:10px 0}'+
     '#model-credits a{padding:0;text-decoration:underline;display:inline;font:inherit;white-space:normal;overflow-wrap:anywhere}'+
     '#model-credits pre{white-space:pre-wrap}'+
-    '@media(max-width:860px){#model-credits:not([open]){bottom:calc(max(5dvh,env(safe-area-inset-bottom)) + 64px)}}'+
+    '@media(max-width:860px){#model-credits:not([open]){bottom:calc(max(5dvh,env(safe-area-inset-bottom)) + 64px)}'+
+    'body.gallery:not(.collection):has(nav.external a:only-child) #model-credits:not([open]){'+
+    'bottom:max(22px,env(safe-area-inset-bottom));left:5px;font-size:12px}'+
+    'body.gallery:not(.collection) #model-credits summary{padding:12px 6px}}'+
     '</style>'
   if(!html.includes('</body>')||!html.includes('</head>'))throw Error('E_PLAYER missing credit anchors')
   return html.replace('</head>',()=>css+'</head>').replace('</body>',()=>markup+'</body>')

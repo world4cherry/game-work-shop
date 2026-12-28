@@ -10,6 +10,17 @@ import {visualQuality} from './visual-quality.ts'
 const read=file=>JSON.parse(readFileSync(file))
 const layouts=globSync(['../production/levels/*/*/layout.json','../qa/fixtures/levels/*/*/layout.json']).sort()
 const zero=[0,0,0]
+const table='nvidia-simready/table-metal-stainless-a03@1'
+
+// This GLB includes legs and casters. Its fixed box represents the playing
+// surface. Require vertices at all four corners of the flat top itself,
+// since the rails and wheels can give a misleading overall footprint.
+function checkTop(top,{min,max}){
+  if(!top.length||Math.abs(top[0].y-max[1])>1e-5)throw Error('table support height')
+  for(const x of [min[0],max[0]])for(const z of [min[2],max[2]])
+    if(!top.some(p=>Math.abs(p.x-x)<.05&&Math.abs(p.z-z)<.05))
+      throw Error('table support corner '+x+' '+z)
+}
 
 it('Cylinder carry poses screen both orders of insertion at current and previously obstructed heights',()=>{
   const level=gauges(),data=new Map(),models=new Map()
@@ -52,16 +63,44 @@ it.each(layouts)('Cozy mesh and physical envelope of %s',file=>{
     // intentional authored proportions. Figurines must keep their native ratio.
     if(/\/(locomotive|cute-bee|baby-bottle|mug|teddy-bear|potted-cactus|marble|apple|burger)@/.test(asset))
       expect(Math.max(...scale)/Math.min(...scale),asset).toBeCloseTo(1,5)
+    if(asset===table)expect(bind).toBeTruthy()
     if(!bind)continue
     const spec=level.objects.find(o=>o.id===bind)
     const {world,colliders}=bodyGeometry({...spec,position:zero,rotation:zero})
-    const actual=new Box3()
+    const actual=new Box3(),top=[]
     for(const {points,matrix} of meshes.get(sha)){
       const pose=new Matrix4().fromArray(toLocal).multiply(matrix)
-      for(let i=0;i<points.length;i+=3)actual.expandByPoint(point.fromArray(points,i).applyMatrix4(pose))
+      for(let i=0;i<points.length;i+=3){
+        point.fromArray(points,i).applyMatrix4(pose)
+        if(asset===table&&point.y>=actual.max.y){
+          if(point.y>actual.max.y)top.length=0
+          top.push(point.clone())
+        }
+        actual.expandByPoint(point)
+      }
+    }
+    let bottom=world.min[1]
+    if(asset===table){
+      const source=read('../art-review/catalog/assets.json').assets.find(a=>a.id===asset)
+      expect(sha).toBe(source.sha256)
+      expect(details.pivot).toBe('top')
+      expect(Math.max(...scale)/Math.min(...scale)).toBeCloseTo(1,5)
+      expect(spec.physics.type).toBe('fixed')
+      expect(spec.rotation??zero).toEqual([0,expect.any(Number),0])
+      expect(colliders).toMatchObject([{shape:'box',offset:zero,size:spec.size}])
+      checkTop(top,world)
+      // Measure caster bottoms from the support plane using catalog dimensions.
+      bottom=world.max[1]-source.size[1]*details.extent/Math.max(...source.size)
+      expect(bottom).toBeLessThan(world.min[1])
+      // Both mutations leave the overall mesh bounds unchanged.
+      const raised=structuredClone(world)
+      raised.max[1]+=.06
+      expect(()=>checkTop(top,raised)).toThrow('table support height')
+      expect(()=>checkTop(top.filter(p=>p.x<0||p.z<0),world)).toThrow('table support corner')
     }
     for(const edge of ['min','max'])actual[edge].toArray().forEach((v,i)=>{
-      expect(Math.abs(v-world[edge][i]),bind+' '+edge+' '+i).toBeLessThan(.05)
+      const expected=edge==='min'&&i===1?bottom:world[edge][i]
+      expect(Math.abs(v-expected),bind+' '+edge+' '+i).toBeLessThan(.05)
     })
     if(asset.includes('/block-'))expect(colliders[0].shape).toBe('box')
     if(asset.includes('/marble@'))expect(colliders[0].shape).toBe('ball')

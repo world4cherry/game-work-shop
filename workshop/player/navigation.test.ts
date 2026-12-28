@@ -2,7 +2,16 @@ import {afterEach,expect,it,vi} from 'vitest'
 import {selectLevel,showGroup} from './navigation'
 
 const entries=[{id:'lab',revision:2,label:'双球'},{id:'lab',revision:1,label:'单球'}]
-const data={schemaVersion:1,defaultKey:'lab@1',entries}
+const data={schemaVersion:1 as const,defaultKey:'lab@1',entries}
+it('labels a standalone auto-generated game link by its action and keeps explicit labels',()=>{
+  const anchors:any[]=[]
+  const root={classList:{add:vi.fn()},children:anchors,replaceChildren:(...items:any[])=>anchors.splice(0,anchors.length,...items)}
+  vi.stubGlobal('document',{createElement:()=>({setAttribute:vi.fn(),scrollIntoView:vi.fn()})})
+  for(const [label,expected] of [['lab','重新挑战'],['回到起点','回到起点']]){
+    showGroup(root as unknown as HTMLElement,{...data,entries:[{id:'lab',revision:1,label}]},'lab','1',false)
+    expect(anchors[0]).toMatchObject({textContent:expected,href:'?id=lab&v=1'})
+  }
+})
 const select=(q='',nav:unknown=data)=>selectLevel(Response.json(nav),new URLSearchParams(q),['gallery','3'])
 afterEach(()=>vi.unstubAllGlobals())
 

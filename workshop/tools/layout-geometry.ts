@@ -44,6 +44,35 @@ export function bodyGeometry(o:Spec,q=orientation(o.rotation)){
 }
 export type Body=ReturnType<typeof bodyGeometry>
 
+type Accessor={bufferView:number,byteOffset?:number,componentType:number,count:number,type:string,
+  sparse?:unknown,normalized?:boolean}
+type BufferView={buffer:number,byteOffset?:number,byteLength:number,byteStride?:number}
+
+// glTF material primitives may reference disjoint regions of a shared vertex
+// array. Only the referenced positions belong to each measured component.
+function span(a:Accessor,v:BufferView,length:number,width:number,size:number){
+  const b=v?.byteOffset??0,d=a?.byteOffset??0,step=v?.byteStride??size
+  if(!a||!v||a.sparse||a.normalized||v.buffer!==0||a.count<1||step<size||
+     ![a.count,b,d,step,v.byteLength,length].every(n=>Number.isSafeInteger(n)&&n>=0)||
+     (b+d)%width||step%width||b+v.byteLength>length||d+(a.count-1)*step+size>v.byteLength)
+    throw Error('E_MODEL invalid static accessor span')
+  return {start:b+d,step}
+}
+
+export function primitiveIndices(binary:Buffer,a:Accessor,v:BufferView,vertices:number){
+  const width=a?.componentType===5121?1:a?.componentType===5123?2:a?.componentType===5125?4:0
+  if(!width||a.type!=='SCALAR')throw Error('E_MODEL invalid index format')
+  const {start,step}=span(a,v,binary.length,width,width)
+  const mask=new Uint8Array(vertices)
+  let count=0
+  for(let i=0,at=start;i<a.count;i++,at+=step){
+    const index=binary.readUIntLE(at,width)
+    if(index>=vertices)throw Error('E_MODEL index outside POSITION')
+    if(!mask[index]){mask[index]=1;count++}
+  }
+  return {mask,count}
+}
+
 // Only read verified, static catalog GLBs. No URL resolution or image decoding.
 // Transform every POSITION (including interleaved buffers), like setFromObject(model,true).
 export type Primitive={path:string,matrix:Matrix4,points:Float32Array}
@@ -52,6 +81,9 @@ export function glbBounds(bytes:Buffer,sha:string,collect?:(primitive:Primitive)
   const end=20+bytes.readUInt32LE(12),g=JSON.parse(bytes.toString('utf8',20,end))
   const fail=()=>{throw Error('E_MODEL /models/'+sha+' 需要目录内静态 float32 POSITION')}
   if(g.extensionsRequired?.length||g.buffers.length!==1||g.buffers[0].uri||bytes.readUInt32LE(end+4)!==0x004e4942)fail()
+  const length=g.buffers[0].byteLength
+  if(!Number.isSafeInteger(length)||length<1||length>bytes.readUInt32LE(end)||end+8+length>bytes.length)fail()
+  const binary=bytes.subarray(end+8,end+8+length)
   const result=new Box3(),point=new Vector3()
   function visit(index:number,parent:Matrix4,path=''){
     path+='/nodes/'+index
@@ -61,13 +93,18 @@ export function glbBounds(bytes:Buffer,sha:string,collect?:(primitive:Primitive)
       transform(n.translation??zero,new Quaternion().fromArray(n.rotation??[0,0,0,1]),n.scale??one)
     const matrix=parent.clone().multiply(local)
     for(const [j,p] of (g.meshes[n.mesh]?.primitives??[]).entries()){
-      const a=g.accessors[p.attributes.POSITION],v=g.bufferViews[a.bufferView]
-      if(p.targets||!v||a.sparse||a.componentType!==5126||a.type!=='VEC3'||v.buffer!==0)fail()
-      const points=collect?new Float32Array(a.count*3):null
-      let at=end+8+(v.byteOffset??0)+(a.byteOffset??0)
-      for(let i=0;i<a.count;i++,at+=v.byteStride??12){
-        point.set(bytes.readFloatLE(at),bytes.readFloatLE(at+4),bytes.readFloatLE(at+8))
-        if(points)point.toArray(points,i*3)
+      const a=g.accessors[p.attributes.POSITION]
+      if(p.targets||a?.componentType!==5126||a.type!=='VEC3')fail()
+      const {start,step}=span(a,g.bufferViews[a.bufferView],length,4,12)
+      const indices=g.accessors[p.indices]
+      const used=collect&&p.indices!==undefined?
+        primitiveIndices(binary,indices,g.bufferViews[indices?.bufferView],a.count):undefined
+      const points=collect?new Float32Array((used?.count??a.count)*3):null
+      let cursor=0
+      for(let i=0,at=start;i<a.count;i++,at+=step){
+        point.set(binary.readFloatLE(at),binary.readFloatLE(at+4),binary.readFloatLE(at+8))
+        if(points&&(!used||used.mask[i])){point.toArray(points,cursor);cursor+=3}
+        // Preserve whole-model scale and pivot, as in Three's precise Box3.
         result.expandByPoint(point.applyMatrix4(matrix))
       }
       if(points)collect!({path:path+'/primitives/'+j,matrix,points})

@@ -49,7 +49,9 @@ export function showGroup(nav:HTMLElement,group:Navigation,id:string,v:string,re
   nav.replaceChildren(...group.entries.map((e,i)=>{
     const a=document.createElement('a')
     a.href='?id='+e.id+'&v='+e.revision+(required?'&nav=1':'')
-    a.textContent=e.label
+    // In a single exported game this link restarts the current revision.
+    // Keep explicit labels from a curated group, hide auto-generated IDs.
+    a.textContent=group.entries.length===1&&e.label===id?'重新挑战':e.label
     if(index===i){
       a.className='active'
       a.setAttribute('aria-current','page')

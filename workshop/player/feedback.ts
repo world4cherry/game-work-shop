@@ -3,6 +3,12 @@ import type {CarryGuide} from './landing'
 import type {placementGoals} from './placement'
 import type {controls} from './input'
 
+type View={yaw:number,pitch:number,zoom:number}
+export function isCloseView(initial:View,current:View){
+  return current.zoom>initial.zoom*1.05||Math.abs(current.yaw-initial.yaw)>8||
+    Math.abs(current.pitch-initial.pitch)>6
+}
+
 export function controlFeedback(gauge:NonNullable<ReturnType<typeof controls>['gauge']>){
   const {state,label,unit,gesture,degraded}=gauge
   const {spec,q,on,value,active}=state

@@ -10,6 +10,7 @@ import './gallery.css'
 import {setup,bindView,disposeTrees} from './stage'
 import {miniature,railArrows,type Model} from './miniatures'
 import {resource} from './resources'
+import {studioLight} from './studio-light'
 import './collection.css'
 const el=(s:string)=>document.querySelector<HTMLElement>(s)!
 type Placement={asset:string,position:[number,number,number],bind?:string,extent:number,yaw:number,pivot:string,stretch?:[number,number,number],partBindings?:Record<string,string>}
@@ -66,9 +67,16 @@ export async function gallery(sim:Sim,level:Level,canvas:HTMLCanvasElement,signa
  const stage=setup(canvas,level,signal,[...templates.values()]),{gl,scene}=stage
  signal.removeEventListener('abort',cleanup)
  gl.shadowMap.enabled=true;gl.shadowMap.type=T.PCFShadowMap
- const light=new T.DirectionalLight(0xfff3df,2.15);light.position.set(-4,9,3);light.castShadow=true;light.shadow.mapSize.set(1024,1024);light.shadow.normalBias=.015;light.shadow.bias=-.00035
+ const reflected=art.assets.some(({id}:{id:string})=>id.startsWith('nvidia-simready/'))
+ if(reflected){
+  scene.environment=studioLight()
+  scene.environmentIntensity=.65
+ }
+ const light=new T.DirectionalLight(0xfff3df,reflected?2.05:2.15);light.position.set(-4,9,3);light.castShadow=true;light.shadow.mapSize.set(1024,1024);light.shadow.normalBias=.015;light.shadow.bias=-.00035
  Object.assign(light.shadow.camera,{left:-7,right:7,top:7,bottom:-7,near:.1,far:25});light.shadow.camera.updateProjectionMatrix()
- scene.add(light,new T.HemisphereLight(0xfffaf1,0xb6bccc,1.75))
+ // IBL also supplies diffuse irradiance. Keep the hemisphere as a small
+ // fill in that case, otherwise pale labels and trays lose their detail.
+ scene.add(light,new T.HemisphereLight(0xfffaf1,0xb6bccc,reflected ? .1 : 1.75))
  const bodies=sim.items.map(o=>{const g=new T.Group();g.userData.item=o.s.id;scene.add(g);return g})
  const visuals:T.Object3D[]=[]
  for(const model of (art.models??[]) as Model[]){

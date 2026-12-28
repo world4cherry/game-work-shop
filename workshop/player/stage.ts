@@ -18,6 +18,7 @@ export function disposeTrees(roots:T.Object3D[]) {
   const textures=new Set<T.Texture>()
   const bitmaps=new Set<ImageBitmap>()
   for(const root of roots) root.traverse(node=>{
+    if(node instanceof T.Scene && node.environment) textures.add(node.environment)
     if(node instanceof T.DirectionalLight) node.shadow.dispose()
     if(node instanceof T.SkinnedMesh) node.skeleton.dispose()
     if(node instanceof T.Mesh){

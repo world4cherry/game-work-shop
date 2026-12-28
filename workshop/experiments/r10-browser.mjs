@@ -1,5 +1,6 @@
-import {requireProduction as assertRegisteredWorks} from '../tools/project-paths.mjs'
-assertRegisteredWorks()
+import {requireProduction} from '../tools/project-paths.mjs'
+import {loadProtocol} from '../../qa/dual/rt-registration.mjs'
+import {deniedPaths,verifyApproved} from './r10-package.mjs'
 // R10 local-only acceptance of reviewed sites and the reviewed desk. Run from workshop.
 import assert from 'node:assert/strict'
 import {mkdirSync,mkdtempSync,writeFileSync} from 'node:fs'
@@ -11,12 +12,20 @@ import {approvalRoot,loadApproval} from '../tools/approval.ts'
 import {startDesk} from '../workbench/server.ts'
 import {file,tree,sha,json} from '../workbench/catalog/manifest.ts'
 
-const [id,switchId,singleId,run,seal,receipt]=process.argv.slice(2)
-assert(receipt,'r10-browser.mjs <id> <switch-id> <single-id> <run> <seal> <receipt>')
+const roster=requireProduction()
+const {planHash}=loadProtocol()
+const [id,switchId,singleId,run,seal,receipt,...extra]=process.argv.slice(2)
+assert(receipt&&!extra.length,'r10-browser.mjs <id> <switch-id> <single-id> <run> <seal> <receipt>')
+const approved=loadApproval(id)
+verifyApproved(id,approved,roster)
+const alternate=loadApproval(switchId),single=loadApproval(singleId)
+assert.equal(single.members.length,1,'E_SINGLE_APPROVAL')
+assert(switchId!==id&&alternate.defaultKey!==approved.defaultKey,'E_SWITCH_APPROVAL')
+assert(approved.members.length>1||alternate.members.length>1,'E_NEED_MULTI_SITE')
 mkdirSync('evidence',{recursive:true})
 const out=mkdtempSync('evidence/r10-browser-')
 console.log(out)
-const result={sites:[],verified:[],errors:[],ok:false}
+const result={planHash,sites:[],verified:[],errors:[],ok:false}
 const active=[]
 const browser=await chromium.launch({channel:'msedge'})
 async function verify(origin,root,prefix='/'){
@@ -34,8 +43,8 @@ async function checkSite(token){
   await browserReady(server)
   const origin='http://127.0.0.1:'+server.address().port
   await verify(origin,site)
-  for(const path of ['/api/state','/diagnose/','/levels/L01/6/solution.json','/levels/L01/6/preview.webp','/levels/L01/5/level.json'])
-    assert.equal((await fetch(origin+path)).status,404)
+  for(const path of deniedPaths(a.members))
+    assert.equal((await fetch(origin+path,{redirect:'manual'})).status,404,path)
   const page=await browser.newPage({viewport:{width:390,height:844},hasTouch:true})
   page.setDefaultTimeout(15000)
   page.on('pageerror',e=>result.errors.push(String(e)))
@@ -58,6 +67,7 @@ async function checkSite(token){
   await page.reload()
   await ready(a.members.at(-1).key)
   await page.screenshot({path:out+'/'+token.slice(0,10)+'.png'})
+  if(a.members.length===1)assert(!(await page.locator('#next').isVisible()))
   result.sites.push({token,routes})
   return async()=>{
     await page.goto(origin+'/'+routes[0])
@@ -65,15 +75,44 @@ async function checkSite(token){
     await page.close()
   }
 }
+async function exerciseNext(host,token,batch){
+  const first=batch.members[0]
+  const query='?id='+first.id+'&v='+first.revision+'&nav=1'
+  const p2=await browser.newPage({viewport:{width:390,height:844},hasTouch:true,isMobile:true})
+  p2.on('pageerror',e=>result.errors.push(String(e)))
+  await p2.goto(host.origin+'/diagnose/'+query)
+  await p2.waitForSelector('canvas[data-ready]')
+  const dir=resolve(approvalRoot(token),'production/levels',first.id,String(first.revision))
+  const doc=json(file(resolve(dir,'solution.json')))
+  await drive(p2,true,{...doc,kind:'solution',observeMs:0},0,recorder(p2,json(file(resolve(dir,'level.json')))))
+  const next=p2.locator('#next')
+  if(batch.members.length>1){
+    await next.tap()
+    const expected=batch.members[1]
+    await p2.waitForFunction(key=>{
+      const raw=window.observe?.(-2)?.raw
+      return document.querySelector('canvas[data-ready]')&&raw&&raw.id+'@'+raw.revision===key
+    },expected.key)
+    const params=new URL(p2.url()).searchParams
+    assert.deepEqual([params.get('id'),params.get('v')],[expected.id,String(expected.revision)])
+    result.next={token,key:expected.key}
+  }else{
+    assert(!await next.isVisible(),'unexpected next on a single-member site')
+    result.noNext=token
+  }
+  await p2.close()
+}
 try{
   const prior=await checkSite(id)
   await (await checkSite(switchId))()
   await (await checkSite(singleId))()
   await prior()
   const a=loadApproval(id)
+  assert.deepEqual(a,approved)
   const desk=await startDesk({home:resolve(out,'desk'),port:0,mode:'演练',approved:id,runs:[run],seal,qa:[receipt]})
   active.push(desk)
   const state=await (await fetch(desk.origin+'/api/state')).json()
+  assert.deepEqual(state.entries.map(e=>e.key),a.members.map(m=>m.key),'E_REPORT_SCOPE')
   for(const item of state.entries){
     assert.equal(item.status,'待验收')
     assert.equal(item.author.at(-1).result,'通过',JSON.stringify(item.author.at(-1)?.summary))
@@ -89,15 +128,17 @@ try{
   await p.getByTestId('reports').click()
   await p.locator('details.case summary').first().click()
   await p.screenshot({path:out+'/report.png',fullPage:true})
-  const p2=await browser.newPage({viewport:{width:390,height:844},hasTouch:true,isMobile:true})
-  await p2.goto(desk.origin+'/diagnose/'+query)
-  await p2.waitForSelector('canvas[data-ready]')
-  const dir=resolve(approvalRoot(id),'production/levels',first.id,String(first.revision))
-  const doc=json(file(resolve(dir,'solution.json')))
-  await drive(p2,true,{...doc,kind:'solution',observeMs:0},0,recorder(p2,json(file(resolve(dir,'level.json')))))
-  await p2.locator('#next').click()
-  await p2.waitForSelector('canvas[data-ready]')
-  assert.equal(new URL(p2.url()).searchParams.get('id'),a.members[1].id)
+  await exerciseNext(desk,id,a)
+  if(a.members.length===1){
+    const other=await startDesk({home:resolve(out,'alternate'),port:0,mode:'演练',approved:switchId,runs:[],qa:[]})
+    active.push(other)
+    await exerciseNext(other,switchId,alternate)
+  }
+  assert(result.next,'E_NEXT')
+  assert.equal(loadProtocol().planHash,planHash,'E_CHANGED_BATCH')
+  assert.deepEqual(loadApproval(id),approved)
+  assert.deepEqual(loadApproval(switchId),alternate)
+  assert.deepEqual(loadApproval(singleId),single)
   assert.deepEqual(result.errors,[])
   result.ok=true
   console.log(result.sites.length,'sites,',result.verified.length,'HTTP byte checks, old link, refresh, next and reports OK')

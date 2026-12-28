@@ -1,7 +1,7 @@
-import {requireProduction as assertRegisteredWorks} from '../tools/project-paths.mjs'
-assertRegisteredWorks()
-import {combinedLevels} from '../tools/project-paths.mjs'
-const regressionLevels=combinedLevels()
+import {requireProduction,sourceLevels,fixtureLevels} from '../tools/project-paths.mjs'
+import {loadProtocol} from '../../qa/dual/rt-registration.mjs'
+const roster=requireProduction()
+const {protocol,planHash}=loadProtocol()
 // AT18. Start only after at18-unpack.py. Never use a live user or author directory.
 import assert from 'node:assert/strict'
 import {spawn,spawnSync} from 'node:child_process'
@@ -21,7 +21,12 @@ const out=resolve(folder),kit=join(out,'kit'),log=join(out,'browser')
 const read=p=>json(file(p))
 const data=read(join(out,'unpack.json'))
 const put=(name,value)=>writeFileSync(join(log,name+'.json'),JSON.stringify(value,null,2)+'\n',{flag:'wx'})
-const report={zip:data.zip,commands:[],checks:{},opened:[],ok:false}
+if(run){
+  assert.match(run,/^evidence\/suite-[\w-]+$/)
+  assert.equal(sha(file(join(run,'plan.json'))),protocol.currentRTplans.current,'E_RT_PLAN')
+  assert.equal(sha(file(ctSummary)),ctSha256,'E_TRACKS')
+}
+const report={zip:data.zip,planHash,commands:[],checks:{},opened:[],checked:[],ok:false}
 function verifyKit(){
   const inventory=file(join(kit,'CONTENTS.sha256'))
   assert.equal(sha(inventory),data.contents)
@@ -66,30 +71,35 @@ function invoke(args,error){
 const cli=(...args)=>JSON.parse(invoke(['tools/level.mjs',...args]))
 function checkFixture(id,rev){
   // Only existing fixtures, supplied AFTER independent verification and empty list.
-  // The lab's legacy 390-pixel gestures use the same mapping as check-author-45.
+  // Both dedicated kit probes use their 390px reference as in author-cross.
+  assert(roster.suites[id].includes(id+'@'+rev),'E_PROBE')
+  const level=read(join(fixtureLevels,id,String(rev),'level.json'))
+  const height=id==='lab'?.6:level.objects.find(o=>o.id==='payload').size[1]/2
   const key=id+'@1',dir=resolve(kit,cli('create',id).path)
   assert.equal(dir,join(kit,'projects',id,'data','levels',id,'1'))
   const acceptance=[]
   for(const name of ['level.json','solution.json','acceptance.json','layout.json']){
-    const path=resolve(regressionLevels,id,String(rev),name)
-    if(!existsSync(path))continue
+    const path=resolve(fixtureLevels,id,String(rev),name)
+    if(name==='layout.json'&&!level.scene.art)continue
+    assert(existsSync(path),name)
     const doc=read(path)
     if(name==='acceptance.json')acceptance.push(...doc.cases.map(c=>c.id))
     if(name!=='layout.json')doc.revision=1
     else doc.navigation=[{id,revision:1,label:doc.title}]
-    if(id==='lab')for(const steps of [doc.steps??[],...(doc.cases??[]).map(c=>c.steps)])
+    for(const steps of [doc.steps??[],...(doc.cases??[]).map(c=>c.steps)])
       for(const s of steps)if(s.x!==undefined){
-        s.world=[(s.x-195)*9.5/390,.6,0]
+        s.world=[(s.x-195)*9.5/390,height,0]
         delete s.x
         delete s.y
       }
     writeFileSync(join(dir,name),JSON.stringify(doc,null,2)+'\n')
   }
-  assert.equal(acceptance.length,3)
+  assert(acceptance.length&&new Set(acceptance).size===acceptance.length)
+  if(level.scene.art)cli('compose',key)
   cli('cover',key)
   if(id==='lab'){
     const path=join(kit,'projects',id,'selfcheck',key+'.input.json')
-    const intent=result=>({schemaVersion:1,levelId:id,revision:1,seed:42,
+    const intent=result=>({schemaVersion:1,levelId:id,revision:1,seed:level.seed,
       intents:[{kind:'solution',caseId:'solve',step:1,object:'orb',result}]})
     writeFileSync(path,JSON.stringify(intent('stationary')))
     invoke(['tools/level.mjs','check',key],'E_REPLAY')
@@ -131,14 +141,16 @@ function detach(game){
   return detached
 }
 
-async function inspect(browser,label,base,{observation=false,desk=false,play=false}={}){
+async function inspect(browser,label,base,{key,probe,observation=false,desk=false,play=false}={}){
   const entry=new URL(base),offline=entry.protocol==='file:'
-  const row={label,requests:[],denied:[],errors:[]}
+  assert(key ? !probe&&roster.suites.current.includes(key) : probe==='lab@1'&&roster.suites.lab.includes(probe),'E_SOURCE')
+  const row={label,key,probe,requests:[],denied:[],errors:[]}
+  const revisionPath='/levels/'+(key??probe).replace('@','/')+'/'
   report.opened.push(row)
   if(!offline){
     assert.equal(entry.hostname,'127.0.0.1')
-    for(const path of ['/qa/ct.mjs','/controlled/index.html','/ct-summary.json','/levels/lab/1/solution.json',
-      '/levels/L03/6/acceptance.json',...(!desk?['/api/state']:[])]){
+    for(const path of ['/qa/ct.mjs','/controlled/index.html','/ct-summary.json',revisionPath+'solution.json',
+      revisionPath+'acceptance.json',revisionPath+'layout.json',...(!desk?['/api/state']:[])]){
       const response=await fetch(new URL(path,entry),{redirect:'manual',signal:AbortSignal.timeout(5000)})
       assert.equal(response.status,404,label+' '+path)
       row.denied.push(path)
@@ -165,6 +177,16 @@ async function inspect(browser,label,base,{observation=false,desk=false,play=fal
     const frame=desk?page.frameLocator('[data-testid=player]'):page
     const ready=()=>frame.locator('canvas[data-ready]').waitFor()
     await ready()
+    if(key){
+      const location=desk?await page.getByTestId('player').getAttribute('src'):page.url()
+      const query=new URL(location,entry).searchParams
+      assert.equal(query.get('id')+'@'+query.get('v'),key,'E_WRONG_REVISION '+label)
+      assert(row.requests.some(url=>new URL(url).pathname===revisionPath+'level.json'),'E_MISSING_LEVEL '+key)
+      if(observation)assert.equal(await page.evaluate(()=>{
+        const {id,revision}=window.observe(-2).raw
+        return id+'@'+revision
+      }),key)
+    }
     for(const target of page.frames()){
       assert.equal(await target.evaluate(()=>('ct' in window)),false,label)
       assert.equal(await target.evaluate(()=>typeof window.observe),observation?'function':'undefined',label)
@@ -195,7 +217,7 @@ async function inspect(browser,label,base,{observation=false,desk=false,play=fal
       assert.equal(await page.locator('dialog h2').innerText(),'挑战成功！')
       row.win=true
     }
-    const shot=join(log,label+'.png')
+    const shot=join(log,label+(key?'-'+key:'')+'.png')
     row.image=sha(await page.screenshot({path:shot}))
     if(play){
       await page.locator('#action').click()
@@ -215,29 +237,46 @@ async function openGames(browser,detached){
     const [line]=await once(server.stdout,'data',{signal:AbortSignal.timeout(15000)})
     const url=line.toString().trim()
     assert.match(url,/^http:\/\/127\.0\.0\.1:\d+\/$/)
-    await inspect(browser,'preview',live.gameUrl,{play:true})
-    await inspect(browser,'detached',url,{play:true})
-    await inspect(browser,'offline',pathToFileURL(join(detached,'game.html')).href,{play:true})
+    await inspect(browser,'preview',live.gameUrl,{probe:'lab@1',play:true})
+    await inspect(browser,'detached',url,{probe:'lab@1',play:true})
+    await inspect(browser,'offline',pathToFileURL(join(detached,'game.html')).href,{probe:'lab@1',play:true})
   }finally{server.kill();live.close()}
-  for(const [label,build,levels,key,observation] of [
-    ['author-observe',join(kit,'runtime/dist-test'),join(kit,'projects/lab/data/levels'),'lab&v=1',true],
-    ['main-player','dist',undefined,'L02&v=6',false],['main-observe','dist-test',undefined,'L02&v=6',true]
-  ]){
-    const navigation=levels?{schemaVersion:1,defaultKey:'lab@1',entries:[{id:'lab',revision:1,label:'lab'}]}:undefined
-    const server=host(build,0,undefined,undefined,navigation,levels)
-    try{
-      await browserReady(server)
-      await inspect(browser,label,'http://127.0.0.1:'+server.address().port+'/?id='+key,{observation})
-    }finally{server.close()}
-  }
-  const desk=await startDesk({home:join(log,'desk'),port:0,mode:'演练',runs:run?[run]:[],qa:[],ctSummary,ctSha256})
+  const probe=host(join(kit,'runtime/dist-test'),0,undefined,undefined,
+    {schemaVersion:1,defaultKey:'lab@1',entries:[{id:'lab',revision:1,label:'lab'}]},join(kit,'projects/lab/data/levels'))
   try{
-    await inspect(browser,'workbench',desk.origin+'/desk/?key=L02%406',{desk:true})
-    const share=await shareHost(desk.c,'127.0.0.1',0)
-    try{
-      await inspect(browser,'play-only',share.origin+'/play/'+desk.c.siteHash+'/?id=L02&v=6')
-    }finally{share.server.close()}
-  }finally{desk.close()}
+    await browserReady(probe)
+    await inspect(browser,'author-observe','http://127.0.0.1:'+probe.address().port+'/?id=lab&v=1',{probe:'lab@1',observation:true})
+  }finally{probe.close()}
+
+  const entries=roster.suites.current.map(key=>{
+    const [id,v]=key.split('@')
+    return {id,revision:Number(v),label:id}
+  })
+  const navigation={schemaVersion:1,defaultKey:roster.scope.defaultKey,entries}
+  const servers=[]
+  let desk,share
+  try{
+    for(const build of ['dist','dist-test']){
+      const server=host(build,0,undefined,undefined,navigation,sourceLevels)
+      servers.push(server)
+      await browserReady(server)
+    }
+    desk=await startDesk({home:join(log,'desk'),port:0,mode:'演练',runs:run?[run]:[],qa:[],ctSummary,ctSha256})
+    share=await shareHost(desk.c,'127.0.0.1',0)
+    for(const key of roster.suites.current){
+      const [id,v]=key.split('@')
+      const query='/?id='+id+'&v='+v
+      await inspect(browser,'main-player','http://127.0.0.1:'+servers[0].address().port+query,{key})
+      await inspect(browser,'main-observe','http://127.0.0.1:'+servers[1].address().port+query,{key,observation:true})
+      await inspect(browser,'workbench',desk.origin+'/desk/?key='+encodeURIComponent(key),{key,desk:true})
+      await inspect(browser,'play-only',share.origin+'/play/'+desk.c.siteHash+query,{key})
+      report.checked.push(key)
+    }
+  }finally{
+    share?.server.close()
+    desk?.close()
+    for(const server of servers)server.close()
+  }
 }
 
 let browser
@@ -246,15 +285,22 @@ try{
   const doctor=cli('doctor')
   assert.deepEqual(doctor.players,data.players)
   assert(doctor.browserVersion)
+  const source=file('author/tests/author.test.mjs.template')
+  assert.equal(sha(source),sha(file(join(kit,'tests/author.test.mjs'))),'E_TEST_SOURCE')
+  const names=[...source.toString().matchAll(/^test\('([^']+)',/gm)].map(m=>m[1])
+  assert(names.length&&new Set(names).size===names.length)
   const tests=invoke(['--test','--test-reporter=tap','tests/author.test.mjs'])
-  assert.match(tests,/# pass 8\b/)
-  assert.match(tests,/# skipped 0\b/)
+  assert.deepEqual([...tests.matchAll(/^ok \d+ - (.+)$/gm)].map(m=>m[1]),names,'E_TESTS')
+  for(const [tag,count] of Object.entries({tests:names.length,pass:names.length,fail:0,cancelled:0,skipped:0,todo:0}))
+    assert(tests.split(/\r?\n/).includes('# '+tag+' '+count),'E_TAP '+tag)
   const game=checkFixture('lab',1)
   const detached=detach(game)
-  checkFixture('L03',6)
+  checkFixture('gallery',1)
   browser=await chromium.launch({channel:'msedge'})
   report.browser=browser.version()
   await openGames(browser,detached)
+  assert.deepEqual(report.checked,roster.suites.current)
+  assert.equal(loadProtocol().planHash,planHash,'E_CHANGED_BATCH')
   report.ok=true
 }finally{
   await browser?.close()

@@ -40,7 +40,7 @@ try {
     const release=JSON.parse(readFileSync(join(pair,'result.json')))
     assert.equal(release.commit,commit)
     check('installed',tested)
-    for(const name of ['check','test','test:observe','test:desk','test:integration','test:dual',
+    for(const name of ['check','test','test:observe','test:desk','test:integration','test:foundation','test:dual',
       'test:author','test:release','test:clean','test:play','test:browser']){
       const label=name.replace(':','-')
       const args=['test','test:observe','test:desk'].includes(name)
@@ -62,6 +62,7 @@ try {
     else {
       await npm('geometry','qa:camera')
       await npm('render','qa:camera',['browser'])
+      await npm('scenarios','qa:camera',['scenarios'])
       results.push({key:'camera-compat',error:'no independent controlled build'})
     }
     check('camera',tested)

@@ -12,7 +12,7 @@ export type Behavior = Versioned & (
 )
 export type Control = {
   type:'press'|'toggle'|'rotate'|'slide'|'hinge', id:string, part:string, version?:1,
-  min:number, max:number, initial:number, pressed?:number, returnSteps?:number,
+  min:number, max:number, initial:number, pressed?:number, returnSteps?:number, requireReturn?:boolean,
   gesture?:'horizontalDrag'|'axisDrag'|'arcDrag', fallback?:'horizontalDrag',
   travel?:number, reverse?:boolean, steps?:number, map?:[number,number], unit?:string,
   snap?:number, driver?:'input'|'link'

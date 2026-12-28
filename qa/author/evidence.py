@@ -19,6 +19,8 @@ MAIN = HERE.parents[1]
 CACHE = MAIN / '.cache'
 LOCK = HERE / 'expectations/author.json'
 LOCK_SHA = '4258ba4f1eac88fc0e1de45cee79eb7199a866b93b82bbd36fd881584b812189'
+P4 = HERE / 'expectations/catalog-p4-v1.json'
+P4_SHA = 'c9cba39f1272cacdf4974e512f01db89668aa135f3ff6e400b9b8124a7c011e7'
 BASE = HERE / 'fixtures'
 FIXTURE = BASE / 'projects/lens-probe'
 REGISTRY = MAIN / 'workshop/contracts/registry.json'
@@ -56,10 +58,41 @@ def read(path):
     return json.loads(path.read_bytes())
 
 
-def expectations():
+def p4_plan():
+    require(digest(P4) == P4_SHA, 'Changed P4 catalog expectations')
+    plan = read(P4)
+    require(plan['version'] == 'p4-v1' and plan['owner'] == 'press@1', 'Wrong P4 version')
+    return plan
+
+
+def p4_registry(data, base_sha):
+    """Authenticate all P3 bytes first, then replay only the declared field insertion."""
+    plan = p4_plan()
+    require(plan['base'] == base_sha, 'Wrong catalog ancestry')
+    field = json.dumps(plan['parameter']['requireReturn'], ensure_ascii=False, separators=(',', ':'))
+    line = ('      "requireReturn": ' + field + ',\n').encode()
+    base = data.replace(line, b'', 1)
+    require(hash_bytes(base) == base_sha, 'Catalog changed')
+    anchor = ('      "' + plan['after'] + '": ').encode()
+    require(base.count(anchor) == 1, 'Ambiguous parameter location')
+    at = base.index(b'\n', base.index(anchor)) + 1
+    expected = base[:at] + line + base[at:]
+    require(data == expected, 'Missing or misplaced P4 parameter')
+    owners = [f"{row['id']}@{row['version']}" for row in json.loads(expected)
+              if 'requireReturn' in row['parameters']]
+    require(owners == [plan['owner']], 'Wrong parameter owner')
+    return expected
+
+
+def expectations(version='p4-v1'):
     require(digest(LOCK) == LOCK_SHA, 'Changed author expectations')
     frozen = read(LOCK)
-    require(digest(REGISTRY) == frozen['registry'], 'Catalog changed')
+    if version == 'p3':
+        require(digest(REGISTRY) == frozen['registry'], 'Catalog changed')
+    else:
+        require(version == 'p4-v1', 'Unknown catalog version')
+        expected = p4_registry(REGISTRY.read_bytes(), frozen['registry'])
+        require(digest(REGISTRY) == hash_bytes(expected), 'Catalog changed')
     files = {p.relative_to(BASE).as_posix(): digest(p) for p in BASE.rglob('*') if p.is_file()}
     require(len(files) == 8 and frozen['sources'] == files, 'Changed fixture inventory or bytes')
     return frozen
@@ -161,6 +194,7 @@ class Run:
         self.metadata = {
             'startedUTC': now(), 'suite': suite, 'run': tag, 'zip': str(archive), 'sha256': sha,
             'qaLock': LOCK_SHA, 'referenceFiles': self.lock['sources'],
+            'catalogVersion': 'p4-v1', 'catalogLock': P4_SHA,
             'node': self.node, 'python': sys.version,
             'platform': platform.platform(), 'fixture': str(FIXTURE),
             'checks': {p.name: digest(p) for p in sorted(HERE.iterdir())
@@ -173,8 +207,9 @@ class Run:
         self.metadata['nodeVersion'] = subprocess.check_output(
             [self.node, '-v'], cwd=self.root, env=self.env, text=True).strip()
         self.registry_path = REGISTRY
-        self.registry = read(REGISTRY)
-        require(read(self.root / 'runtime/contracts/registry.json') == self.registry,
+        expected = p4_registry(REGISTRY.read_bytes(), self.lock['registry'])
+        self.registry = json.loads(expected)
+        require((self.root / 'runtime/contracts/registry.json').read_bytes() == expected,
                 'Candidate catalog differs from 38 frozen descriptors')
         write(self.out / 'identity.json', self.metadata)
         self.steps = self.out / 'steps'
@@ -270,7 +305,7 @@ class Run:
     def prepare(self):
         row, report = self.cli('preflight', ['doctor', '--static'], writes=r'\.author-check(?:/.*)?',
                                stream='记录', test=lambda d: require(
-                                   d['browserVersion'] == '未启动' and d['audit']['models'] == 500
+                                   d['browserVersion'] == '未启动' and d['audit']['models'] == 515
                                    and d['usage']['levels'] == [] and len(d['kitHash']) == 64,
                                    'Unexpected static preflight'))
         require(row['ok'], 'Static preflight failed')
@@ -305,6 +340,7 @@ class Run:
             **self.metadata, 'finishedUTC': now(), 'seconds': round(time.monotonic() - self.started, 2),
             'countByLayer': counts, 'cliByExpectation': labels, 'queryBySource': by_source,
             'queryProcesses': len(queries),
+            'p4QueryProcesses': sum(e['id'].startswith('p4-') for e in self.entries if e['mode'] == 'cli'),
             'querySeconds': round(sum(e['ms'] for e in queries) / 1000, 3),
             'firstQueryMs': queries[0]['ms'] if queries else None,
             'failed': [e['id'] for e in self.entries if not e['ok']],

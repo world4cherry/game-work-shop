@@ -9,6 +9,7 @@ from unittest.mock import patch
 
 sys.dont_write_bytecode = True
 sys.path.insert(0, str(Path(__file__).resolve().parent))
+import audit
 import baseline
 import catalog
 import design
@@ -57,13 +58,30 @@ class OfflineChecks(unittest.TestCase):
         self.assertEqual(sum(q['source'].startswith('A09.') for q in lock['terms']), 12)
         self.assertEqual(len(lock['sources']), 8)
         self.assertEqual(baseline.check(), {'queries': 77, 'origins': 2, 'revisions': 2})
+        extra = evidence.p4_plan()['queries']
+        keys = {(q['category'], q['term']) for q in extra}
+        self.assertEqual(len(keys), 30)
+        self.assertTrue(keys.isdisjoint((q['category'], q['term']) for q in lock['terms']))
+        self.assertEqual(sum('reject' in q for q in extra), 4)
+        self.assertEqual(sum('gap' in q for q in extra), 5)
 
     def test_wrong_pins(self):
-        for f in [REGISTRY, LOCK, FIXTURE / transfer.SOURCES[0]]:
+        for f in [REGISTRY, LOCK, FIXTURE / transfer.SOURCES[0], evidence.P4]:
             original = evidence.digest
             with patch.object(evidence, 'digest', lambda target: '0' * 64 if target == f else original(target)):
                 with self.assertRaises(AssertionError):
                     evidence.expectations()
+        raw, base_sha = REGISTRY.read_bytes(), self.plan.lock['registry']
+        field, = [line for line in raw.splitlines(keepends=True) if b'"requireReturn":' in line]
+        base = raw.replace(field, b'')
+        self.assertEqual(evidence.hash_bytes(base), base_sha)
+        for altered in (base, raw.replace(field, field * 2), raw.replace(field, field.replace(b'false', b'0')),
+                        raw.replace(field, field.replace(b'false', b'true')), field + base,
+                        raw.replace(b'"version": 1', b'"version": 2', 1), raw + b' '):
+            with self.assertRaises(AssertionError):
+                evidence.p4_registry(altered, base_sha)
+        with self.assertRaises(AssertionError):
+            evidence.expectations('p3')
 
     def test_catalog_plan(self):
         catalog.catalog(self.plan)
@@ -82,6 +100,16 @@ class OfflineChecks(unittest.TestCase):
         duplicate = [row for row in self.plan.calls.values() if row[0] == ['author', 'search', 'scene', 'natural@1']]
         self.assertEqual(len(duplicate), 1)
         self.assertEqual(len({entry[0] for entry in self.plan.api}), len(self.plan.api))
+        calls = [dict(id='fn-' + k, fn=fn, args=args)
+                 for k, fn, args, _ in self.plan.api if k.startswith('p4-')]
+        cli = [dict(id=k, args=['tools/level.mjs', *args], expectedExit=opts['code'],
+                    expect={'exit': opts['code']})
+               for k, (args, _, opts) in self.plan.calls.items() if k.startswith('p4-')]
+        self.assertEqual(audit.audit_p4(cli, calls), 30)
+        for commands, functions in [(cli[1:], calls), (cli, calls[:-1]),
+                                    (cli, [*calls[:-1], {**calls[-1], 'args': calls[0]['args']}])]:
+            with self.assertRaises(AssertionError):
+                audit.audit_p4(commands, functions)
 
     def test_field_rejections(self):
         error = ('Capability /id E_CAPABILITY: natural@1 scene.framing.profile '

@@ -2,7 +2,7 @@
 import re
 from functools import partial
 
-from evidence import encode, require
+from evidence import encode, p4_plan, require
 
 SCENES = {'studio@1', 'railway@1'}
 FIELDS = {'parallel@1': 'orthographic', 'mild@1': 'perspective',
@@ -67,6 +67,10 @@ def match_query(q, lookup, data):
     category, term, intent = q['category'], q['term'], q['intent']
     if intent == 'field':
         field_error(data, term)
+        return
+    if intent == 'p4' and 'reject' in q:
+        bad_search(data, term)
+        mentions(data, '字段', re.escape(q['reject']))
         return
     require(data['category'] == category and data['term'] == term, 'Lost query identity')
     require(isinstance(data['results'], list), 'Expected direct results array')
@@ -163,6 +167,24 @@ def match_query(q, lookup, data):
     elif intent == 'zones':
         require({'countInZone@1', 'allReleased@1'} <= available, 'Missing zone/release paths')
         mentions(notes, '标签', '相交', '归属|错区', '去重')
+    elif intent == 'p4':
+        require(set(q.get('related', [])) <= related, 'Missing related P4 capability')
+        require(not available.intersection(q.get('exclude', [])), 'Confused P4 action')
+        if q.get('gap'):
+            require(not refs and data['status'] == '缺失', 'Unsupported operation offered')
+            mentions(data['reason'], '未开放')
+            mentions(data['next'], '缺口')
+        else:
+            require(set(q['direct']) <= refs, 'Missing P4 capability')
+            hints = data['fieldHints']
+            require(isinstance(hints, list) and all(isinstance(h, str) for h in hints),
+                    'P4 field guidance missing')
+            mentions('\n'.join(hints), *map(re.escape, q['hints']))
+            if category == 'control':
+                same(refs, {'press@1'})
+                guard = data['results'][0]['parameters']['requireReturn']
+                require(guard['default'] is False, 'Wrong return guard default')
+                mentions(data['results'][0]['constraints'], 'requireReturn', 'returnSteps')
     else:
         raise AssertionError('Unknown frozen criterion')
     require(not re.search(r'默认(?:已)?启用(?:新取景|预设|转镜)|可任意设置焦距|允许90°俯仰|相交即可正确归属',
@@ -277,6 +299,11 @@ def catalog(run):
         combination(f'inspect-unknown-{index}', [word], 'E_CAPABILITY')
     add('wrong-category', 'search', ['scene', 'drag@1'],
         partial(bad_search, raw='drag@1'), 1, 'E_CAPABILITY')
+    for i, q in enumerate(p4_plan()['queries'], 1):
+        reject = 'reject' in q
+        add(f'p4-{i:02}', 'search', [q['category'], q['term']],
+            partial(match_query, dict(q, intent='p4'), lookup),
+            int(reject), 'E_CAPABILITY' if reject else None)
     run.batch(func)
     run.cli('validate-catalog', ['validate', 'Capability', 'runtime/contracts/registry.json'],
             kind='validation')

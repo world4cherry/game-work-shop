@@ -1,4 +1,5 @@
 import {expect,it,vi} from 'vitest'
+import {readFileSync} from 'node:fs'
 import {assessDesign,findCapabilities,inspectCombination,searchCapabilities} from './author-guide.ts'
 import {capabilities,capabilityReferences,validate} from './validate.ts'
 import {permitted} from '../tools/author-channel.mjs'
@@ -9,6 +10,80 @@ const scenes=['studio@1','railway@1']
 const controls=[...scenes,'orbit@1']
 const refs=rows=>rows.map(row=>row.ref)
 const search=(category,term)=>searchCapabilities(category,term)
+
+it('keeps the package entry links and every published gameplay keyword searchable',()=>{
+  const read=name=>readFileSync(new URL('../author/'+name,import.meta.url),'utf8')
+  for(const name of ['AGENTS.md.template','README.md'])
+    expect(read(name)).toContain('docs/CAPABILITIES.md#按玩法查能力')
+  const index=read('docs/CAPABILITIES.md').split('## 按玩法查能力')[1].split('\n## ')[0]
+  const terms=index.split('\n').filter(row=>row.startsWith('| ')).slice(1).flatMap(row=>row.split('|')[1].trim().split('、'))
+  expect(terms).toEqual(expect.arrayContaining(['受力','掉落','整物旋转','叠加','重力','摩擦','弹性','缩放']))
+  for(const term of terms)expect(search('*',term).results.length,term).toBeGreaterThan(0)
+})
+
+it.each([
+  ['受力','drag@1','maxPushForce'],['偏心推动','drag@1','pushLift'],
+  ['抛出','drag@1','releaseSpeed'],['物体掉落','box@1','scene.gravity'],
+  ['下落','studio@1','physics.type'],['自由落体','ball@1','translations'],
+  ['重力','railway@1','scene.gravity'],['整物旋转','rock@1','physics.rotations'],
+  ['自由转动','book@1','lockRotation'],['碰撞','box@1','physics.collider'],
+  ['复合碰撞体','box@1','physics.parts'],['叠加','stack@1','allReleased'],
+  ['排成一行','row@1','maxGap'],['重心','stack@1','pushLift'],
+  ['摩擦力','ball@1','physics.friction'],['弹性','book@1','physics.restitution'],
+  ['质量','box@1','physics.mass'],['角阻尼','rock@1','angularDamping'],
+  ['physics.friction','box@1','physics.friction'],['释放速度','drag@1','releaseSpeed'],
+  ['physics.type','box@1','dynamic'],['physics.translations','rock@1','translations'],
+  ['physics.stackSurface','book@1','adaptive'],['physics.material','ball@1','impact'],
+  ['提起','drag@1','carryHeight'],['受力旋转','box@1','physics.rotations'],
+  ['自由掉落','studio@1','scene.gravity'],['弹性碰撞','ball@1','restitution'],
+  ['镜头缩放','orbit@1','scene.orbit'],['鼠标滚轮','orbit@1','滚轮'],
+])('finds the installed owner and configuration of %s',(term,ref,field)=>{
+  const result=search('*',term)
+  expect(refs(result.results)).toContain(ref)
+  expect(result.fieldHints.join()).toContain(field)
+  const all=[...result.results,...result.related]
+  expect(new Set(refs(all)).size).toBe(all.length)
+  for(const row of all){
+    expect(row.via.length).toBeGreaterThan(0)
+    expect(registry.some(c=>c.id+'@'+c.version===row.ref&&c.category===row.category)).toBe(true)
+  }
+})
+
+it('separates physical rotation, part control, camera movement and fixed model scale',()=>{
+  const body=search('*','整物旋转')
+  expect(refs(body.related)).toEqual(expect.arrayContaining(['drag@1','angle@1']))
+  expect(refs([...body.results,...body.related])).not.toContain('orbit@1')
+  expect(body.fieldHints.join()).toMatch(/偏心|偏离重心/)
+  expect(refs(search('control','旋钮').results)).toContain('rotate@1')
+  expect(refs(search('interaction','双指缩放').results)).toEqual(['orbit@1'])
+  const model=search('*','模型缩放')
+  expect(model.fieldHints.join()).toContain('extent')
+  expect(refs(model.results)).not.toContain('orbit@1')
+  expect(search('rule','摩擦')).toMatchObject({status:'缺失',results:[]})
+  expect(refs(search('rule','摩擦').related)).toContain('box@1')
+  expect(search('*','掉落').reason).toContain('组合')
+  expect(search('*','摩擦').reason).toContain('字段')
+  const constraints=inspectCombination(['studio@1','box@1','drag@1','stack@1','orbit@1']).constraints.join()
+  for(const field of ['gravity','lockRotation','maxPushForce','releaseSpeed','allReleased','orbit'])
+    expect(constraints).toContain(field)
+})
+
+it('does not promote unsupported gestures, forces, collision counts or field names to references',()=>{
+  for(const term of ['双指旋转物体','任意施力','设置初速度','碰撞次数判胜','实时缩放物体']){
+    const query=search('*',term)
+    expect(query).toMatchObject({status:'缺失',results:[]})
+    expect(query.reason).toContain('未开放')
+    expect(query.related.length).toBeGreaterThan(0)
+    expect(query.next).toContain('缺口')
+  }
+  for(const ref of ['gravity@1','friction@1','pushLift@1','releaseSpeed@1']){
+    expect(inspectCombination([ref])).toMatchObject({closure:[],status:'受限'})
+    expect(()=>search('*',ref)).toThrow(/E_CAPABILITY.*字段/)
+  }
+  expect(()=>search('*','gravity@2')).toThrow(/未装配/)
+  expect(findCapabilities('*','整物旋转')).toEqual([])
+  expect(search('*','受力分析仪').results).toEqual([])
+})
 it('maps single press terms to object clicks without claiming double taps or new versions',()=>{
   for(const term of ['轻触','单击','点一下','点按','用鼠标点击物体','手指轻点目标','tap']){
     expect(search('behavior',term).results.map(c=>c.ref)).toContain('click@1')

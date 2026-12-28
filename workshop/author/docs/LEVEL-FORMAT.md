@@ -20,9 +20,13 @@
 - **scene** 的 `template` 选 `studio@1` 或 `railway@1`，`gravity` 为加速度向量，单位 m/s²。使用重力时显式放置承重的固定碰撞体，不能靠美术网格承重。可选 `title` 和 `task`，各 1–80 个字符，避免尖括号和控制字符。可选 `art: "art@1"` 启用模型布局。
 - **镜头** 可设 `camera` 为 `orthographic` 或 `perspective`。省略 `orbit` 时镜头固定。启用后可配置 `center`、`minPitch`、`maxPitch`、`minZoom`、`maxZoom`、`yawLimit`。俯仰角 5–89°，缩放 0.1–5，水平旋转限幅 0–180°，下限不得大于上限。
 - **objects** 放 1–512 个对象。每个必填 `id`、`prefab`、`position`、`physics`。预制体选 `ball@1`、`box@1`、`book@1`、`rock@1`。可选 `tags` 去重数组、`size`、`rotation`、`color`（如 `#FF8800`）、`behaviors`。非固定对象的初始中心和镜头中心要求 X 在 −4 至 4、Y 在 −3 至 10、Z 在 −3.5 至 3.5。还要检查实际轮廓及触控可达性。
-- **physics** 必填 `type`，可选 `fixed`、`dynamic`、`kinematic`。材质 `material` 可取 `wood`、`paper`、`ceramic`、`metal`、`plastic`、`stone`、`rubber`。可调 `mass`、`friction`、`restitution`、`damping`、`angularDamping`、`lockRotation`、`pushable`、`stackSurface`。`translations` 与 `rotations` 分别是允许平移和旋转的 XYZ 三个布尔值。被推动对象须为动态体且设 `pushable: true`。
+- **physics** 必填 `type`，可选 `fixed`、`dynamic`、`kinematic`。材质 `material` 可取 `wood`、`paper`、`ceramic`、`metal`、`plastic`、`stone`、`rubber`。可调 `mass`、`friction`、`restitution`、`damping`、`angularDamping`、`lockRotation`、`pushable`、`stackSurface`。`translations` 与 `rotations` 分别是允许平移和旋转的 XYZ 三个布尔值。
 - **碰撞体** 可沿用预制体，或二选一填写 `physics.collider` 与 `physics.parts`。单体含 `shape`（`box`、`ball`、`cylinder`）和 `size`。复合体填 1–16 个分件，每件另加相对刚体的 `offset`。碰撞体尺寸、质心和可抓取位置需在实际运行中核对。
 - **zones** 为 0–256 个区域，无区域也要写 `[]`。每项填 `id`、`shape: "box"`、`center` 和 `size`，用于判定范围。
+
+按[玩法索引](CAPABILITIES.md#按玩法查能力)查物理组合。普通刚体默认锁转，使用 `pushLift` 时默认自由转动。若指定 `physics.rotations`，三轴开关优先于 `lockRotation`。偏离重心的水平推动可让动态物体自然转动，最终姿态还受碰撞和阻尼影响。要判是否朝上，用 `angle` 的 `axis: "up"`。指定角度和角速度阈值时分别用 `angle` 和 `still`。
+
+质量 `mass` 以千克计，默认 1。摩擦系数 `friction` 默认 0.6，恢复系数 `restitution` 默认 0.2、范围 0–1。线性阻尼 `damping` 默认 1，角阻尼 `angularDamping` 省略时沿用它。检查接触双方的参数。材质名称决定碰撞音色，不会代填摩擦和弹性。只有动态体会响应重力，运动学体按指定路径移动。
 
 ## 取景预设
 
@@ -78,6 +82,8 @@
 | snap | 同一对象还须启用 drag。必填 `position` 和正数 `radius`。可选 `heightTolerance`、`rotation`、`lock`。指定 `viaTop: true` 要有 `aimHeight`，后者要求竖直提起 |
 | click | `action` 取 `toggle` 或 `eliminate`。只有切换行为可设布尔值 `initial` |
 | wander | 仅限运动学体，必填 `min`、`max` 两个向量和正数 `speed`。各轴下界不得高于上界，指定末个目标速度 `lastSpeed` 需要同物体可点击消灭 |
+
+普通拖动推开障碍时，给拖动物设 `canPush: true`，给被推的动态体设 `physics.pushable: true`。使用 `pushLift` 时，短移在抓取点施加水平冲量。拿起后遇障会限制移动。两种推动都受 `maxPushForce` 限制，默认 15 N，允许大于 0 且不超过 500 N。长按 500 毫秒开始提起，另留 150 毫秒完成提升。`carryHeight` 表示中心的世界 Y 坐标。仅 `pushLift` 可设 `releaseSpeed`，范围 0–5 m/s，默认 0。它是提起后放手时保留的水平速度上限，实际速度还取决于放手前的移动。参看[交互与回放](INTERACTION.md)。
 
 ## 胜利条件与反馈
 

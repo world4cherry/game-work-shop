@@ -53,6 +53,24 @@ function setup(level=spec()){
   const steps=(n:number)=>{for(let i=0;i<n;i++)g.step()}
   return {g,down,up,click,steps,w:g.signals.windows.ready,v:g.signals.values}
 }
+function assertNoCountDuringReturn(){
+  const level=spec()
+  level.objects[0].controls!.find(c=>c.id==='count')!.requireReturn=true
+  const {v,g,click,down,up,steps}=setup(level)
+  click('count')
+  click('count')
+  steps(1)
+  expect(v.amount).toBe(1)
+  expect(g.signals.snapshot().writes).toHaveLength(1)
+  steps(4)
+  expect(down('count')).toBe(false)
+  steps(1)
+  up('count')
+  expect(g.signals.snapshot().writes).toHaveLength(0)
+  expect(v.amount).toBe(1)
+  click('count');steps(1)
+  expect(v.amount).toBe(2)
+}
 it('orders inputs and driven control feedback at min, middle and max independent of declaration order',()=>{
   const {v,g,down,up}=setup()
   expect(v.indicator).toBe(.05)
@@ -116,6 +134,7 @@ it('saturates an event counter without replaying it on hold, repeated up or idle
   expect(v.amount).toBe(1)
   for(let i=0;i<9;i++)click('count')
   expect(v.amount).toBe(3)
+  assertNoCountDuringReturn()
 })
 it('cancels a disabled capture before a same-tick re-enable',()=>{
   const l=spec()

@@ -65,11 +65,39 @@ async function panel(asset:string,bindings:Record<string,string>,specs:Control[]
   }
   cleanups.push(()=>{abort.abort();disposeTrees([scene]);sim.dispose()})
   paint()
-  return {sim,ui,targets,input,send,center,paint,step}
+  return {sim,ui,targets,input,send,center,paint,step,pointers}
 }
 const upper:Control={type:'press',id:'ring',part:'first',min:0,max:.003,pressed:.003,initial:0,returnSteps:3}
 const lower:Control={type:'toggle',id:'power',part:'second',min:0,max:.003,initial:0}
 const dial:Control={type:'rotate',id:'set',part:'disc',min:-90,max:90,initial:0,map:[0,100]}
+
+async function assertEarlyRepeatDoesNotCapture(){
+  const {input,sim,send,center,step,pointers}=await panel('cozy-home/doorbell@1',
+    {first:'upper',second:'lower'},[{...upper,requireReturn:true},lower])
+  const key=sim.controls.get('panel','first')!
+  const point=center('first')
+  send('pointerdown',point)
+  expect(pointers.size).toBe(1)
+  send('pointerup',point)
+  step()
+  send('pointerdown',center('first'))
+  expect(pointers.size).toBe(0)
+  expect(input.capture).toBeNull()
+  expect(input.pressed).toBeUndefined()
+  expect(key.q).toBeCloseTo(.002,12)
+  send('pointerup',point)
+  send('pointerdown',center('second'))
+  expect(input.capture?.controlId).toBe('power')
+  send('pointerup',center('second'))
+  expect(sim.controls.get('panel','second')!.activations).toBe(1)
+  step();step()
+  expect(key.q).toBe(0)
+  expect(key.activations).toBe(1)
+  send('pointerdown',point)
+  expect(input.capture?.controlId).toBe('ring')
+  send('pointerup',point)
+  expect(key.activations).toBe(2)
+}
 
 it('P2 depresses one doorbell, emits exactly one activation and returns in three physical steps',async()=>{
   const {input,sim,ui,targets,send,center,paint,step}=await panel('cozy-home/doorbell@1',{first:'upper',second:'lower'},[upper,lower])
@@ -102,6 +130,7 @@ it('P2 depresses one doorbell, emits exactly one activation and returns in three
   send('pointerdown',center('second'));send('pointerup',center('second'))
   expect(toggle.on).toBe(true)
   expect(toggle.activations).toBe(1)
+  await assertEarlyRepeatDoesNotCapture()
 })
 
 it('P2 previews and commits the actual dial pose, reverses immediately and rolls back on blur',async()=>{

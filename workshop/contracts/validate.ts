@@ -225,7 +225,7 @@ function levelRefs(data: LevelData,references?:Map<string,Reference>) {
       if(c.type==='toggle'&&initial!==min&&initial!==max)
         fail('Level',at+'/initial','E_RANGE','开关初值必须位于端点')
       const forbidden:string[]=[]
-      if(c.type!=='press')forbidden.push('pressed','returnSteps')
+      if(c.type!=='press')forbidden.push('pressed','returnSteps','requireReturn')
       if(c.type!=='hinge')forbidden.push('snap')
       if(c.type==='toggle'||c.type==='press')forbidden.push('gesture','fallback','steps','travel','driver')
       if(c.driver==='link')forbidden.push('gesture','fallback','travel','snap')

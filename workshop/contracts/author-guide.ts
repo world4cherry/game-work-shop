@@ -12,6 +12,14 @@ const command=(args:string)=>(typeof __AUTHOR_KIT__!=='undefined'&&__AUTHOR_KIT_
 const framing='scene.camera 选投影。可选 scene.framing.profile 取景时须显式指定投影，正交 parallel@1 配 orthographic，弱透视 mild@1 或自然透视 natural@1 配 perspective。min、max 逐轴递增并包含镜头中心，另核操作范围和近远裁剪。省略 framing 沿用旧取景。'
 const orbit='scene.orbit 填对象，省略时固定镜头。启用后在空白处拖动环绕，滚轮或双指缩放。与取景分开选择，同时设置 framing 时缩放区间须包含 1。转镜后重新取点，检查重开。'
 const rotation='物体初始姿态看 objects[].rotation，刚体各轴能否转动看 physics.rotations 和 physics.lockRotation。判定姿态还要核对目标轴与角度容差。'
+const freeTurn='普通刚体默认锁转，pushLift 默认自由转动。可在偏离重心的接触点推动动态体，观察转动与碰撞，用 angle 检查姿态。没有直接扭转整物的手势。'
+const gravity='scene.gravity 是世界加速度向量，Y 向上。下落要用负 Y 重力、physics.type=dynamic 和允许 Y 平移的 physics.translations。用固定碰撞体承接，核对落地和静止。'
+const collision='碰撞形状可沿用预制体，或二选一填写 physics.collider 和 physics.parts。复合体用 1–16 件带局部 offset 的球、箱或圆柱。美术网格不自动承重。'
+const push='drag 的 gesture=pushLift 在触点施加水平冲量，maxPushForce 是每步推力上限，单位 N。短移推动，长按 500 ms 再用 150 ms 提起。普通拖动推开其他物件要搭配 canPush 与对方的 physics.pushable。'
+const drop='pushLift 的 carryHeight 是拿起后中心的世界 Y。releaseSpeed 限制释放时保留的水平速度，默认 0，最大 5 m/s。核对松手前的实际移动、下落与反弹。'
+const lift='liftMode=vertical 沿世界 Y 提起，必须配合 pushLift 并省略 lift。普通拖动可用 adaptive 获取 physics.stackSurface 标记的支撑面，不能和 pushLift 同用。'
+const stack='固定单箱底座上至少两个等尺寸动态单箱，起始正立、重力向下、Y 可动、无锁定吸附。hold 包裹 all，stack 与同标签 targetsValid、allReleased、still 并列。若使用 pushLift，所有块都须自由转动，逐层检查真实接触、支撑面与组合重心。'
+const row='按世界 X 排序，检查整行 Z 差 tolerance、相邻净距 maxGap、高度 centerY 与姿态 angle。至少两个有尺寸的动态对象，不允许 snap。assist 另需竖直拖动及顶层 hold 包裹 all。'
 const art='scene.art 填 art@1 时须配套 layout.json，再组合并核对模型绑定。素材 ID 另查 author assets。'
 type Guide = {terms:string[], note:string}
 const guide:Record<string,Guide> = {}
@@ -22,8 +30,8 @@ function explain(ref:string, terms:string, note:string){
 // Versioned language hints only. Never infer an installed component from a hint.
 explain('drag@1','搬运 搬动 拿起 拖动 推提 推动 长按','gesture=pushLift 需要动态刚体、开放旋转与竖向平移、canPush 和 carryHeight。核对短移推动和长按提起。同一对象不能同时启用 drag 和 click。')
 explain('box@1','积木 方块 盒子','外形与碰撞体分别声明。承重需另核对 stack@1 的单盒、等尺寸、重力及自由运动约束。')
-explain('stack@1','堆叠 叠放 承重 搭建','动态等尺寸单盒、下向重力、固定地面、开放竖向平移。需处于 hold(all(...))，同标签同时检查有效、释放与静止。核对实际接触与支撑链。')
-explain('row@1','对齐 排齐 成排 横排','沿世界 X 排列，限制 Z 差与净距。至少两个有尺寸的动态对象，不允许 snap。辅助吸附另需竖直拖动及顶层保持条件。')
+explain('stack@1','堆叠 叠放 承重 搭建',stack)
+explain('row@1','对齐 排齐 成排 横排',row)
 explain('click@1','开关 关灯 开灯 切换 轻点','单次点按可触发动作。action=toggle 可读 on，initial 仅用于 toggle。需另核对 compare@1 的状态检查、重置和实际画面同步。')
 explain('compare@1','状态检查 属性比较','property=on 要求同目标 click@1 的 action=toggle。布尔值只允许相等或不等。')
 explain('wander@1','游走 巡游 随机移动 末速','要求运动学刚体。lastSpeed 需要同对象 click@1 的 action=eliminate，从多个可消灭目标减至最后一个才生效。')
@@ -38,7 +46,7 @@ explain('orbit@1','旋转视角 旋转场景 缩放',orbit)
 explain('impact@1','音效 撞击 碰撞声','由 objects[].physics.material 关联，按材质和法向速度验证并核对持续接触去重。不能填入 onWin，结算用 showSuccess。')
 explain('snap@1','吸附 归位','需要同对象的 drag@1。核对半径、垂直容差和碰撞。')
 const control='在 objects[].controls 填 id 和 part，核对该机身 partBindings、supports 和实际限位。每个角色只允许一个控件。可与机身 drag 分区使用，同机身不允许 click。'
-explain('press@1','按压 按键 按钮 扳机 按下 松手回弹 门铃 pushbutton button trigger spring',control+'initial 为松开位置，pressed 为按下位置，按米或度核对。有效释放只触发一次 activate。')
+explain('press@1','按压 按键 按钮 扳机 按下 松手回弹 门铃 pushbutton button trigger spring',control+'initial 为松开位置，pressed 为按下位置，按米或度核对。有效释放只触发一次 activate。仅 press 可设 requireReturn=true，须等 returnSteps 个逻辑步回弹后再按。省略或 false 允许提前再按。')
 explain('toggle@1','开关 拨动开关 拨杆 两态 切换 开启 关闭 switch lever latch',control+'initial 必须是端点之一。部件在两个位置间切换并保持。整物开关另查 click@1 的 action=toggle。')
 explain('rotate@1','旋转 旋钮 转盘 阀门 调节 旋转角度 knob dial valve rotation turn',control+'以度设置有限范围。用 arcDrag 绕中心拖调或 horizontalDrag 水平拖调。机身姿态与相机转镜分开检查。')
 explain('slide@1','滑动 滑块 滑轨 推杆 拉杆 抽屉 slider drawer linear',control+'以米设置直线行程。axisDrag 沿投影轴操作，投影退化时按配置回退。')
@@ -96,6 +104,13 @@ function referenceProblem(rows:RecordOfCapability[],ref:string,category?:string)
   if(/^(?:detach|attach)@/i.test(ref))return separationGap+' 请记录缺口并交给维护者。'
   if(/^(?:flag|counter|stable|input|signals?)@/.test(ref))
     return '这是 signals 的字段或类型。请查 '+command('inspect link@1 state@1')+'。'
+  if(ref.endsWith('@1')&&!rows.some(c=>key(c)===ref)){
+    const name=ref.slice(0,-2)
+    const physics=level.properties.objects.items.properties.physics.properties
+    const field=name==='gravity'?'scene.gravity':Object.hasOwn(physics,name)?'physics.'+name:
+      name==='pushLift'?'drag.gesture=pushLift':rows.some(c=>key(c)==='drag@1'&&Object.hasOwn(c.parameters,name))?'drag.'+name:null
+    if(field)return '这是字段或字段值，不能作为能力写入 refs。请查 '+field+'，用 '+command('search "*" '+(field.startsWith('drag.')?name:field))+' 核对所属能力。'
+  }
   const profile=scene.framing.properties.profile.enum.includes(ref)
   if(profile||ref===scene.art.const){
     const parents=rows.filter(c=>isScene(c)&&Object.hasOwn(c.parameters,profile?'framing':'art')).map(key)
@@ -128,13 +143,71 @@ export function findCapabilities(category='*',term=''){
 
 // The old list filter above stays unchanged. A search can also explain an
 // ambiguous intent or suggest related, installed entries outside the filter.
-type Topic={reason:string, aliases:string[], related:string[], fields:string[]}
+type Topic={reason:string, aliases:string[], related:string[], fields:string[], gap?:boolean}
+// The public list API still filters the original descriptors. Only the richer
+// search can explain a field or a multi-capability behaviour in author terms.
+function physicalTopic(text:string,bodies:string[],scenes:string[]):Topic|undefined{
+  const motion=['drag@1','angle@1','still@1']
+  const gap=(reason:string,related:string[],...fields:string[]):Topic=>({
+    reason:'当前协议未开放'+reason,aliases:[],related,fields,gap:true
+  })
+  if(/^(?:双指|手动|直接|自由拖动)(?:扭转|旋转|转动)(?:物体|整物|整个物体|刚体|模型|机身)$/.test(text))
+    return gap('直接扭转整个刚体的手势。偏心推动与部件旋转的操作含义不同。', [...motion,'rotate@1'],rotation,freeTurn)
+  if(/^(?:任意施力|施加任意力|持续外力|自定义(?:力场|外力|扭矩)|外加扭矩|施加扭矩|力场|applyforce|applytorque)$/.test(text))
+    return gap('任意外力或扭矩脚本。现有推动受触点、方向及力上限约束。',['drag@1',...bodies],push)
+  if(/^(?:设置|指定|自定义)?(?:初速度|初始速度|初始角速度|发射速度|initialvelocity)$/.test(text))
+    return gap('直接指定初始速度。可配置提起后的释放速度上限。',['drag@1'],drop)
+  if(/^(?:碰撞次数|碰撞计数|撞击计数|碰撞事件|碰撞力|接触力|碰撞冲量|碰撞触发|碰撞判定)(?:判胜|触发|计分|联动|作为信号)?$/.test(text))
+    return gap('将碰撞事件、次数或接触力直接写入信号或胜利条件。可检查碰撞后的位姿与静止。',['impact@1','at@1','angle@1','still@1'],collision)
+  if(/^(?:实时|动态|游戏中|双指)(?:缩放|放大|缩小)(?:物体|模型|刚体|场景物件)$/.test(text))
+    return gap('游玩中改变刚体尺寸。镜头缩放只改变观察倍率。',['orbit@1',...bodies],orbit)
+  if(/^(?:模型|物体|物件|刚体)(?:尺寸|缩放|大小|比例)$/.test(text))
+    return {reason:'区分模型与物理尺寸，调整后重新核对碰撞和触达。',aliases:bodies,related:[],
+      fields:['objects[].size 与碰撞体使用米。layout.json 的 placements[].extent 控制模型尺寸，带驱动部件的模型只能等比缩放。',collision]}
+  if(/^(?:重力|重力加速度|重力方向|地心引力|无重力|(?:scene\.)?gravity)$/.test(text))
+    return {reason:'重力是场景字段，影响动态刚体。',aliases:scenes,related:bodies,fields:[gravity]}
+  if(/^(?:物体|物件|松手后?|自由|重力)?(?:下落|掉落|坠落|下坠|摔落|落下|落地|落体|掉下来|fall|freefall|drop)$/.test(text))
+    return {reason:'下落由重力、动态刚体和承接面组合。松手后还要检查静止与落点。',aliases:[...scenes,...bodies],
+      related:['drag@1','allReleased@1','at@1','still@1'],fields:[gravity,collision,drop]}
+  if(/^(?:物理受力|受力|施力|作用力|推力|推力上限|推动|推开|推提|偏心推[动力]?|推倒|推箱子|冲量|force|pushlift|maxpushforce|canpush|pushable|physics\.pushable)$/.test(text))
+    return {reason:'受力与推移需组合拖动手势、质量和可动轴。推力上限不保证位移。',aliases:['drag@1',...bodies],related:['angle@1','still@1'],fields:[push,freeTurn]}
+  if(/^(?:提起|拿起|举起|提拿|竖直提起|长按提起|自适应提起|提起高度|liftmode|carryheight)$/.test(text))
+    return {reason:'按手势选择提起方式和高度。',aliases:['drag@1'],related:bodies,fields:[lift,push,drop]}
+  if(/^(?:抛出|抛掷|投掷|惯性|松手惯性|松手速度|释放速度|releasespeed)$/.test(text))
+    return {reason:'通过移动后释放组合出惯性运动。不能指定发射轨迹。',aliases:['drag@1'],related:bodies,fields:[drop,gravity]}
+  if(/^(?:碰撞|撞击|接触|物理碰撞|碰撞检测|碰撞体|碰撞形状|复合碰撞体|碰撞箱|碰撞盒|碰撞音效|碰撞材质|physics\.material|collision|(?:physics\.)?collider|physics\.parts)$/.test(text))
+    return {reason:'物体碰撞由形状和物理字段决定，impact 只提供碰撞声。',aliases:text==='碰撞音效'?['impact@1']:bodies,
+      related:['impact@1',...bodies],fields:[collision,'physics.material 选择 impact@1 的碰撞声材质，physics.restitution 设置弹性。碰撞声音不参与判胜。']}
+  if(/^(?:堆叠|叠放|叠加|叠起来|层叠|堆放|码放|码垛|搭积木|摞起来|支撑|承重|重心|组合重心|堆叠重心|stack|stacking)$/.test(text))
+    return {reason:'稳定堆叠需要支撑链与组合规则，不能只比较位置或高度。',aliases:['box@1','stack@1'],
+      related:['targetsValid@1','allReleased@1','still@1','all@1','hold@1'],fields:[stack]}
+  if(/^(?:排成一行|排列|并排|排齐|横排|成排|一字排开|对齐|row)$/.test(text))
+    return {reason:'横排按实际位置判断，不指定成员顺序。',aliases:['row@1'],related:['allReleased@1','still@1','hold@1'],fields:[row]}
+  const field=text.replace(/^physics\.(?=[a-z])/,'')
+  for(const [names,description] of bodyFields)if(names.includes(field))
+    return {reason:'这是刚体的 physics 字段，在实际预制体上设置。',aliases:bodies,related:[],fields:[description]}
+}
+const bodyFields:[string[],string][]=[
+  [['摩擦','摩擦力','摩擦系数','防滑','friction'],'physics.friction 调节接触摩擦，须同时核对两个接触面。'],
+  [['弹性','弹力','反弹','弹跳','弹性碰撞','弹性系数','恢复系数','回弹系数','restitution'],'physics.restitution 为 0–1 的恢复系数，核对碰撞后的反弹。按键回弹另查 press。'],
+  [['质量','重量','轻重','mass'],'physics.mass 以 kg 计，改变同样推力下的响应，不改变重力加速度。'],
+  [['阻尼','线性阻尼','减速','damping'],'physics.damping 调节线速度衰减。physics.angularDamping 缺省沿用此值。'],
+  [['角阻尼','角速度阻尼','旋转阻尼','angulardamping'],'physics.angularDamping 调节角速度衰减，缺省沿用 physics.damping。'],
+  [['平移','平移约束','锁轴','translations'],'physics.translations 按 XYZ 三轴分别允许或禁止平移。下落和提起须允许 Y 轴平移。'],
+  [['自适应支撑面','stacksurface'],lift],
+  [['物理','刚体','动态体','动态刚体','运动学','运动学刚体','固定体','physics','type'],'physics.type 可选 fixed、dynamic 或 kinematic。需要重力、自由下落和受力响应时使用 dynamic。']
+]
 function topicFor(rows:RecordOfCapability[],word:string):Topic|undefined{
   if(!word||word.includes('@'))return
   const text=word.toLowerCase().replace(/\s+/g,'')
   const scenes=rows.filter(isScene).map(key)
   const bodies=rows.filter(c=>c.category==='object'&&Object.hasOwn(c.parameters,'rotations')).map(key)
   const view=[...scenes,'orbit@1']
+  const physical=physicalTopic(text,bodies,scenes)
+  if(physical)return physical
+  if(/^(?:防连按|防止连按|等待回弹|完全回弹|回弹后再按|回弹后才能按|回弹锁定|requirereturn)$/.test(text))
+    return {reason:'按键可独立要求回弹完成后才接受下一次按下。',aliases:['press@1'],related:[],
+      fields:['仅 press 可用 requireReturn。设为 true 时，回弹未满 returnSteps 步的按下不会捕获指针、发出控件事件或打断回弹。默认 false。']}
   if(text==='tap'||/^(?:用)?(?:鼠标|手指|单指|触屏|触摸屏|玩家)?(?:单击|点击|轻点|点按|点触|轻触|轻击|点选|点中|敲击|点)(?:一次|一下)?(?:目标|物体|物品|对象|方块|开关|按钮|切换|消除|消灭)?$/.test(text))
     return {reason:'核对单次点按的目标、动作和结果。画面中的物体可绑定行为，界面控件另核支持范围。',aliases:['click@1'],related:[],fields:[]}
   if(/^(?:(?:物体|模型|画面|桌面|场景|投影|透视|屏幕|图像)?(?:变形|扭曲|压扁|被压扁|拉伸|被拉伸|畸变|变扁)|比例失调)$/.test(text))
@@ -145,11 +218,11 @@ function topicFor(rows:RecordOfCapability[],word:string):Topic|undefined{
     return {reason:'先核对俯仰限制。scene.orbit 的 minPitch、maxPitch 均在 5°–89°，不支持 90° 垂直俯视。',aliases:[],related:view,fields:[orbit]}
   if(/^(?:转动|旋转|转向|旋转角度|角度|转一转)$/.test(text))
     return {reason:'请区分物体旋转、相机转镜与模型部件旋转。旋钮用 control 类别，机身姿态和镜头各自配置。',aliases:[],related:[...bodies,'angle@1',...view,'rotate@1'],fields:[rotation,orbit,control]}
-  if(/^(?:(?:物体|物件|物品|模型|对象|刚体|方块)(?:的)?(?:转动|旋转|自转|姿态|朝向)|(?:转动|旋转)(?:物体|物件|物品|模型|对象|刚体|方块)|自转|姿态|朝向|physics\.rotations)$/.test(text))
-    return {reason:'核对物体的物理旋转和姿态判定。',aliases:bodies,related:['angle@1'],fields:[rotation]}
+  if(/^(?:(?:物体|物件|物品|模型|对象|刚体|方块|整物|整机|机身|整体|整个物体)?(?:的)?(?:自由|物理|受力)?(?:转动|旋转|自转|姿态|朝向|翻滚|滚动)|(?:转动|旋转)(?:物体|物件|物品|模型|对象|刚体|方块|整物|整机)|(?:physics\.)?(?:rotations|lockrotation))$/.test(text))
+    return {reason:'核对物体的物理旋转和姿态判定。',aliases:bodies,related:['angle@1','drag@1'],fields:[rotation,freeTurn]}
   const viewAction=/^(?:可|自由|空白处)?(?:转动|旋转|转|环绕|拖动|拖拽|调整|改变|切换|缩放|拉近|拉远)(?:视角|相机|镜头|场景|画面)$/
   const viewProperty=/^(?:视角|相机|镜头|场景|画面)(?:可)?(?:转动|旋转|环绕|缩放|拉近|拉远|控制|调整|转向|角度)$/
-  if(viewAction.test(text)||viewProperty.test(text)||/^(?:转镜(?:头)?|环绕|视角|缩放|放大|缩小|拉近|拉远|zoom|orbit|scene\.orbit|双指缩放|滚轮缩放)$/.test(text))
+  if(viewAction.test(text)||viewProperty.test(text)||/^(?:转镜(?:头)?|环绕|视角|缩放|放大|缩小|拉近|拉远|zoom|orbit|scene\.orbit|双指(?:缩放|捏合)|(?:鼠标)?滚轮(?:缩放)?)$/.test(text))
     return {reason:'玩家转镜查交互，初始投影与取景查场景。两项独立配置，启用一项不会自动开启另一项。',aliases:view,related:[],fields:[orbit,framing]}
   const projection=/^(?:正交|平行|透视|弱透视|自然透视|轻透视|轻微透视|近大远小|远小近大)(?:投影|镜头|视角|相机|效果)?$/
   if(projection.test(text)||/^(?:相机|镜头|取景|构图|取景框|视野|视野范围|投影|投影方式|摄像机|摄影机|固定(?:镜头|视角|相机)|(?:scene\.)?(?:camera|framing(?:\.profile)?)|orthographic|perspective|parallel|natural|mild)$/.test(text))
@@ -163,8 +236,8 @@ export function searchCapabilities(category='*',term=''){
   const categories=[...new Set(rows.map(c=>c.category))]
   const valid=category==='*'||categories.includes(category)
   const word=term.trim()
-  const found=lookup(rows,category,word)
   const topic=valid?topicFor(rows,word):undefined
+  const found=topic?.gap?[]:lookup(rows,category,word)
   const selected=new Set(found.map(({entry})=>key(entry)))
   const related=[]
   for(const entry of rows){
@@ -209,12 +282,13 @@ export function searchCapabilities(category='*',term=''){
   }else if(topic&&first){
     const refs=[...new Set([...results,...related].map(r=>r.ref))]
     const camera=refs.filter(r=>r==='orbit@1'||scene.template.enum.includes(r))
-    if(camera.length)next='请查 '+command('inspect '+camera.join(' '))+'。按实际 scene.template 核对场景。'
+    if(camera.length&&topic.fields.includes(framing))next='请查 '+command('inspect '+camera.join(' '))+'。按实际 scene.template 核对场景。'
     if(topic.fields.includes(rotation))next='查物体用 '+command('search object 物体旋转')+'，查姿态判定用 '+command('search rule angle')+
       (topic.fields.includes(orbit)?'，查镜头用 '+command('search "*" 转镜'):'')+
       (topic.fields.includes(control)?'，查旋钮用 '+command('search control rotate@1'):'')
   }
-  if(!results.length)reason='“缺失”只表示本次检索未命中。'+reason
+  if(topic?.gap)next='记录所需操作与可接受的替代方案，向维护者反馈能力缺口。'
+  else if(!results.length)reason='“缺失”只表示本次检索未命中。'+reason
   if(valid&&requiresSeparation(word)&&!results.length){
     reason=separationGap
     next='记录玩家需要的分离与装回方式，向维护者报告能力缺口。'
@@ -251,6 +325,9 @@ export function inspectCombination(refs:string[], declarations: string[]=[]){
       issues.add('E_CONFLICT '+[ref,conflict].sort().join(' 与 '))
   }
   const constraints=[...selected].flatMap(ref=>guide[ref]?[guide[ref].note]:[])
+  if(rows.some(c=>selected.has(key(c))&&isScene(c)))constraints.push(gravity)
+  if(rows.some(c=>selected.has(key(c))&&c.category==='object'))constraints.push(rotation,freeTurn,collision)
+  if(selected.has('drag@1'))constraints.push(push,lift,drop)
   if(selected.has('press@1')&&selected.has('toggle@1'))
     constraints.push('分配到不同部件时两者可以共存。同一部件只能有一个控件。需要按下回弹并切换状态时，用 press 的 activate 事件经 link 翻转 flag。')
   if(installedSignalCapabilities.some(ref=>selected.has(ref)))

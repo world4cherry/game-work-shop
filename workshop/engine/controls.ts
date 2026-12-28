@@ -34,6 +34,7 @@ function entry(object:string,spec:Control){
     object,state,
     down(){
       if(state.active||!state.enabled||spec.driver==='link')return false
+      if(type==='press'&&spec.requireReturn&&remaining>0)return false
       state.active=true
       remaining=0
       accumulator=state.ratio

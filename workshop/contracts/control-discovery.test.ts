@@ -31,7 +31,7 @@ it('keeps the level schema in sync with the installed control parameters and eve
     const expected=['id','part','min','max','initial','map','reverse','unit']
     if(drag)expected.push('gesture','travel','fallback','driver','steps')
     if(row.id==='hinge')expected.push('snap')
-    if(row.id==='press')expected.push('pressed','returnSteps')
+    if(row.id==='press')expected.push('pressed','returnSteps','requireReturn')
     expect(Object.keys(row.parameters).sort()).toEqual(expected.sort())
     expected.forEach(k=>keys.add(k))
     expect(row.events).toEqual(drag?['changed','released']:row.id==='press'?['activate','released']:['activate','changed','released'])

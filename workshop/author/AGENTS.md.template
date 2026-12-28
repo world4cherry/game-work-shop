@@ -6,9 +6,17 @@
 
 先读 [快速开始](docs/QUICKSTART.md)，从解压根执行命令。按 [README](README.md) 核对可信 ZIP 摘要、工具版本和清单。`node tools/level.mjs list` 核实当前作品，只使用指定作品或空白草稿。静态依赖不完整先停下恢复。
 
+把玩家动作、物理结果和判胜条件分开查。先看[玩法索引](docs/CAPABILITIES.md#按玩法查能力)，用 `node tools/level.mjs capabilities` 列出本包装配，再查关键词和字段。重力、摩擦等是参数，掉落、受力转动等要组合验证。先查 `fieldHints` 和 `related`，核对适用的模型、碰撞体和手势，再判断是否存在[能力缺口](docs/LIMITATIONS.md)。不要把关键词或字段名写成能力 ID。
+
 - **本机制作**　运行 `node tools/level.mjs doctor` 和 `node tools/level.mjs environment`，确认可实际绘制再做图形验证。
 - **无图形制作**　先运行 `node tools/level.mjs environment --static` 和 `node tools/level.mjs doctor --static`，只做静态工作。按[跨机续验](docs/TRANSFER.md)交给有图形的接验方。图形、实操和设备证据另验。
 - **接手修订**　核对作品、种子与明确的父修订。按[修订与换包](docs/QUICKSTART.md#修订与换包)处理。已交件用 `revise` 另开新修订，保留父版和首败。缺少可信来源或版本有冲突时不要覆盖。
+
+## 选择原件和学习样例
+
+实物互动优先从[现有 NVIDIA 模型](docs/ASSETS.md)查起。通过 `author parts` 核对候选部件的标定、可驱动状态、动作、方向和端点。用户要求只用现有模型时，使用目录中的 `placements`，省略 `layout.models`。没有合适部件时调整选材或说明缺口。不要自行生成模型、设置不存在的关节或把装饰当成可用控件。
+
+收到同版外部教材时，先看教材里的能力清单和示例索引，再核对本包注册信息。外部教材中的配置可用来学习。示例数据、答案和验收记录与空包分开。本机另建项目重验，不沿用原关的验收结论。
 
 ## 制作、验证与交付
 

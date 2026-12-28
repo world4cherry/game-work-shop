@@ -1536,6 +1536,7 @@
       "initial": {"type":"number","unit":"m|deg","default":null,"range":"[min,max]，关节绝对初始值"},
       "pressed": {"type":"number","unit":"m|deg","default":null,"range":"[min,max]，按下端点，区别于 initial"},
       "returnSteps": {"type":"number","unit":"tick","default":6,"range":"整数 [1,600]，按 60 Hz 逻辑步回弹"},
+      "requireReturn": {"type":"boolean","unit":"","default":false,"range":"仅 press。true 时须完全回弹后再按。回程中按下不捕获、不发事件、不打断回弹"},
       "map": {"type":"pair","unit":"","default":null,"range":"两个数，各在 [-1000000,1000000]，省略时用 [min,max]"},
       "reverse": {"type":"boolean","unit":"","default":false,"range":"仅反转数值映射"},
       "unit": {"type":"string","unit":"","default":null,"range":"可选，映射后的数值单位"}

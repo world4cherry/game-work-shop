@@ -2,6 +2,14 @@
 
 此目录仅用于研发检查。包中不分发题目、设计预期、测试项目或评审记录。`expectations/author.json` 保存 77 个检索键及意图、边界和夹具摘要。原有 59 个键保留，另加入 5 类机械控件、联动、状态判定及两项反馈的中英文检索。`fixtures/` 只有两个最小修订的输入，没有预制的自检与诊断结果。`baseline.py` 从输入重算几何及交接任务。
 
+## 两层目录登记
+
+- P3 原登记由 [author.json](expectations/author.json) 和 `qaLock` 固定。原 77 词、九类 38 项、错误引用、八份夹具和摘要均保留。对原版清单可显式调用 `evidence.expectations('p3')` 核对原字节。历史运行用对应版本的审计工具复核，保留原始记录。
+- P4 独立登记见 [catalog-p4-v1.json](expectations/catalog-p4-v1.json)。默认测试要求 `p4-v1`，记录独立的 `catalogLock`。去掉唯一登记行后的字节必须与 P3 摘要一致，再在 `press@1` 的 `returnSteps` 后重建布尔字段 `requireReturn`，核对源码及包中清单。字段缺失、重复、错位、默认值变化或第二处改动均拒绝。不得以待测包或命令结果回写预期。
+- `catalog` 和 `all` 对命令与函数分别执行原 77 词和 P4 的 30 词。P4 涵盖 21 项操作与字段提示、5 项未开放操作和 4 项字段误作能力的错误引用。命令编号 `p4-01` 至 `p4-30`，函数编号另加 `fn-`。审计分别核对参数和分母，原 `queryProcesses`、`querySeconds` 仍只统计旧题，新增 `p4QueryProcesses` 单列。
+
+## 执行
+
 在仓根运行 `npm run test:author` 检查方案本身。对真正 ZIP 执行以下命令。使用来自可信渠道的完整小写 SHA-256，不接收自动推算后自称可信的值。输出写入 `.cache/ad-qa-runs/<标签>/`，不能复用标签。
 
 ```powershell
@@ -24,7 +32,7 @@ python -I -B qa/author/audit.py full-01 $summaryHash
 | AU03 | 环境识别 | environment 测试、screen | 分辨图形就绪、仅静态、缺浏览器、字体、WebGL 2、绘制和读回异常。 |
 | AU04 | 修订隔离 | cli、repair | 空项目、同名拒绝、指定修订、非最新父版和换包重验，原版本保持不变。 |
 | AU05 | 装配描述 | catalog.py | 核对九类 38 项能力和依赖，区分协议字段与可装配能力。 |
-| AU06 | 语义检索 | catalog.py、functions.mjs | 77 个预封词各独立执行。命令与导出函数两层分开计。 |
+| AU06 | 语义检索 | catalog.py、functions.mjs | 原 77 词与 P4 的 30 词分别检查。命令与导出函数两层分开计。 |
 | AU07 | 字段误用 | catalog.py、design.py | 三种预设及 art@1 作为能力时必须拒绝，保留正确的字段指引。 |
 | AU08 | 引用和依赖 | catalog.py、design.py | 核对 orbit、场景、真实引用、能力闭合及冲突。 |
 | AU09 | 设计分级 | design.py | 检查可复用、需扩展、基座缺口、待核定、无效设计、许可与预算。 |

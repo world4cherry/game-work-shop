@@ -233,6 +233,7 @@
         "initial":{"type":"number","minimum":-1000000,"maximum":1000000},
         "pressed":{"type":"number","minimum":-1000000,"maximum":1000000},
         "returnSteps":{"type":"integer","minimum":1,"maximum":600},
+        "requireReturn":{"type":"boolean","default":false,"description":"Only press may require all returnSteps to elapse before another press."},
         "gesture":{"enum":["horizontalDrag","axisDrag","arcDrag"]},
         "fallback":{"const":"horizontalDrag"},
         "travel":{"type":"number","minimum":0.01,"maximum":4},

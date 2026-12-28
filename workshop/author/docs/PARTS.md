@@ -44,11 +44,13 @@ node tools/level.mjs author parts nvidia-simready/appliance-radio-old-a01@1
 
 | 动作 | 如何配置和验收 |
 |---|---|
-| press | `pressed` 必填，在工作范围内且与初值不同。按下到位，松开或取消后用 `returnSteps` 个逻辑步回弹，默认 6，可填 1–600 的整数 |
+| press | `pressed` 必填，在工作范围内且与初值不同。按下到位，松开或取消后用 `returnSteps` 个逻辑步回弹，默认 6，可填 1–600 的整数。仅此动作可用布尔字段 `requireReturn` 要求完全回弹后再按 |
 | toggle | 初值取其中一个端点。一次有效点击切到另一端，松手后保持。`on` 为真时处于上限 |
 | rotate | 设置有限角度，连续调节或分档。可水平拖动、按轴或绕中心拖动 |
 | slide | 设置直线行程，可水平拖动或按轴拖动，禁止弧形拖动 |
 | hinge | 设置开合角度。可选 `snap` 为 0–0.5，松开时按行程比例吸附到邻近端点。默认 0 |
+
+按键省略 `requireReturn` 或填 `false` 时，回弹途中可再次按下。填 `true` 时，同一按键必须走完全部 `returnSteps` 步。回程中提前按下不会捕获指针、触发控件事件或打断回弹。按住等到回弹结束也不会自动生效，须重新按下。相邻按键与另一机身的同名控件仍可操作。测试时分别检查回程最后一步前后的 `q`、`activations` 与计数信号。
 
 后三类默认 `gesture` 为 `horizontalDrag`。使用 `axisDrag` 或 `arcDrag` 时，可指定 `fallback` 为 `horizontalDrag` 处理投影退化。水平和沿轴拖动用 `travel` 调整拖满全程所需的画布短边比例，默认 0.5，范围 0.01–4。绕中心拖动按实际转角计算。可选 `steps` 为 1–10000 的整数，等分全程，两端都算档位，初值须在档位上。`driver` 默认 `input`，填 `link` 时只读，省略手势、回退、行程比例和吸附字段，并配置下述 drive 联动。
 

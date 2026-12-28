@@ -1,0 +1,41 @@
+{
+  "version": "p4-v1",
+  "base": "5413240d0e1a1cc9daf9ada3079fcafc7c099fe93ea2fb52c832c789e0016b0d",
+  "owner": "press@1",
+  "after": "returnSteps",
+  "parameter": {
+    "requireReturn": {"type":"boolean","unit":"","default":false,"range":"仅 press。true 时须完全回弹后再按。回程中按下不捕获、不发事件、不打断回弹"}
+  },
+  "queries": [
+    {"category":"control","term":"requireReturn","direct":["press@1"],"hints":["requireReturn","returnSteps","false","捕获"]},
+    {"category":"control","term":"防连按","direct":["press@1"],"hints":["requireReturn","returnSteps","事件"]},
+    {"category":"control","term":"完全回弹","direct":["press@1"],"hints":["requireReturn","returnSteps","false"]},
+    {"category":"control","term":"回弹后再按","direct":["press@1"],"hints":["requireReturn","returnSteps","捕获"]},
+    {"category":"*","term":"重力","direct":["studio@1","railway@1"],"hints":["scene.gravity","负 Y"]},
+    {"category":"*","term":"掉落","direct":["studio@1","box@1"],"related":["allReleased@1","still@1"],"hints":["physics.type=dynamic","physics.translations"]},
+    {"category":"*","term":"自由落体","direct":["ball@1"],"hints":["scene.gravity","physics.translations"]},
+    {"category":"*","term":"受力","direct":["drag@1"],"hints":["pushLift","maxPushForce","触点"]},
+    {"category":"*","term":"偏心推动","direct":["drag@1"],"hints":["pushLift","偏离重心"]},
+    {"category":"*","term":"提起","direct":["drag@1"],"hints":["carryHeight","liftMode"]},
+    {"category":"*","term":"松手惯性","direct":["drag@1"],"hints":["releaseSpeed","水平速度"]},
+    {"category":"*","term":"整物旋转","direct":["rock@1","book@1"],"related":["drag@1","angle@1"],"exclude":["orbit@1","rotate@1"],"hints":["physics.rotations","physics.lockRotation","偏离重心"]},
+    {"category":"*","term":"碰撞","direct":["box@1"],"hints":["physics.collider","physics.parts"]},
+    {"category":"*","term":"碰撞音效","direct":["impact@1"],"hints":["physics.material","不参与判胜"]},
+    {"category":"*","term":"叠加","direct":["stack@1"],"related":["allReleased@1","still@1","targetsValid@1"],"hints":["支撑面","组合重心"]},
+    {"category":"*","term":"摩擦","direct":["box@1"],"hints":["physics.friction"]},
+    {"category":"*","term":"弹性","direct":["ball@1"],"hints":["physics.restitution"]},
+    {"category":"*","term":"质量","direct":["rock@1"],"hints":["physics.mass","kg"]},
+    {"category":"*","term":"阻尼","direct":["book@1"],"hints":["physics.damping","physics.angularDamping"]},
+    {"category":"interaction","term":"双指缩放","direct":["orbit@1"],"hints":["scene.orbit","双指"]},
+    {"category":"*","term":"模型缩放","direct":["box@1"],"exclude":["orbit@1"],"hints":["extent","等比"]},
+    {"category":"*","term":"双指旋转物体","gap":true,"related":["drag@1","rotate@1"]},
+    {"category":"*","term":"任意施力","gap":true,"related":["drag@1"]},
+    {"category":"*","term":"设置初速度","gap":true,"related":["drag@1"]},
+    {"category":"*","term":"碰撞次数判胜","gap":true,"related":["impact@1","still@1"]},
+    {"category":"*","term":"实时缩放物体","gap":true,"related":["orbit@1"]},
+    {"category":"*","term":"gravity@1","reject":"scene.gravity"},
+    {"category":"*","term":"friction@1","reject":"physics.friction"},
+    {"category":"*","term":"pushLift@1","reject":"drag.gesture=pushLift"},
+    {"category":"*","term":"releaseSpeed@1","reject":"drag.releaseSpeed"}
+  ]
+}

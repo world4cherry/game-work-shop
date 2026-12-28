@@ -20,7 +20,9 @@ const digest=b=>createHash('sha256').update(b).digest('hex')
 const read=p=>readFileSync(p,'utf8').replaceAll('\r','')
 const json=p=>JSON.parse(read(p))
 const direct=new Set(['doctor','doctor --static','environment','environment --static',
-  'list','capabilities scene','capabilities rule','author search scene 取景',
+  'list','capabilities','capabilities scene','capabilities rule','author search scene 取景',
+  'author search "*" 受力','author search "*" 掉落','author search "*" 整物旋转',
+  'author search object 摩擦','author inspect drag@1 stack@1 orbit@1',
   'assets doorbell','author parts cozy-home/doorbell@1','author parts nvidia-simready/appliance-radio-old-a01@1',
   'author list control','author search control 按压','author search control knob','author inspect drag@1 press@1',
   'author search link 联动','author inspect press@1 toggle@1','author inspect link@1 state@1 indicator@1 signalAudio@1',

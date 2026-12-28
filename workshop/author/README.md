@@ -24,7 +24,11 @@ node tools/level.mjs list
 
 ## 先找能力，再决定做法
 
+从[玩法索引](docs/CAPABILITIES.md#按玩法查能力)按玩家要做的事查找。完整清单有 9 类 38 项，物理参数分布在场景、物体和行为中。例如查“受力”可以找到推动方式、质量、可动轴和姿态检查。用下面的命令列出本包能力、查组合与取景。
+
 ```sh
+node tools/level.mjs capabilities
+node tools/level.mjs author search "*" 受力
 node tools/level.mjs capabilities scene
 node tools/level.mjs author search scene 取景
 node tools/level.mjs author search "*" 旋转视角

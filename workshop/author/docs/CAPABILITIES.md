@@ -3,6 +3,11 @@
 在工具包根目录运行。先查场景和镜头，再把玩家目标拆成操作、状态、判定和反馈。下面的查询可直接执行，无需创建项目。它们只读本包装配和本地目录，不会启用镜头或下载内容。
 
 ```sh
+node tools/level.mjs capabilities
+node tools/level.mjs author search "*" 掉落
+node tools/level.mjs author search "*" 整物旋转
+node tools/level.mjs author search object 摩擦
+node tools/level.mjs author inspect drag@1 stack@1 orbit@1
 node tools/level.mjs capabilities scene
 node tools/level.mjs author search scene 取景
 node tools/level.mjs author search "*" 旋转视角
@@ -38,6 +43,28 @@ node tools/level.mjs assets 厨房
 | rule | targetsValid、allReleased、still | 有效性、松手及稳定性 |
 | rule | at、angle、compare、eliminated、countInZone、stack、row | 位姿、属性、计数、叠放及排列 |
 | feedback | showSuccess、impact、indicator、signalAudio | 结算、碰撞音效、指示和声音 |
+
+## 按玩法查能力
+
+先找玩家动作，再查物理条件和成功依据。表中第一列的词可以逐个用于 `author search "*"`。第二列给出要检查的能力或[字段](LEVEL-FORMAT.md)，第三列提示怎样区分真的达标和看起来达标。若只想查原始描述符，用 `capabilities` 或 `author list`。要看组合、近义词和缺口说明，用 `author search`。
+
+| 想实现的效果 | 从哪里配置 | 要验证什么 |
+|---|---|---|
+| 重力、掉落、自由落体 | 场景的 `scene.gravity`，物体的 `physics.type` 和 `physics.translations` | Y 向上，负 Y 重力作用于允许竖直移动的动态体。放手后查高度变化、接触和最终静止 |
+| 受力、推力、偏心推动 | `drag@1` 的 `gesture=pushLift`、`canPush`、`maxPushForce`，物体的 `physics.mass` | 比较中心与偏心落指后的位移和转动。普通拖动推开另一物体时另查对方的 `pushable` |
+| 提起、松手惯性 | `drag@1` 的 `carryHeight`、`liftMode`、`releaseSpeed` | 立即移动与长按分测。悬空时不得结算，观察放手后的水平运动、下落与支撑 |
+| 整物旋转、自由转动 | 初态 `rotation`，自由度 `physics.rotations`、`physics.lockRotation`，判定 `angle@1`、`still@1` | 检查受力后的整物朝向和角速度。转动模型部件用 `rotate@1`，转镜用 `orbit@1` |
+| 质量、摩擦、弹性、阻尼 | `physics.mass`、`friction`、`restitution`、`damping`、`angularDamping` | 一次只改一个因素，比较移动距离、反弹和停止时间。两个接触面都要核对 |
+| 碰撞、复合碰撞体、碰撞音效 | `physics.collider` 或 `physics.parts`，碰撞声由 `physics.material` 关联 `impact@1` | 查碰撞叠图、接触点和运动轨迹。碰撞声可关闭，判胜另查落点、朝向或区域 |
+| 叠加、堆叠、承重 | `stack@1`、`targetsValid@1`、`allReleased@1`、`still@1`，由 `all@1` 组合再用 `hold@1` 保持 | 用等尺寸动态单箱和固定单箱底座。查真实支撑链，悬空不算。推提组额外检查逐层组合重心 |
+| 横排、排齐、归位 | 自由排列查 `row@1`，精确锚点查 `snap@1` 与 `at@1` | 横排看全组深度差、姿态和相邻净距，不限顺序。横排成员不能同时吸附 |
+| 分类、入区 | `countInZone@1`、`targetsValid@1`、`allReleased@1` | 区域按相交计入，须测部分进入、错区、移出和重复覆盖 |
+| 旋转视角、缩放、双指缩放 | 在 `scene.orbit` 配置环绕和缩放范围，取景另查 `scene.framing` | 从空白处拖动，转镜后重新取点。滚轮和双指捏合另行实操，重开检查初始视角 |
+| 按键、旋钮、滑块、开合 | 先核对[模型部件](PARTS.md)和行程，再选 `press@1`、`toggle@1`、`rotate@1`、`slide@1` 或 `hinge@1` | 真实按下必须命中正确实例与角色，另验取消、端点及释放 |
+| 完全回弹、防连按 | 仅 `press@1` 可填 `requireReturn: true`。回程时长由 `returnSteps` 控制 | 提前按下不会中断回弹或增加计数。回到初值后重新按下才生效。省略或填 `false` 可连按 |
+| 联动、计数、指示灯 | `link@1` 读写信号，`state@1` 判胜，`indicator@1` 和 `signalAudio@1` 提供反馈 | 长按不得重复计数，提前确认与保持被打断要分测，静音也能判断进度 |
+
+“掉落”要组合场景、动态刚体和支撑面，单独搜索某一类可能没有直接结果。“碰撞次数判胜”涉及当前未开放的信号输入，碰撞声或静止状态都不能证明碰撞次数。遇到这类[能力缺口](LIMITATIONS.md)，记录原意、现有替代和改变的体验。
 
 ## 如何使用查询结果
 

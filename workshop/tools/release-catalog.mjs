@@ -56,6 +56,10 @@ export function buildCatalog(out){
     put(name,file(resolve(source,name)))
   }
   const audit=auditCatalog(dest)
-  assert.deepEqual(audit,{assets:500,models:500,bytes:358738936},'E_CATALOG approved release scope')
+  assert.deepEqual(audit,{assets:515,models:515,bytes:371155016},'E_CATALOG approved release scope')
+  const grab=assets.filter(row=>row.proof==='grab3d.json')
+  assert.equal(grab.length,499,'E_CATALOG Grab3D scope')
+  assert.equal(grab.reduce((sum,row)=>sum+row.bytes,0),347574788,'E_CATALOG Grab3D bytes')
+  assert.equal(assets.filter(row=>row.proof==='simready.json').length,16,'E_CATALOG SimReady scope')
   return audit
 }

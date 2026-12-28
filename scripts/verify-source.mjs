@@ -50,10 +50,25 @@ const names = new Set()
 let total = 0
 const sim = read(join(catalog,'simready.json'))
 const approved = read(join(catalog,'approved.json')).approved
-assert.equal(sim.records.length, 1)
+assert.equal(pins['approved.json'], '83da46b9406061504a4710a30c1736fab1b505e62f1a81b04e896066e6139e2b')
+assert.equal(pins['grab3d.json'], '52ef0ea12757e1c7b157371e1ac89648a49f1f170cd53fc1eaf09de99edfe226')
+assert.equal(pins['CC-BY-4.0.txt'], '9ba9550ad48438d0836ddab3da480b3b69ffa0aac7b7878b5a0039e7ab429411')
 assert.equal(approved.length, 499)
+assert.equal(sim.schemaVersion, 1)
+assert.equal(sim.license, 'CC-BY-4.0')
+assert.equal(sim.terms, 'https://creativecommons.org/licenses/by/4.0/')
+assert.equal(sim.records.length, policy.models - approved.length)
+const simRecords = new Map(sim.records.map(row => [row.id, row]))
+assert.equal(simRecords.size, sim.records.length)
+const radio = simRecords.get('nvidia-simready/appliance-radio-old-a01@1')
+assert.equal(radio?.sha256, '32dc75e40b9ff90eff0e482da1fdd2c4c32ac9e9bdababed066b300195bcaa89')
+assert.equal(radio.inputHash, '583a4176d72f44c98f12b74800147540f5e3eacf263848622ec95bcf41954011')
+assert.equal(radio.bytes, 11164148)
+const revision = 'c87614185fef57102b9c9dc1d44b5fa7a2a5d844'
+const source = 'https://huggingface.co/datasets/nvidia/simready-assets/'
 const approvedHashes = new Map(approved.map(row => [row.id,row.sha256]))
-for (const {id, sha256, bytes, license, proof, author} of assets) {
+for (const asset of assets) {
+  const {id, sha256, bytes, license, proof, author} = asset
   assert(/^[a-f0-9]{64}$/.test(sha256) && !names.has(sha256 + '.glb'), 'E_ASSET ' + id)
   names.add(sha256 + '.glb')
   const b = regular(join(catalog, 'objects', sha256 + '.glb'))
@@ -67,15 +82,36 @@ for (const {id, sha256, bytes, license, proof, author} of assets) {
     assert.equal(license, 'CC-BY-4.0')
     assert.equal(author, 'NVIDIA')
     assert.equal(proof, 'simready.json')
-    assert.equal(sim.records.find(r => r.id === id)?.sha256, sha256)
+    const record = simRecords.get(id)
+    assert(record && simRecords.delete(id), 'E_PROOF ' + id)
+    for (const [key, value] of Object.entries(asset)) assert.deepEqual(record[key], value, 'E_PROOF ' + id + '/' + key)
+    assert.equal(record.revision, revision)
+    assert.equal(record.converter.version, record === radio ? 1 : 2)
+    const slug = record === radio ? 'appliance_radio_old_a01' : record.slug
+    assert.match(slug, /^[A-Za-z0-9]+(?:_[A-Za-z0-9]+)*$/)
+    assert.equal(id, 'nvidia-simready/' + slug.toLowerCase().replaceAll('_', '-') + '@1')
+    assert.equal(record.source, source + 'tree/' + revision + '/' + slug)
+    assert(record.notice.includes('NVIDIA') && record.changes.trim(), 'E_NOTICE ' + id)
+    const files = new Map(record.files.map(f => [f.path, f]))
+    assert.equal(files.size, record.files.length)
+    const usd = 'simready_usd/sm_' + slug + '_01.usd' + (record.original.endsWith('.usda') ? 'a' : '')
+    assert.equal(record.original, source + 'resolve/' + revision + '/' + slug + '/' + usd)
+    assert.equal(files.get(usd)?.sha256, asset.inputHash)
+    assert.equal(files.get('.metadata/LICENSE.txt')?.sha256, pins['CC-BY-4.0.txt'])
+    const gltf = JSON.parse(b.toString('utf8', 20, 20 + b.readUInt32LE(12)))
+    assert(gltf.asset.copyright?.includes('NVIDIA'), 'E_NOTICE ' + id)
+    assert.deepEqual(gltf.nodes.map(n => n.name), record.converter.nodes.map(n => n.name))
   } else {
     assert.equal(license, 'CC0-1.0')
     assert.equal(author, 'Grab3D')
     assert.equal(proof, 'grab3d.json')
     assert.equal(approvedHashes.get(id), sha256)
+    approvedHashes.delete(id)
   }
   total += b.length
 }
+assert.equal(simRecords.size, 0)
+assert.equal(approvedHashes.size, 0)
 assert.equal(total, policy.bytes)
 assert.deepEqual(new Set(readdirSync(join(catalog, 'objects'))), names)
 const data = inspectContent().index

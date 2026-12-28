@@ -1,0 +1,144 @@
+{
+  "cleaning_soapDispenser_d01": {
+    "tags": [
+      "卫浴",
+      "给皂器",
+      "洗手液",
+      "按压泵",
+      "桃粉",
+      "按键",
+      "pump"
+    ]
+  },
+  "cleaning_soapDispenser_e01": {
+    "tags": [
+      "卫浴",
+      "给皂器",
+      "洗手液",
+      "按压泵",
+      "浅青",
+      "按键",
+      "pump"
+    ]
+  },
+  "food_produce_orange_j01": {
+    "tags": [
+      "水果",
+      "橙子",
+      "分拣",
+      "orange"
+    ],
+    "collider": "ball"
+  },
+  "food_produce_banana_r01": {
+    "tags": [
+      "水果",
+      "香蕉",
+      "分拣",
+      "banana"
+    ]
+  },
+  "utensil_servingTray_plastic_a01": {
+    "tags": [
+      "厨房",
+      "米色",
+      "餐盘",
+      "托盘",
+      "tray"
+    ]
+  },
+  "fixture_switch_old_a01": {
+    "tags": [
+      "电器",
+      "开关",
+      "拨杆",
+      "墙壁开关",
+      "toggle"
+    ]
+  },
+  "kitchenware_kettle_x01": {
+    "tags": [
+      "厨房",
+      "水壶",
+      "壶盖",
+      "铰链",
+      "拨动",
+      "开关",
+      "kettle"
+    ]
+  },
+  "decor_book_taiwanese_c10": {
+    "tags": [
+      "办公",
+      "书本",
+      "蓝书",
+      "book"
+    ]
+  },
+  "decor_book_taiwanese_c12": {
+    "tags": [
+      "办公",
+      "书本",
+      "黄书",
+      "book"
+    ]
+  },
+  "stationery_magnet_red_a01": {
+    "tags": [
+      "文具",
+      "红色",
+      "磁贴",
+      "磁铁",
+      "magnet"
+    ]
+  },
+  "appliance_toaster_a01": {
+    "tags": [
+      "家用电器",
+      "厨房",
+      "烤面包机",
+      "吐司机",
+      "旋钮",
+      "按键",
+      "压杆",
+      "托架",
+      "toaster"
+    ]
+  },
+  "misc_golfBall_a03": {
+    "tags": [
+      "运动",
+      "高尔夫球",
+      "球体",
+      "golf"
+    ],
+    "collider": "ball"
+  },
+  "box_cube_a07": {
+    "tags": [
+      "仓储",
+      "纸箱",
+      "堆叠",
+      "货箱",
+      "box"
+    ]
+  },
+  "pallet_rackable_solid_top_blue_a02": {
+    "tags": [
+      "仓储",
+      "托盘",
+      "蓝色托板",
+      "码垛",
+      "pallet"
+    ]
+  },
+  "table_metal_stainless_a03": {
+    "tags": [
+      "家具",
+      "桌子",
+      "工作台",
+      "不锈钢",
+      "table"
+    ]
+  }
+}

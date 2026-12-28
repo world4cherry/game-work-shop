@@ -61,7 +61,7 @@ if(process.argv[2]==='check'){
  // supply a separate, reviewed conversion record, never a relabelled GLB.
  const sim=fs.readFileSync(join(root,'simready.json'))
  assert.equal(digest(sim),pins['simready.json'],'E_PROOF simready.json')
- for(const {files,converter,textures,revision,changes,notice,packageId,packageHash,...asset} of JSON.parse(sim).records){
+ for(const {files,converter,textures,revision,changes,notice,packageId,packageHash,slug,...asset} of JSON.parse(sim).records){
   assets.push(asset)
   models.set(asset.sha256,join(root,'objects',asset.sha256+'.glb'))
  }

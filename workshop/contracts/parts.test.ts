@@ -9,8 +9,8 @@ import observations from './parts/observations.json'
 
 const catalog='../art-review/catalog'
 const rows=JSON.parse(readFileSync(catalog+'/assets.json','utf8')).assets
-const sim=JSON.parse(readFileSync(catalog+'/simready.json','utf8')).records[0]
 const door='cozy-home/doorbell@1',oven='cozy-home/oven@1',radio='nvidia-simready/appliance-radio-old-a01@1'
+const sim=JSON.parse(readFileSync(catalog+'/simready.json','utf8')).records.find((r:{id:string})=>r.id===radio)
 function art(id:string,partBindings:Record<string,string>,partRequirements?:Record<string,string>){
   const {sha256,license,bytes}=rows.find((r:{id:string})=>r.id===id)
   const p={asset:id,bind:'unit',extent:.3,position:[0,0,0],yaw:0,pivot:'center',partBindings,partRequirements}

@@ -49,7 +49,9 @@ const receive=(...args)=>run(receiver,args)
 function sources(){
   const catalog=join(sender,'runtime','catalog')
   const rows=read(join(catalog,'assets.json')).assets
-  assert.equal(rows.length,500)
+  assert.equal(rows.length,515)
+  assert.equal(rows.filter(r=>r.proof==='simready.json').length,16)
+  assert.equal(rows.filter(r=>r.proof==='grab3d.json').length,499)
   const records=[bell,radio].map(id=>rows.find(r=>r.id===id))
   const proof=read(join(catalog,'simready.json')).records.find(r=>r.id===radio)
   assert.deepEqual(records.map(r=>r.author),['Grab3D','NVIDIA'])

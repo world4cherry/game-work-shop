@@ -1,4 +1,5 @@
 import observations from './observations.json'
+import imported from './imported.json'
 
 export type Joint={
   kind:'prismatic'|'revolute',unit:'m'|'deg',axis:number[],range:number[]|'unknown'|'unbounded',
@@ -85,6 +86,11 @@ function calibrated(n:Observed):Part{
 }
 
 export function records():PartsRecord[]{
-  return observations.map(({parts,...model})=>({...model,schemaVersion:1,up:'Y',unit:'m',
+  const base=observations.map(({parts,...model}):PartsRecord=>({...model,schemaVersion:1,up:'Y',unit:'m',
     converterVersion:model.proof==='simready.json'?'simready@1':'texture-resize@1',parts:parts.map(calibrated)}))
+  // Keep the original six calibrations byte-stable. New imports carry the
+  // actual mixed-case USD node path and the measured signed rest position.
+  // JSON imports infer a union with missing endpoint keys typed as undefined.
+  // validatePartRecord checks the full record and seal before any binding.
+  return base.concat(structuredClone(imported) as unknown as PartsRecord[])
 }

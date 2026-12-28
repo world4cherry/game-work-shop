@@ -479,7 +479,7 @@ try{
   assert(initial.staticReady&&!initial.graphicsReady&&initial.graphics==='pending')
   const doctor=run(['doctor','--static'])
   assert.equal(doctor.kitHash,initial.kitHash)
-  assert.equal(doctor.audit.models,500)
+  assert.deepEqual(doctor.audit,{assets:515,models:515,bytes:371155016})
   report.host=initial.host
   report.version=initial.version
   report.runtime=initial.kitHash

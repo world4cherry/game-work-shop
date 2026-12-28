@@ -26,7 +26,7 @@ npm run workshop -- list object 书本
 npm --prefix art-review/catalog run view
 ```
 
-第二条命令启动本机资源浏览器，按终端输出打开。清单中有 500 件模型，其中 499 件为既有 CC0，1 件按 CC BY 4.0 署名。通用夹具引用 40 件部署副本。来源和许可随 [资源库](art-review/catalog/) 保存。开发工具的相对路径从 `workshop/` 解析。查询 [能力清单](workshop/contracts/registry.json) 和 [协议](workshop/contracts/README.md) 后，可用下列命令制作和核对工作副本。重复演练请换一个新的输出目录。
+第二条命令启动本机资源浏览器，按终端输出打开。清单中有 515 件模型，其中 499 件为既有 CC0，另有 16 件 [NVIDIA SimReady](art-review/simready/README.md) 按 CC BY 4.0 署名。通用夹具引用 40 件部署副本。来源和许可随 [资源库](art-review/catalog/) 保存。开发工具的相对路径从 `workshop/` 解析。查询 [能力清单](workshop/contracts/registry.json) 和 [协议](workshop/contracts/README.md) 后，可用下列命令制作和核对工作副本。重复演练请换一个新的输出目录。
 
 ```powershell
 npm run workshop -- init --from ../qa/fixtures/levels/lab/1 --out .cache/try/levels/lab/1

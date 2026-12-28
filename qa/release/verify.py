@@ -95,7 +95,9 @@ def check_catalog(z, models):
     assert sha(z.read('runtime/catalog/grab3d.json')) == '52ef0ea12757e1c7b157371e1ac89648a49f1f170cd53fc1eaf09de99edfe226'
     approvals = json.loads(z.read('runtime/catalog/approved.json'))['approved']
     assert {r['id']: r['sha256'] for r in approvals} == {r['id']: r['sha256'] for r in grab}
-    radio, = (m for m in models if m['proof'] == 'simready.json')
+    sim = [m for m in models if m['proof'] == 'simready.json']
+    assert len(sim) == 16 and sum(m['bytes'] for m in sim) == 23580228
+    radio, = (m for m in sim if m['id'] == 'nvidia-simready/appliance-radio-old-a01@1')
     rev = 'c87614185fef57102b9c9dc1d44b5fa7a2a5d844'
     src = 'https://huggingface.co/datasets/nvidia/simready-assets/'
     slug = 'appliance_radio_old_a01'
@@ -108,7 +110,11 @@ def check_catalog(z, models):
     assert radio['inputHash'] == '583a4176d72f44c98f12b74800147540f5e3eacf263848622ec95bcf41954011'
     evidence = json.loads(z.read('runtime/catalog/simready.json'))
     assert evidence['terms'] == 'https://creativecommons.org/licenses/by/4.0/' and evidence['license'] == radio['license']
-    record, = evidence['records']
+    records = {r['id']: r for r in evidence['records']}
+    assert evidence['schemaVersion'] == 1 and len(records) == len(evidence['records']) == len(sim)
+    record = records[radio['id']]
+    assert record['converter']['version'] == 1 and 'slug' not in record
+    assert record['packageHash'] == '473b2784c12900294f677ad9bb7301e38cfb5c18571e648a2e35548829439b9c'
     assert all(record[k] == v for k, v in radio.items())
     assert record['revision'] == rev and record['changes'] and 'NVIDIA' in record['notice']
     archive = {f['path']: f for f in record['files']}
@@ -116,6 +122,44 @@ def check_catalog(z, models):
     assert archive[usd]['sha256'] == radio['inputHash']
     assert archive['.metadata/LICENSE.txt']['sha256'] == sha(z.read('runtime/catalog/CC-BY-4.0.txt')) == (
         '9ba9550ad48438d0836ddab3da480b3b69ffa0aac7b7878b5a0039e7ab429411')
+    # Independent source inventory for the 15 v2 conversions. Each sorted row
+    # binds the original case, package identity and [path, sha256, byte count]
+    # of every selected upstream file, checked against the native packages.
+    inventory = []
+    for model in sim:
+        r = records[model['id']]
+        assert all(r[key] == value for key, value in model.items())
+        assert (r['version'], r['pack'], r['author'], r['license']) == (1, 'nvidia-simready', 'NVIDIA', 'CC-BY-4.0')
+        assert r['revision'] == rev and 'NVIDIA' in r['notice'] and r['changes'].strip()
+        files = {item['path']: item for item in r['files']}
+        assert len(files) == len(r['files'])
+        assert files['.metadata/LICENSE.txt']['sha256'] == archive['.metadata/LICENSE.txt']['sha256']
+        assert {'com.nvidia.simready.packaging.json', '.metadata/com.nvidia.simready.packaging.bom.json',
+                'simready_usd/payloads/Physics/physics.usda'} <= files.keys()
+        nodes = r['converter']['nodes']
+        bodies = {n['usdBody'] for n in nodes}
+        assert len(bodies) == len(nodes) > 0
+        for i, node in enumerate(nodes):
+            assert node['node'] == f'/nodes/{i}' and node['usdBody'].startswith('/RootNode/Geometry/')
+            assert ('parent' in node) == ('joint' in node)
+            if 'parent' in node:
+                assert node['parent'] in bodies - {node['usdBody']} and node['joint'].startswith('/RootNode/Joints/')
+        if model is radio:
+            continue
+        name = r['slug']
+        assert re.fullmatch(r'[A-Za-z0-9]+(?:_[A-Za-z0-9]+)*', name) and r['converter']['version'] == 2
+        assert name in r['notice']
+        assert r['id'] == 'nvidia-simready/' + name.lower().replace('_', '-') + '@1'
+        assert r['source'] == src + 'tree/' + rev + '/' + name
+        root, = (path for path in files if path in (f'simready_usd/sm_{name}_01.usd', f'simready_usd/sm_{name}_01.usda'))
+        assert r['original'] == src + 'resolve/' + rev + '/' + name + '/' + root
+        assert files[root]['sha256'] == r['inputHash']
+        witness = sorted([item['path'], item['sha256'], item['bytes']] for item in r['files'])
+        inventory.append([name, r['packageId'], r['packageHash'], witness])
+    assert len(inventory) == 15 and sum(len(row[3]) for row in inventory) == 444
+    assert sha(json.dumps(sorted(inventory), separators=(',', ':')).encode()) == (
+        'e74b57436e5c6b2becedf9e1b520714d74403798da2ba918476fbed20d5d0422')
+    return records
 
 
 def verify(folder, commit, staged):
@@ -126,7 +170,7 @@ def verify(folder, commit, staged):
     assert origin['inputs'] == source_identity(commit), 'Release inputs differ from trusted source'
     assert origin['lock'] == sha((SHOP / 'package-lock.json').read_bytes())
     assert meta['state'] == 'built-pending-review'
-    assert meta['audit'] == {'assets': 500, 'models': 500, 'bytes': 358738936}
+    assert meta['audit'] == {'assets': 515, 'models': 515, 'bytes': 371155016}
     assert meta['players']['release'] != meta['players']['observe']
     version = meta['version']
     assert re.fullmatch(r'(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)(-rc\.[1-9]\d*)?', version)
@@ -140,10 +184,10 @@ def verify(folder, commit, staged):
         for key, pin in pins.items():
             assert sha(z.read('runtime/catalog/' + key)) == pin
         models = json.loads(z.read('runtime/catalog/assets.json'))['assets']
-        assert len(models) == len({r['id'] for r in models}) == len({r['sha256'] for r in models}) == 500
-        assert sum(m['bytes'] for m in models) == 358738936
+        assert len(models) == len({r['id'] for r in models}) == len({r['sha256'] for r in models}) == 515
+        assert sum(m['bytes'] for m in models) == 371155016
         assert all(0 < m['bytes'] <= 12000000 for m in models)
-        check_catalog(z, models)
+        sim = check_catalog(z, models)
         paths = {'runtime/catalog/objects/' + m['sha256'] + '.glb': m for m in models}
         assert set(paths) == {f for f in files if f.endswith('.glb')}
         for key in SCHEMAS + ['registry.json']:
@@ -173,6 +217,13 @@ def verify(folder, commit, staged):
                 assert sha(data) == asset['sha256'] and len(data) == asset['bytes']
                 assert data[:4] == b'glTF' and int.from_bytes(data[4:8], 'little') == 2
                 assert int.from_bytes(data[8:12], 'little') == len(data)
+                if asset['id'] in sim:
+                    gltf = json.loads(data[20:20 + int.from_bytes(data[12:16], 'little')])
+                    assert 'NVIDIA' in gltf['asset']['copyright']
+                    converter = sim[asset['id']]['converter']
+                    assert [n['name'] for n in gltf['nodes']] == [n['name'] for n in converter['nodes']]
+                    if converter['version'] == 2:
+                        assert [n['translation'] for n in gltf['nodes']] == [n['translation'] for n in converter['nodes']]
             if key.startswith('node_modules/'):
                 _, module, subpath = key.split('/', 2)
                 checks[module].append(f'{sha(data)}\t{len(data)}\t{subpath}\n')

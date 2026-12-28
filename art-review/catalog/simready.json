@@ -536,6 +536,3498 @@
           "sha256": "0f907587f3460413fdafc9783bd3625175288d41ab00f3920c99422876ffe62d"
         }
       ]
+    },
+    {
+      "id": "nvidia-simready/cleaning-soapdispenser-d01@1",
+      "pack": "nvidia-simready",
+      "version": 1,
+      "style": "realistic",
+      "author": "NVIDIA",
+      "license": "CC-BY-4.0",
+      "source": "https://huggingface.co/datasets/nvidia/simready-assets/tree/c87614185fef57102b9c9dc1d44b5fa7a2a5d844/cleaning_soapDispenser_d01",
+      "proof": "simready.json",
+      "original": "https://huggingface.co/datasets/nvidia/simready-assets/resolve/c87614185fef57102b9c9dc1d44b5fa7a2a5d844/cleaning_soapDispenser_d01/simready_usd/sm_cleaning_soapDispenser_d01_01.usd",
+      "inputHash": "0b50b411ebaf6868e42abc0da2876d6ee0ba9501a87cfd270a664e3c8f7bc441",
+      "sha256": "6a08b65dafcf8244105de3ea5d1f47f016d1009f64512ff6a6790fa58dacfc52",
+      "bytes": 780640,
+      "triangles": 12432,
+      "size": [
+        0.077756569,
+        0.18271789,
+        0.077756569
+      ],
+      "center": [
+        -0.000495393,
+        0.09137737,
+        0.000382014
+      ],
+      "units": "gltf metres; verify physical scale",
+      "tags": [
+        "卫浴",
+        "给皂器",
+        "洗手液",
+        "按压泵",
+        "桃粉",
+        "按键",
+        "pump",
+        "cleaning_soapDispenser_d01",
+        "simready",
+        "nvidia"
+      ],
+      "roles": [
+        "prop",
+        "decoration"
+      ],
+      "suggestedCollider": "box",
+      "conversion": "USD to GLB · Z-up to Y-up · rigid pivots · embedded PBR textures",
+      "slug": "cleaning_soapDispenser_d01",
+      "revision": "c87614185fef57102b9c9dc1d44b5fa7a2a5d844",
+      "notice": "© NVIDIA · cleaning_soapDispenser_d01 · CC BY 4.0",
+      "changes": "从原 USD 导出可见三角网格，转为米制 Y 向上，按原关节重定位节点，转换预览材质并压缩贴图。排除仿真代理和缩略图。",
+      "packageId": "simready.hf.nvidia.simready-assets.cleaning_soapDispenser_d01.2026.10.08_233226009240",
+      "packageHash": "da9f2c0d010c0cab37b152a12e564c8f0882eed7a7fc639a0f206c9e9efbc271",
+      "files": [
+        {
+          "path": ".metadata/com.nvidia.simready.packaging.bom.json",
+          "sha256": "a9e51a13786699e6bd57555b30411b85f1c94265c0b2515ec23b3cc2c88238cd",
+          "bytes": 6172
+        },
+        {
+          "path": ".metadata/LICENSE.txt",
+          "sha256": "9ba9550ad48438d0836ddab3da480b3b69ffa0aac7b7878b5a0039e7ab429411",
+          "bytes": 18657
+        },
+        {
+          "path": "com.nvidia.simready.packaging.json",
+          "sha256": "ede847570348e64725398da55776d0e78d787866919057721c164f4055cb2d8a",
+          "bytes": 571
+        },
+        {
+          "path": "simready_usd/payloads/base.usda",
+          "sha256": "ad388f522597c304b513835ebd9221558408d6e88403d2fd1a0451d0fa5b4021",
+          "bytes": 14872
+        },
+        {
+          "path": "simready_usd/payloads/geometries.usd",
+          "sha256": "32d047b67d65e2fce64418c65c2b9b68d5358e625cd1650a552468037d26a7a7",
+          "bytes": 494007
+        },
+        {
+          "path": "simready_usd/payloads/instances.usda",
+          "sha256": "0f38c380f89b3b6ea40d7edf1dbbbd8b86eaa068be4002e008022a5409646790",
+          "bytes": 7499
+        },
+        {
+          "path": "simready_usd/payloads/instances_mujoco.usda",
+          "sha256": "40c3673943292eda67a68b0adaaae31a03e9a99682f65f862f7c2f8f3b3df017",
+          "bytes": 8315
+        },
+        {
+          "path": "simready_usd/payloads/instances_newton.usda",
+          "sha256": "bda5fa174b741e9aa241f8da9d1bf988d89192165c2a8412618ad00f482d5421",
+          "bytes": 7868
+        },
+        {
+          "path": "simready_usd/payloads/instances_physx.usda",
+          "sha256": "2e28a862bc61703970074bbf2c8c6897609c72bc5aa07d06b45e52e8362595d0",
+          "bytes": 7919
+        },
+        {
+          "path": "simready_usd/payloads/materials.usda",
+          "sha256": "5f7f98272c6b42294d8ba819c833058b124482bdebd4f02e7ebf4d1c51ccd355",
+          "bytes": 9439
+        },
+        {
+          "path": "simready_usd/payloads/MuJoCo/disabled.usda",
+          "sha256": "602fa137aeb367e820509dcf3cc39002f65122fa11a9a6f7f3ce962f01ddcdd2",
+          "bytes": 4106
+        },
+        {
+          "path": "simready_usd/payloads/MuJoCo/enabled.usda",
+          "sha256": "817657231f59a3b65460f98e61494e0390da955f547994055e9117b4f299a5d8",
+          "bytes": 6028
+        },
+        {
+          "path": "simready_usd/payloads/Newton/disabled.usda",
+          "sha256": "602fa137aeb367e820509dcf3cc39002f65122fa11a9a6f7f3ce962f01ddcdd2",
+          "bytes": 4106
+        },
+        {
+          "path": "simready_usd/payloads/Newton/enabled.usda",
+          "sha256": "0c0c205f6e6c34eba915ba1fd88d8ca4dca32580b4838037b1bd27c8450a5d5d",
+          "bytes": 5288
+        },
+        {
+          "path": "simready_usd/payloads/Physics/physics.usda",
+          "sha256": "a560c02e121b33de67500a95d5c08171bd8db3e2ea820733d63844b31e59a5a9",
+          "bytes": 6663
+        },
+        {
+          "path": "simready_usd/payloads/PhysX/disabled.usda",
+          "sha256": "602fa137aeb367e820509dcf3cc39002f65122fa11a9a6f7f3ce962f01ddcdd2",
+          "bytes": 4106
+        },
+        {
+          "path": "simready_usd/payloads/PhysX/enabled.usda",
+          "sha256": "5f56a6e2f61696780f6a8fb1e5e8d4ccd938a1a0f11ed971f28f64a88a8101e4",
+          "bytes": 4991
+        },
+        {
+          "path": "simready_usd/sm_cleaning_soapDispenser_d01_01.usd",
+          "sha256": "0b50b411ebaf6868e42abc0da2876d6ee0ba9501a87cfd270a664e3c8f7bc441",
+          "bytes": 19978
+        },
+        {
+          "path": "simready_usd/source_assets/OmniPBR.mdl",
+          "sha256": "6e6b3acbccd236e21a6c29964a431d2a53e77251cc6b8b1bc975eb1c62da1781",
+          "bytes": 16010
+        },
+        {
+          "path": "simready_usd/source_assets/OmniPBR_ClearCoat.mdl",
+          "sha256": "d84c5ba482561c0eaea2e0c5b607358af549e36cd921773462f92dbc4f32cbc3",
+          "bytes": 29789
+        },
+        {
+          "path": "simready_usd/source_assets/OmniPBRBase.mdl",
+          "sha256": "a8fd9fe174e91892e94d06da90ba453a124024c2ce2c033be9d82c9e2f76a3b7",
+          "bytes": 19369
+        },
+        {
+          "path": "simready_usd/source_assets/t_soapDispenser_peach_d01_alb.png",
+          "sha256": "6e321575cfcc48db173c0a540cb1e798c269685f98c4e64061f887f2401b64b0",
+          "bytes": 7356
+        },
+        {
+          "path": "simready_usd/source_assets/t_soapDispenser_peach_d01_nor.png",
+          "sha256": "f46517dce3ba23e2acf2e8a47db05f573bfaa8763e0e68b20924c6c799062205",
+          "bytes": 367737
+        },
+        {
+          "path": "simready_usd/source_assets/t_soapDispenser_peach_d01_orm.png",
+          "sha256": "3d1d8e0e7e10833cc8db6b2b6cbb496afa595bf9367550a4006be8a7b47893ed",
+          "bytes": 482124
+        },
+        {
+          "path": "simready_usd/Textures/t_soapDispenser_peach_d01_alb.png",
+          "sha256": "6e321575cfcc48db173c0a540cb1e798c269685f98c4e64061f887f2401b64b0",
+          "bytes": 7356
+        },
+        {
+          "path": "simready_usd/Textures/t_soapDispenser_peach_d01_nor.png",
+          "sha256": "f46517dce3ba23e2acf2e8a47db05f573bfaa8763e0e68b20924c6c799062205",
+          "bytes": 367737
+        },
+        {
+          "path": "simready_usd/Textures/t_soapDispenser_peach_d01_orm.png",
+          "sha256": "3d1d8e0e7e10833cc8db6b2b6cbb496afa595bf9367550a4006be8a7b47893ed",
+          "bytes": 482124
+        }
+      ],
+      "converter": {
+        "version": 2,
+        "sourceUp": "Z",
+        "targetUp": "Y",
+        "metersPerUnit": 1,
+        "angleUnit": "deg",
+        "textureSize": 1024,
+        "nodes": [
+          {
+            "node": "/nodes/0",
+            "name": "sm_cleaning_soapDispenser_a01_cap_obj_00",
+            "usdBody": "/RootNode/Geometry/sm_cleaning_soapDispenser_a01_cap_obj_00",
+            "joint": "/RootNode/Joints/joint_sm_cleaning_soapDispenser_a01_cap_joint_00",
+            "parent": "/RootNode/Geometry/sm_cleaning_soapDispenser_a01_body_obj_00",
+            "translation": [
+              0,
+              0,
+              0
+            ]
+          },
+          {
+            "node": "/nodes/1",
+            "name": "sm_cleaning_soapDispenser_a01_body_obj_00",
+            "usdBody": "/RootNode/Geometry/sm_cleaning_soapDispenser_a01_body_obj_00",
+            "translation": [
+              0,
+              0,
+              0
+            ]
+          },
+          {
+            "node": "/nodes/2",
+            "name": "sm_cleaning_soapDispenser_a01_push_obj_00",
+            "usdBody": "/RootNode/Geometry/sm_cleaning_soapDispenser_a01_push_obj_00",
+            "joint": "/RootNode/Joints/joint_sm_cleaning_soapDispenser_a01_push_joint_00",
+            "parent": "/RootNode/Geometry/sm_cleaning_soapDispenser_a01_cap_obj_00",
+            "kind": "prismatic",
+            "axis": [
+              0,
+              1,
+              0
+            ],
+            "limits": [
+              -0.011435985565185547,
+              -0.0004359930753707886
+            ],
+            "rest": -0.0004359930753707886,
+            "translation": [
+              -0.00009231451259,
+              0.16943599287537078,
+              -0.007234402932
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "nvidia-simready/cleaning-soapdispenser-e01@1",
+      "pack": "nvidia-simready",
+      "version": 1,
+      "style": "realistic",
+      "author": "NVIDIA",
+      "license": "CC-BY-4.0",
+      "source": "https://huggingface.co/datasets/nvidia/simready-assets/tree/c87614185fef57102b9c9dc1d44b5fa7a2a5d844/cleaning_soapDispenser_e01",
+      "proof": "simready.json",
+      "original": "https://huggingface.co/datasets/nvidia/simready-assets/resolve/c87614185fef57102b9c9dc1d44b5fa7a2a5d844/cleaning_soapDispenser_e01/simready_usd/sm_cleaning_soapDispenser_e01_01.usd",
+      "inputHash": "7be30d3cbc2562e127724c168c20ec670650645938d6525fac4487ab0db69dc5",
+      "sha256": "8e7444200c911ecf7d2055b64e923dcc5eb5b6184aa5fbcade39932794b378b7",
+      "bytes": 615708,
+      "triangles": 13757,
+      "size": [
+        0.073042613,
+        0.139930087,
+        0.074620198
+      ],
+      "center": [
+        -7.3e-8,
+        0.070021847,
+        0.000788717
+      ],
+      "units": "gltf metres; verify physical scale",
+      "tags": [
+        "卫浴",
+        "给皂器",
+        "洗手液",
+        "按压泵",
+        "浅青",
+        "按键",
+        "pump",
+        "cleaning_soapDispenser_e01",
+        "simready",
+        "nvidia"
+      ],
+      "roles": [
+        "prop",
+        "decoration"
+      ],
+      "suggestedCollider": "box",
+      "conversion": "USD to GLB · Z-up to Y-up · rigid pivots · embedded PBR textures",
+      "slug": "cleaning_soapDispenser_e01",
+      "revision": "c87614185fef57102b9c9dc1d44b5fa7a2a5d844",
+      "notice": "© NVIDIA · cleaning_soapDispenser_e01 · CC BY 4.0",
+      "changes": "从原 USD 导出可见三角网格，转为米制 Y 向上，按原关节重定位节点，转换预览材质并压缩贴图。排除仿真代理和缩略图。",
+      "packageId": "simready.hf.nvidia.simready-assets.cleaning_soapDispenser_e01.2026.10.08_233229233447",
+      "packageHash": "010332e367863d9a99e00cbcc4116c4e79e69f76c71f80bfe74925aa8291593b",
+      "files": [
+        {
+          "path": ".metadata/com.nvidia.simready.packaging.bom.json",
+          "sha256": "17dcb734ce61fc9c02b3dc30dfac2bcdaf782765f4ede6bb3a55cfe9b308ee80",
+          "bytes": 6204
+        },
+        {
+          "path": ".metadata/LICENSE.txt",
+          "sha256": "9ba9550ad48438d0836ddab3da480b3b69ffa0aac7b7878b5a0039e7ab429411",
+          "bytes": 18657
+        },
+        {
+          "path": "com.nvidia.simready.packaging.json",
+          "sha256": "e6ba1c4359d62eaea20c16f6c98ba327ca54e18b2fe53997c9fc97b0612aac99",
+          "bytes": 571
+        },
+        {
+          "path": "simready_usd/payloads/base.usda",
+          "sha256": "3d2de6d685550005e0d707f42a0d568581574fcca21396c980a408d13cccd392",
+          "bytes": 15347
+        },
+        {
+          "path": "simready_usd/payloads/geometries.usd",
+          "sha256": "8b20b6d4c06617fa1e4fabf1d78dc097df4864080c878e1cdc6ecc8b501a14bc",
+          "bytes": 568598
+        },
+        {
+          "path": "simready_usd/payloads/instances.usda",
+          "sha256": "6e2d09f71faaca987f2703807e3d38ea17161d7d21ec8f2ca8d6e58136fc6c85",
+          "bytes": 7502
+        },
+        {
+          "path": "simready_usd/payloads/instances_mujoco.usda",
+          "sha256": "5627a0db06b404cffa9849bc7bcf3eba6ae90f002a2f024d3e60105142a9c496",
+          "bytes": 8318
+        },
+        {
+          "path": "simready_usd/payloads/instances_newton.usda",
+          "sha256": "f165ba2b37be4cb895c8d4ac12ae82cd5743c748e872ad68abc83bb499bc5628",
+          "bytes": 7871
+        },
+        {
+          "path": "simready_usd/payloads/instances_physx.usda",
+          "sha256": "659832b18f00e9509093fbae536f96e340cbac22a78cf8fb92392153da772ab1",
+          "bytes": 7922
+        },
+        {
+          "path": "simready_usd/payloads/materials.usda",
+          "sha256": "f37aa0124dca1472a44d93af0f3e93d86f24430f9cbe4b441052c448a9387a7c",
+          "bytes": 9469
+        },
+        {
+          "path": "simready_usd/payloads/MuJoCo/disabled.usda",
+          "sha256": "08fff4e56d66dc66b23a5acd859ed88519d56f2cb562eac9d22db2b5642141b5",
+          "bytes": 4106
+        },
+        {
+          "path": "simready_usd/payloads/MuJoCo/enabled.usda",
+          "sha256": "16e910f04158b5b0f9ba41f4594682ffde083cbc51453f698b0387a12da0dbb2",
+          "bytes": 6057
+        },
+        {
+          "path": "simready_usd/payloads/Newton/disabled.usda",
+          "sha256": "08fff4e56d66dc66b23a5acd859ed88519d56f2cb562eac9d22db2b5642141b5",
+          "bytes": 4106
+        },
+        {
+          "path": "simready_usd/payloads/Newton/enabled.usda",
+          "sha256": "b5d303798160376e6074c3fb520fe22e3626f15b2271462ee946dce9a3f57588",
+          "bytes": 5288
+        },
+        {
+          "path": "simready_usd/payloads/Physics/physics.usda",
+          "sha256": "3fe651e54ad26a4fc76f35856d4ade1a5197cca4208ae07112401b568a6a217c",
+          "bytes": 6668
+        },
+        {
+          "path": "simready_usd/payloads/PhysX/disabled.usda",
+          "sha256": "08fff4e56d66dc66b23a5acd859ed88519d56f2cb562eac9d22db2b5642141b5",
+          "bytes": 4106
+        },
+        {
+          "path": "simready_usd/payloads/PhysX/enabled.usda",
+          "sha256": "8433c3cc080d7f406ec457cdb22eb47d2ebac29d1b0a53e5db5acbdd3ee8acd8",
+          "bytes": 4991
+        },
+        {
+          "path": "simready_usd/sm_cleaning_soapDispenser_e01_01.usd",
+          "sha256": "7be30d3cbc2562e127724c168c20ec670650645938d6525fac4487ab0db69dc5",
+          "bytes": 19913
+        },
+        {
+          "path": "simready_usd/source_assets/OmniPBR.mdl",
+          "sha256": "6e6b3acbccd236e21a6c29964a431d2a53e77251cc6b8b1bc975eb1c62da1781",
+          "bytes": 16010
+        },
+        {
+          "path": "simready_usd/source_assets/OmniPBR_ClearCoat.mdl",
+          "sha256": "d84c5ba482561c0eaea2e0c5b607358af549e36cd921773462f92dbc4f32cbc3",
+          "bytes": 29789
+        },
+        {
+          "path": "simready_usd/source_assets/OmniPBRBase.mdl",
+          "sha256": "a8fd9fe174e91892e94d06da90ba453a124024c2ce2c033be9d82c9e2f76a3b7",
+          "bytes": 19369
+        },
+        {
+          "path": "simready_usd/source_assets/t_soapDispenser_azureWhite_e01_alb.png",
+          "sha256": "9f0501478058f031391855d9f5c082021febda691ac710fb7df90fcbfdec06d8",
+          "bytes": 33896
+        },
+        {
+          "path": "simready_usd/source_assets/t_soapDispenser_azureWhite_e01_nor.png",
+          "sha256": "22062ffe802fb2558e1cb31010fba45fe0593c41a0715efbfec70a4ef6ba35ed",
+          "bytes": 161257
+        },
+        {
+          "path": "simready_usd/source_assets/t_soapDispenser_azureWhite_e01_orm.png",
+          "sha256": "09a999f45caed0e36a4087184efe3912f3c033acedd2bda95aaccf2e05cba96c",
+          "bytes": 615302
+        },
+        {
+          "path": "simready_usd/Textures/t_soapDispenser_azureWhite_e01_alb.png",
+          "sha256": "9f0501478058f031391855d9f5c082021febda691ac710fb7df90fcbfdec06d8",
+          "bytes": 33896
+        },
+        {
+          "path": "simready_usd/Textures/t_soapDispenser_azureWhite_e01_nor.png",
+          "sha256": "22062ffe802fb2558e1cb31010fba45fe0593c41a0715efbfec70a4ef6ba35ed",
+          "bytes": 161257
+        },
+        {
+          "path": "simready_usd/Textures/t_soapDispenser_azureWhite_e01_orm.png",
+          "sha256": "09a999f45caed0e36a4087184efe3912f3c033acedd2bda95aaccf2e05cba96c",
+          "bytes": 615302
+        }
+      ],
+      "converter": {
+        "version": 2,
+        "sourceUp": "Z",
+        "targetUp": "Y",
+        "metersPerUnit": 1,
+        "angleUnit": "deg",
+        "textureSize": 1024,
+        "nodes": [
+          {
+            "node": "/nodes/0",
+            "name": "sm_cleaning_soapDispenser_e01_push_obj_00",
+            "usdBody": "/RootNode/Geometry/sm_cleaning_soapDispenser_e01_push_obj_00",
+            "joint": "/RootNode/Joints/joint_sm_cleaning_soapDispenser_e01_push_joint_00",
+            "parent": "/RootNode/Geometry/sm_cleaning_soapDispenser_e01_cap_obj_00",
+            "kind": "prismatic",
+            "axis": [
+              0,
+              1,
+              0
+            ],
+            "limits": [
+              -0.004986882209777832,
+              -0.0009868890047073364
+            ],
+            "rest": -0.0009868890047073364,
+            "translation": [
+              -2.334537754e-7,
+              0.13998688760470734,
+              0
+            ]
+          },
+          {
+            "node": "/nodes/1",
+            "name": "sm_cleaning_soapDispenser_e01_body_obj_00",
+            "usdBody": "/RootNode/Geometry/sm_cleaning_soapDispenser_e01_body_obj_00",
+            "translation": [
+              0,
+              0,
+              0
+            ]
+          },
+          {
+            "node": "/nodes/2",
+            "name": "sm_cleaning_soapDispenser_e01_cap_obj_00",
+            "usdBody": "/RootNode/Geometry/sm_cleaning_soapDispenser_e01_cap_obj_00",
+            "joint": "/RootNode/Joints/joint_sm_cleaning_soapDispenser_e01_cap_joint_00",
+            "parent": "/RootNode/Geometry/sm_cleaning_soapDispenser_e01_body_obj_00",
+            "translation": [
+              0,
+              0,
+              0
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "nvidia-simready/food-produce-orange-j01@1",
+      "pack": "nvidia-simready",
+      "version": 1,
+      "style": "realistic",
+      "author": "NVIDIA",
+      "license": "CC-BY-4.0",
+      "source": "https://huggingface.co/datasets/nvidia/simready-assets/tree/c87614185fef57102b9c9dc1d44b5fa7a2a5d844/food_produce_orange_j01",
+      "proof": "simready.json",
+      "original": "https://huggingface.co/datasets/nvidia/simready-assets/resolve/c87614185fef57102b9c9dc1d44b5fa7a2a5d844/food_produce_orange_j01/simready_usd/sm_food_produce_orange_j01_01.usd",
+      "inputHash": "f5bf9ba633526f7c758319e13dc9cb6ffe1de17b1ac9ea955cb4086fa0b2d2a6",
+      "sha256": "03587a817628039ae2bc64cd87f0db925a7d931a2d4b741a1ffdcaeecefe9d30",
+      "bytes": 335216,
+      "triangles": 5998,
+      "size": [
+        0.071286678,
+        0.065995459,
+        0.07090421
+      ],
+      "center": [
+        -0.000631001,
+        0.033255568,
+        -0.000246126
+      ],
+      "units": "gltf metres; verify physical scale",
+      "tags": [
+        "水果",
+        "橙子",
+        "分拣",
+        "orange",
+        "food_produce_orange_j01",
+        "simready",
+        "nvidia"
+      ],
+      "roles": [
+        "prop",
+        "decoration"
+      ],
+      "suggestedCollider": "ball",
+      "conversion": "USD to GLB · Z-up to Y-up · rigid pivots · embedded PBR textures",
+      "slug": "food_produce_orange_j01",
+      "revision": "c87614185fef57102b9c9dc1d44b5fa7a2a5d844",
+      "notice": "© NVIDIA · food_produce_orange_j01 · CC BY 4.0",
+      "changes": "从原 USD 导出可见三角网格，转为米制 Y 向上，按原关节重定位节点，转换预览材质并压缩贴图。排除仿真代理和缩略图。",
+      "packageId": "simready.hf.nvidia.simready-assets.food_produce_orange_j01.2026.10.09_045527555813",
+      "packageHash": "21d49174a4d67b4f8ea9356ea5ac747384cac5e6ecafabe35dfef59c811fc2f9",
+      "files": [
+        {
+          "path": ".metadata/com.nvidia.simready.packaging.bom.json",
+          "sha256": "217b6c42b000ded7254c1ee4d760accec90f462e06f9e36e41f34fb892109d16",
+          "bytes": 9026
+        },
+        {
+          "path": ".metadata/LICENSE.txt",
+          "sha256": "9ba9550ad48438d0836ddab3da480b3b69ffa0aac7b7878b5a0039e7ab429411",
+          "bytes": 18657
+        },
+        {
+          "path": "com.nvidia.simready.packaging.json",
+          "sha256": "a14fb368e7300948ce5fd4f8f24a2c6661abffec80cd3fc2852c949a358f90b8",
+          "bytes": 568
+        },
+        {
+          "path": "simready_usd/payloads/base.usda",
+          "sha256": "79c311e377cf2d3bba10cbdd7eaebdcc2cf8747148eec70357c0e263d20ea035",
+          "bytes": 9719
+        },
+        {
+          "path": "simready_usd/payloads/geometries.usd",
+          "sha256": "205b696bcca3c3a16c74ca9285e5d3dff5951ccdd81c72462c078d79fb86e556",
+          "bytes": 276771
+        },
+        {
+          "path": "simready_usd/payloads/instances.usda",
+          "sha256": "5fa9ff562474505b373d3512e709f3d19b181bfbbbf0b07339511b503da06ee3",
+          "bytes": 5405
+        },
+        {
+          "path": "simready_usd/payloads/instances_mujoco.usda",
+          "sha256": "53f44a6c81e106d660be9281e509d1178d816fc233fe93e39e6749f667f1f5b6",
+          "bytes": 5677
+        },
+        {
+          "path": "simready_usd/payloads/instances_newton.usda",
+          "sha256": "a10afaaf5a0cfa492d1beab66d7dc981eefd80f4898fd2593ab767e6517f33d0",
+          "bytes": 5528
+        },
+        {
+          "path": "simready_usd/payloads/instances_physx.usda",
+          "sha256": "7c3fed13bdd7a2dc8742edde61b6fbefd27398e23c1d43b2432a4b05157a5cde",
+          "bytes": 5545
+        },
+        {
+          "path": "simready_usd/payloads/materials.usda",
+          "sha256": "3ca98705043fad1e7c0b544c4eab8c0efc11b5d8e68c05efa380f08dbc3f4188",
+          "bytes": 9564
+        },
+        {
+          "path": "simready_usd/payloads/MuJoCo/disabled.usda",
+          "sha256": "56a0b5b5917b689821331f18d646400a2248d24e2493bfca0d9844d341bcba9d",
+          "bytes": 4344
+        },
+        {
+          "path": "simready_usd/payloads/MuJoCo/enabled.usda",
+          "sha256": "a8df6b971f470f9c6bf3d9bf962c79e9cc4626844dd7c4e76a0900cf80b69021",
+          "bytes": 5367
+        },
+        {
+          "path": "simready_usd/payloads/Newton/disabled.usda",
+          "sha256": "56a0b5b5917b689821331f18d646400a2248d24e2493bfca0d9844d341bcba9d",
+          "bytes": 4344
+        },
+        {
+          "path": "simready_usd/payloads/Newton/enabled.usda",
+          "sha256": "8098d7eef346f6d0b9f1ddb131ae77315dcbafc641b172539bec48237404e32f",
+          "bytes": 5036
+        },
+        {
+          "path": "simready_usd/payloads/Physics/physics.usda",
+          "sha256": "ea7aec3e71d9f9b94c50ba2a79543f4cb397114ac4ab830df2d754d0e0478500",
+          "bytes": 4881
+        },
+        {
+          "path": "simready_usd/payloads/PhysX/disabled.usda",
+          "sha256": "56a0b5b5917b689821331f18d646400a2248d24e2493bfca0d9844d341bcba9d",
+          "bytes": 4344
+        },
+        {
+          "path": "simready_usd/payloads/PhysX/enabled.usda",
+          "sha256": "e25bccabb36da74aa8156a439cd50d6f88ec5465d4cc6edffb52bac4553b360d",
+          "bytes": 4748
+        },
+        {
+          "path": "simready_usd/sm_food_produce_orange_j01_01.usd",
+          "sha256": "f5bf9ba633526f7c758319e13dc9cb6ffe1de17b1ac9ea955cb4086fa0b2d2a6",
+          "bytes": 21631
+        },
+        {
+          "path": "simready_usd/source_assets/OmniPBR.mdl",
+          "sha256": "6e6b3acbccd236e21a6c29964a431d2a53e77251cc6b8b1bc975eb1c62da1781",
+          "bytes": 16010
+        },
+        {
+          "path": "simready_usd/source_assets/OmniPBR_ClearCoat.mdl",
+          "sha256": "d84c5ba482561c0eaea2e0c5b607358af549e36cd921773462f92dbc4f32cbc3",
+          "bytes": 29789
+        },
+        {
+          "path": "simready_usd/source_assets/OmniPBRBase.mdl",
+          "sha256": "a8fd9fe174e91892e94d06da90ba453a124024c2ce2c033be9d82c9e2f76a3b7",
+          "bytes": 19369
+        },
+        {
+          "path": "simready_usd/source_assets/t_orange_orange_j01_alb.png",
+          "sha256": "69469e9528524d4cf0ea4bbcf9d37c3bbea805b9b828b147d65e8a4ca222b342",
+          "bytes": 163312
+        },
+        {
+          "path": "simready_usd/source_assets/t_orange_orange_j01_nor.png",
+          "sha256": "d792709022ac6f045ed2ea651c2d80263e93f58e5582af409195ec0aaa1f8856",
+          "bytes": 248078
+        },
+        {
+          "path": "simready_usd/source_assets/t_orange_orange_j01_orm.png",
+          "sha256": "34174c6206f665da102b895c2bf994048714477fea2fd5c3d890cdc9b7580ad2",
+          "bytes": 88940
+        },
+        {
+          "path": "simready_usd/Textures/t_orange_orange_j01_alb.png",
+          "sha256": "69469e9528524d4cf0ea4bbcf9d37c3bbea805b9b828b147d65e8a4ca222b342",
+          "bytes": 163312
+        },
+        {
+          "path": "simready_usd/Textures/t_orange_orange_j01_nor.png",
+          "sha256": "d792709022ac6f045ed2ea651c2d80263e93f58e5582af409195ec0aaa1f8856",
+          "bytes": 248078
+        },
+        {
+          "path": "simready_usd/Textures/t_orange_orange_j01_orm.png",
+          "sha256": "34174c6206f665da102b895c2bf994048714477fea2fd5c3d890cdc9b7580ad2",
+          "bytes": 88940
+        }
+      ],
+      "converter": {
+        "version": 2,
+        "sourceUp": "Z",
+        "targetUp": "Y",
+        "metersPerUnit": 1,
+        "angleUnit": "deg",
+        "textureSize": 1024,
+        "nodes": [
+          {
+            "node": "/nodes/0",
+            "name": "sm_food_produce_orange_j01_obj_00",
+            "usdBody": "/RootNode/Geometry/sm_food_produce_orange_j01_obj_00",
+            "translation": [
+              0,
+              0,
+              0
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "nvidia-simready/food-produce-banana-r01@1",
+      "pack": "nvidia-simready",
+      "version": 1,
+      "style": "realistic",
+      "author": "NVIDIA",
+      "license": "CC-BY-4.0",
+      "source": "https://huggingface.co/datasets/nvidia/simready-assets/tree/c87614185fef57102b9c9dc1d44b5fa7a2a5d844/food_produce_banana_r01",
+      "proof": "simready.json",
+      "original": "https://huggingface.co/datasets/nvidia/simready-assets/resolve/c87614185fef57102b9c9dc1d44b5fa7a2a5d844/food_produce_banana_r01/simready_usd/sm_food_produce_banana_r01_01.usd",
+      "inputHash": "c384e810abc23e7fb466d3f534290e73113fd716e091ac5844a95dd54a6b3389",
+      "sha256": "41ada56e8c7a40abf29bf9e247257fa73757e71ca56449bfe67d31b7bfc35098",
+      "bytes": 369372,
+      "triangles": 7708,
+      "size": [
+        0.093734466,
+        0.038596436,
+        0.192067482
+      ],
+      "center": [
+        0.013647359,
+        0.019301198,
+        -0.003983039
+      ],
+      "units": "gltf metres; verify physical scale",
+      "tags": [
+        "水果",
+        "香蕉",
+        "分拣",
+        "banana",
+        "food_produce_banana_r01",
+        "simready",
+        "nvidia"
+      ],
+      "roles": [
+        "prop",
+        "decoration"
+      ],
+      "suggestedCollider": "box",
+      "conversion": "USD to GLB · Z-up to Y-up · rigid pivots · embedded PBR textures",
+      "slug": "food_produce_banana_r01",
+      "revision": "c87614185fef57102b9c9dc1d44b5fa7a2a5d844",
+      "notice": "© NVIDIA · food_produce_banana_r01 · CC BY 4.0",
+      "changes": "从原 USD 导出可见三角网格，转为米制 Y 向上，按原关节重定位节点，转换预览材质并压缩贴图。排除仿真代理和缩略图。",
+      "packageId": "simready.hf.nvidia.simready-assets.food_produce_banana_r01.2026.10.09_043954362490",
+      "packageHash": "b750b60dca7dbfdf9e556370f1c64b6ea3a5314a2234985b1c70f651b9007fe9",
+      "files": [
+        {
+          "path": ".metadata/com.nvidia.simready.packaging.bom.json",
+          "sha256": "78c4f7ba07df53fd9f18cd5bc32dcebb45d183f432e8e0d3b57f1af10d032288",
+          "bytes": 9021
+        },
+        {
+          "path": ".metadata/LICENSE.txt",
+          "sha256": "9ba9550ad48438d0836ddab3da480b3b69ffa0aac7b7878b5a0039e7ab429411",
+          "bytes": 18657
+        },
+        {
+          "path": "com.nvidia.simready.packaging.json",
+          "sha256": "8ce2064b33cf30d3512bd63e6a0cfc02ac1ee2a5532d64a317c60ced9635c773",
+          "bytes": 568
+        },
+        {
+          "path": "simready_usd/payloads/base.usda",
+          "sha256": "59c35c0e2574f71e63c3beb3efd9110d370536d2a56375b28a2676740f9f3155",
+          "bytes": 10007
+        },
+        {
+          "path": "simready_usd/payloads/geometries.usd",
+          "sha256": "f52d53ac2b46db61a24977c820ace63ed3592a1ddc0bb331df62ccdd4ea0f9f1",
+          "bytes": 391428
+        },
+        {
+          "path": "simready_usd/payloads/instances.usda",
+          "sha256": "50acc7abe785159e5036f9574ce5d1d9e756d29cefd241459fb55c96e31ce68d",
+          "bytes": 5359
+        },
+        {
+          "path": "simready_usd/payloads/instances_mujoco.usda",
+          "sha256": "73b2dd1eb514418b726cc04920ec895fa1446710ba0d60d68f99d3e958c8bb84",
+          "bytes": 5631
+        },
+        {
+          "path": "simready_usd/payloads/instances_newton.usda",
+          "sha256": "ef329a37be9916c4dcdd4c6c2d16e39a32fbb937c77b124abf3b0dfb187f89b9",
+          "bytes": 5482
+        },
+        {
+          "path": "simready_usd/payloads/instances_physx.usda",
+          "sha256": "4bd65b37d336f63d128fa61919e44e2ee4b6e8586f0a5bd0736a5786118d93aa",
+          "bytes": 5499
+        },
+        {
+          "path": "simready_usd/payloads/materials.usda",
+          "sha256": "a142fde3038622056ca958a3e04db815f339fa380b49ccfbb7c56816a982c49e",
+          "bytes": 9481
+        },
+        {
+          "path": "simready_usd/payloads/MuJoCo/disabled.usda",
+          "sha256": "613efce43d7e8b17af0eaa4d2fca911d26f760e62c0c95a4792a14b941e3f1e8",
+          "bytes": 4300
+        },
+        {
+          "path": "simready_usd/payloads/MuJoCo/enabled.usda",
+          "sha256": "7b14b4b0180911743224e7a0f35c9ca9d3076a9a67d737d7700bc1be1bcf24df",
+          "bytes": 5323
+        },
+        {
+          "path": "simready_usd/payloads/Newton/disabled.usda",
+          "sha256": "613efce43d7e8b17af0eaa4d2fca911d26f760e62c0c95a4792a14b941e3f1e8",
+          "bytes": 4300
+        },
+        {
+          "path": "simready_usd/payloads/Newton/enabled.usda",
+          "sha256": "8cc3addb6e00a4c58f52c053aa8dbc4c173f9da2954bf6697e44a2a8a53679a4",
+          "bytes": 4992
+        },
+        {
+          "path": "simready_usd/payloads/Physics/physics.usda",
+          "sha256": "cf7742b1ca8f652c7375db73950d3a0437add5bf8a4b8990a4121e00efc9acfe",
+          "bytes": 4837
+        },
+        {
+          "path": "simready_usd/payloads/PhysX/disabled.usda",
+          "sha256": "613efce43d7e8b17af0eaa4d2fca911d26f760e62c0c95a4792a14b941e3f1e8",
+          "bytes": 4300
+        },
+        {
+          "path": "simready_usd/payloads/PhysX/enabled.usda",
+          "sha256": "277ae55a3603c4a5578dd44bcb912bb76a083eaaab70d7ce4542f9364313eaab",
+          "bytes": 4704
+        },
+        {
+          "path": "simready_usd/sm_food_produce_banana_r01_01.usd",
+          "sha256": "c384e810abc23e7fb466d3f534290e73113fd716e091ac5844a95dd54a6b3389",
+          "bytes": 21623
+        },
+        {
+          "path": "simready_usd/source_assets/OmniPBR.mdl",
+          "sha256": "6e6b3acbccd236e21a6c29964a431d2a53e77251cc6b8b1bc975eb1c62da1781",
+          "bytes": 16010
+        },
+        {
+          "path": "simready_usd/source_assets/OmniPBR_ClearCoat.mdl",
+          "sha256": "d84c5ba482561c0eaea2e0c5b607358af549e36cd921773462f92dbc4f32cbc3",
+          "bytes": 29789
+        },
+        {
+          "path": "simready_usd/source_assets/OmniPBRBase.mdl",
+          "sha256": "a8fd9fe174e91892e94d06da90ba453a124024c2ce2c033be9d82c9e2f76a3b7",
+          "bytes": 19369
+        },
+        {
+          "path": "simready_usd/source_assets/t_banana_yellow_r01_alb.png",
+          "sha256": "204db71e837af9de5878333a2e0f06c950a661dbb0370ebf38b1027189aac478",
+          "bytes": 126059
+        },
+        {
+          "path": "simready_usd/source_assets/t_banana_yellow_r01_nor.png",
+          "sha256": "80426c406beddbbff77a3ed1c2f3555a2640ff5cf8eec1664ffb027eda8e906c",
+          "bytes": 26267
+        },
+        {
+          "path": "simready_usd/source_assets/t_banana_yellow_r01_orm.png",
+          "sha256": "0418c021f6a47f81ac8baf592306abf0d13408a7a1ba195be0a51ec2ce02bedf",
+          "bytes": 84477
+        },
+        {
+          "path": "simready_usd/Textures/t_banana_yellow_r01_alb.png",
+          "sha256": "204db71e837af9de5878333a2e0f06c950a661dbb0370ebf38b1027189aac478",
+          "bytes": 126059
+        },
+        {
+          "path": "simready_usd/Textures/t_banana_yellow_r01_nor.png",
+          "sha256": "80426c406beddbbff77a3ed1c2f3555a2640ff5cf8eec1664ffb027eda8e906c",
+          "bytes": 26267
+        },
+        {
+          "path": "simready_usd/Textures/t_banana_yellow_r01_orm.png",
+          "sha256": "0418c021f6a47f81ac8baf592306abf0d13408a7a1ba195be0a51ec2ce02bedf",
+          "bytes": 84477
+        }
+      ],
+      "converter": {
+        "version": 2,
+        "sourceUp": "Z",
+        "targetUp": "Y",
+        "metersPerUnit": 1,
+        "angleUnit": "deg",
+        "textureSize": 1024,
+        "nodes": [
+          {
+            "node": "/nodes/0",
+            "name": "sm_food_produce_banana_r01_obj_00",
+            "usdBody": "/RootNode/Geometry/sm_food_produce_banana_r01_obj_00",
+            "translation": [
+              0,
+              0,
+              0
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "nvidia-simready/utensil-servingtray-plastic-a01@1",
+      "pack": "nvidia-simready",
+      "version": 1,
+      "style": "realistic",
+      "author": "NVIDIA",
+      "license": "CC-BY-4.0",
+      "source": "https://huggingface.co/datasets/nvidia/simready-assets/tree/c87614185fef57102b9c9dc1d44b5fa7a2a5d844/utensil_servingTray_plastic_a01",
+      "proof": "simready.json",
+      "original": "https://huggingface.co/datasets/nvidia/simready-assets/resolve/c87614185fef57102b9c9dc1d44b5fa7a2a5d844/utensil_servingTray_plastic_a01/simready_usd/sm_utensil_servingTray_plastic_a01_01.usda",
+      "inputHash": "899a5e59f447d45d62fe1eb84a4495666b4e08ef2e104dd24f58dbbbd04e311b",
+      "sha256": "21e35eb76ccae59c9c450bac19580a950f0b1e233ff2ae22327f27a0ed660820",
+      "bytes": 393992,
+      "triangles": 1676,
+      "size": [
+        0.234721869,
+        0.03,
+        0.354721844
+      ],
+      "center": [
+        0,
+        0.01559219,
+        0
+      ],
+      "units": "gltf metres; verify physical scale",
+      "tags": [
+        "厨房",
+        "米色",
+        "餐盘",
+        "托盘",
+        "tray",
+        "utensil_servingTray_plastic_a01",
+        "simready",
+        "nvidia"
+      ],
+      "roles": [
+        "prop",
+        "decoration"
+      ],
+      "suggestedCollider": "box",
+      "conversion": "USD to GLB · Z-up to Y-up · rigid pivots · embedded PBR textures",
+      "slug": "utensil_servingTray_plastic_a01",
+      "revision": "c87614185fef57102b9c9dc1d44b5fa7a2a5d844",
+      "notice": "© NVIDIA · utensil_servingTray_plastic_a01 · CC BY 4.0",
+      "changes": "从原 USD 导出可见三角网格，转为米制 Y 向上，按原关节重定位节点，转换预览材质并压缩贴图。排除仿真代理和缩略图。",
+      "packageId": "simready.hf.nvidia.simready-assets.utensil_servingTray_plastic_a01.2026.12.10_233552471728",
+      "packageHash": "076110704be3f3b0db78a3f44f9a60e281e5de6e3e3faf01aa0c7b6027cdf817",
+      "files": [
+        {
+          "path": ".metadata/com.nvidia.simready.packaging.bom.json",
+          "sha256": "d1205ea7fe38ef1c181f8773861a42f6aae7fb6093739771cd881ac470a8a6ae",
+          "bytes": 7144
+        },
+        {
+          "path": ".metadata/LICENSE.txt",
+          "sha256": "9ba9550ad48438d0836ddab3da480b3b69ffa0aac7b7878b5a0039e7ab429411",
+          "bytes": 18657
+        },
+        {
+          "path": "com.nvidia.simready.packaging.json",
+          "sha256": "50374d68aee163f7f2353c4c56f9829701950c62303afd12b67cfa40e1da43b8",
+          "bytes": 949
+        },
+        {
+          "path": "simready_usd/.simready/validation.json",
+          "sha256": "45761ac7cb0ed51534091faf71383324d6d6d25738f9e3112c5c8b4bd4a8bb1b",
+          "bytes": 4490
+        },
+        {
+          "path": "simready_usd/materials/OmniPBR/OmniPBR.mdl",
+          "sha256": "6e6b3acbccd236e21a6c29964a431d2a53e77251cc6b8b1bc975eb1c62da1781",
+          "bytes": 16010
+        },
+        {
+          "path": "simready_usd/materials/OmniPBR/OmniPBR_ClearCoat.mdl",
+          "sha256": "d84c5ba482561c0eaea2e0c5b607358af549e36cd921773462f92dbc4f32cbc3",
+          "bytes": 29789
+        },
+        {
+          "path": "simready_usd/materials/OmniPBR/OmniPBRBase.mdl",
+          "sha256": "a8fd9fe174e91892e94d06da90ba453a124024c2ce2c033be9d82c9e2f76a3b7",
+          "bytes": 19369
+        },
+        {
+          "path": "simready_usd/payloads/base.usda",
+          "sha256": "60ec245c65af11390090cca2d03b3f5a658b769eadea018e91421a1f5ad48c48",
+          "bytes": 5838
+        },
+        {
+          "path": "simready_usd/payloads/geometries.usd",
+          "sha256": "a6bd702ef936ca0cee5eb813d8fa46a274e40fc76f0c6b004f8020dbb3f4beb6",
+          "bytes": 77958
+        },
+        {
+          "path": "simready_usd/payloads/instances.usda",
+          "sha256": "b648c2a4e5c10b92dfc2cf20a14c39f01a24bd7b194305fe24e930a69ad2b174",
+          "bytes": 2546
+        },
+        {
+          "path": "simready_usd/payloads/instances_mujoco.usda",
+          "sha256": "460b759354c22a0e7e370fe2afabaf12a2fa1e5bb917fdb46311b80597ee6554",
+          "bytes": 2695
+        },
+        {
+          "path": "simready_usd/payloads/instances_newton.usda",
+          "sha256": "7960efc89a773bb7afc4c5a38f0c69da269cc44ccd203dc4dc1d060ac2cf2145",
+          "bytes": 2599
+        },
+        {
+          "path": "simready_usd/payloads/instances_physx.usda",
+          "sha256": "bde190f68733ff70a10eb3f895e394bb699b2c0001dc72b1509cf99010210875",
+          "bytes": 2587
+        },
+        {
+          "path": "simready_usd/payloads/materials/OmniPBR.mdl",
+          "sha256": "6e6b3acbccd236e21a6c29964a431d2a53e77251cc6b8b1bc975eb1c62da1781",
+          "bytes": 16010
+        },
+        {
+          "path": "simready_usd/payloads/materials/OmniPBR_ClearCoat.mdl",
+          "sha256": "d84c5ba482561c0eaea2e0c5b607358af549e36cd921773462f92dbc4f32cbc3",
+          "bytes": 29789
+        },
+        {
+          "path": "simready_usd/payloads/materials/OmniPBRBase.mdl",
+          "sha256": "a8fd9fe174e91892e94d06da90ba453a124024c2ce2c033be9d82c9e2f76a3b7",
+          "bytes": 19369
+        },
+        {
+          "path": "simready_usd/payloads/materials.usda",
+          "sha256": "84da4f88e4983028f7c179e5fedf2e2999332abffe2325afbcb0202c6f3776b6",
+          "bytes": 7562
+        },
+        {
+          "path": "simready_usd/payloads/Physics/physics.usda",
+          "sha256": "4d03e6d1f09631906c3463b2616c0a0b651822c9ed61e6b9dc61535dc7ef99bd",
+          "bytes": 1835
+        },
+        {
+          "path": "simready_usd/runnables/physics/mujoco.usd",
+          "sha256": "096587c42526e9bcb6131236e299c3e2083a0ff2258fa6f29f638182ab6ee405",
+          "bytes": 2541
+        },
+        {
+          "path": "simready_usd/runnables/physics/mujoco.usda",
+          "sha256": "486099b6bf53bb0fdd815772de9976e5c6ee1aced1fa6538d006d3faa527e4ed",
+          "bytes": 549
+        },
+        {
+          "path": "simready_usd/runnables/physics/newton.usd",
+          "sha256": "949074defd80be87142d8cc127f4f69046883793b3c86feef7bededbcc0555a6",
+          "bytes": 2511
+        },
+        {
+          "path": "simready_usd/runnables/physics/newton.usda",
+          "sha256": "0c1fe3bf2f378ce5ed57abffd079b35d712d8dab75ba4a7ab4771839122c11d5",
+          "bytes": 677
+        },
+        {
+          "path": "simready_usd/runnables/physics/physx.usd",
+          "sha256": "7649ac9badb7c30d3145da3277894b00078bc09b15f002a430cb79ff301a9cc2",
+          "bytes": 2231
+        },
+        {
+          "path": "simready_usd/runnables/physics/physx.usda",
+          "sha256": "e14186d2ed2eac1740148247e3a004a2d6ed88cc4bb7d7a7502f64a1f90758be",
+          "bytes": 428
+        },
+        {
+          "path": "simready_usd/sm_utensil_servingTray_plastic_a01_01.usda",
+          "sha256": "899a5e59f447d45d62fe1eb84a4495666b4e08ef2e104dd24f58dbbbd04e311b",
+          "bytes": 92603
+        },
+        {
+          "path": "simready_usd/source_assets/OmniPBR.mdl",
+          "sha256": "6e6b3acbccd236e21a6c29964a431d2a53e77251cc6b8b1bc975eb1c62da1781",
+          "bytes": 16010
+        },
+        {
+          "path": "simready_usd/source_assets/t_utensil_servingTray_plastic_a01_alb.png",
+          "sha256": "65a609f4eb5e984ee549b1506bc96001b951cfb12610072d6f35d941f242c4aa",
+          "bytes": 5407715
+        },
+        {
+          "path": "simready_usd/source_assets/t_utensil_servingTray_plastic_a01_nor.png",
+          "sha256": "537b28d8a0d7130b196a611036fae8b92f273907a93ab94251768fd3ff328382",
+          "bytes": 3798425
+        },
+        {
+          "path": "simready_usd/source_assets/t_utensil_servingTray_plastic_a01_orm.png",
+          "sha256": "bd7e3583024c202e67449bc9c3f0b54d6aa7adc43341bb449d2664d157783c11",
+          "bytes": 4109758
+        },
+        {
+          "path": "simready_usd/Textures/t_utensil_servingTray_plastic_a01_alb.png",
+          "sha256": "65a609f4eb5e984ee549b1506bc96001b951cfb12610072d6f35d941f242c4aa",
+          "bytes": 5407715
+        },
+        {
+          "path": "simready_usd/Textures/t_utensil_servingTray_plastic_a01_nor.png",
+          "sha256": "537b28d8a0d7130b196a611036fae8b92f273907a93ab94251768fd3ff328382",
+          "bytes": 3798425
+        },
+        {
+          "path": "simready_usd/Textures/t_utensil_servingTray_plastic_a01_orm.png",
+          "sha256": "bd7e3583024c202e67449bc9c3f0b54d6aa7adc43341bb449d2664d157783c11",
+          "bytes": 4109758
+        }
+      ],
+      "converter": {
+        "version": 2,
+        "sourceUp": "Z",
+        "targetUp": "Y",
+        "metersPerUnit": 1,
+        "angleUnit": "deg",
+        "textureSize": 1024,
+        "nodes": [
+          {
+            "node": "/nodes/0",
+            "name": "tray_01_obj_00",
+            "usdBody": "/RootNode/Geometry/tray_01_obj_00",
+            "translation": [
+              0,
+              0,
+              0
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "nvidia-simready/fixture-switch-old-a01@1",
+      "pack": "nvidia-simready",
+      "version": 1,
+      "style": "realistic",
+      "author": "NVIDIA",
+      "license": "CC-BY-4.0",
+      "source": "https://huggingface.co/datasets/nvidia/simready-assets/tree/c87614185fef57102b9c9dc1d44b5fa7a2a5d844/fixture_switch_old_a01",
+      "proof": "simready.json",
+      "original": "https://huggingface.co/datasets/nvidia/simready-assets/resolve/c87614185fef57102b9c9dc1d44b5fa7a2a5d844/fixture_switch_old_a01/simready_usd/sm_fixture_switch_old_a01_01.usda",
+      "inputHash": "31d10ec7ce0fb44022aef92982a61c88bc8b5d3f43c5b66352db50bf4f62c2b7",
+      "sha256": "7591615877e1449906b4d5eb975925f142dabdb4bb8893bacce82b6145337c3d",
+      "bytes": 520724,
+      "triangles": 8640,
+      "size": [
+        0.022000005,
+        0.090000007,
+        0.089987703
+      ],
+      "center": [
+        0.010999997,
+        0.045085115,
+        0
+      ],
+      "units": "gltf metres; verify physical scale",
+      "tags": [
+        "电器",
+        "开关",
+        "拨杆",
+        "墙壁开关",
+        "toggle",
+        "fixture_switch_old_a01",
+        "simready",
+        "nvidia"
+      ],
+      "roles": [
+        "prop",
+        "decoration"
+      ],
+      "suggestedCollider": "box",
+      "conversion": "USD to GLB · Z-up to Y-up · rigid pivots · embedded PBR textures",
+      "slug": "fixture_switch_old_a01",
+      "revision": "c87614185fef57102b9c9dc1d44b5fa7a2a5d844",
+      "notice": "© NVIDIA · fixture_switch_old_a01 · CC BY 4.0",
+      "changes": "从原 USD 导出可见三角网格，转为米制 Y 向上，按原关节重定位节点，转换预览材质并压缩贴图。排除仿真代理和缩略图。",
+      "packageId": "simready.hf.nvidia.simready-assets.fixture_switch_old_a01.2026.11.23_062101389966",
+      "packageHash": "7336c235be6f01c87c023e4e6ca4263077617474ae930f4bc74e64eac328e8c6",
+      "files": [
+        {
+          "path": ".metadata/com.nvidia.simready.packaging.bom.json",
+          "sha256": "227458aaa194a0b32cf61447af4dbbf2e33efaeddbe8a73e6daec8e0e049655d",
+          "bytes": 6996
+        },
+        {
+          "path": ".metadata/LICENSE.txt",
+          "sha256": "9ba9550ad48438d0836ddab3da480b3b69ffa0aac7b7878b5a0039e7ab429411",
+          "bytes": 18657
+        },
+        {
+          "path": "com.nvidia.simready.packaging.json",
+          "sha256": "91fbdf09b29c672f0914129136fcf5ceb6f376fc0ae366c93fc0c054c8b4cafe",
+          "bytes": 567
+        },
+        {
+          "path": "simready_usd/.simready/validation.json",
+          "sha256": "7689aeee19aaba4e9e658c598aef42e867b46a3cd9c4a9e9f3a3c23b56c0faf0",
+          "bytes": 9199
+        },
+        {
+          "path": "simready_usd/materials/OmniPBR/OmniPBR.mdl",
+          "sha256": "6e6b3acbccd236e21a6c29964a431d2a53e77251cc6b8b1bc975eb1c62da1781",
+          "bytes": 16010
+        },
+        {
+          "path": "simready_usd/materials/OmniPBR/OmniPBR_ClearCoat.mdl",
+          "sha256": "d84c5ba482561c0eaea2e0c5b607358af549e36cd921773462f92dbc4f32cbc3",
+          "bytes": 29789
+        },
+        {
+          "path": "simready_usd/materials/OmniPBR/OmniPBRBase.mdl",
+          "sha256": "a8fd9fe174e91892e94d06da90ba453a124024c2ce2c033be9d82c9e2f76a3b7",
+          "bytes": 19369
+        },
+        {
+          "path": "simready_usd/payloads/base.usda",
+          "sha256": "b0316cb0d5cf8929c8111167626d9044c10e22fd744b0e24bf4c3151b9e9af9a",
+          "bytes": 8718
+        },
+        {
+          "path": "simready_usd/payloads/geometries.usd",
+          "sha256": "7d71f26fc274849dae96702b92f50bc713bd63deeb8d70237de75f11654e3218",
+          "bytes": 401861
+        },
+        {
+          "path": "simready_usd/payloads/instances.usda",
+          "sha256": "5ca93c43e221ed2b1938dea823ee979c5359914f4ded9110af5fd72f218fc1ad",
+          "bytes": 4703
+        },
+        {
+          "path": "simready_usd/payloads/instances_mujoco.usda",
+          "sha256": "6f009d12a37fc56be3654392a01837a503ee3994b933a7c5896568153a9783b5",
+          "bytes": 5041
+        },
+        {
+          "path": "simready_usd/payloads/instances_newton.usda",
+          "sha256": "1c10e2b9642605763775370d3c0110e21e26b0bdc2ae6a99e40b41c7fdda0e45",
+          "bytes": 4949
+        },
+        {
+          "path": "simready_usd/payloads/instances_physx.usda",
+          "sha256": "a9d3e3fc0838ffcd2dffed2a38e0aa78851ce9f293850582b9c1228ec22fc7ac",
+          "bytes": 4825
+        },
+        {
+          "path": "simready_usd/payloads/materials/OmniPBR.mdl",
+          "sha256": "6e6b3acbccd236e21a6c29964a431d2a53e77251cc6b8b1bc975eb1c62da1781",
+          "bytes": 16010
+        },
+        {
+          "path": "simready_usd/payloads/materials/OmniPBR_ClearCoat.mdl",
+          "sha256": "d84c5ba482561c0eaea2e0c5b607358af549e36cd921773462f92dbc4f32cbc3",
+          "bytes": 29789
+        },
+        {
+          "path": "simready_usd/payloads/materials/OmniPBRBase.mdl",
+          "sha256": "a8fd9fe174e91892e94d06da90ba453a124024c2ce2c033be9d82c9e2f76a3b7",
+          "bytes": 19369
+        },
+        {
+          "path": "simready_usd/payloads/materials.usda",
+          "sha256": "62ad859b52818445ad077bc0c83dbf536b4b139251c0b7279ffecb3092fa02c0",
+          "bytes": 13545
+        },
+        {
+          "path": "simready_usd/payloads/Physics/physics.usda",
+          "sha256": "87a4e83ae731fe468f705193844bba271091db66ee864e39fed51cfb4efacf27",
+          "bytes": 3098
+        },
+        {
+          "path": "simready_usd/runnables/physics/mujoco.usd",
+          "sha256": "b117e20e212330e8e8da4fe2ed8a2c583848f561e8a520d4db3573add1f36b0d",
+          "bytes": 2148
+        },
+        {
+          "path": "simready_usd/runnables/physics/mujoco.usda",
+          "sha256": "69b2b0f14bc6f7dccdb0d779d716b90b0f369c066a033d607bb6c49769ce40c6",
+          "bytes": 977
+        },
+        {
+          "path": "simready_usd/runnables/physics/newton.usd",
+          "sha256": "eaf6886ec7eb20b6223bfb95011678ae003989eb2e981f5a77c47b3825943568",
+          "bytes": 2132
+        },
+        {
+          "path": "simready_usd/runnables/physics/newton.usda",
+          "sha256": "6af319b3f9231f295c5d4a4befd46f451e8d25034ea0b38b86e38b79340bed7b",
+          "bytes": 1273
+        },
+        {
+          "path": "simready_usd/runnables/physics/physx.usd",
+          "sha256": "12f7a63f9b8f17e384bad81c5a98fbea653498a46b828e5e3c8f47b2503bb032",
+          "bytes": 1825
+        },
+        {
+          "path": "simready_usd/runnables/physics/physx.usda",
+          "sha256": "f8e09c2ea9a3d7fa89e13bd4ee666ff740049eba7355007195b98a62fac5e425",
+          "bytes": 736
+        },
+        {
+          "path": "simready_usd/sm_fixture_switch_old_a01_01.usda",
+          "sha256": "31d10ec7ce0fb44022aef92982a61c88bc8b5d3f43c5b66352db50bf4f62c2b7",
+          "bytes": 18429
+        },
+        {
+          "path": "simready_usd/source_assets/OmniPBR.mdl",
+          "sha256": "6e6b3acbccd236e21a6c29964a431d2a53e77251cc6b8b1bc975eb1c62da1781",
+          "bytes": 16010
+        },
+        {
+          "path": "simready_usd/source_assets/t_fixture_switch_old_a01_alb.png",
+          "sha256": "860c3bdebbc4cbd13fdce624a7dae78a0b9269bc3ad9879613e29913d080c33e",
+          "bytes": 927106
+        },
+        {
+          "path": "simready_usd/source_assets/t_fixture_switch_old_a01_nor.png",
+          "sha256": "1703e918cfebfbc7e2fc55ebcf401557723da216819d42759c012eb23685a836",
+          "bytes": 73609
+        },
+        {
+          "path": "simready_usd/source_assets/t_fixture_switch_old_a01_orm.png",
+          "sha256": "c7d7b53fcbe6ec0475420bb28a1310bb8388518ff09ffe5c4fee7f42f3a768ff",
+          "bytes": 753509
+        },
+        {
+          "path": "simready_usd/Textures/t_fixture_switch_old_a01_alb.png",
+          "sha256": "860c3bdebbc4cbd13fdce624a7dae78a0b9269bc3ad9879613e29913d080c33e",
+          "bytes": 927106
+        },
+        {
+          "path": "simready_usd/Textures/t_fixture_switch_old_a01_nor.png",
+          "sha256": "1703e918cfebfbc7e2fc55ebcf401557723da216819d42759c012eb23685a836",
+          "bytes": 73609
+        },
+        {
+          "path": "simready_usd/Textures/t_fixture_switch_old_a01_orm.png",
+          "sha256": "c7d7b53fcbe6ec0475420bb28a1310bb8388518ff09ffe5c4fee7f42f3a768ff",
+          "bytes": 753509
+        }
+      ],
+      "converter": {
+        "version": 2,
+        "sourceUp": "Z",
+        "targetUp": "Y",
+        "metersPerUnit": 1,
+        "angleUnit": "deg",
+        "textureSize": 1024,
+        "nodes": [
+          {
+            "node": "/nodes/0",
+            "name": "switch_01_obj_00",
+            "usdBody": "/RootNode/Geometry/switch_01_obj_00",
+            "translation": [
+              0,
+              0,
+              0
+            ]
+          },
+          {
+            "node": "/nodes/1",
+            "name": "switcher_01_obj_00",
+            "usdBody": "/RootNode/Geometry/switcher_01_obj_00",
+            "joint": "/RootNode/Joints/joint_switcher_01_joint_00",
+            "parent": "/RootNode/Geometry/switch_01_obj_00",
+            "kind": "revolute",
+            "axis": [
+              0,
+              0,
+              -1
+            ],
+            "limits": [
+              -15,
+              0
+            ],
+            "rest": 0,
+            "translation": [
+              0.01138160378,
+              0.04543571919,
+              -1.047737896e-9
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "nvidia-simready/kitchenware-kettle-x01@1",
+      "pack": "nvidia-simready",
+      "version": 1,
+      "style": "realistic",
+      "author": "NVIDIA",
+      "license": "CC-BY-4.0",
+      "source": "https://huggingface.co/datasets/nvidia/simready-assets/tree/c87614185fef57102b9c9dc1d44b5fa7a2a5d844/kitchenware_kettle_x01",
+      "proof": "simready.json",
+      "original": "https://huggingface.co/datasets/nvidia/simready-assets/resolve/c87614185fef57102b9c9dc1d44b5fa7a2a5d844/kitchenware_kettle_x01/simready_usd/sm_kitchenware_kettle_x01_01.usd",
+      "inputHash": "ae1bfb79276c45ed69fa62e5f4f59d386b5a6402844fdb31016b98f198aab37b",
+      "sha256": "6967227e6b15bb27fac23264800ea18737d061baaab8736f20a285a945863069",
+      "bytes": 2811748,
+      "triangles": 89512,
+      "size": [
+        0.131809458,
+        0.210180176,
+        0.192210339
+      ],
+      "center": [
+        6.11e-7,
+        0.105405428,
+        -0.027051371
+      ],
+      "units": "gltf metres; verify physical scale",
+      "tags": [
+        "厨房",
+        "水壶",
+        "壶盖",
+        "铰链",
+        "拨动",
+        "开关",
+        "kettle",
+        "kitchenware_kettle_x01",
+        "simready",
+        "nvidia"
+      ],
+      "roles": [
+        "prop",
+        "decoration"
+      ],
+      "suggestedCollider": "box",
+      "conversion": "USD to GLB · Z-up to Y-up · rigid pivots · embedded PBR textures",
+      "slug": "kitchenware_kettle_x01",
+      "revision": "c87614185fef57102b9c9dc1d44b5fa7a2a5d844",
+      "notice": "© NVIDIA · kitchenware_kettle_x01 · CC BY 4.0",
+      "changes": "从原 USD 导出可见三角网格，转为米制 Y 向上，按原关节重定位节点，转换预览材质并压缩贴图。排除仿真代理和缩略图。",
+      "packageId": "simready.hf.nvidia.simready-assets.kitchenware_kettle_x01.2026.10.09_062107131517",
+      "packageHash": "a4562b99ca4c891cc247e8be6c3390c192b35735ae47583383fc0e6906b31eb0",
+      "files": [
+        {
+          "path": ".metadata/com.nvidia.simready.packaging.bom.json",
+          "sha256": "a0a52ec167d0d5b37e6037863bcc6b3f5b655104fb1a43778f235a83a00bed2f",
+          "bytes": 9536
+        },
+        {
+          "path": ".metadata/LICENSE.txt",
+          "sha256": "9ba9550ad48438d0836ddab3da480b3b69ffa0aac7b7878b5a0039e7ab429411",
+          "bytes": 18657
+        },
+        {
+          "path": "com.nvidia.simready.packaging.json",
+          "sha256": "978488d16351c54528080ea00be87a512a4f00899e54a0addc76355a12c144ed",
+          "bytes": 567
+        },
+        {
+          "path": "simready_usd/payloads/base.usda",
+          "sha256": "422b4991bd397989fabf7fd0f327dc47bc75f097cc4202308a7633f946d2b9a8",
+          "bytes": 15369
+        },
+        {
+          "path": "simready_usd/payloads/geometries.usd",
+          "sha256": "f3a9dc139da384af80ba11c177bdb9e81385c5073045fe5dc59e82255f4ff70f",
+          "bytes": 3516488
+        },
+        {
+          "path": "simready_usd/payloads/instances.usda",
+          "sha256": "4b31af9f274211eb4cccc1b9eb48ff190cd24dc10cc82b5e46ae91f1e05747bf",
+          "bytes": 9000
+        },
+        {
+          "path": "simready_usd/payloads/instances_mujoco.usda",
+          "sha256": "3972f4f133cbec2004d28cc63c7df18c95ed734af979b1ca3abf72275671acf0",
+          "bytes": 9816
+        },
+        {
+          "path": "simready_usd/payloads/instances_newton.usda",
+          "sha256": "df456ac2abcd9dc658448f21569c94956a51fa3d0d7a0c3040c0a96c47781ba2",
+          "bytes": 9369
+        },
+        {
+          "path": "simready_usd/payloads/instances_physx.usda",
+          "sha256": "9b862aa27c6941ead564e8c82cac2a1b1f5aec70538b8669e4f5141e9b5f5edd",
+          "bytes": 9420
+        },
+        {
+          "path": "simready_usd/payloads/materials.usda",
+          "sha256": "f43649cab9fd7a942b79cb47a13dd6cc07d2da2b9bb3a92a161cb0f4b1e132ec",
+          "bytes": 19758
+        },
+        {
+          "path": "simready_usd/payloads/MuJoCo/disabled.usda",
+          "sha256": "43af24ffbb4a70f04991256564c4c9d53a6d4d86602b1f8dadd82c6c7de7941a",
+          "bytes": 4157
+        },
+        {
+          "path": "simready_usd/payloads/MuJoCo/enabled.usda",
+          "sha256": "0eb28b64b8f7ebfeae64d84ab36624452a5f197046c8171b1ccbffb9d7a75d58",
+          "bytes": 6284
+        },
+        {
+          "path": "simready_usd/payloads/Newton/disabled.usda",
+          "sha256": "43af24ffbb4a70f04991256564c4c9d53a6d4d86602b1f8dadd82c6c7de7941a",
+          "bytes": 4157
+        },
+        {
+          "path": "simready_usd/payloads/Newton/enabled.usda",
+          "sha256": "fbd305eb914f50ad7af92e5040c5bc45385eddb3b5b36c0b55c2cd683c44fa7c",
+          "bytes": 5793
+        },
+        {
+          "path": "simready_usd/payloads/Physics/physics.usda",
+          "sha256": "dc0fe43f2ea1d6a757192e9eaa9778dd0ce0a70dde7cd70e27138cf3b2f902d8",
+          "bytes": 8422
+        },
+        {
+          "path": "simready_usd/payloads/PhysX/disabled.usda",
+          "sha256": "43af24ffbb4a70f04991256564c4c9d53a6d4d86602b1f8dadd82c6c7de7941a",
+          "bytes": 4157
+        },
+        {
+          "path": "simready_usd/payloads/PhysX/enabled.usda",
+          "sha256": "29774fa2944e5090aa30b12546095579673aa8f79712073f3b0673ffe041f7db",
+          "bytes": 5014
+        },
+        {
+          "path": "simready_usd/sm_kitchenware_kettle_x01_01.usd",
+          "sha256": "ae1bfb79276c45ed69fa62e5f4f59d386b5a6402844fdb31016b98f198aab37b",
+          "bytes": 20238
+        },
+        {
+          "path": "simready_usd/source_assets/OmniGlass.mdl",
+          "sha256": "31a93eda2387572db4930a8b22f51e100716809e859505c97b82a17ac43d1e30",
+          "bytes": 10205
+        },
+        {
+          "path": "simready_usd/source_assets/OmniGlass_Opacity.mdl",
+          "sha256": "b6110a46bb9e8cd94f20cf7d78992f6f81cd5546bbab277cf950256faae80261",
+          "bytes": 17706
+        },
+        {
+          "path": "simready_usd/source_assets/OmniPBR.mdl",
+          "sha256": "6e6b3acbccd236e21a6c29964a431d2a53e77251cc6b8b1bc975eb1c62da1781",
+          "bytes": 16010
+        },
+        {
+          "path": "simready_usd/source_assets/OmniPBR_ClearCoat.mdl",
+          "sha256": "d84c5ba482561c0eaea2e0c5b607358af549e36cd921773462f92dbc4f32cbc3",
+          "bytes": 29789
+        },
+        {
+          "path": "simready_usd/source_assets/OmniPBRBase.mdl",
+          "sha256": "a8fd9fe174e91892e94d06da90ba453a124024c2ce2c033be9d82c9e2f76a3b7",
+          "bytes": 19369
+        },
+        {
+          "path": "simready_usd/source_assets/t_kettle_chrome_x01_alb.png",
+          "sha256": "f2a8dbabd3e8715abb4e8253bc7a3e9cb7ca324d6c063267254647e4a649d9c2",
+          "bytes": 115751
+        },
+        {
+          "path": "simready_usd/source_assets/t_kettle_chrome_x01_nor.png",
+          "sha256": "eff62df01c8d0388dbcb2f59a1fbc186c2d97f7218ca25e38a02233e39307da0",
+          "bytes": 6510
+        },
+        {
+          "path": "simready_usd/source_assets/t_kettle_chrome_x01_orm.png",
+          "sha256": "f6733b64e2353dccd92d285dbe763b3c84c70c178693b8a6d7e3d3dc09834124",
+          "bytes": 520469
+        },
+        {
+          "path": "simready_usd/Textures/t_kettle_chrome_x01_alb.png",
+          "sha256": "f2a8dbabd3e8715abb4e8253bc7a3e9cb7ca324d6c063267254647e4a649d9c2",
+          "bytes": 115751
+        },
+        {
+          "path": "simready_usd/Textures/t_kettle_chrome_x01_nor.png",
+          "sha256": "eff62df01c8d0388dbcb2f59a1fbc186c2d97f7218ca25e38a02233e39307da0",
+          "bytes": 6510
+        },
+        {
+          "path": "simready_usd/Textures/t_kettle_chrome_x01_orm.png",
+          "sha256": "f6733b64e2353dccd92d285dbe763b3c84c70c178693b8a6d7e3d3dc09834124",
+          "bytes": 520469
+        }
+      ],
+      "converter": {
+        "version": 2,
+        "sourceUp": "Z",
+        "targetUp": "Y",
+        "metersPerUnit": 1,
+        "angleUnit": "deg",
+        "textureSize": 1024,
+        "nodes": [
+          {
+            "node": "/nodes/0",
+            "name": "sm_kitchenware_kettle_x01_body_obj_00",
+            "usdBody": "/RootNode/Geometry/sm_kitchenware_kettle_x01_body_obj_00",
+            "translation": [
+              0,
+              0,
+              0
+            ]
+          },
+          {
+            "node": "/nodes/1",
+            "name": "sm_kitchenware_kettle_x01_lid_obj_00",
+            "usdBody": "/RootNode/Geometry/sm_kitchenware_kettle_x01_lid_obj_00",
+            "joint": "/RootNode/Joints/joint_sm_kitchenware_kettle_x01_lid_joint_00",
+            "parent": "/RootNode/Geometry/sm_kitchenware_kettle_x01_body_obj_00",
+            "kind": "revolute",
+            "axis": [
+              1,
+              0,
+              0
+            ],
+            "limits": [
+              -70,
+              0
+            ],
+            "rest": 0,
+            "translation": [
+              0,
+              0.1970600933,
+              -0.04933379218
+            ]
+          },
+          {
+            "node": "/nodes/2",
+            "name": "sm_kitchenware_kettle_x01_switch_obj_00",
+            "usdBody": "/RootNode/Geometry/sm_kitchenware_kettle_x01_switch_obj_00",
+            "joint": "/RootNode/Joints/joint_sm_kitchenware_kettle_x01_switch_joint_00",
+            "parent": "/RootNode/Geometry/sm_kitchenware_kettle_x01_body_obj_00",
+            "kind": "revolute",
+            "axis": [
+              1,
+              0,
+              0
+            ],
+            "limits": [
+              -21,
+              0
+            ],
+            "rest": 0,
+            "translation": [
+              0,
+              0.1928200126,
+              -0.08043445647
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "nvidia-simready/decor-book-taiwanese-c10@1",
+      "pack": "nvidia-simready",
+      "version": 1,
+      "style": "realistic",
+      "author": "NVIDIA",
+      "license": "CC-BY-4.0",
+      "source": "https://huggingface.co/datasets/nvidia/simready-assets/tree/c87614185fef57102b9c9dc1d44b5fa7a2a5d844/decor_book_taiwanese_c10",
+      "proof": "simready.json",
+      "original": "https://huggingface.co/datasets/nvidia/simready-assets/resolve/c87614185fef57102b9c9dc1d44b5fa7a2a5d844/decor_book_taiwanese_c10/simready_usd/sm_decor_book_taiwanese_c10_01.usda",
+      "inputHash": "44803b5696d208f0d49a3eceb2f41260921f434885644637725492822245ef91",
+      "sha256": "e595f16b324cb3a9c6dcfd7aa63f355acb042bd75dc051739fd9c1e1d7328212",
+      "bytes": 294160,
+      "triangles": 2028,
+      "size": [
+        0.168785714,
+        0.02592624,
+        0.117906295
+      ],
+      "center": [
+        0.000034463,
+        0.012978114,
+        -0.000096582
+      ],
+      "units": "gltf metres; verify physical scale",
+      "tags": [
+        "办公",
+        "书本",
+        "蓝书",
+        "book",
+        "decor_book_taiwanese_c10",
+        "simready",
+        "nvidia"
+      ],
+      "roles": [
+        "prop",
+        "decoration"
+      ],
+      "suggestedCollider": "box",
+      "conversion": "USD to GLB · Z-up to Y-up · rigid pivots · embedded PBR textures",
+      "slug": "decor_book_taiwanese_c10",
+      "revision": "c87614185fef57102b9c9dc1d44b5fa7a2a5d844",
+      "notice": "© NVIDIA · decor_book_taiwanese_c10 · CC BY 4.0",
+      "changes": "从原 USD 导出可见三角网格，转为米制 Y 向上，按原关节重定位节点，转换预览材质并压缩贴图。排除仿真代理和缩略图。",
+      "packageId": "simready.hf.nvidia.simready-assets.decor_book_taiwanese_c10.2026.12.10_230812664182",
+      "packageHash": "995e8c288d60928a5fd87ee1334bd0f099d6f12a8d80edddd56e7acca54199ae",
+      "files": [
+        {
+          "path": ".metadata/com.nvidia.simready.packaging.bom.json",
+          "sha256": "915add91d95387f45ea2dc951eb53246331d35c159d87a1d11c247947fa98bc5",
+          "bytes": 6802
+        },
+        {
+          "path": ".metadata/LICENSE.txt",
+          "sha256": "9ba9550ad48438d0836ddab3da480b3b69ffa0aac7b7878b5a0039e7ab429411",
+          "bytes": 18657
+        },
+        {
+          "path": "com.nvidia.simready.packaging.json",
+          "sha256": "09d4c1a499a6880388df9fb82870814d8759a0275bf1aa982c28ab9f1314d1e4",
+          "bytes": 942
+        },
+        {
+          "path": "simready_usd/.simready/validation.json",
+          "sha256": "c1c074c0e3db67887a76c6c501e53d590a21c7bfa17238d62085177b5da8ca80",
+          "bytes": 4490
+        },
+        {
+          "path": "simready_usd/materials/OmniPBR/OmniPBR.mdl",
+          "sha256": "6e6b3acbccd236e21a6c29964a431d2a53e77251cc6b8b1bc975eb1c62da1781",
+          "bytes": 16010
+        },
+        {
+          "path": "simready_usd/materials/OmniPBR/OmniPBR_ClearCoat.mdl",
+          "sha256": "d84c5ba482561c0eaea2e0c5b607358af549e36cd921773462f92dbc4f32cbc3",
+          "bytes": 29789
+        },
+        {
+          "path": "simready_usd/materials/OmniPBR/OmniPBRBase.mdl",
+          "sha256": "a8fd9fe174e91892e94d06da90ba453a124024c2ce2c033be9d82c9e2f76a3b7",
+          "bytes": 19369
+        },
+        {
+          "path": "simready_usd/payloads/base.usda",
+          "sha256": "84183b19c306081d2eaf1d0efdd6383a356e342d79da0e4ad7bffba5eac2cebc",
+          "bytes": 5639
+        },
+        {
+          "path": "simready_usd/payloads/geometries.usd",
+          "sha256": "0eae09070585139d0efae4f1b831950dd365f3fef0c2854414ecb1ad2808fbd8",
+          "bytes": 96012
+        },
+        {
+          "path": "simready_usd/payloads/instances.usda",
+          "sha256": "6c708823b492d550cf1053c4520c771e2b842e2b323de322d97456adcb22eda4",
+          "bytes": 2404
+        },
+        {
+          "path": "simready_usd/payloads/instances_mujoco.usda",
+          "sha256": "14394d55d90fe838d5c0a56562a5cb0e04a7e43e49e58035c4bcdc1900d42d07",
+          "bytes": 2573
+        },
+        {
+          "path": "simready_usd/payloads/instances_newton.usda",
+          "sha256": "b558cfce1552c01c291a40d66ba01eb231f998c7ec38cc9c01f6b10ad6b1139d",
+          "bytes": 2477
+        },
+        {
+          "path": "simready_usd/payloads/instances_physx.usda",
+          "sha256": "06c98a0ce55790be252d2b83f0fd90c624a8543ba858e3c0fe51312b0d72d62f",
+          "bytes": 2465
+        },
+        {
+          "path": "simready_usd/payloads/materials/OmniPBR.mdl",
+          "sha256": "6e6b3acbccd236e21a6c29964a431d2a53e77251cc6b8b1bc975eb1c62da1781",
+          "bytes": 16010
+        },
+        {
+          "path": "simready_usd/payloads/materials/OmniPBR_ClearCoat.mdl",
+          "sha256": "d84c5ba482561c0eaea2e0c5b607358af549e36cd921773462f92dbc4f32cbc3",
+          "bytes": 29789
+        },
+        {
+          "path": "simready_usd/payloads/materials/OmniPBRBase.mdl",
+          "sha256": "a8fd9fe174e91892e94d06da90ba453a124024c2ce2c033be9d82c9e2f76a3b7",
+          "bytes": 19369
+        },
+        {
+          "path": "simready_usd/payloads/materials.usda",
+          "sha256": "d08717d39a68e283efc7183961e6a0ec9adde17c79c2214d512180a8bf97408c",
+          "bytes": 7045
+        },
+        {
+          "path": "simready_usd/payloads/Physics/physics.usda",
+          "sha256": "307e27be0249e8da1a6eda83513f083e36ba3effc4e81ee7a6246f55802281ca",
+          "bytes": 1798
+        },
+        {
+          "path": "simready_usd/runnables/physics/mujoco.usd",
+          "sha256": "29ac4d046c58046f6866246b48f9e90c3a876323f4a42a1f7ec25be74a06c67b",
+          "bytes": 1959
+        },
+        {
+          "path": "simready_usd/runnables/physics/mujoco.usda",
+          "sha256": "6e8bfb1dfb2881aca99b804b7b1efb17bbe633aa344419f87323049822ea5c4b",
+          "bytes": 549
+        },
+        {
+          "path": "simready_usd/runnables/physics/newton.usd",
+          "sha256": "61d7c831794c17cecc392432c136a20a6066598b627b126049d0b3144637bae1",
+          "bytes": 1982
+        },
+        {
+          "path": "simready_usd/runnables/physics/newton.usda",
+          "sha256": "e38513322ecf741003d34e569739afb958087af547d96be047a8f29bfdb9e9cb",
+          "bytes": 652
+        },
+        {
+          "path": "simready_usd/runnables/physics/physx.usd",
+          "sha256": "b1dc6c8fb802cea0df001b3b3c18424e5471954732ec69eccb92f9bcd7bacda2",
+          "bytes": 1700
+        },
+        {
+          "path": "simready_usd/runnables/physics/physx.usda",
+          "sha256": "338d717dafd8e1edbf16a9310406de73c73803e3c595ab0e89019e94f884c97d",
+          "bytes": 428
+        },
+        {
+          "path": "simready_usd/sm_decor_book_taiwanese_c10_01.usda",
+          "sha256": "44803b5696d208f0d49a3eceb2f41260921f434885644637725492822245ef91",
+          "bytes": 10367
+        },
+        {
+          "path": "simready_usd/source_assets/OmniPBR.mdl",
+          "sha256": "6e6b3acbccd236e21a6c29964a431d2a53e77251cc6b8b1bc975eb1c62da1781",
+          "bytes": 16010
+        },
+        {
+          "path": "simready_usd/source_assets/t_book_c09_alb.png",
+          "sha256": "5bb7d4fbc1e26ff49f79524b8ae9b8996d8b7d09830af7666c6f00f9251b4c3e",
+          "bytes": 3180773
+        },
+        {
+          "path": "simready_usd/source_assets/t_book_c09_nor.png",
+          "sha256": "2a8239ab54f05a20b016c826165dee9bf0e768a038554a2db83506a8c8b4ab89",
+          "bytes": 583378
+        },
+        {
+          "path": "simready_usd/source_assets/t_book_c09_rou.png",
+          "sha256": "2c74445f76add4fd8873ac96e799ff23930dc96e9cd8e4e9330a36163e1b86cf",
+          "bytes": 1964357
+        },
+        {
+          "path": "simready_usd/Textures/t_book_c09_alb.png",
+          "sha256": "5bb7d4fbc1e26ff49f79524b8ae9b8996d8b7d09830af7666c6f00f9251b4c3e",
+          "bytes": 3180773
+        },
+        {
+          "path": "simready_usd/Textures/t_book_c09_nor.png",
+          "sha256": "2a8239ab54f05a20b016c826165dee9bf0e768a038554a2db83506a8c8b4ab89",
+          "bytes": 583378
+        },
+        {
+          "path": "simready_usd/Textures/t_book_c09_rou.png",
+          "sha256": "2c74445f76add4fd8873ac96e799ff23930dc96e9cd8e4e9330a36163e1b86cf",
+          "bytes": 1964357
+        }
+      ],
+      "converter": {
+        "version": 2,
+        "sourceUp": "Z",
+        "targetUp": "Y",
+        "metersPerUnit": 1,
+        "angleUnit": "deg",
+        "textureSize": 1024,
+        "nodes": [
+          {
+            "node": "/nodes/0",
+            "name": "book_01_obj_00",
+            "usdBody": "/RootNode/Geometry/book_01_obj_00",
+            "translation": [
+              0,
+              0,
+              0
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "nvidia-simready/decor-book-taiwanese-c12@1",
+      "pack": "nvidia-simready",
+      "version": 1,
+      "style": "realistic",
+      "author": "NVIDIA",
+      "license": "CC-BY-4.0",
+      "source": "https://huggingface.co/datasets/nvidia/simready-assets/tree/c87614185fef57102b9c9dc1d44b5fa7a2a5d844/decor_book_taiwanese_c12",
+      "proof": "simready.json",
+      "original": "https://huggingface.co/datasets/nvidia/simready-assets/resolve/c87614185fef57102b9c9dc1d44b5fa7a2a5d844/decor_book_taiwanese_c12/simready_usd/sm_decor_book_taiwanese_c12_01.usda",
+      "inputHash": "4208715fc9c5456a5edc034e8f305e1d9fecdfb18c54ef86f1f35e07e29dcdca",
+      "sha256": "639dc1bd39a37aee96561d6dd8a3f9c1a81f65326f87c26a4d1ad8675c9d9914",
+      "bytes": 293748,
+      "triangles": 1720,
+      "size": [
+        0.246515736,
+        0.03056761,
+        0.161918283
+      ],
+      "center": [
+        -0.000019334,
+        0.015287877,
+        0.00005874
+      ],
+      "units": "gltf metres; verify physical scale",
+      "tags": [
+        "办公",
+        "书本",
+        "黄书",
+        "book",
+        "decor_book_taiwanese_c12",
+        "simready",
+        "nvidia"
+      ],
+      "roles": [
+        "prop",
+        "decoration"
+      ],
+      "suggestedCollider": "box",
+      "conversion": "USD to GLB · Z-up to Y-up · rigid pivots · embedded PBR textures",
+      "slug": "decor_book_taiwanese_c12",
+      "revision": "c87614185fef57102b9c9dc1d44b5fa7a2a5d844",
+      "notice": "© NVIDIA · decor_book_taiwanese_c12 · CC BY 4.0",
+      "changes": "从原 USD 导出可见三角网格，转为米制 Y 向上，按原关节重定位节点，转换预览材质并压缩贴图。排除仿真代理和缩略图。",
+      "packageId": "simready.hf.nvidia.simready-assets.decor_book_taiwanese_c12.2026.12.10_230849377138",
+      "packageHash": "2d2167c93728bff84289664b384bf020506f6870d1ad7a733dcd6cd3c6052596",
+      "files": [
+        {
+          "path": ".metadata/com.nvidia.simready.packaging.bom.json",
+          "sha256": "16f8cf97d097b99b873873c5b37f9e5af14988cb916ff1590ad69433879f2a04",
+          "bytes": 6802
+        },
+        {
+          "path": ".metadata/LICENSE.txt",
+          "sha256": "9ba9550ad48438d0836ddab3da480b3b69ffa0aac7b7878b5a0039e7ab429411",
+          "bytes": 18657
+        },
+        {
+          "path": "com.nvidia.simready.packaging.json",
+          "sha256": "c23eb3b61a5ec9e548181c07eee2d710220ba57867561a48053c3a70265ffbc9",
+          "bytes": 942
+        },
+        {
+          "path": "simready_usd/.simready/validation.json",
+          "sha256": "c1c074c0e3db67887a76c6c501e53d590a21c7bfa17238d62085177b5da8ca80",
+          "bytes": 4490
+        },
+        {
+          "path": "simready_usd/materials/OmniPBR/OmniPBR.mdl",
+          "sha256": "6e6b3acbccd236e21a6c29964a431d2a53e77251cc6b8b1bc975eb1c62da1781",
+          "bytes": 16010
+        },
+        {
+          "path": "simready_usd/materials/OmniPBR/OmniPBR_ClearCoat.mdl",
+          "sha256": "d84c5ba482561c0eaea2e0c5b607358af549e36cd921773462f92dbc4f32cbc3",
+          "bytes": 29789
+        },
+        {
+          "path": "simready_usd/materials/OmniPBR/OmniPBRBase.mdl",
+          "sha256": "a8fd9fe174e91892e94d06da90ba453a124024c2ce2c033be9d82c9e2f76a3b7",
+          "bytes": 19369
+        },
+        {
+          "path": "simready_usd/payloads/base.usda",
+          "sha256": "6debc1723f4e379e8514c2963efd2040780e2748737be93ed20a5a2a4fc00e68",
+          "bytes": 5634
+        },
+        {
+          "path": "simready_usd/payloads/geometries.usd",
+          "sha256": "3cbb2980a601976beb9de9f4cedab6d014a615bf36c6a8749bb03711679573ed",
+          "bytes": 82128
+        },
+        {
+          "path": "simready_usd/payloads/instances.usda",
+          "sha256": "f22a3a83bac2afdeecfa6efe9b96b12ad3ce9540b5a113c87bd9021c7e918613",
+          "bytes": 2400
+        },
+        {
+          "path": "simready_usd/payloads/instances_mujoco.usda",
+          "sha256": "5e7653499134b59d534a953018ae8f92ea6c04b7c94c2213e50fdabcad0df3f6",
+          "bytes": 2569
+        },
+        {
+          "path": "simready_usd/payloads/instances_newton.usda",
+          "sha256": "3970a1a5514e475027672e2233a00c3cd0b99c04b7a984af6544ce8dc03772be",
+          "bytes": 2473
+        },
+        {
+          "path": "simready_usd/payloads/instances_physx.usda",
+          "sha256": "59a178953f7383133940fd2738841af470f7e05e43914db191812c66b91204ac",
+          "bytes": 2461
+        },
+        {
+          "path": "simready_usd/payloads/materials/OmniPBR.mdl",
+          "sha256": "6e6b3acbccd236e21a6c29964a431d2a53e77251cc6b8b1bc975eb1c62da1781",
+          "bytes": 16010
+        },
+        {
+          "path": "simready_usd/payloads/materials/OmniPBR_ClearCoat.mdl",
+          "sha256": "d84c5ba482561c0eaea2e0c5b607358af549e36cd921773462f92dbc4f32cbc3",
+          "bytes": 29789
+        },
+        {
+          "path": "simready_usd/payloads/materials/OmniPBRBase.mdl",
+          "sha256": "a8fd9fe174e91892e94d06da90ba453a124024c2ce2c033be9d82c9e2f76a3b7",
+          "bytes": 19369
+        },
+        {
+          "path": "simready_usd/payloads/materials.usda",
+          "sha256": "d8d284d0e0e5085656602c553b581f73eab7dd1913cec8a460d7876c85addec6",
+          "bytes": 7045
+        },
+        {
+          "path": "simready_usd/payloads/Physics/physics.usda",
+          "sha256": "abb6f48cb86d80467211b1b44ceb9caa2db2e0a4b3ac7706aab497736e6885ff",
+          "bytes": 1798
+        },
+        {
+          "path": "simready_usd/runnables/physics/mujoco.usd",
+          "sha256": "467a292e1a6f80679d2cdb32494f76ed9b5c8c72a8deb57032e5ca49deaa1d81",
+          "bytes": 1959
+        },
+        {
+          "path": "simready_usd/runnables/physics/mujoco.usda",
+          "sha256": "6e8bfb1dfb2881aca99b804b7b1efb17bbe633aa344419f87323049822ea5c4b",
+          "bytes": 549
+        },
+        {
+          "path": "simready_usd/runnables/physics/newton.usd",
+          "sha256": "53ec6f5b10fd581853a26ac1fb23f76790c97a1dbc3d8c6deec259639c1a01f5",
+          "bytes": 1982
+        },
+        {
+          "path": "simready_usd/runnables/physics/newton.usda",
+          "sha256": "a4c994a98a56dd70a7eb40110eac40808bcebe511cd57521cb8663d41ab83a81",
+          "bytes": 652
+        },
+        {
+          "path": "simready_usd/runnables/physics/physx.usd",
+          "sha256": "64f4eacfd032dd9dd89225319fe95eb73fa94d49b3d7e6febec583ed011997d8",
+          "bytes": 1700
+        },
+        {
+          "path": "simready_usd/runnables/physics/physx.usda",
+          "sha256": "338d717dafd8e1edbf16a9310406de73c73803e3c595ab0e89019e94f884c97d",
+          "bytes": 428
+        },
+        {
+          "path": "simready_usd/sm_decor_book_taiwanese_c12_01.usda",
+          "sha256": "4208715fc9c5456a5edc034e8f305e1d9fecdfb18c54ef86f1f35e07e29dcdca",
+          "bytes": 10367
+        },
+        {
+          "path": "simready_usd/source_assets/OmniPBR.mdl",
+          "sha256": "6e6b3acbccd236e21a6c29964a431d2a53e77251cc6b8b1bc975eb1c62da1781",
+          "bytes": 16010
+        },
+        {
+          "path": "simready_usd/source_assets/t_book_c12_alb.png",
+          "sha256": "0d7d1d6da17afcae9027bf1d8cc9a8e05466599fe5774ecd819b1f1d50c5ce97",
+          "bytes": 4146308
+        },
+        {
+          "path": "simready_usd/source_assets/t_book_c12_nor.png",
+          "sha256": "143594dae9c7ea9b5a7ebfbd7b99d98f4bbcb4f64348a72ecbdf55896470f257",
+          "bytes": 453183
+        },
+        {
+          "path": "simready_usd/source_assets/t_book_c12_rou.png",
+          "sha256": "f50e919f52e35d372be7d871e73e471dfd2770b70dec9d4fe6ee47bf83cd1dd0",
+          "bytes": 2262479
+        },
+        {
+          "path": "simready_usd/Textures/t_book_c12_alb.png",
+          "sha256": "0d7d1d6da17afcae9027bf1d8cc9a8e05466599fe5774ecd819b1f1d50c5ce97",
+          "bytes": 4146308
+        },
+        {
+          "path": "simready_usd/Textures/t_book_c12_nor.png",
+          "sha256": "143594dae9c7ea9b5a7ebfbd7b99d98f4bbcb4f64348a72ecbdf55896470f257",
+          "bytes": 453183
+        },
+        {
+          "path": "simready_usd/Textures/t_book_c12_rou.png",
+          "sha256": "f50e919f52e35d372be7d871e73e471dfd2770b70dec9d4fe6ee47bf83cd1dd0",
+          "bytes": 2262479
+        }
+      ],
+      "converter": {
+        "version": 2,
+        "sourceUp": "Z",
+        "targetUp": "Y",
+        "metersPerUnit": 1,
+        "angleUnit": "deg",
+        "textureSize": 1024,
+        "nodes": [
+          {
+            "node": "/nodes/0",
+            "name": "book_01_obj_00",
+            "usdBody": "/RootNode/Geometry/book_01_obj_00",
+            "translation": [
+              0,
+              0,
+              0
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "nvidia-simready/stationery-magnet-red-a01@1",
+      "pack": "nvidia-simready",
+      "version": 1,
+      "style": "realistic",
+      "author": "NVIDIA",
+      "license": "CC-BY-4.0",
+      "source": "https://huggingface.co/datasets/nvidia/simready-assets/tree/c87614185fef57102b9c9dc1d44b5fa7a2a5d844/stationery_magnet_red_a01",
+      "proof": "simready.json",
+      "original": "https://huggingface.co/datasets/nvidia/simready-assets/resolve/c87614185fef57102b9c9dc1d44b5fa7a2a5d844/stationery_magnet_red_a01/simready_usd/sm_stationery_magnet_red_a01_01.usda",
+      "inputHash": "8d6c0e85258755c81b9f4899b34bacf70c0d4fe5144a17da188bd9f9b262ec9a",
+      "sha256": "52560f83d808a2ebd4bc15183623ee2385a2f8418cfb3e183752f89eb41d11c3",
+      "bytes": 405480,
+      "triangles": 1784,
+      "size": [
+        0.013194958,
+        0.007119123,
+        0.013194958
+      ],
+      "center": [
+        0,
+        0.003573753,
+        0
+      ],
+      "units": "gltf metres; verify physical scale",
+      "tags": [
+        "文具",
+        "红色",
+        "磁贴",
+        "磁铁",
+        "magnet",
+        "stationery_magnet_red_a01",
+        "simready",
+        "nvidia"
+      ],
+      "roles": [
+        "prop",
+        "decoration"
+      ],
+      "suggestedCollider": "box",
+      "conversion": "USD to GLB · Z-up to Y-up · rigid pivots · embedded PBR textures",
+      "slug": "stationery_magnet_red_a01",
+      "revision": "c87614185fef57102b9c9dc1d44b5fa7a2a5d844",
+      "notice": "© NVIDIA · stationery_magnet_red_a01 · CC BY 4.0",
+      "changes": "从原 USD 导出可见三角网格，转为米制 Y 向上，按原关节重定位节点，转换预览材质并压缩贴图。排除仿真代理和缩略图。",
+      "packageId": "simready.hf.nvidia.simready-assets.stationery_magnet_red_a01.2026.11.25_141601381047",
+      "packageHash": "48d9fffbeb7742034d277a770ea5f26bcaa8f92df444608d3ce116b85b1f0ece",
+      "files": [
+        {
+          "path": ".metadata/com.nvidia.simready.packaging.bom.json",
+          "sha256": "e8aee79744163e0d27f6d55010ba5c023ff8087649c4a6097a9afcef9b35e443",
+          "bytes": 7011
+        },
+        {
+          "path": ".metadata/LICENSE.txt",
+          "sha256": "9ba9550ad48438d0836ddab3da480b3b69ffa0aac7b7878b5a0039e7ab429411",
+          "bytes": 18657
+        },
+        {
+          "path": "com.nvidia.simready.packaging.json",
+          "sha256": "0dd343e6526daf42e1644a408e19b3884050860aa1b1efcb164f6780ca9b0a8d",
+          "bytes": 570
+        },
+        {
+          "path": "simready_usd/.simready/validation.json",
+          "sha256": "619a0eb96ac8e0fa119e33a9906d61d9c1be6f3e74daa1f962921e670714c78e",
+          "bytes": 4490
+        },
+        {
+          "path": "simready_usd/materials/OmniPBR/OmniPBR.mdl",
+          "sha256": "6e6b3acbccd236e21a6c29964a431d2a53e77251cc6b8b1bc975eb1c62da1781",
+          "bytes": 16010
+        },
+        {
+          "path": "simready_usd/materials/OmniPBR/OmniPBR_ClearCoat.mdl",
+          "sha256": "d84c5ba482561c0eaea2e0c5b607358af549e36cd921773462f92dbc4f32cbc3",
+          "bytes": 29789
+        },
+        {
+          "path": "simready_usd/materials/OmniPBR/OmniPBRBase.mdl",
+          "sha256": "a8fd9fe174e91892e94d06da90ba453a124024c2ce2c033be9d82c9e2f76a3b7",
+          "bytes": 19369
+        },
+        {
+          "path": "simready_usd/payloads/base.usda",
+          "sha256": "107f5310d3b8b14a3578765b8346706d0dea98de4d785f113f5408bfbcde3398",
+          "bytes": 4854
+        },
+        {
+          "path": "simready_usd/payloads/geometries.usd",
+          "sha256": "65f56a79bf18da3c3df6434745d39eb271adc043aa095151d7d13a5378289402",
+          "bytes": 125652
+        },
+        {
+          "path": "simready_usd/payloads/instances.usda",
+          "sha256": "0679cd34e3d1a571caab67d942f5dd9caf3dd52d85f1209e8f1172f56cd13000",
+          "bytes": 3342
+        },
+        {
+          "path": "simready_usd/payloads/instances_mujoco.usda",
+          "sha256": "04a16f6ee0fc4a9cb67b0ea52287dec1b9afa7cee7b2793b4aa5ccc5ca43d2bf",
+          "bytes": 3491
+        },
+        {
+          "path": "simready_usd/payloads/instances_newton.usda",
+          "sha256": "f84b9a9f5cb66538f1f703671a272fcdfe8cf5ab4784de63acc1cba68e958b49",
+          "bytes": 3395
+        },
+        {
+          "path": "simready_usd/payloads/instances_physx.usda",
+          "sha256": "ba84e5ce9d5551e2dd3807b7186592d310fbdb0aa25120634d9556c9cf52a8a0",
+          "bytes": 3383
+        },
+        {
+          "path": "simready_usd/payloads/materials/OmniPBR.mdl",
+          "sha256": "6e6b3acbccd236e21a6c29964a431d2a53e77251cc6b8b1bc975eb1c62da1781",
+          "bytes": 16010
+        },
+        {
+          "path": "simready_usd/payloads/materials/OmniPBR_ClearCoat.mdl",
+          "sha256": "d84c5ba482561c0eaea2e0c5b607358af549e36cd921773462f92dbc4f32cbc3",
+          "bytes": 29789
+        },
+        {
+          "path": "simready_usd/payloads/materials/OmniPBRBase.mdl",
+          "sha256": "a8fd9fe174e91892e94d06da90ba453a124024c2ce2c033be9d82c9e2f76a3b7",
+          "bytes": 19369
+        },
+        {
+          "path": "simready_usd/payloads/materials.usda",
+          "sha256": "b57b92743c0d852e281c04fca09d0440c02f168b422cb6f613be6ff14011fe20",
+          "bytes": 13054
+        },
+        {
+          "path": "simready_usd/payloads/Physics/physics.usda",
+          "sha256": "cfc613101266968cbc7935a0e76771e7ddee60e2903ae4f4150782840d7e0ea2",
+          "bytes": 2122
+        },
+        {
+          "path": "simready_usd/runnables/physics/mujoco.usd",
+          "sha256": "6ec0e5736ff2df3b6db53167482b81ffa2e28574b8247ab248a167916590495f",
+          "bytes": 1968
+        },
+        {
+          "path": "simready_usd/runnables/physics/mujoco.usda",
+          "sha256": "9122d6942b16fbbe6432dd0ba5ae78e499c83b25891379a5955ab0b39718dd2a",
+          "bytes": 549
+        },
+        {
+          "path": "simready_usd/runnables/physics/newton.usd",
+          "sha256": "3248d4b96d61a2d6185fb705c4fc34ac0e21f57453ee97c487c1cb2a36dd476c",
+          "bytes": 1986
+        },
+        {
+          "path": "simready_usd/runnables/physics/newton.usda",
+          "sha256": "5dafd206c52a35bfa5af5514d273ac5543f79f7c82a23537bd4624610260cf32",
+          "bytes": 896
+        },
+        {
+          "path": "simready_usd/runnables/physics/physx.usd",
+          "sha256": "4116147b1792e98bec2a5d163bd5c8095e53e37191b88ebd2d3d112b161593cf",
+          "bytes": 1671
+        },
+        {
+          "path": "simready_usd/runnables/physics/physx.usda",
+          "sha256": "4177b561206cd9560bd2fd720f353671c264ddf56ca18f9f32b5555dc93a8273",
+          "bytes": 428
+        },
+        {
+          "path": "simready_usd/sm_stationery_magnet_red_a01_01.usda",
+          "sha256": "8d6c0e85258755c81b9f4899b34bacf70c0d4fe5144a17da188bd9f9b262ec9a",
+          "bytes": 10395
+        },
+        {
+          "path": "simready_usd/source_assets/OmniPBR.mdl",
+          "sha256": "6e6b3acbccd236e21a6c29964a431d2a53e77251cc6b8b1bc975eb1c62da1781",
+          "bytes": 16010
+        },
+        {
+          "path": "simready_usd/source_assets/t_magnet_a01_alb.png",
+          "sha256": "67c35e12cec17b6563d545bda0276d439f65a28ccc409a9c5cf05015a56026b1",
+          "bytes": 2580231
+        },
+        {
+          "path": "simready_usd/source_assets/t_magnet_a01_nor.png",
+          "sha256": "1fa54cba97b0cedfedcbbccd502f88f0a2964dd21c7f949d5ad0ffb41c762c65",
+          "bytes": 13066143
+        },
+        {
+          "path": "simready_usd/source_assets/t_magnet_a01_orm.png",
+          "sha256": "3dc33545661ba13c9cb835bc3839a6508859378519c756cc2589f5490d77265e",
+          "bytes": 3573397
+        },
+        {
+          "path": "simready_usd/Textures/t_magnet_a01_alb.png",
+          "sha256": "67c35e12cec17b6563d545bda0276d439f65a28ccc409a9c5cf05015a56026b1",
+          "bytes": 2580231
+        },
+        {
+          "path": "simready_usd/Textures/t_magnet_a01_nor.png",
+          "sha256": "1fa54cba97b0cedfedcbbccd502f88f0a2964dd21c7f949d5ad0ffb41c762c65",
+          "bytes": 13066143
+        },
+        {
+          "path": "simready_usd/Textures/t_magnet_a01_orm.png",
+          "sha256": "3dc33545661ba13c9cb835bc3839a6508859378519c756cc2589f5490d77265e",
+          "bytes": 3573397
+        }
+      ],
+      "converter": {
+        "version": 2,
+        "sourceUp": "Z",
+        "targetUp": "Y",
+        "metersPerUnit": 1,
+        "angleUnit": "deg",
+        "textureSize": 1024,
+        "nodes": [
+          {
+            "node": "/nodes/0",
+            "name": "body_01_obj_00",
+            "usdBody": "/RootNode/Geometry/body_01_obj_00",
+            "translation": [
+              0,
+              0,
+              0
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "nvidia-simready/appliance-toaster-a01@1",
+      "pack": "nvidia-simready",
+      "version": 1,
+      "style": "realistic",
+      "author": "NVIDIA",
+      "license": "CC-BY-4.0",
+      "source": "https://huggingface.co/datasets/nvidia/simready-assets/tree/c87614185fef57102b9c9dc1d44b5fa7a2a5d844/appliance_toaster_a01",
+      "proof": "simready.json",
+      "original": "https://huggingface.co/datasets/nvidia/simready-assets/resolve/c87614185fef57102b9c9dc1d44b5fa7a2a5d844/appliance_toaster_a01/simready_usd/sm_appliance_toaster_a01_01.usd",
+      "inputHash": "a2b48d791e2bf47c0f3e0941ef8f39018417f7a14f74022f716c910ea5606212",
+      "sha256": "34a9c63cd93e7694c952c828c19696796ad42fce10c91bac0b0e8503c854c9c2",
+      "bytes": 2381028,
+      "triangles": 38594,
+      "size": [
+        0.306569178,
+        0.179039128,
+        0.154886439
+      ],
+      "center": [
+        0.013309235,
+        0.089530583,
+        0.000009991
+      ],
+      "units": "gltf metres; verify physical scale",
+      "tags": [
+        "家用电器",
+        "厨房",
+        "烤面包机",
+        "吐司机",
+        "旋钮",
+        "按键",
+        "压杆",
+        "托架",
+        "toaster",
+        "appliance_toaster_a01",
+        "simready",
+        "nvidia"
+      ],
+      "roles": [
+        "prop",
+        "decoration"
+      ],
+      "suggestedCollider": "box",
+      "conversion": "USD to GLB · Z-up to Y-up · rigid pivots · embedded PBR textures",
+      "slug": "appliance_toaster_a01",
+      "revision": "c87614185fef57102b9c9dc1d44b5fa7a2a5d844",
+      "notice": "© NVIDIA · appliance_toaster_a01 · CC BY 4.0",
+      "changes": "从原 USD 导出可见三角网格，转为米制 Y 向上，按原关节重定位节点，转换预览材质并压缩贴图。排除仿真代理和缩略图。",
+      "packageId": "simready.hf.nvidia.simready-assets.appliance_toaster_a01.2026.10.13_180535304265",
+      "packageHash": "b83b35392da7e329780254464921e6fcd472664dcb015f0f3a67e030ac6fa4e7",
+      "files": [
+        {
+          "path": ".metadata/com.nvidia.simready.packaging.bom.json",
+          "sha256": "228b4ed96fd379d4dde552b9bafe0ea835632217d0a98ccccb2a87473df8b8b2",
+          "bytes": 7228
+        },
+        {
+          "path": ".metadata/LICENSE.txt",
+          "sha256": "9ba9550ad48438d0836ddab3da480b3b69ffa0aac7b7878b5a0039e7ab429411",
+          "bytes": 18657
+        },
+        {
+          "path": "com.nvidia.simready.packaging.json",
+          "sha256": "792d9dfd2cb96049a9cde29bef7fa2e01627cca0566d0f3230b486c233b2a553",
+          "bytes": 566
+        },
+        {
+          "path": "simready_usd/payloads/base.usda",
+          "sha256": "c9fb88fd16d1068e21cca796c8300e1725df31eae3e150fc2266f2a3da1f7115",
+          "bytes": 32190
+        },
+        {
+          "path": "simready_usd/payloads/geometries.usd",
+          "sha256": "760f50810e0a38fde78df447afe48e7772dcb0bda937a069f5c2d3d279b83dac",
+          "bytes": 2051033
+        },
+        {
+          "path": "simready_usd/payloads/instances.usda",
+          "sha256": "df2f49ca25cdba5ecdc4029d7caf1b014bb23ba687d78ec8913f9dccb8073262",
+          "bytes": 2005634
+        },
+        {
+          "path": "simready_usd/payloads/instances_mujoco.usda",
+          "sha256": "8998089dcf01685f0676e807625cbc4413000828e53b864b1c43c38f65d7d8b8",
+          "bytes": 2006994
+        },
+        {
+          "path": "simready_usd/payloads/instances_newton.usda",
+          "sha256": "442e680a4e2231ab4696463ba03bd932841bab570768ebe06a2a6c5db81ae51b",
+          "bytes": 2006249
+        },
+        {
+          "path": "simready_usd/payloads/instances_physx.usda",
+          "sha256": "bc9a4e34109d0693002e77ca460b334f65ab716e029b49c03932bf4e94fc87b1",
+          "bytes": 2006334
+        },
+        {
+          "path": "simready_usd/payloads/materials.usda",
+          "sha256": "6d1a8c737bc3cc5bd378fd0196eee4126da2ba70033f975127e33677be8b1f44",
+          "bytes": 14885
+        },
+        {
+          "path": "simready_usd/payloads/MuJoCo/disabled.usda",
+          "sha256": "9617e3b1489a927c61376c213db0d2d6db96d1f10e30e2a3e99e4ec6f882ae80",
+          "bytes": 4148
+        },
+        {
+          "path": "simready_usd/payloads/MuJoCo/enabled.usda",
+          "sha256": "7eb784c33dfdec4f1b7f1567bca0f7d909e390439ab9501d13db88882a5f4b4f",
+          "bytes": 7468
+        },
+        {
+          "path": "simready_usd/payloads/Newton/disabled.usda",
+          "sha256": "9617e3b1489a927c61376c213db0d2d6db96d1f10e30e2a3e99e4ec6f882ae80",
+          "bytes": 4148
+        },
+        {
+          "path": "simready_usd/payloads/Newton/enabled.usda",
+          "sha256": "e10c9be3768e3673cb12030941bab14a1f7552dc5164cf7323336fc20aa882d2",
+          "bytes": 5865
+        },
+        {
+          "path": "simready_usd/payloads/Physics/physics.usda",
+          "sha256": "3d33888e6f102fa38bdddfd2a148e98355b06a97d75ddc3ee14bcadc92981658",
+          "bytes": 10868
+        },
+        {
+          "path": "simready_usd/payloads/PhysX/disabled.usda",
+          "sha256": "9617e3b1489a927c61376c213db0d2d6db96d1f10e30e2a3e99e4ec6f882ae80",
+          "bytes": 4148
+        },
+        {
+          "path": "simready_usd/payloads/PhysX/enabled.usda",
+          "sha256": "f9fa90f76100ffe99f2dbc8f477b235909facc9f7ba12538978b75dfdd09894d",
+          "bytes": 5321
+        },
+        {
+          "path": "simready_usd/sm_appliance_toaster_a01_01.usd",
+          "sha256": "a2b48d791e2bf47c0f3e0941ef8f39018417f7a14f74022f716c910ea5606212",
+          "bytes": 20147
+        },
+        {
+          "path": "simready_usd/source_assets/OmniPBR.mdl",
+          "sha256": "6e6b3acbccd236e21a6c29964a431d2a53e77251cc6b8b1bc975eb1c62da1781",
+          "bytes": 16010
+        },
+        {
+          "path": "simready_usd/source_assets/OmniPBR_ClearCoat.mdl",
+          "sha256": "d84c5ba482561c0eaea2e0c5b607358af549e36cd921773462f92dbc4f32cbc3",
+          "bytes": 29789
+        },
+        {
+          "path": "simready_usd/source_assets/OmniPBRBase.mdl",
+          "sha256": "a8fd9fe174e91892e94d06da90ba453a124024c2ce2c033be9d82c9e2f76a3b7",
+          "bytes": 19369
+        },
+        {
+          "path": "simready_usd/source_assets/t_gen_appliance_toaster_v01_01_a.png",
+          "sha256": "00505ffc87968d0630907d59c0ecb51a45eedbebcfc30313b49c0444d172e29e",
+          "bytes": 2232020
+        },
+        {
+          "path": "simready_usd/source_assets/t_gen_appliance_toaster_v01_01_n.png",
+          "sha256": "73f00b6ba66fdda26949222151fcd90c2b6c4c3db58ea6e3b71a46bfe99ecf55",
+          "bytes": 3619280
+        },
+        {
+          "path": "simready_usd/source_assets/t_gen_appliance_toaster_v01_01_orm.png",
+          "sha256": "05c52c90886b394cb454c3175ec16d5740e62473719c2eddc00253d8497d4886",
+          "bytes": 2867431
+        },
+        {
+          "path": "simready_usd/Textures/t_gen_appliance_toaster_v01_01_a.png",
+          "sha256": "00505ffc87968d0630907d59c0ecb51a45eedbebcfc30313b49c0444d172e29e",
+          "bytes": 2232020
+        },
+        {
+          "path": "simready_usd/Textures/t_gen_appliance_toaster_v01_01_n.png",
+          "sha256": "73f00b6ba66fdda26949222151fcd90c2b6c4c3db58ea6e3b71a46bfe99ecf55",
+          "bytes": 3619280
+        },
+        {
+          "path": "simready_usd/Textures/t_gen_appliance_toaster_v01_01_orm.png",
+          "sha256": "05c52c90886b394cb454c3175ec16d5740e62473719c2eddc00253d8497d4886",
+          "bytes": 2867431
+        }
+      ],
+      "converter": {
+        "version": 2,
+        "sourceUp": "Z",
+        "targetUp": "Y",
+        "metersPerUnit": 1,
+        "angleUnit": "deg",
+        "textureSize": 1024,
+        "nodes": [
+          {
+            "node": "/nodes/0",
+            "name": "body_obj_01",
+            "usdBody": "/RootNode/Geometry/body_obj_01",
+            "translation": [
+              0,
+              0,
+              0
+            ]
+          },
+          {
+            "node": "/nodes/1",
+            "name": "lever_obj_01",
+            "usdBody": "/RootNode/Geometry/lever_obj_01",
+            "joint": "/RootNode/Joints/joint_lever_joint_00",
+            "parent": "/RootNode/Geometry/body_obj_01",
+            "kind": "prismatic",
+            "axis": [
+              0,
+              1,
+              0
+            ],
+            "limits": [
+              -0.05949397385120392,
+              -0.0004939734935760498
+            ],
+            "rest": -0.0004939734935760498,
+            "translation": [
+              0.1489005982875824,
+              0.14649397134780884,
+              -0.000022762083972338587
+            ]
+          },
+          {
+            "node": "/nodes/2",
+            "name": "cancel_button_obj_01",
+            "usdBody": "/RootNode/Geometry/cancel_button_obj_01",
+            "joint": "/RootNode/Joints/joint_cancel_button_joint_00",
+            "parent": "/RootNode/Geometry/body_obj_01",
+            "kind": "prismatic",
+            "axis": [
+              1,
+              0,
+              0
+            ],
+            "limits": [
+              -0.003214240074157715,
+              -0.00021423399448394775
+            ],
+            "rest": -0.00021423399448394775,
+            "translation": [
+              0.13621424139448396,
+              0.04191678762,
+              -0.03102318943
+            ]
+          },
+          {
+            "node": "/nodes/3",
+            "name": "dial_obj_01",
+            "usdBody": "/RootNode/Geometry/dial_obj_01",
+            "joint": "/RootNode/Joints/joint_dial_joint_00",
+            "parent": "/RootNode/Geometry/body_obj_01",
+            "kind": "revolute",
+            "axis": [
+              1,
+              0,
+              0
+            ],
+            "limits": "unbounded",
+            "rest": 0,
+            "translation": [
+              0.13801100850105286,
+              0.04817032814025879,
+              -0.000030813658668193966
+            ]
+          },
+          {
+            "node": "/nodes/4",
+            "name": "tray_obj_01",
+            "usdBody": "/RootNode/Geometry/tray_obj_01",
+            "joint": "/RootNode/Joints/joint_tray_joint_00",
+            "parent": "/RootNode/Geometry/body_obj_01",
+            "translation": [
+              0,
+              0,
+              0
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "nvidia-simready/misc-golfball-a03@1",
+      "pack": "nvidia-simready",
+      "version": 1,
+      "style": "realistic",
+      "author": "NVIDIA",
+      "license": "CC-BY-4.0",
+      "source": "https://huggingface.co/datasets/nvidia/simready-assets/tree/c87614185fef57102b9c9dc1d44b5fa7a2a5d844/misc_golfBall_a03",
+      "proof": "simready.json",
+      "original": "https://huggingface.co/datasets/nvidia/simready-assets/resolve/c87614185fef57102b9c9dc1d44b5fa7a2a5d844/misc_golfBall_a03/simready_usd/sm_misc_golfBall_a03_01.usd",
+      "inputHash": "44dc4e2b019ef0178da78821ea2577d0c57b8d0dd762b887f3033650cd0b0f75",
+      "sha256": "462f97f0493a5369e6fb99e744bc77038ab8b82f8d6de831aa15d622c556e59b",
+      "bytes": 552204,
+      "triangles": 12288,
+      "size": [
+        0.042628355,
+        0.042700004,
+        0.042623248
+      ],
+      "center": [
+        0,
+        0.021350002,
+        0
+      ],
+      "units": "gltf metres; verify physical scale",
+      "tags": [
+        "运动",
+        "高尔夫球",
+        "球体",
+        "golf",
+        "misc_golfBall_a03",
+        "simready",
+        "nvidia"
+      ],
+      "roles": [
+        "prop",
+        "decoration"
+      ],
+      "suggestedCollider": "ball",
+      "conversion": "USD to GLB · Z-up to Y-up · rigid pivots · embedded PBR textures",
+      "slug": "misc_golfBall_a03",
+      "revision": "c87614185fef57102b9c9dc1d44b5fa7a2a5d844",
+      "notice": "© NVIDIA · misc_golfBall_a03 · CC BY 4.0",
+      "changes": "从原 USD 导出可见三角网格，转为米制 Y 向上，按原关节重定位节点，转换预览材质并压缩贴图。排除仿真代理和缩略图。",
+      "packageId": "simready.hf.nvidia.simready-assets.misc_golfBall_a03.2026.10.10_190053789457",
+      "packageHash": "0ed156685eeea89ad8ad270e4d367105df83dd27fe50224d837ef8327cac8dd8",
+      "files": [
+        {
+          "path": ".metadata/com.nvidia.simready.packaging.bom.json",
+          "sha256": "eb890c5cb0f48023e8b71576fb664112ee11d8c5109b7e109a0fe6b9991abebe",
+          "bytes": 9478
+        },
+        {
+          "path": ".metadata/LICENSE.txt",
+          "sha256": "9ba9550ad48438d0836ddab3da480b3b69ffa0aac7b7878b5a0039e7ab429411",
+          "bytes": 18657
+        },
+        {
+          "path": "com.nvidia.simready.packaging.json",
+          "sha256": "a00fb9b9f5e8aa170df3332da5ee18325e11eee732913acd2cfa742da34c4984",
+          "bytes": 562
+        },
+        {
+          "path": "simready_usd/payloads/base.usda",
+          "sha256": "d4c9c1665a79e9281dc8eb739cc27932d524f7a006d2f9f4e4524fd69d15929c",
+          "bytes": 9048
+        },
+        {
+          "path": "simready_usd/payloads/geometries.usd",
+          "sha256": "1c39b7077599cb65f01b12c65899bed475abfae9aed8d9f00e1d91b9b1867365",
+          "bytes": 651120
+        },
+        {
+          "path": "simready_usd/payloads/instances.usda",
+          "sha256": "90427a4a5ccb58700a7bbe90acf32190b23656d7a786fe678c41e39d0dcde6e5",
+          "bytes": 5860
+        },
+        {
+          "path": "simready_usd/payloads/instances_mujoco.usda",
+          "sha256": "54f0184ac1f350bcd03bb5c53781f4226559ff371af411757469012980b7a629",
+          "bytes": 6049
+        },
+        {
+          "path": "simready_usd/payloads/instances_newton.usda",
+          "sha256": "e991e1dc4211f8e558d97a14ba22b12e6583fe90da837257aaa18d229a315eff",
+          "bytes": 5900
+        },
+        {
+          "path": "simready_usd/payloads/instances_physx.usda",
+          "sha256": "0a5c2b7f5c3800ed237c357888072e87bc61ea45ceac47c81a3ada43fbb19733",
+          "bytes": 5917
+        },
+        {
+          "path": "simready_usd/payloads/materials.usda",
+          "sha256": "3568b48f0bd1ce15483b1761eda622115512157e87e573ab67bcc072d5a18679",
+          "bytes": 9068
+        },
+        {
+          "path": "simready_usd/payloads/MuJoCo/disabled.usda",
+          "sha256": "b29b0816724b47d0cf073b5b3a757aafb2012d50a71db6d7df6ea00252c933ff",
+          "bytes": 4294
+        },
+        {
+          "path": "simready_usd/payloads/MuJoCo/enabled.usda",
+          "sha256": "340b28630c95a86b485770d5586bfa3874c63d4897f3a7f8dc734a424e3b1e72",
+          "bytes": 5028
+        },
+        {
+          "path": "simready_usd/payloads/Newton/disabled.usda",
+          "sha256": "b29b0816724b47d0cf073b5b3a757aafb2012d50a71db6d7df6ea00252c933ff",
+          "bytes": 4294
+        },
+        {
+          "path": "simready_usd/payloads/Newton/enabled.usda",
+          "sha256": "a488bac9b0843bbaf6877faace0d575c0da8156cd8118927d39aabbb72e90b71",
+          "bytes": 4850
+        },
+        {
+          "path": "simready_usd/payloads/Physics/physics.usda",
+          "sha256": "de448941801cdf1257f9f892442c828b39bc36708b72cf7fd406a251df1182b0",
+          "bytes": 4816
+        },
+        {
+          "path": "simready_usd/payloads/PhysX/disabled.usda",
+          "sha256": "b29b0816724b47d0cf073b5b3a757aafb2012d50a71db6d7df6ea00252c933ff",
+          "bytes": 4294
+        },
+        {
+          "path": "simready_usd/payloads/PhysX/enabled.usda",
+          "sha256": "ab2c6f5bce5f63a4ea1388c1a71c8e10ec57d0fa5b0e54d77e116bcec2c5c1c7",
+          "bytes": 4560
+        },
+        {
+          "path": "simready_usd/sm_misc_golfBall_a03_01.usd",
+          "sha256": "44dc4e2b019ef0178da78821ea2577d0c57b8d0dd762b887f3033650cd0b0f75",
+          "bytes": 21995
+        },
+        {
+          "path": "simready_usd/source_assets/OmniPBR.mdl",
+          "sha256": "6e6b3acbccd236e21a6c29964a431d2a53e77251cc6b8b1bc975eb1c62da1781",
+          "bytes": 16010
+        },
+        {
+          "path": "simready_usd/source_assets/OmniPBR_ClearCoat.mdl",
+          "sha256": "d84c5ba482561c0eaea2e0c5b607358af549e36cd921773462f92dbc4f32cbc3",
+          "bytes": 29789
+        },
+        {
+          "path": "simready_usd/source_assets/OmniPBRBase.mdl",
+          "sha256": "a8fd9fe174e91892e94d06da90ba453a124024c2ce2c033be9d82c9e2f76a3b7",
+          "bytes": 19369
+        },
+        {
+          "path": "simready_usd/source_assets/t_golfBall_a01_alb.png",
+          "sha256": "4a1218dc1bd80ffb24ce19f6626718c3ca814c84f20f7999ef88929b816e79d0",
+          "bytes": 6070232
+        },
+        {
+          "path": "simready_usd/source_assets/t_golfBall_a01_nor.png",
+          "sha256": "a0d9397d42688ed0763b5ec7525cf78f0f2e8401997c2d8f0fddbfffe7aba296",
+          "bytes": 2168732
+        },
+        {
+          "path": "simready_usd/source_assets/t_golfBall_a01_orm.png",
+          "sha256": "51440112ec551810112d4de8510960f0dc1bb2e474149579368b6e6d0385bf32",
+          "bytes": 5800442
+        },
+        {
+          "path": "simready_usd/Textures/t_golfBall_a01_alb.png",
+          "sha256": "4a1218dc1bd80ffb24ce19f6626718c3ca814c84f20f7999ef88929b816e79d0",
+          "bytes": 6070232
+        },
+        {
+          "path": "simready_usd/Textures/t_golfBall_a01_nor.png",
+          "sha256": "a0d9397d42688ed0763b5ec7525cf78f0f2e8401997c2d8f0fddbfffe7aba296",
+          "bytes": 2168732
+        },
+        {
+          "path": "simready_usd/Textures/t_golfBall_a01_orm.png",
+          "sha256": "51440112ec551810112d4de8510960f0dc1bb2e474149579368b6e6d0385bf32",
+          "bytes": 5800442
+        }
+      ],
+      "converter": {
+        "version": 2,
+        "sourceUp": "Z",
+        "targetUp": "Y",
+        "metersPerUnit": 1,
+        "angleUnit": "deg",
+        "textureSize": 1024,
+        "nodes": [
+          {
+            "node": "/nodes/0",
+            "name": "body_01_obj_00",
+            "usdBody": "/RootNode/Geometry/body_01_obj_00",
+            "translation": [
+              0,
+              0,
+              0
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "nvidia-simready/box-cube-a07@1",
+      "pack": "nvidia-simready",
+      "version": 1,
+      "style": "realistic",
+      "author": "NVIDIA",
+      "license": "CC-BY-4.0",
+      "source": "https://huggingface.co/datasets/nvidia/simready-assets/tree/c87614185fef57102b9c9dc1d44b5fa7a2a5d844/box_cube_a07",
+      "proof": "simready.json",
+      "original": "https://huggingface.co/datasets/nvidia/simready-assets/resolve/c87614185fef57102b9c9dc1d44b5fa7a2a5d844/box_cube_a07/simready_usd/sm_box_cube_a07_01.usd",
+      "inputHash": "bea2859d4c3c78eaa5fc3be41ba9804094fe3db577967c3a945d22e3914830ec",
+      "sha256": "86b9756579710b59d412e768aeebd6692001b16262954d41969ec653a6f692df",
+      "bytes": 938484,
+      "triangles": 2862,
+      "size": [
+        0.514265299,
+        0.522344708,
+        0.507663786
+      ],
+      "center": [
+        0.000023782,
+        0.261172354,
+        -5.96e-7
+      ],
+      "units": "gltf metres; verify physical scale",
+      "tags": [
+        "仓储",
+        "纸箱",
+        "堆叠",
+        "货箱",
+        "box",
+        "box_cube_a07",
+        "simready",
+        "nvidia"
+      ],
+      "roles": [
+        "prop",
+        "decoration"
+      ],
+      "suggestedCollider": "box",
+      "conversion": "USD to GLB · Z-up to Y-up · rigid pivots · embedded PBR textures",
+      "slug": "box_cube_a07",
+      "revision": "c87614185fef57102b9c9dc1d44b5fa7a2a5d844",
+      "notice": "© NVIDIA · box_cube_a07 · CC BY 4.0",
+      "changes": "从原 USD 导出可见三角网格，转为米制 Y 向上，按原关节重定位节点，转换预览材质并压缩贴图。排除仿真代理和缩略图。",
+      "packageId": "simready.hf.nvidia.simready-assets.box_cube_a07.2026.10.09_203514278231",
+      "packageHash": "ddaf5b9b6b1e4477e1c30085706a978b1248615705405c88bed0e591a2a8aac5",
+      "files": [
+        {
+          "path": ".metadata/com.nvidia.simready.packaging.bom.json",
+          "sha256": "3d1c4534704f23c182c75d8d32743fe5752552ce169d298c257ab89f63f3344b",
+          "bytes": 8026
+        },
+        {
+          "path": ".metadata/LICENSE.txt",
+          "sha256": "9ba9550ad48438d0836ddab3da480b3b69ffa0aac7b7878b5a0039e7ab429411",
+          "bytes": 18657
+        },
+        {
+          "path": "com.nvidia.simready.packaging.json",
+          "sha256": "14b2ec7df9184eb911d2d6d716023f1e3fa102384764591c6e7075a66f940f81",
+          "bytes": 557
+        },
+        {
+          "path": "simready_usd/payloads/base.usda",
+          "sha256": "56ed38c7d9e0eec1856cfcbd01492d78aa1672176e2e351d7fbfacf096b73284",
+          "bytes": 8583
+        },
+        {
+          "path": "simready_usd/payloads/geometries.usd",
+          "sha256": "05792abd3a97f826c12ceb8ad571fb31fa1840eaee53f1ccc4cdaa4905b13795",
+          "bytes": 314363
+        },
+        {
+          "path": "simready_usd/payloads/instances.usda",
+          "sha256": "c540f61b8bc663f32a087f6778f09b3c26f28f5858c8488ae317b95dd5ef4903",
+          "bytes": 6920
+        },
+        {
+          "path": "simready_usd/payloads/instances_mujoco.usda",
+          "sha256": "8dbb9c2e94557fd2a5e1d943cdb4ba3f9e7a90ca5a735724492c0478c93dbfe5",
+          "bytes": 7192
+        },
+        {
+          "path": "simready_usd/payloads/instances_newton.usda",
+          "sha256": "a1acba30de9031c02014de3f3c8a1f1f23a3d43cfcfaae4258dcf7d960b2d09c",
+          "bytes": 7043
+        },
+        {
+          "path": "simready_usd/payloads/instances_physx.usda",
+          "sha256": "b3e67ed644baaf3b82ffd362c78228bd5b20d5a8c40b062750002fe2a4047f83",
+          "bytes": 7060
+        },
+        {
+          "path": "simready_usd/payloads/materials.usda",
+          "sha256": "b6df1cea242a7a1751a9856745a519b63f320d294c528cfe6a4f7c6df958d6c6",
+          "bytes": 21037
+        },
+        {
+          "path": "simready_usd/payloads/MuJoCo/disabled.usda",
+          "sha256": "7b5c9b55fe15203c6c701e42ef692157bc4794cbbde6ec6346e166d6a3f3f956",
+          "bytes": 4335
+        },
+        {
+          "path": "simready_usd/payloads/MuJoCo/enabled.usda",
+          "sha256": "d86e77404260c380cc6b84a655feffda1a1dd68cd1516099dbf56bd75a3c11b9",
+          "bytes": 5251
+        },
+        {
+          "path": "simready_usd/payloads/Newton/disabled.usda",
+          "sha256": "7b5c9b55fe15203c6c701e42ef692157bc4794cbbde6ec6346e166d6a3f3f956",
+          "bytes": 4335
+        },
+        {
+          "path": "simready_usd/payloads/Newton/enabled.usda",
+          "sha256": "86ecaeecf6c851bb2a2d296234541b325e71b50bb0987a678f9add12929e5b0f",
+          "bytes": 5409
+        },
+        {
+          "path": "simready_usd/payloads/Physics/physics.usda",
+          "sha256": "5d8ef66bac37fac7cd844fcac669da9650bed9abd51b1e1edbd3087acc2de21b",
+          "bytes": 5529
+        },
+        {
+          "path": "simready_usd/payloads/PhysX/disabled.usda",
+          "sha256": "7b5c9b55fe15203c6c701e42ef692157bc4794cbbde6ec6346e166d6a3f3f956",
+          "bytes": 4335
+        },
+        {
+          "path": "simready_usd/payloads/PhysX/enabled.usda",
+          "sha256": "1437ed7242df337d39ec5f4312a1d0c7c2eda3251ea1c30bc837c030131821d6",
+          "bytes": 4612
+        },
+        {
+          "path": "simready_usd/sm_box_cube_a07_01.usd",
+          "sha256": "bea2859d4c3c78eaa5fc3be41ba9804094fe3db577967c3a945d22e3914830ec",
+          "bytes": 22839
+        },
+        {
+          "path": "simready_usd/source_assets/OmniPBR.mdl",
+          "sha256": "6e6b3acbccd236e21a6c29964a431d2a53e77251cc6b8b1bc975eb1c62da1781",
+          "bytes": 16010
+        },
+        {
+          "path": "simready_usd/source_assets/OmniPBR_ClearCoat.mdl",
+          "sha256": "d84c5ba482561c0eaea2e0c5b607358af549e36cd921773462f92dbc4f32cbc3",
+          "bytes": 29789
+        },
+        {
+          "path": "simready_usd/source_assets/OmniPBRBase.mdl",
+          "sha256": "a8fd9fe174e91892e94d06da90ba453a124024c2ce2c033be9d82c9e2f76a3b7",
+          "bytes": 19369
+        },
+        {
+          "path": "simready_usd/source_assets/T_CubeBox_A01_Tile_Albedo.png",
+          "sha256": "b701d1f8c67cc495e97b41e8235993616d8a3595b59cc95afa5248f859033114",
+          "bytes": 1593545
+        },
+        {
+          "path": "simready_usd/source_assets/T_CubeBox_A01_Tile_Normal.png",
+          "sha256": "ce983934e7311f34af437d51c37180a1aa8b319b9c1d7e9bd9eb6071ad8c8709",
+          "bytes": 1644769
+        },
+        {
+          "path": "simready_usd/source_assets/T_CubeBox_A01_Tile_ORM.png",
+          "sha256": "c5aca2bec68e0640944511db5f58803d674aa8619d1433e6af00417d407e0cc7",
+          "bytes": 938977
+        },
+        {
+          "path": "simready_usd/source_assets/T_CubeBox_A01_Trim_Albedo.png",
+          "sha256": "2110dc2e1da7390ed9edd63413d20f8d92d96c19977ae83409d1bbe6a86e79a5",
+          "bytes": 664185
+        },
+        {
+          "path": "simready_usd/source_assets/T_CubeBox_A01_Trim_Normal.png",
+          "sha256": "910c61fbcd30bc925a721a941fa85d155d572aa39757c6d955759a97c6a35a36",
+          "bytes": 365603
+        },
+        {
+          "path": "simready_usd/source_assets/T_CubeBox_A01_Trim_ORM.png",
+          "sha256": "8a12574782b366da6cc9551d5aa31899e20d442d98c8f490137d597c66a89e2d",
+          "bytes": 477258
+        },
+        {
+          "path": "simready_usd/Textures/T_CubeBox_A01_Tile_Albedo.png",
+          "sha256": "b701d1f8c67cc495e97b41e8235993616d8a3595b59cc95afa5248f859033114",
+          "bytes": 1593545
+        },
+        {
+          "path": "simready_usd/Textures/T_CubeBox_A01_Tile_Normal.png",
+          "sha256": "ce983934e7311f34af437d51c37180a1aa8b319b9c1d7e9bd9eb6071ad8c8709",
+          "bytes": 1644769
+        },
+        {
+          "path": "simready_usd/Textures/T_CubeBox_A01_Tile_ORM.png",
+          "sha256": "c5aca2bec68e0640944511db5f58803d674aa8619d1433e6af00417d407e0cc7",
+          "bytes": 938977
+        },
+        {
+          "path": "simready_usd/Textures/T_CubeBox_A01_Trim_Albedo.png",
+          "sha256": "2110dc2e1da7390ed9edd63413d20f8d92d96c19977ae83409d1bbe6a86e79a5",
+          "bytes": 664185
+        },
+        {
+          "path": "simready_usd/Textures/T_CubeBox_A01_Trim_Normal.png",
+          "sha256": "910c61fbcd30bc925a721a941fa85d155d572aa39757c6d955759a97c6a35a36",
+          "bytes": 365603
+        },
+        {
+          "path": "simready_usd/Textures/T_CubeBox_A01_Trim_ORM.png",
+          "sha256": "8a12574782b366da6cc9551d5aa31899e20d442d98c8f490137d597c66a89e2d",
+          "bytes": 477258
+        }
+      ],
+      "converter": {
+        "version": 2,
+        "sourceUp": "Z",
+        "targetUp": "Y",
+        "metersPerUnit": 1,
+        "angleUnit": "deg",
+        "textureSize": 1024,
+        "nodes": [
+          {
+            "node": "/nodes/0",
+            "name": "sm_box_cube_a07_obj_00",
+            "usdBody": "/RootNode/Geometry/sm_box_cube_a07_obj_00",
+            "translation": [
+              0,
+              0,
+              0
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "nvidia-simready/pallet-rackable-solid-top-blue-a02@1",
+      "pack": "nvidia-simready",
+      "version": 1,
+      "style": "realistic",
+      "author": "NVIDIA",
+      "license": "CC-BY-4.0",
+      "source": "https://huggingface.co/datasets/nvidia/simready-assets/tree/c87614185fef57102b9c9dc1d44b5fa7a2a5d844/pallet_rackable_solid_top_blue_a02",
+      "proof": "simready.json",
+      "original": "https://huggingface.co/datasets/nvidia/simready-assets/resolve/c87614185fef57102b9c9dc1d44b5fa7a2a5d844/pallet_rackable_solid_top_blue_a02/simready_usd/sm_pallet_rackable_solid_top_blue_a02_01.usd",
+      "inputHash": "4f534a49d1da3b75ba4a26263856aa35e8124028469fd5c63e6ab3d61497f808",
+      "sha256": "b94b56cdc8046200fe2fd22d627f4b1d8acc43c073aa3e04125037cd67017d45",
+      "bytes": 932708,
+      "triangles": 24078,
+      "size": [
+        1.009354413,
+        0.153489174,
+        1.20825386
+      ],
+      "center": [
+        3e-8,
+        0.07808046,
+        0
+      ],
+      "units": "gltf metres; verify physical scale",
+      "tags": [
+        "仓储",
+        "托盘",
+        "蓝色托板",
+        "码垛",
+        "pallet",
+        "pallet_rackable_solid_top_blue_a02",
+        "simready",
+        "nvidia"
+      ],
+      "roles": [
+        "prop",
+        "decoration"
+      ],
+      "suggestedCollider": "box",
+      "conversion": "USD to GLB · Z-up to Y-up · rigid pivots · embedded PBR textures",
+      "slug": "pallet_rackable_solid_top_blue_a02",
+      "revision": "c87614185fef57102b9c9dc1d44b5fa7a2a5d844",
+      "notice": "© NVIDIA · pallet_rackable_solid_top_blue_a02 · CC BY 4.0",
+      "changes": "从原 USD 导出可见三角网格，转为米制 Y 向上，按原关节重定位节点，转换预览材质并压缩贴图。排除仿真代理和缩略图。",
+      "packageId": "simready.hf.nvidia.simready-assets.pallet_rackable_solid_top_blue_a02.2026.10.09_144440967093",
+      "packageHash": "5f0b152a7ce8ed1cde1550631936428188948080990062d0187cab85ae2497fd",
+      "files": [
+        {
+          "path": ".metadata/com.nvidia.simready.packaging.bom.json",
+          "sha256": "4e2f04bea90cac18a74c31ad73b6234ece94a63134e501dd2e6225bf198585bb",
+          "bytes": 9411
+        },
+        {
+          "path": ".metadata/LICENSE.txt",
+          "sha256": "9ba9550ad48438d0836ddab3da480b3b69ffa0aac7b7878b5a0039e7ab429411",
+          "bytes": 18657
+        },
+        {
+          "path": "com.nvidia.simready.packaging.json",
+          "sha256": "9dc1e8f49af8a624168c1e99c37f4d40a63cb073bce5e56a615aa66a57e86b96",
+          "bytes": 579
+        },
+        {
+          "path": "simready_usd/payloads/base.usda",
+          "sha256": "a9f12d894d8746c89ba09c56a63c71805906513b37bd31b99068b7e84b64c59c",
+          "bytes": 8979
+        },
+        {
+          "path": "simready_usd/payloads/geometries.usd",
+          "sha256": "696f9101b5011fee3dfddcf714da02905c8afc52944835d59c80b73fbbff0891",
+          "bytes": 1359306
+        },
+        {
+          "path": "simready_usd/payloads/instances.usda",
+          "sha256": "83235955005ba27e6c59e36a1dc30b95d8824c03ff593ee035a65699182eb26b",
+          "bytes": 5443
+        },
+        {
+          "path": "simready_usd/payloads/instances_mujoco.usda",
+          "sha256": "3891298e316c8f45d09b8d986c4b11b52ef564040d1a467492e85a5b02fe3744",
+          "bytes": 5715
+        },
+        {
+          "path": "simready_usd/payloads/instances_newton.usda",
+          "sha256": "c64149068fad3d6f81b3d1d8962959e935964c4764e33ecafb4368d3d250ed1a",
+          "bytes": 5566
+        },
+        {
+          "path": "simready_usd/payloads/instances_physx.usda",
+          "sha256": "727bd0c9b9dc6e9e21e8e4e108bd29c10dceb81d27a85e66ba34c963398c4fef",
+          "bytes": 5583
+        },
+        {
+          "path": "simready_usd/payloads/materials.usda",
+          "sha256": "2c839fec269557e17f3234bd96619e9af624bfac354324d82f234c541d6158d1",
+          "bytes": 9754
+        },
+        {
+          "path": "simready_usd/payloads/MuJoCo/disabled.usda",
+          "sha256": "ae0c82018a54c9a1cebd0a1b88cfdddb4126935741a418dad489dfa85c7c97f7",
+          "bytes": 4371
+        },
+        {
+          "path": "simready_usd/payloads/MuJoCo/enabled.usda",
+          "sha256": "0979b0634399e9537fb4e300107fe4604fb5f75eddc716d055ebace52ba2e2d5",
+          "bytes": 5172
+        },
+        {
+          "path": "simready_usd/payloads/Newton/disabled.usda",
+          "sha256": "ae0c82018a54c9a1cebd0a1b88cfdddb4126935741a418dad489dfa85c7c97f7",
+          "bytes": 4371
+        },
+        {
+          "path": "simready_usd/payloads/Newton/enabled.usda",
+          "sha256": "efafb428d6e2e6a7f325b70907f34ec87a304e546d6ad85d0690aa5b8246ac0d",
+          "bytes": 4994
+        },
+        {
+          "path": "simready_usd/payloads/Physics/physics.usda",
+          "sha256": "fef1be4441764a2f83a952a9a3757cb02272b36b39a05506f45100582df1fc7d",
+          "bytes": 4910
+        },
+        {
+          "path": "simready_usd/payloads/PhysX/disabled.usda",
+          "sha256": "ae0c82018a54c9a1cebd0a1b88cfdddb4126935741a418dad489dfa85c7c97f7",
+          "bytes": 4371
+        },
+        {
+          "path": "simready_usd/payloads/PhysX/enabled.usda",
+          "sha256": "97f45f5b7fd4212a620b5629f5fd6c1b87c1b5f5152e35eac9ba5f85b607ff2c",
+          "bytes": 4714
+        },
+        {
+          "path": "simready_usd/sm_pallet_rackable_solid_top_blue_a02_01.usd",
+          "sha256": "4f534a49d1da3b75ba4a26263856aa35e8124028469fd5c63e6ab3d61497f808",
+          "bytes": 21672
+        },
+        {
+          "path": "simready_usd/source_assets/OmniPBR.mdl",
+          "sha256": "6e6b3acbccd236e21a6c29964a431d2a53e77251cc6b8b1bc975eb1c62da1781",
+          "bytes": 16010
+        },
+        {
+          "path": "simready_usd/source_assets/OmniPBR_ClearCoat.mdl",
+          "sha256": "d84c5ba482561c0eaea2e0c5b607358af549e36cd921773462f92dbc4f32cbc3",
+          "bytes": 29789
+        },
+        {
+          "path": "simready_usd/source_assets/OmniPBRBase.mdl",
+          "sha256": "a8fd9fe174e91892e94d06da90ba453a124024c2ce2c033be9d82c9e2f76a3b7",
+          "bytes": 19369
+        },
+        {
+          "path": "simready_usd/source_assets/T_Plastic_Blue_A_Albedo.png",
+          "sha256": "9a414b0d8551193f129ee80ea61c736a990c130fc19ac256d31dde1749d04e16",
+          "bytes": 822814
+        },
+        {
+          "path": "simready_usd/source_assets/T_Plastic_Blue_A_Normal.png",
+          "sha256": "b276207f782c029f34dfd6034a9c718467e35e5aa6c8ba2dbcba1de25f045559",
+          "bytes": 909580
+        },
+        {
+          "path": "simready_usd/source_assets/T_Plastic_Blue_A_ORM.png",
+          "sha256": "dff7a9ec311c68b779576bbbf7ab1d121fcd784d49d3f1f730a7fe2ac647fbc9",
+          "bytes": 743855
+        },
+        {
+          "path": "simready_usd/Textures/T_Plastic_Blue_A_Albedo.png",
+          "sha256": "9a414b0d8551193f129ee80ea61c736a990c130fc19ac256d31dde1749d04e16",
+          "bytes": 822814
+        },
+        {
+          "path": "simready_usd/Textures/T_Plastic_Blue_A_Normal.png",
+          "sha256": "b276207f782c029f34dfd6034a9c718467e35e5aa6c8ba2dbcba1de25f045559",
+          "bytes": 909580
+        },
+        {
+          "path": "simready_usd/Textures/T_Plastic_Blue_A_ORM.png",
+          "sha256": "dff7a9ec311c68b779576bbbf7ab1d121fcd784d49d3f1f730a7fe2ac647fbc9",
+          "bytes": 743855
+        }
+      ],
+      "converter": {
+        "version": 2,
+        "sourceUp": "Z",
+        "targetUp": "Y",
+        "metersPerUnit": 1,
+        "angleUnit": "deg",
+        "textureSize": 1024,
+        "nodes": [
+          {
+            "node": "/nodes/0",
+            "name": "sm_pallet_rackable_solid_top_blue_a02_obj_00",
+            "usdBody": "/RootNode/Geometry/sm_pallet_rackable_solid_top_blue_a02_obj_00",
+            "translation": [
+              0,
+              0,
+              0
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "nvidia-simready/table-metal-stainless-a03@1",
+      "pack": "nvidia-simready",
+      "version": 1,
+      "style": "realistic",
+      "author": "NVIDIA",
+      "license": "CC-BY-4.0",
+      "source": "https://huggingface.co/datasets/nvidia/simready-assets/tree/c87614185fef57102b9c9dc1d44b5fa7a2a5d844/table_metal_stainless_a03",
+      "proof": "simready.json",
+      "original": "https://huggingface.co/datasets/nvidia/simready-assets/resolve/c87614185fef57102b9c9dc1d44b5fa7a2a5d844/table_metal_stainless_a03/simready_usd/sm_table_metal_stainless_a03_01.usd",
+      "inputHash": "2b58aced1da3c86a9da79ecdc06bcc0ae49884d9e597a93f8c8afa3599759562",
+      "sha256": "3a3eae0c633a85925ff5fd9e76817640778c66ee037bfa8ae42c1f6349f3fd14",
+      "bytes": 790868,
+      "triangles": 13912,
+      "size": [
+        1.799948275,
+        0.850005329,
+        0.6988765
+      ],
+      "center": [
+        -0.000565022,
+        -0.36976549,
+        0.000998259
+      ],
+      "units": "gltf metres; verify physical scale",
+      "tags": [
+        "家具",
+        "桌子",
+        "工作台",
+        "不锈钢",
+        "table",
+        "table_metal_stainless_a03",
+        "simready",
+        "nvidia"
+      ],
+      "roles": [
+        "prop",
+        "decoration"
+      ],
+      "suggestedCollider": "box",
+      "conversion": "USD to GLB · Z-up to Y-up · rigid pivots · embedded PBR textures",
+      "slug": "table_metal_stainless_a03",
+      "revision": "c87614185fef57102b9c9dc1d44b5fa7a2a5d844",
+      "notice": "© NVIDIA · table_metal_stainless_a03 · CC BY 4.0",
+      "changes": "从原 USD 导出可见三角网格，转为米制 Y 向上，按原关节重定位节点，转换预览材质并压缩贴图。排除仿真代理和缩略图。",
+      "packageId": "simready.hf.nvidia.simready-assets.table_metal_stainless_a03.2026.10.09_174629469614",
+      "packageHash": "9630bc38ce84a55daefde1e42d700e93ad4b0ece9c2ef764fa907c040e49a1fc",
+      "files": [
+        {
+          "path": ".metadata/com.nvidia.simready.packaging.bom.json",
+          "sha256": "cbf6ed9d3e2c18e611097f48a931e64173a340166896e1865764251d52f0ee41",
+          "bytes": 13829
+        },
+        {
+          "path": ".metadata/LICENSE.txt",
+          "sha256": "9ba9550ad48438d0836ddab3da480b3b69ffa0aac7b7878b5a0039e7ab429411",
+          "bytes": 18657
+        },
+        {
+          "path": "com.nvidia.simready.packaging.json",
+          "sha256": "63bd7f3e37b005a9108d3d6b4668a44b4efc78d748403fcf6bfa84f757a2f003",
+          "bytes": 570
+        },
+        {
+          "path": "simready_usd/payloads/base.usda",
+          "sha256": "807c7dd1c15d1a98b4212a63dfa478878c8d132cb1b88feaface59657ba33966",
+          "bytes": 10877
+        },
+        {
+          "path": "simready_usd/payloads/geometries.usd",
+          "sha256": "eb58d3074dd4f1978e47f6d822f68a1e8b94327f59bbb6ea82decc61c4135315",
+          "bytes": 758933
+        },
+        {
+          "path": "simready_usd/payloads/instances.usda",
+          "sha256": "ffc2aaa16edddc0695596b7a6299a3e36f17d7aac01b6b4d7997519f7a7e6782",
+          "bytes": 9710
+        },
+        {
+          "path": "simready_usd/payloads/instances_mujoco.usda",
+          "sha256": "587778a11c4c08f86499ac17dad664cef874fa34db76e31771ce3113f2a8762c",
+          "bytes": 9982
+        },
+        {
+          "path": "simready_usd/payloads/instances_newton.usda",
+          "sha256": "35aaf24984ca0ceb99e4bb156f4a211d095b24c26df7f2d5bc50735fc12c5731",
+          "bytes": 9833
+        },
+        {
+          "path": "simready_usd/payloads/instances_physx.usda",
+          "sha256": "f1e79def56bf92170a46d0b2581aa618dc2799c7b0f83dabd18dd181565357cc",
+          "bytes": 9957
+        },
+        {
+          "path": "simready_usd/payloads/materials.usda",
+          "sha256": "f65f7d2abbf105dda3249578b3c3d3f4538b3e666e113806152d7a37a74aabd3",
+          "bytes": 18702
+        },
+        {
+          "path": "simready_usd/payloads/MuJoCo/disabled.usda",
+          "sha256": "ed331a1f052c385b0bb9adea9c0ce85a1af59ebeb581a0e2c2d636ebcaa2065c",
+          "bytes": 7736
+        },
+        {
+          "path": "simready_usd/payloads/MuJoCo/enabled.usda",
+          "sha256": "168ef74880479b6fe47db87e401e7d7ae4c6aaa27c647c56d2ef91c04d844e52",
+          "bytes": 8462
+        },
+        {
+          "path": "simready_usd/payloads/Newton/disabled.usda",
+          "sha256": "ed331a1f052c385b0bb9adea9c0ce85a1af59ebeb581a0e2c2d636ebcaa2065c",
+          "bytes": 7736
+        },
+        {
+          "path": "simready_usd/payloads/Newton/enabled.usda",
+          "sha256": "870c325ffd3c49eff72bed7ad4455767b44cb87e89c4e9c1ef3460d86ba0ec63",
+          "bytes": 8574
+        },
+        {
+          "path": "simready_usd/payloads/Physics/physics.usda",
+          "sha256": "7bb709135ba3356b01830eea34663261e8021433355a8be08d3814f4c04652e5",
+          "bytes": 8588
+        },
+        {
+          "path": "simready_usd/payloads/PhysX/disabled.usda",
+          "sha256": "ed331a1f052c385b0bb9adea9c0ce85a1af59ebeb581a0e2c2d636ebcaa2065c",
+          "bytes": 7736
+        },
+        {
+          "path": "simready_usd/payloads/PhysX/enabled.usda",
+          "sha256": "16a9d0afb3326f9217cc397fb349c181d4eda517bd446882342508561acdad56",
+          "bytes": 8052
+        },
+        {
+          "path": "simready_usd/sm_table_metal_stainless_a03_01.usd",
+          "sha256": "2b58aced1da3c86a9da79ecdc06bcc0ae49884d9e597a93f8c8afa3599759562",
+          "bytes": 25056
+        },
+        {
+          "path": "simready_usd/source_assets/OmniPBR.mdl",
+          "sha256": "6e6b3acbccd236e21a6c29964a431d2a53e77251cc6b8b1bc975eb1c62da1781",
+          "bytes": 16010
+        },
+        {
+          "path": "simready_usd/source_assets/OmniPBR_ClearCoat.mdl",
+          "sha256": "d84c5ba482561c0eaea2e0c5b607358af549e36cd921773462f92dbc4f32cbc3",
+          "bytes": 29789
+        },
+        {
+          "path": "simready_usd/source_assets/OmniPBRBase.mdl",
+          "sha256": "a8fd9fe174e91892e94d06da90ba453a124024c2ce2c033be9d82c9e2f76a3b7",
+          "bytes": 19369
+        },
+        {
+          "path": "simready_usd/source_assets/T_Plastic_Black_A_Albedo.png",
+          "sha256": "00ad88d4a87014911c9bbbf554544621595c44313197a5d2004a7df340f69cdd",
+          "bytes": 839417
+        },
+        {
+          "path": "simready_usd/source_assets/T_Plastic_Black_A_Normal.png",
+          "sha256": "531220b1e6d692b3f6f72a31f73c36cf9fe4a233a195e350156afaac81b5abf2",
+          "bytes": 750316
+        },
+        {
+          "path": "simready_usd/source_assets/T_Plastic_Black_A_ORM.png",
+          "sha256": "86a06701c6898c5d0026c92432c01a06ca43b34eb37f08376b9746f0ffa8b6b5",
+          "bytes": 844997
+        },
+        {
+          "path": "simready_usd/source_assets/T_Steel_A1_Albedo.png",
+          "sha256": "e0719e8c3c19fb31c4254b93d671939be59ba9e0b55409608b502cea17d0c834",
+          "bytes": 1088183
+        },
+        {
+          "path": "simready_usd/source_assets/T_Steel_A1_Normal.png",
+          "sha256": "e77d827725cac762bc9e6d8c5b169c9dd5ca1ac7ea80ce3bb8849f0f2dcb2a7b",
+          "bytes": 596312
+        },
+        {
+          "path": "simready_usd/source_assets/T_Steel_A1_ORM.png",
+          "sha256": "39b0ec860ba5e5f945787792c90f1d03382dba4188db3b6a2c4fbe0c46de89d3",
+          "bytes": 898809
+        },
+        {
+          "path": "simready_usd/Textures/T_Plastic_Black_A_Albedo.png",
+          "sha256": "00ad88d4a87014911c9bbbf554544621595c44313197a5d2004a7df340f69cdd",
+          "bytes": 839417
+        },
+        {
+          "path": "simready_usd/Textures/T_Plastic_Black_A_Normal.png",
+          "sha256": "531220b1e6d692b3f6f72a31f73c36cf9fe4a233a195e350156afaac81b5abf2",
+          "bytes": 750316
+        },
+        {
+          "path": "simready_usd/Textures/T_Plastic_Black_A_ORM.png",
+          "sha256": "86a06701c6898c5d0026c92432c01a06ca43b34eb37f08376b9746f0ffa8b6b5",
+          "bytes": 844997
+        },
+        {
+          "path": "simready_usd/Textures/T_Steel_A1_Albedo.png",
+          "sha256": "e0719e8c3c19fb31c4254b93d671939be59ba9e0b55409608b502cea17d0c834",
+          "bytes": 1088183
+        },
+        {
+          "path": "simready_usd/Textures/T_Steel_A1_Normal.png",
+          "sha256": "e77d827725cac762bc9e6d8c5b169c9dd5ca1ac7ea80ce3bb8849f0f2dcb2a7b",
+          "bytes": 596312
+        },
+        {
+          "path": "simready_usd/Textures/T_Steel_A1_ORM.png",
+          "sha256": "39b0ec860ba5e5f945787792c90f1d03382dba4188db3b6a2c4fbe0c46de89d3",
+          "bytes": 898809
+        }
+      ],
+      "converter": {
+        "version": 2,
+        "sourceUp": "Z",
+        "targetUp": "Y",
+        "metersPerUnit": 1,
+        "angleUnit": "deg",
+        "textureSize": 1024,
+        "nodes": [
+          {
+            "node": "/nodes/0",
+            "name": "sm_table_metal_stainless_a03_obj_00",
+            "usdBody": "/RootNode/Geometry/sm_table_metal_stainless_a03_obj_00",
+            "translation": [
+              0,
+              0,
+              0
+            ]
+          }
+        ]
+      }
     }
   ]
 }

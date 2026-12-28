@@ -1,10 +1,12 @@
 # 从素材库选模型
 
-在工具包根目录运行。离线查询无需访问来源网站。可见物件优先选用 Cozy 模型。基础预制体用于物理草稿，按[关卡格式](LEVEL-FORMAT.md)编写。
+在工具包根目录运行。离线查询无需访问来源网站。制作实物互动关卡时，优先查 [NVIDIA SimReady 原件](#按操作选择-nvidia-原件)，再看可驱动部件。按需求限定素材来源。只使用原件时不自行生成三维模型。基础预制体可用于非渲染物理体，按[关卡格式](LEVEL-FORMAT.md)编写。
 
 ## 1. 搜索名称和标签
 
 ```sh
+node tools/level.mjs assets nvidia-simready
+node tools/level.mjs assets 给皂器
 node tools/level.mjs assets 家具
 node tools/level.mjs assets chair
 ```
@@ -30,9 +32,25 @@ node tools/level.mjs assets chair
 | cozy-fairy-village | 30 | 童话村庄 |
 | cozy-japanese-garden | 9 | 日式庭院 |
 | cozy-parts | 19 | 拆分部件 |
-| nvidia-simready | 1 | 写实电器，CC BY 4.0 |
+| nvidia-simready | 16 | 写实电器、卫浴、桌面物件、食品、仓储和运动物品，CC BY 4.0 |
 
-Grab3D 的 499 件使用 `cozy` 风格，NVIDIA 的 1 件使用 `realistic` 风格。500 个运行模型共 358,738,936 字节。标签只用于检索，仍需看实物和碰撞图。不同来源按件核验，作品内的“素材署名”根据目录生成。各包作者和许可见[素材许可](../licenses/ASSETS.md)。
+Grab3D 的 499 件使用 `cozy` 风格，NVIDIA 的 16 件使用 `realistic` 风格。515 个运行模型共 371,155,016 字节。标签只用于检索，仍需看实物和碰撞图。不同来源按件核验，作品内的“素材署名”根据目录生成。各包作者和许可见[素材许可](../licenses/ASSETS.md)。
+
+### 按操作选择 NVIDIA 原件
+
+先用 `assets` 查中文名或目录中的短名。以下 ID 均带前缀 `nvidia-simready/` 和后缀 `@1`。将完整 ID 传给 `author parts`，按返回值绑定。两种给皂器的初始偏移和行程不同，即使部件同名也要重新取数。
+
+| 需要的操作 | 短名 | 已标定角色或使用方式 |
+|---|---|---|
+| 按压泵头 | `cleaning-soapdispenser-d01`、`cleaning-soapdispenser-e01` | `pump` 支持按压 |
+| 拨动墙壁开关 | `fixture-switch-old-a01` | `rocker` 支持开关 |
+| 壶盖和壶身开关 | `kitchenware-kettle-x01` | `lid` 为铰链，`power` 为开关 |
+| 旋钮、压杆、按钮 | `appliance-toaster-a01` | `dial` 旋转，`lever` 滑动，`cancel` 按压 |
+| 多部件设备 | `appliance-radio-old-a01` | 按钮、旋钮、拨杆、滑门、天线和提手。逐项查动作和状态 |
+| 整物排列与分拣 | `decor-book-taiwanese-c10`、`decor-book-taiwanese-c12`、`food-produce-orange-j01`、`food-produce-banana-r01` | 绑定整物，校准朝向、拾取面与碰撞体 |
+| 受力与支撑 | `stationery-magnet-red-a01`、`misc-golfball-a03`、`box-cube-a07`、`pallet-rackable-solid-top-blue-a02`、`table-metal-stainless-a03`、`utensil-servingtray-plastic-a01` | 物理和支撑面单独声明。磁贴模型没有自动磁力，盘内承托面低于盘沿 |
+
+静态模型可以绑定整物交互。标定过的部件也要在具体镜头下核对遮挡和取点。要求只用原模型时使用 `placements`，不添加程序化模型，碰撞体只参与模拟。
 
 ## 2. 在预算内选型
 
@@ -40,12 +58,12 @@ Grab3D 的 499 件使用 `cozy` 风格，NVIDIA 的 1 件使用 `realistic` 风�
 
 ```json
 {
-  "style": "cozy",
-  "pack": "cozy-home",
+  "style": "realistic",
+  "pack": "nvidia-simready",
   "maxBytes": 2000000,
   "slots": [
     {
-      "keywords": ["家具", "chair"],
+      "keywords": ["给皂器", "按压泵"],
       "position": [0, 0, 0],
       "extent": 0.6,
       "pivot": "base",

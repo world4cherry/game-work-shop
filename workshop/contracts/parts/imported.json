@@ -1,0 +1,615 @@
+[
+  {
+    "id": "nvidia-simready/cleaning-soapdispenser-d01@1",
+    "version": 1,
+    "sha256": "6a08b65dafcf8244105de3ea5d1f47f016d1009f64512ff6a6790fa58dacfc52",
+    "inputHash": "0b50b411ebaf6868e42abc0da2876d6ee0ba9501a87cfd270a664e3c8f7bc441",
+    "license": "CC-BY-4.0",
+    "source": "https://huggingface.co/datasets/nvidia/simready-assets/tree/c87614185fef57102b9c9dc1d44b5fa7a2a5d844/cleaning_soapDispenser_d01",
+    "proof": "simready.json",
+    "conversion": "USD to GLB · Z-up to Y-up · rigid pivots · embedded PBR textures",
+    "bytes": 780640,
+    "schemaVersion": 1,
+    "up": "Y",
+    "unit": "m",
+    "converterVersion": "simready@2",
+    "parts": [
+      {
+        "partId": "pump",
+        "node": "sm_cleaning_soapDispenser_a01_push_obj_00",
+        "path": "/nodes/2",
+        "sourcePath": "/RootNode/Geometry/sm_cleaning_soapDispenser_a01_push_obj_00",
+        "parent": null,
+        "rest": [
+          -0.00009231451259,
+          0.16943599287537078,
+          -0.007234402932
+        ],
+        "anchor": {
+          "point": [
+            0,
+            0.013295907,
+            0.0072
+          ],
+          "eye": [
+            0,
+            1,
+            0
+          ]
+        },
+        "tags": [
+          "泵头",
+          "pump",
+          "sm_cleaning_soapDispenser_a01_push_obj_00"
+        ],
+        "joint": {
+          "kind": "prismatic",
+          "axis": [
+            0,
+            1,
+            0
+          ],
+          "unit": "m",
+          "range": [
+            -0.011435985565185547,
+            -0.0004359930753707886
+          ],
+          "initial": -0.0004359930753707886,
+          "parentPivot": [
+            -0.00009231451259,
+            0.16943599287537078,
+            -0.007234402932
+          ],
+          "pivot": [
+            0,
+            0,
+            0
+          ]
+        },
+        "endpoints": {
+          "rest": -0.0004359930753707886,
+          "pressed": -0.011435985565185547
+        },
+        "supports": [
+          "press@1"
+        ],
+        "access": "drive",
+        "status": "verified",
+        "evidence": {
+          "method": "imported",
+          "basis": "原件 /RootNode/Joints/joint_sm_cleaning_soapDispenser_a01_push_joint_00，米制 Y 向上。沿原轴取限位并在可见三角面复核射线。"
+        }
+      }
+    ]
+  },
+  {
+    "id": "nvidia-simready/cleaning-soapdispenser-e01@1",
+    "version": 1,
+    "sha256": "8e7444200c911ecf7d2055b64e923dcc5eb5b6184aa5fbcade39932794b378b7",
+    "inputHash": "7be30d3cbc2562e127724c168c20ec670650645938d6525fac4487ab0db69dc5",
+    "license": "CC-BY-4.0",
+    "source": "https://huggingface.co/datasets/nvidia/simready-assets/tree/c87614185fef57102b9c9dc1d44b5fa7a2a5d844/cleaning_soapDispenser_e01",
+    "proof": "simready.json",
+    "conversion": "USD to GLB · Z-up to Y-up · rigid pivots · embedded PBR textures",
+    "bytes": 615708,
+    "schemaVersion": 1,
+    "up": "Y",
+    "unit": "m",
+    "converterVersion": "simready@2",
+    "parts": [
+      {
+        "partId": "pump",
+        "node": "sm_cleaning_soapDispenser_e01_push_obj_00",
+        "path": "/nodes/0",
+        "sourcePath": "/RootNode/Geometry/sm_cleaning_soapDispenser_e01_push_obj_00",
+        "parent": null,
+        "rest": [
+          -2.334537754e-7,
+          0.13998688760470734,
+          0
+        ],
+        "anchor": {
+          "point": [
+            0,
+            3e-9,
+            0
+          ],
+          "eye": [
+            0,
+            1,
+            0
+          ]
+        },
+        "tags": [
+          "泵头",
+          "pump",
+          "sm_cleaning_soapDispenser_e01_push_obj_00"
+        ],
+        "joint": {
+          "kind": "prismatic",
+          "axis": [
+            0,
+            1,
+            0
+          ],
+          "unit": "m",
+          "range": [
+            -0.004986882209777832,
+            -0.0009868890047073364
+          ],
+          "initial": -0.0009868890047073364,
+          "parentPivot": [
+            -2.334537754e-7,
+            0.13998688760470734,
+            0
+          ],
+          "pivot": [
+            0,
+            0,
+            0
+          ]
+        },
+        "endpoints": {
+          "rest": -0.0009868890047073364,
+          "pressed": -0.004986882209777832
+        },
+        "supports": [
+          "press@1"
+        ],
+        "access": "drive",
+        "status": "verified",
+        "evidence": {
+          "method": "imported",
+          "basis": "原件 /RootNode/Joints/joint_sm_cleaning_soapDispenser_e01_push_joint_00，米制 Y 向上。沿原轴取限位并在可见三角面复核射线。"
+        }
+      }
+    ]
+  },
+  {
+    "id": "nvidia-simready/fixture-switch-old-a01@1",
+    "version": 1,
+    "sha256": "7591615877e1449906b4d5eb975925f142dabdb4bb8893bacce82b6145337c3d",
+    "inputHash": "31d10ec7ce0fb44022aef92982a61c88bc8b5d3f43c5b66352db50bf4f62c2b7",
+    "license": "CC-BY-4.0",
+    "source": "https://huggingface.co/datasets/nvidia/simready-assets/tree/c87614185fef57102b9c9dc1d44b5fa7a2a5d844/fixture_switch_old_a01",
+    "proof": "simready.json",
+    "conversion": "USD to GLB · Z-up to Y-up · rigid pivots · embedded PBR textures",
+    "bytes": 520724,
+    "schemaVersion": 1,
+    "up": "Y",
+    "unit": "m",
+    "converterVersion": "simready@2",
+    "parts": [
+      {
+        "partId": "rocker",
+        "node": "switcher_01_obj_00",
+        "path": "/nodes/1",
+        "sourcePath": "/RootNode/Geometry/switcher_01_obj_00",
+        "parent": null,
+        "rest": [
+          0.01138160378,
+          0.04543571919,
+          -1.047737896e-9
+        ],
+        "anchor": {
+          "point": [
+            0.007780467,
+            -0.006,
+            0
+          ],
+          "eye": [
+            1,
+            0,
+            0
+          ]
+        },
+        "tags": [
+          "拨杆",
+          "rocker",
+          "switcher_01_obj_00"
+        ],
+        "joint": {
+          "kind": "revolute",
+          "axis": [
+            0,
+            0,
+            -1
+          ],
+          "unit": "deg",
+          "range": [
+            -15,
+            0
+          ],
+          "initial": 0,
+          "parentPivot": [
+            0.01138160378,
+            0.04543571919,
+            -1.047737896e-9
+          ],
+          "pivot": [
+            0,
+            0,
+            0
+          ]
+        },
+        "endpoints": {
+          "rest": 0,
+          "min": -15,
+          "max": 0
+        },
+        "supports": [
+          "toggle@1"
+        ],
+        "access": "drive",
+        "status": "verified",
+        "evidence": {
+          "method": "imported",
+          "basis": "原件 /RootNode/Joints/joint_switcher_01_joint_00，米制 Y 向上。沿原轴取限位并在可见三角面复核射线。"
+        }
+      }
+    ]
+  },
+  {
+    "id": "nvidia-simready/kitchenware-kettle-x01@1",
+    "version": 1,
+    "sha256": "6967227e6b15bb27fac23264800ea18737d061baaab8736f20a285a945863069",
+    "inputHash": "ae1bfb79276c45ed69fa62e5f4f59d386b5a6402844fdb31016b98f198aab37b",
+    "license": "CC-BY-4.0",
+    "source": "https://huggingface.co/datasets/nvidia/simready-assets/tree/c87614185fef57102b9c9dc1d44b5fa7a2a5d844/kitchenware_kettle_x01",
+    "proof": "simready.json",
+    "conversion": "USD to GLB · Z-up to Y-up · rigid pivots · embedded PBR textures",
+    "bytes": 2811748,
+    "schemaVersion": 1,
+    "up": "Y",
+    "unit": "m",
+    "converterVersion": "simready@2",
+    "parts": [
+      {
+        "partId": "lid",
+        "node": "sm_kitchenware_kettle_x01_lid_obj_00",
+        "path": "/nodes/1",
+        "sourcePath": "/RootNode/Geometry/sm_kitchenware_kettle_x01_lid_obj_00",
+        "parent": null,
+        "rest": [
+          0,
+          0.1970600933,
+          -0.04933379218
+        ],
+        "anchor": {
+          "point": [
+            0,
+            0.013194803,
+            0.048
+          ],
+          "eye": [
+            0,
+            1,
+            0
+          ]
+        },
+        "tags": [
+          "壶盖",
+          "lid",
+          "sm_kitchenware_kettle_x01_lid_obj_00"
+        ],
+        "joint": {
+          "kind": "revolute",
+          "axis": [
+            1,
+            0,
+            0
+          ],
+          "unit": "deg",
+          "range": [
+            -70,
+            0
+          ],
+          "initial": 0,
+          "parentPivot": [
+            0,
+            0.1970600933,
+            -0.04933379218
+          ],
+          "pivot": [
+            0,
+            0,
+            0
+          ]
+        },
+        "endpoints": {
+          "rest": 0,
+          "min": -70,
+          "max": 0
+        },
+        "supports": [
+          "hinge@1"
+        ],
+        "access": "drive",
+        "status": "verified",
+        "evidence": {
+          "method": "imported",
+          "basis": "原件 /RootNode/Joints/joint_sm_kitchenware_kettle_x01_lid_joint_00，米制 Y 向上。沿原轴取限位并在可见三角面复核射线。"
+        }
+      },
+      {
+        "partId": "power",
+        "node": "sm_kitchenware_kettle_x01_switch_obj_00",
+        "path": "/nodes/2",
+        "sourcePath": "/RootNode/Geometry/sm_kitchenware_kettle_x01_switch_obj_00",
+        "parent": null,
+        "rest": [
+          0,
+          0.1928200126,
+          -0.08043445647
+        ],
+        "anchor": {
+          "point": [
+            0,
+            0.000545247,
+            -0.004190836
+          ],
+          "eye": [
+            0,
+            1,
+            -0.35
+          ]
+        },
+        "tags": [
+          "电源开关",
+          "power",
+          "sm_kitchenware_kettle_x01_switch_obj_00"
+        ],
+        "joint": {
+          "kind": "revolute",
+          "axis": [
+            1,
+            0,
+            0
+          ],
+          "unit": "deg",
+          "range": [
+            -21,
+            0
+          ],
+          "initial": 0,
+          "parentPivot": [
+            0,
+            0.1928200126,
+            -0.08043445647
+          ],
+          "pivot": [
+            0,
+            0,
+            0
+          ]
+        },
+        "endpoints": {
+          "rest": 0,
+          "min": -21,
+          "max": 0
+        },
+        "supports": [
+          "toggle@1"
+        ],
+        "access": "drive",
+        "status": "verified",
+        "evidence": {
+          "method": "imported",
+          "basis": "原件 /RootNode/Joints/joint_sm_kitchenware_kettle_x01_switch_joint_00，米制 Y 向上。沿原轴取限位并在可见三角面复核射线。"
+        }
+      }
+    ]
+  },
+  {
+    "id": "nvidia-simready/appliance-toaster-a01@1",
+    "version": 1,
+    "sha256": "34a9c63cd93e7694c952c828c19696796ad42fce10c91bac0b0e8503c854c9c2",
+    "inputHash": "a2b48d791e2bf47c0f3e0941ef8f39018417f7a14f74022f716c910ea5606212",
+    "license": "CC-BY-4.0",
+    "source": "https://huggingface.co/datasets/nvidia/simready-assets/tree/c87614185fef57102b9c9dc1d44b5fa7a2a5d844/appliance_toaster_a01",
+    "proof": "simready.json",
+    "conversion": "USD to GLB · Z-up to Y-up · rigid pivots · embedded PBR textures",
+    "bytes": 2381028,
+    "schemaVersion": 1,
+    "up": "Y",
+    "unit": "m",
+    "converterVersion": "simready@2",
+    "parts": [
+      {
+        "partId": "lever",
+        "node": "lever_obj_01",
+        "path": "/nodes/1",
+        "sourcePath": "/RootNode/Geometry/lever_obj_01",
+        "parent": null,
+        "rest": [
+          0.1489005982875824,
+          0.14649397134780884,
+          -0.000022762083972338587
+        ],
+        "anchor": {
+          "point": [
+            0.01656749,
+            0.003026996,
+            0
+          ],
+          "eye": [
+            1,
+            0.4,
+            0
+          ]
+        },
+        "tags": [
+          "升降杆",
+          "lever",
+          "lever_obj_01"
+        ],
+        "joint": {
+          "kind": "prismatic",
+          "axis": [
+            0,
+            1,
+            0
+          ],
+          "unit": "m",
+          "range": [
+            -0.05949397385120392,
+            -0.0004939734935760498
+          ],
+          "initial": -0.0004939734935760498,
+          "parentPivot": [
+            0.1489005982875824,
+            0.14649397134780884,
+            -0.000022762083972338587
+          ],
+          "pivot": [
+            0,
+            0,
+            0
+          ]
+        },
+        "endpoints": {
+          "rest": -0.0004939734935760498,
+          "min": -0.05949397385120392,
+          "max": -0.0004939734935760498
+        },
+        "supports": [
+          "slide@1"
+        ],
+        "access": "drive",
+        "status": "verified",
+        "evidence": {
+          "method": "imported",
+          "basis": "原件 /RootNode/Joints/joint_lever_joint_00，米制 Y 向上。沿原轴取限位并在可见三角面复核射线。"
+        }
+      },
+      {
+        "partId": "dial",
+        "node": "dial_obj_01",
+        "path": "/nodes/3",
+        "sourcePath": "/RootNode/Geometry/dial_obj_01",
+        "parent": null,
+        "rest": [
+          0.13801100850105286,
+          0.04817032814025879,
+          -0.000030813658668193966
+        ],
+        "anchor": {
+          "point": [
+            0.016001621,
+            0,
+            0
+          ],
+          "eye": [
+            1,
+            0,
+            0
+          ]
+        },
+        "tags": [
+          "档位旋钮",
+          "dial",
+          "dial_obj_01"
+        ],
+        "joint": {
+          "kind": "revolute",
+          "axis": [
+            1,
+            0,
+            0
+          ],
+          "unit": "deg",
+          "range": "unbounded",
+          "initial": 0,
+          "parentPivot": [
+            0.13801100850105286,
+            0.04817032814025879,
+            -0.000030813658668193966
+          ],
+          "pivot": [
+            0,
+            0,
+            0
+          ]
+        },
+        "endpoints": {
+          "rest": 0
+        },
+        "supports": [
+          "rotate@1"
+        ],
+        "access": "drive",
+        "status": "verified",
+        "evidence": {
+          "method": "imported",
+          "basis": "原件 /RootNode/Joints/joint_dial_joint_00，米制 Y 向上。沿原轴取限位并在可见三角面复核射线。"
+        }
+      },
+      {
+        "partId": "cancel",
+        "node": "cancel_button_obj_01",
+        "path": "/nodes/2",
+        "sourcePath": "/RootNode/Geometry/cancel_button_obj_01",
+        "parent": null,
+        "rest": [
+          0.13621424139448396,
+          0.04191678762,
+          -0.03102318943
+        ],
+        "anchor": {
+          "point": [
+            0.006158966,
+            0,
+            0
+          ],
+          "eye": [
+            1,
+            0,
+            0
+          ]
+        },
+        "tags": [
+          "取消按钮",
+          "cancel",
+          "cancel_button_obj_01"
+        ],
+        "joint": {
+          "kind": "prismatic",
+          "axis": [
+            1,
+            0,
+            0
+          ],
+          "unit": "m",
+          "range": [
+            -0.003214240074157715,
+            -0.00021423399448394775
+          ],
+          "initial": -0.00021423399448394775,
+          "parentPivot": [
+            0.13621424139448396,
+            0.04191678762,
+            -0.03102318943
+          ],
+          "pivot": [
+            0,
+            0,
+            0
+          ]
+        },
+        "endpoints": {
+          "rest": -0.00021423399448394775,
+          "pressed": -0.003214240074157715
+        },
+        "supports": [
+          "press@1"
+        ],
+        "access": "drive",
+        "status": "verified",
+        "evidence": {
+          "method": "imported",
+          "basis": "原件 /RootNode/Joints/joint_cancel_button_joint_00，米制 Y 向上。沿原轴取限位并在可见三角面复核射线。"
+        }
+      }
+    ]
+  }
+]

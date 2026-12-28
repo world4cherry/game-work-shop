@@ -135,7 +135,7 @@ it('A07.2 copies only the referenced GLBs and rejects a mismatched model',async(
 const gallery=regressionLevels+'/gallery/1',catalog='../art-review/catalog'
 const save=(name:string,value:unknown)=>writeFileSync(name,JSON.stringify(value))
 it('E03 audits the approved offline GLBs, conversion records and licences',()=>{
-  expect(auditCatalog(catalog)).toEqual({assets:500,models:500,bytes:358738936})
+  expect(auditCatalog(catalog)).toEqual({assets:515,models:515,bytes:371155016})
 })
 it('E03 detects inconsistent sources even if a new release updates all file digests',()=>{
   const assets=read(join(catalog,'assets.json')).assets.filter((a:{proof:string})=>a.proof==='grab3d.json')
@@ -179,10 +179,12 @@ it('P0 rejects a wrong source, missing licence, changed model, wrong revision an
   expect(by.changes).toContain('GLB')
   for(const substitution of [{license:'CC0-1.0'},{id:radio.id.replace('@1','@2')},{sha256:'0'.repeat(64)},{bytes:12000001}])
     expect(()=>verify({...radio,...substitution})).toThrow('E_ASSET')
+  const sim=entries.filter(row=>row.pack==='nvidia-simready')
+  expect(()=>checkSimReady(sim,read(join(catalog,'simready.json')))).not.toThrow()
   for(const bad of [{revision:'0'.repeat(40)},{changes:''},{notice:''},{files:[]},{author:'Grab3D'},{source:'https://example.org/'}]){
     const proof=read(join(catalog,'simready.json'))
-    Object.assign(proof.records[0],bad)
-    expect(()=>checkSimReady([radio],proof)).toThrow('E_PROOF')
+    Object.assign(proof.records.find((row:{id:string})=>row.id===radio.id),bad)
+    expect(()=>checkSimReady(sim,proof)).toThrow('E_PROOF')
   }
   const alt=join(tmp.path,'catalog')
   mkdirSync(join(alt,'objects'),{recursive:true})

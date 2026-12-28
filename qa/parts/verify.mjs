@@ -14,7 +14,7 @@ const images=readFileSync(resolve(dir,'poses.svg'),'utf8')
 const input=JSON.parse(readFileSync(resolve(dir,'measurements.json'),'utf8'))
 const digest=b=>createHash('sha256').update(b).digest('hex')
 const index=JSON.parse(read('assets.json')).assets
-const radio=JSON.parse(read('simready.json')).records[0]
+const radio=JSON.parse(read('simready.json')).records.find(r=>r.id==='nvidia-simready/appliance-radio-old-a01@1')
 const names={
   'cozy-home/spray-bottle@1':{trigger:'spray-bottle_trigger'},
   'cozy-home/doorbell@1':{upper:'doorbell_push_1',lower:'doorbell_push_2'},

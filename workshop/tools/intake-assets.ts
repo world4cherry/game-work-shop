@@ -14,14 +14,39 @@ type RecordRow=Asset & {
   size:number[],center:number[],units:string,suggestedCollider:string,author:string
 }
 type SimRecord=RecordRow & {
-  revision:string,notice:string,changes:string,packageId:string,packageHash:string,
+  slug?:string,revision:string,notice:string,changes:string,packageId:string,packageHash:string,
   files:{path:string,sha256:string,bytes:number}[],
-  converter:{version:number,nodes:{node:string,name:string,usdBody:string,joint?:string,parent?:string}[]}
+  converter:{version:number,nodes:{node:string,name:string,usdBody:string,joint?:string,parent?:string,translation?:number[]}[]}
 }
 type SimProof={schemaVersion:number,license:string,terms:string,records:SimRecord[]}
 const by='CC-BY-4.0',cc0='CC0-1.0',simPack='nvidia-simready'
 const hashPattern=/^[0-9a-f]{64}$/
 const simRoot='https://huggingface.co/datasets/nvidia/simready-assets/'
+const simRevision='c87614185fef57102b9c9dc1d44b5fa7a2a5d844'
+const radioId='nvidia-simready/appliance-radio-old-a01@1'
+const physicsLayer='simready_usd/payloads/Physics/physics.usda'
+
+function validHierarchy(nodes:SimRecord['converter']['nodes'],physics:boolean){
+  if(!Array.isArray(nodes)||!nodes.length)return false
+  const bodies=new Map(nodes.map(n=>[n.usdBody,n]))
+  if(bodies.size!==nodes.length)return false
+  const joints=new Set<string>()
+  for(const [i,n] of nodes.entries()){
+    if(n.node!=='/nodes/'+i||typeof n.name!=='string'||!n.name.trim()||
+       !/^\/RootNode\/Geometry(?:\/[A-Za-z0-9_]+)+$/.test(n.usdBody))return false
+    if(n.parent===undefined&&n.joint===undefined)continue
+    if(!physics||!n.parent||!n.joint||!/^\/RootNode\/Joints(?:\/[A-Za-z0-9_]+)+$/.test(n.joint)||joints.has(n.joint))return false
+    joints.add(n.joint)
+    const chain=new Set([n.usdBody])
+    let parent:string|undefined=n.parent
+    while(parent){
+      if(chain.has(parent)||!bodies.has(parent))return false
+      chain.add(parent)
+      parent=bodies.get(parent)!.parent
+    }
+  }
+  return true
+}
 
 // The licence belongs to the pinned source and revision, never to the layout.
 // Converted bytes and their original package are independently identified.
@@ -33,24 +58,31 @@ export function checkSimReady(entries:RecordRow[],proof:SimProof){
   if(records.size!==entries.length||new Set(entries.map(a=>a.id)).size!==entries.length)fail('ids')
   for(const row of entries){
     const r=records.get(row.id)??fail(row.id)
-    const slug=row.id.split('/')[1]?.split('@')[0]?.replaceAll('-','_')
-    const usd='simready_usd/sm_'+slug+'_01.usda'
-    if(!/^[a-z0-9_]+$/.test(slug)||row.id!==simPack+'/'+slug.replaceAll('_','-')+'@'+row.version||
+    // v1 had no slug. v2 preserves the original case in the source paths.
+    const legacy=row.id===radioId
+    const slug=legacy?'appliance_radio_old_a01':r.slug
+    if(!slug||!/^[A-Za-z0-9]+(?:_[A-Za-z0-9]+)*$/.test(slug)||row.version!==1||
+       row.id!==simPack+'/'+slug.toLowerCase().replaceAll('_','-')+'@1'||
        row.pack!==simPack||row.style!=='realistic'||row.author!=='NVIDIA'||row.license!==by||row.proof!=='simready.json'||
-       !/^[a-f0-9]{40}$/.test(r.revision)||row.source!==simRoot+'tree/'+r.revision+'/'+slug||
-       row.original!==simRoot+'resolve/'+r.revision+'/'+slug+'/'+usd||
+       r.revision!==simRevision||row.source!==simRoot+'tree/'+simRevision+'/'+slug||
        Object.keys(row).some(k=>!isDeepStrictEqual(row[k as keyof RecordRow],r[k as keyof RecordRow]))||
-       !r.notice?.includes('NVIDIA')||!r.changes?.trim()||!hashPattern.test(r.packageHash)||
+       !r.notice?.includes('NVIDIA')||!r.notice.includes(slug)||!r.changes?.trim()||!hashPattern.test(r.packageHash)||
        !r.packageId?.startsWith('simready.hf.nvidia.simready-assets.'+slug+'.')||
-       !Array.isArray(r.files)||r.converter?.version!==1||!r.converter.nodes?.length)fail(row.id)
+       !Array.isArray(r.files)||r.converter?.version!==(legacy?1:2))fail(row.id)
+    if(legacy&&(r.slug!==undefined||row.bytes!==11164148||
+       row.sha256!=='32dc75e40b9ff90eff0e482da1fdd2c4c32ac9e9bdababed066b300195bcaa89'||
+       row.inputHash!=='583a4176d72f44c98f12b74800147540f5e3eacf263848622ec95bcf41954011'||
+       r.packageHash!=='473b2784c12900294f677ad9bb7301e38cfb5c18571e648a2e35548829439b9c'))fail(row.id)
     const files=new Map(r.files.map(f=>[f.path,f]))
-    if(files.size!==r.files.length||r.files.some(f=>!hashPattern.test(f.sha256)||!Number.isSafeInteger(f.bytes)||f.bytes<=0)||
-       files.get(usd)?.sha256!==row.inputHash||files.get('.metadata/LICENSE.txt')?.sha256!==pins['CC-BY-4.0.txt']||
-       !files.has('simready_usd/payloads/Physics/physics.usda')||!files.has('com.nvidia.simready.packaging.json'))fail(row.id)
-    const nodes=r.converter.nodes,bodies=new Set(nodes.map(n=>n.usdBody))
-    if(bodies.size!==nodes.length||nodes.some((n,i)=>n.node!=='/nodes/'+i||!n.name||
-       !n.usdBody.startsWith('/RootNode/Geometry/')||n.parent&&(!bodies.has(n.parent)||!n.joint?.startsWith('/RootNode/Joints/'))))
-      fail(row.id)
+    const base='simready_usd/sm_'+slug+'_01.usd'
+    const roots=[base,base+'a'].filter(path=>files.has(path))
+    if(files.size!==r.files.length||r.files.some(f=>!hashPattern.test(f.sha256)||!Number.isSafeInteger(f.bytes)||f.bytes<=0||
+       typeof f.path!=='string'||f.path.split('/').some(part=>!part||part==='.'||part==='..'||/[\\:\x00-\x1f]/.test(part)))||
+       roots.length!==1||legacy&&roots[0]!==base+'a'||row.original!==simRoot+'resolve/'+simRevision+'/'+slug+'/'+roots[0]||
+       files.get(roots[0])?.sha256!==row.inputHash||files.get('.metadata/LICENSE.txt')?.sha256!==pins['CC-BY-4.0.txt']||
+       !files.has('com.nvidia.simready.packaging.json')||!files.has('.metadata/com.nvidia.simready.packaging.bom.json')||
+       !r.files.some(f=>/^simready_usd\/(?:source_assets|materials)\/.+\.mdl$/.test(f.path))||
+       legacy&&!files.has(physicsLayer)||!validHierarchy(r.converter.nodes,files.has(physicsLayer)))fail(row.id)
   }
   return records
 }
@@ -126,7 +158,9 @@ export function approvedCatalog(root:string){
       const gltf=JSON.parse(model.toString('utf8',20,20+model.readUInt32LE(12)))
       const nodes=sourceRecord.converter.nodes
       if(!gltf.asset.copyright?.includes('NVIDIA')||gltf.nodes?.length!==nodes.length||
-         nodes.some((n,i)=>gltf.nodes[i]?.name!==n.name))throw Error('E_GLB /models/'+row.id+'/nodes')
+         nodes.some((n,i)=>gltf.nodes[i]?.name!==n.name||sourceRecord.converter.version===2&&
+           (!Array.isArray(n.translation)||n.translation.length!==3||!n.translation.every(Number.isFinite)||
+            !isDeepStrictEqual(n.translation,gltf.nodes[i].translation))))throw Error('E_GLB /models/'+row.id+'/nodes')
     }
     const {id,version,source,author,original,inputHash,sha256,bytes,license,proof,size,center,suggestedCollider}=row
     return {id,version,source,author,original,inputHash,sha256,bytes,license,proof,proofHash:pins[proof],

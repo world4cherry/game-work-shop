@@ -25,7 +25,8 @@ const direct=new Set(['doctor','doctor --static','environment','environment --st
   'author list control','author search control 按压','author search control knob','author inspect drag@1 press@1',
   'author search link 联动','author inspect press@1 toggle@1','author inspect link@1 state@1 indicator@1 signalAudio@1',
   'author search "*" 旋转视角','author inspect studio@1 orbit@1','author search "*" 开关',
-  'author list behavior drag@1','author inspect drag@1 snap@1','assets 家具','assets chair','assets 厨房'])
+  'author list behavior drag@1','author inspect drag@1 snap@1','assets 家具','assets chair','assets 厨房',
+  'assets nvidia-simready','assets 给皂器'])
 const rejects=new Set(['author search scene natural@1','author inspect art@1'])
 // Deliberately explicit. Unknown examples have to acquire an owner and a check.
 function classify(line){

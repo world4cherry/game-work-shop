@@ -3,6 +3,7 @@ import Ajv from 'ajv'
 import {sha256} from '@noble/hashes/sha2.js'
 import {bytesToHex} from '@noble/hashes/utils.js'
 import schema from './parts/schema.json'
+import provenance from './parts/provenance.json'
 import {records,type PartsRecord} from './parts/records'
 import {installedControls} from './assembly'
 export type {Joint,Part,PartsRecord} from './parts/records'
@@ -14,15 +15,21 @@ type Placement={asset:string,bind?:string,stretch?:number[],partBindings?:Record
   partRequirements?:Record<string,string>}
 const table=records()
 const byId=new Map(table.map(row=>[row.id,row]))
-const simready=table.find(row=>row.proof==='simready.json')!
+// Attribution is independent of whether an asset has calibrated controls.
+// A static object still needs a pinned digest and cannot be relabelled CC0.
+const licensed = new Map(provenance.map(row=>[row.id,row]))
+const licensedHashes = new Set(provenance.map(row=>row.sha256))
 
 export function permittedAsset(a:Pick<Asset,'id'|'sha256'|'license'|'bytes'>){
-  if(a.license==='CC0-1.0')return !a.id.startsWith('nvidia-simready/')&&a.sha256!==simready.sha256
-  return a.license===simready.license&&a.id===simready.id&&a.sha256===simready.sha256&&a.bytes===simready.bytes
+  if(a.license==='CC0-1.0')return !a.id.startsWith('nvidia-simready/')&&!licensedHashes.has(a.sha256)
+  const expected=licensed.get(a.id)
+  return !!expected&&a.license===expected.license&&a.sha256===expected.sha256&&a.bytes===expected.bytes
 }
 export function permittedSource(a:Source){
-  return permittedAsset(a)&&!!a.source&&!!a.proof&&(a.license==='CC0-1.0'||
-    a.proof===simready.proof&&a.source===simready.source&&a.inputHash===simready.inputHash)
+  if(!permittedAsset(a)||!a.source||!a.proof)return false
+  if(a.license==='CC0-1.0')return true
+  const expected=licensed.get(a.id)
+  return !!expected&&a.proof===expected.proof&&a.source===expected.source&&a.inputHash===expected.inputHash
 }
 
 // Stable field order for the browser and the CLI, independent of the JSON

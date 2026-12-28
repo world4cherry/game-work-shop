@@ -9,7 +9,9 @@ node --import tsx tools/ledger.ts tools/ledger-example.json
 
 ## 字节预算
 
-[预算程序](batch-budget.ts) 的 `$limits` 取自授权记录，字段有 `source`、`approval`、`defaultKey` 和有序 `members`。每项含 `key`、实际签发目录 `kit`、清单 public.tsv 的 SHA-256 `kitHash`、`budget`。预算对象可填 `installation` 和 `level`。未授权限额时只能报告实测值。更换版本另核 `previous` 及直接父关系，禁止漏掉成员或同 ID 多版。
+[预算程序](batch-budget.ts)读取经授权的 `$limits`。顶层填写 `source`、`approval`、`defaultKey`、有序 `members`，可另填合集上限 `collection`。每项包含 `key`、签发目录 `kit`、`public.tsv` 的 SHA-256 值 `kitHash` 和 `budget`。成员的 `budget` 只接受 `installation` 和 `level`。
+
+签发包已经指定的上限须按原值提供，不能省略或放宽。未核定上限时只报告实测值。程序从批准记录读取 `previous`，换版时核对直接父关系。不要在 `$limits` 再加 `previous`，也不能漏成员或让同一 ID 出现多个版本。
 
 逐关检查安装量，计入清单文件和清单自身，不把不同包的安装量相加。每关运行量计配置、美术和该关不同模型。合集按模型摘要跨关去重。例如两关配置各为 100 和 150 字节，共用 300 字节的一个模型，单关为 400 和 450，合集为 550。导航、播放器、截图、解法、压缩包大小和显存另计。审批规则见 [批准与复原](HANDOFF-APPROVAL.md)。
 

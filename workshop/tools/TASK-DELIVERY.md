@@ -49,6 +49,8 @@ node $run init
 
 正式写入前，按 [作者速查](AUTHOR.md) 做能力检索和设计，留下 `selfcheck/design.json`，执行 `node $run author assess selfcheck/design.json`。遇未授权扩展、无法满足的预算或关键歧义，停止制作并移交。返修在修改前先读下文诊断单。
 
+任务涉及部件时，把机身、布局角色、控件名和任务要求的动作逐一对照。按[布局指南](LAYOUT.md)核对动作版本、行程和限位，按[输入指南](INPUT.md)验证按下、移动、释放与最接近成功的失败操作。若题目要求真实自锁或再次下压脱扣，先说明已有动作能否保留这一操作语义。任务禁止变更时不要自行改作反向拖动。
+
 按包内 `contracts/Level.schema.json` 编写 `level.json`，检查每层必填、类型、枚举、引用和附加字段限制。顶层 `schemaVersion` 为 1，`id`、`revision` 取自任务键，`seed` 为工单种子。另需 `scene`、`objects`、`zones`、`winCondition`、`onWin`。用 [输入指南](INPUT.md) 编写 `solution.json` 和 `acceptance.json`，对齐同一身份，按 `plan.negative` 的全部 ID 自行设计反例与判据。三个文件置于 `$dir` 内，按下列顺序检查。
 
 ~~~powershell

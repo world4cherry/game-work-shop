@@ -1,5 +1,7 @@
 # 受控工具通道
 
+本页只适用于受控任务。一般作者从完整空白包的 `README.md` 和 `AGENTS.md` 开始，不需要设置本页的通道或挂载环境。这里的 `issued_digest` 对应受控包 `public.tsv` 的摘要。
+
 用于隔离会话的工具层验证。需具备 Linux 或 WSL Ubuntu、bubblewrap、经核验的 Node 24 及 Chromium 运行时。环境组从 `workshop` 执行。先完成 [材料核验](ADMISSION.md)，由签发侧独立提供包清单摘要。
 
 ```bash

@@ -10,7 +10,8 @@ node node_modules/vitest/vitest.mjs run --exclude '**/.cache/**' tools/replay.te
 ```
 
 - 常规入口按 [目录解析](../../scripts/paths.mjs) 组合正式关卡与夹具。`--levels` 或 `LEVELS` 指向显式关卡目录。使用显式目录时，先核对模型相对位置及全部输入。`--all` 只覆盖所选目录。输入缺项或身份对不上时停止。种子覆盖只写运行副本，范围为 0 至 4294967295，不改变原文和预期。
-- `--case all` 先跑作者反例再跑解法。`author` 或 `solution` 分开执行。每局新开页面。通常触摸为 390×844，鼠标为 1280×720。固定像素夹具另按 [操作员说明](OPERATOR.md) 指定视口。
+- `foundation` 只提供回归修订，生产套件为空。按[回归清单](../../qa/fixtures/manifest.json)选择精确修订，别把工具回放结果记作生产验收。
+- `--case all` 按作者文件中的 `cases` 顺序逐例回放，最后跑解法。排序后的成员清单只用于盘点，不改变回放顺序。`author` 或 `solution` 分开执行。每局新开页面。通常触摸为 390×844，鼠标为 1280×720。固定像素夹具另按 [操作员说明](OPERATOR.md) 指定视口。
 - 输入可用目标 ID、显式屏幕坐标或世界点。目标命名按下要命中该对象，背景和遮挡反例用屏幕坐标。世界点使用实际绘制的相机矩阵和 CSS 视口。移动目标过期时不能直接派发。按下后不允许重采样改成另一局。
 - 作者反例检查结算、`expected.raw` 标量和容差。对象以 ID 定位，如 `objects/button.1/on`。观察至少覆盖要求时段和最后输入处理。正向解法应恰好一次正确结算。一个正确截图不能证明全局时序正确。
 - 复核每局的 `summary.json`、报告、帧、图、输入实收与 `timeline`。核对动作预算、采样及过期时间、真实派发、接收次序和分段终点。出错先查第一条异常，保留原始退出状态。完整受控与实时判定见 [独立验证](../../qa/dual/README.md)。
@@ -27,17 +28,21 @@ node node_modules/vitest/vitest.mjs run --exclude '**/.cache/**' tools/replay.te
 先确认已构建最新的 `dist-test`，再在 `workshop` 运行 `npm run ct:build`。使用输出的受控构建路径和全新证据目录。两个参数均可用绝对路径。脚本自行创建隔离夹具。
 
 ```powershell
-node --import tsx ../qa/foundation/q03-replay.mjs <本次受控构建路径> <新证据目录>
+$ctBuild = (Resolve-Path -LiteralPath (Read-Host '本次受控构建目录')).Path
+$runId = [guid]::NewGuid().ToString('N')
+node --import tsx ../qa/foundation/q03-replay.mjs $ctBuild "evidence/q03-replay-$runId"
 ```
 
 检查每条轨迹的 `.json.gz`、截图及 `summary.json`。正反例通过鼠标与模拟触摸各跑一次实时和三种受控推进方式，比较受控轨迹。另验同机身误投、遮挡、捕获不匹配和过期样本重取。模拟触摸不能代替真机验收。
 
 ## P2 控件回放
 
-在 `workshop` 下，使用解压后的空白作者包和一个尚未创建的输出目录。脚本复制作者包，在副本中运行公开命令。记录包括检索、组合冲突、机械限位、实际引用、鼠标和模拟触摸自检以及导出。
+从仓根执行 `npm run build` 后进入 `workshop`，使用解压后的空白作者包和一个尚未创建的输出目录。脚本复制作者包，在副本中运行公开命令。记录包括检索、组合冲突、机械限位、实际引用、鼠标和模拟触摸自检以及导出。
 
 ```powershell
-node --import tsx ../qa/foundation/control-author.mjs <空白作者包目录> <新证据目录>
+$authorKit = (Resolve-Path -LiteralPath (Read-Host '已核实的空白作者包目录')).Path
+$runId = [guid]::NewGuid().ToString('N')
+node --import tsx ../qa/foundation/control-author.mjs $authorKit "evidence/controls-author-$runId"
 ```
 
 按下与松开的 `controlId` 对应机身对象的控件 ID。诊断记录按下前和释放所在逻辑帧的状态、同一控件在该帧的事件及手势退化、回退情况。若同帧有多次操作，按实收序号和 `partInputs` 逐项核对。反例可以断言末帧标量，例如 `controls/left/ring/activations` 或 `controls/left/latch/value`。

@@ -5,33 +5,57 @@ import {execFileSync} from 'node:child_process'
 import {readFileSync,realpathSync} from 'node:fs'
 import {resolve,join} from 'node:path'
 import {fileURLToPath} from 'node:url'
-import {counts,contentHash,plans,project,sha} from './matrix.mjs'
+import {project,sha,compileBatch,controlledOrder} from './matrix.mjs'
+import {requireProduction,registry,regular} from '../../scripts/paths.mjs'
 
 export const original=fileURLToPath(new URL('./registration/',import.meta.url))
-const protocolDigest='d9abb66892df9671c710d9d02cc75f9f0fa1c9c9ad115c36695ebf621e6f48ee'
+const protocolDigest='29788050f038818ad6a4aaeae4a2aa7e87287f8b002e1bbcbaeab74ecadf7a0f'
 const config='experiments/touch-environment.json'
 const eq=assert.deepStrictEqual
 const read=readFileSync
 const git=(cwd,...args)=>execFileSync('git',['--no-optional-locks',...args],{cwd,encoding:'utf8'}).trim()
 
+// Rule changes require review of the verifier. A new batch only needs its
+// independent declaration and byte pin. Neither can be generated from a run.
+export function readRegistration(directory=original){
+  const rules=regular(join(directory,'rules.v2.json'))
+  eq(sha(rules),protocolDigest,'E_REGISTRATION')
+  const protocol=JSON.parse(rules)
+  eq(protocol.schema,'workshop-rules/2')
+  const data=regular(join(directory,'batch.v2.json'))
+  eq(regular(join(directory,'batch.v2.sha256')).toString(),sha(data)+'\n','E_BATCH_PIN')
+  const batch=JSON.parse(data)
+  eq(batch.schema,'workshop-batch/2','E_REGISTRATION')
+  const planHash=sha(JSON.stringify([protocolDigest,sha(data)]))
+  return {planHash,protocol,batch}
+}
+
 export function loadProtocol(directory=original){
-  const raw=read(join(directory,'plan.json'))
-  eq(sha(raw),protocolDigest,'E_REGISTRATION')
-  const protocol=JSON.parse(raw)
-  const matrix=read(join(directory,'rt.json'))
-  eq(sha(matrix),protocol.RT,'E_RT_MATRIX')
-  eq(protocol.content,contentHash,'E_REGISTERED_CONTENT')
-  eq(protocol.counts,counts)
-  eq(protocol.CT,{rows:41,variants:['A','B','C'],total:123})
-  const configBytes=read(join(project,'workshop',config))
+  const roster=requireProduction()
+  eq(realpathSync.native(directory),realpathSync.native(original),'E_REGISTRATION_DIRECTORY')
+  const {planHash,protocol,batch}=readRegistration(directory)
+  const configBytes=regular(join(project,'workshop',config))
   eq(sha(configBytes),protocol.registration,'E_PROFILE')
   const policy=JSON.parse(configBytes)
   eq(policy.engineering,protocol.environment.version)
   assert.notEqual(policy.engineering,policy.approved)
-  for(const [path,hash] of Object.entries(protocol.inputs))eq(sha(read(join(project,path))),hash,path)
-  const expected=JSON.parse(matrix)
-  protocol.currentRTplans=plans(expected)
-  return {planHash:protocolDigest,protocol,expected}
+  const bytes=regular(registry),index=JSON.parse(bytes),content=sha(bytes)
+  const inputs={}
+  function readDocs(record){
+    const prefix=(record.location==='production'?'production':'qa/fixtures')+'/levels/'+record.key.replace('@','/')+'/'
+    const data={}
+    for(const name of ['level','solution','acceptance',...(record.art?['art']:[])]){
+      const path=prefix+name+'.json',raw=regular(join(project,path))
+      if(record.location==='production'&&name!=='art')inputs[path]=sha(raw)
+      data[name]=JSON.parse(raw)
+    }
+    return data
+  }
+  const {expected,counts,currentRTplans}=compileBatch(batch,{roster,index,content,readDocs})
+  const {variants}=protocol
+  Object.assign(protocol,{inputs,content,counts,currentRTplans,focus:batch.focus,
+    CT:{rows:counts.current,variants,total:counts.current*variants.length}})
+  return {planHash,protocol,expected}
 }
 export function registration(directory=original){
   const registered=loadProtocol(directory)
@@ -77,14 +101,14 @@ export function checkCT(reg,plan){
     ['current',reg.protocol.environment.version,reg.commit,false,reg.node],'E_CT_SOURCE')
   eq(plan.jobs.length,reg.protocol.CT.total)
   eq(new Set(plan.jobs.map(x=>x.session)).size,plan.jobs.length)
-  const expected=reg.expected.filter(x=>x.scope==='current')
-  const rows=plan.jobs.filter((_,i)=>i%3===0)
-  const keys=x=>JSON.stringify([x.key,x.mode,x.group,x.seed,x.caseId,x.offset,x.viewport])
-  eq(rows.map(keys).sort(),expected.map(keys).sort(),'E_CT_KEYS')
-  for(let i=0;i<plan.jobs.length;i++){
-    const job=plan.jobs[i]
-    eq(job.variant,reg.protocol.CT.variants[i%3])
-    eq(keys(job),keys(plan.jobs[i-i%3]))
+  const expected=controlledOrder(reg.expected)
+  const variants=reg.protocol.CT.variants
+  const identity=x=>[x.key,x.mode,x.group,x.seed,x.caseId,x.offset,x.viewport]
+  eq(plan.jobs.length,expected.length*variants.length,'E_CT_COUNT')
+  for(const [i,job] of plan.jobs.entries()){
+    assert(typeof job.session==='string'&&job.session.length,'E_CT_SESSION')
+    eq(job.variant,variants[i%variants.length],'E_CT_VARIANT')
+    eq(identity(job),identity(expected[Math.floor(i/variants.length)]),'E_CT_KEYS')
   }
 }
 export function bindCT(reg,work,record){
@@ -112,4 +136,23 @@ export function verifyOpening(reg,opened,raw,candidate,ctPlan,pin){
   eq(seal.pin,pin,'E_FILE_PIN')
   eq(seal.ctPlan,ctPlan,'E_CT_PIN')
   return seal
+}
+
+// Link only an exact independent reconstruction. A matching grand total
+// alone could hide a lost negative or substituted revision.
+export function verifyCoverage(reg,controlled,realtime){
+  const {expected,protocol}=reg
+  const rows=controlledOrder(expected).flatMap(row=>protocol.CT.variants.map(variant=>({...row,variant})))
+  const key=x=>[x.key,x.group,x.mode,x.caseId,x.seed,x.variant]
+  eq([controlled.verified,controlled.independentEpochs,controlled.uniqueRecordings],
+    [rows.length,rows.length,rows.length],'E_CT_TOTALS')
+  eq(controlled.rows.map(key),rows.map(key),'E_CT_ORDER')
+  eq(controlled.negative,rows.filter(r=>r.group==='negative').length,'E_CT_NEGATIVE')
+  eq(controlled.settlements,rows.reduce((n,r)=>n+r.expectedSettlements,0),'E_CT_SETTLEMENT')
+  eq(controlled.exactOffset,rows.filter(r=>r.offset).length,'E_CT_OFFSET')
+  eq(realtime.result,'通过','E_RT_RESULT')
+  eq(realtime.shots.length,expected.length,'E_RT_TOTALS')
+  const signature=x=>JSON.stringify([x.scope,x.key,x.group,x.round,x.mode,x.caseId,x.seed,x.offset,x.expectedSettlements])
+  eq(realtime.shots.map(signature).sort(),expected.map(signature).sort(),'E_RT_COVERAGE')
+  assert(realtime.shots.every(r=>!r.issues&&r.oracle&&r.actual===r.expectedSettlements),'E_RT_SETTLEMENT')
 }

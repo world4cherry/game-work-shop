@@ -2,32 +2,55 @@
 // engineering candidate. Do not import implementation validators or drivers.
 // node ct-review.mjs [--registration DIR] WORKSHOP evidence/ct-ID PLAN_SHA256 [REALTIME_TRACE.json[.gz]]
 // No last argument = preflight only. JSON to stdout. Never edits evidence.
-import {readFileSync,readdirSync,statSync} from 'node:fs'
+import {readFileSync,readdirSync,lstatSync,realpathSync,existsSync} from 'node:fs'
 import {gunzipSync,inflateSync,crc32} from 'node:zlib'
 import {createHash} from 'node:crypto'
 import {join,resolve} from 'node:path'
 import {pathToFileURL} from 'node:url'
 import assert from 'node:assert/strict'
 import {oracle} from './rt-oracle.mjs'
-import {registration,bindCandidate} from './rt-registration.mjs'
+import {registration,bindCandidate,checkCT} from './rt-registration.mjs'
+import {checkJobs,hash,sha} from './ct-expect.mjs'
+import {regular} from '../../scripts/paths.mjs'
 const eq=assert.deepEqual
-const sha=x=>createHash('sha256').update(x).digest('hex')
-const hash=x=>sha(JSON.stringify(x))
-const read=name=>JSON.parse(readFileSync(name))
+const read=name=>JSON.parse(regular(name))
 function tree(root){
-  return readdirSync(root,{recursive:true}).filter(n=>statSync(join(root,n)).isFile()).map(n=>n.replaceAll('\\','/'))
+  eq(realpathSync.native(root),resolve(root),'E_CT_ROOT')
+  return readdirSync(root,{recursive:true}).filter(n=>{
+    const stat=lstatSync(join(root,n))
+    assert(stat.isDirectory()||stat.isFile(),'E_CT_PATH')
+    return stat.isFile()
+  }).map(n=>n.replaceAll('\\','/'))
 }
 function manifest(root,names=tree(root)){
   const digest=createHash('sha256')
   for(const name of [...new Set(names)].sort((a,b)=>Buffer.compare(Buffer.from(a),Buffer.from(b)))){
-    const buf=readFileSync(join(root,name))
+    const buf=regular(join(root,name))
     digest.update(sha(buf)+'\t'+buf.length+'\t'+name+'\n')
   }
   return digest.digest('hex')
 }
-function preflight(w,d,pin,reg){
+export function publicDigest(prod,level){
+  const path='levels/'+level.id+'/'+level.revision+'/'
+  const files=[path+'level.json']
+  eq(read(join(prod,files[0])),level,'E_CT_LEVEL')
+  if(level.scene.art){
+    files.push(path+'art.json')
+    for(const {sha256,bytes} of read(join(prod,path+'art.json')).assets){
+      assert.match(sha256,/^[a-f0-9]{64}$/)
+      const model='models/'+sha256+'.glb',raw=regular(join(prod,model))
+      eq([sha(raw),raw.length],[sha256,bytes],'E_CT_MODEL')
+      files.push(model)
+    }
+  }else{
+    for(const name of ['art.json','layout.json'])assert(!existsSync(join(prod,path+name)),'E_CT_UNDECLARED_ART')
+  }
+  return manifest(prod,files)
+}
+export function preflight(w,d,pin,reg){
   eq(sha(readFileSync(join(d,'plan.json'))),pin,'wrong sealed CT plan')
   const p=read(join(d,'plan.json'))
+  checkCT(reg,p)
   const s=p.source
   eq([s.schema,s.commit,s.dirty,s.platform,s.arch,s.node,p.browser,p.scope],
     ['ct-browser/1',reg.commit,reg.dirty,'win32','x64',reg.node,reg.protocol.environment.version,'current'])
@@ -43,53 +66,25 @@ function preflight(w,d,pin,reg){
   const dist=join(w,'dist')
   eq(manifest(dist),s.player,'release build')
   const prod=join(w,'..','production')
-  const expected=[],identities={},contents={},entries=[]
-  const cases=[['L01','整理书桌',61501,['missing-mug','misaligned-row','held-mug']],
-    ['L02','清理铁轨',61502,['blocked-car','partial-clear','held-rock','return-before-clear']],
-    ['L03','送蜜蜂回家',42,['background','one-only','same-spot']]]
-  for(const [id,label,seed,negative] of cases){
-    const key=id+'@6',path='levels/'+id+'/6/'
-    entries.push({id,revision:6,label})
-    const [level,acceptance,solution]=['level','acceptance','solution'].map(name=>{
-      const file=path+name+'.json',b=readFileSync(join(prod,file))
+  const identities={},contents={},inputs={}
+  const keys=[...new Set(reg.expected.filter(r=>r.scope==='current').map(r=>r.key))]
+  for(const key of keys){
+    assert.match(key,/^[a-zA-Z0-9][a-zA-Z0-9_.-]{0,95}@[1-9]\d*$/,'E_CT_KEY')
+    const path='levels/'+key.replace('@','/')+'/'
+    inputs[key]={}
+    for(const name of ['level','acceptance','solution']){
+      const file=path+name+'.json',b=regular(join(prod,file))
       identities['production/'+file]=sha(b)
-      return JSON.parse(b)
-    })
-    eq(acceptance.cases.map(c=>c.id),negative)
-    eq(level.seed,seed)
-    const files=[path+'art.json',path+'level.json']
-    for(const a of read(join(prod,files[0])).assets){
-      const model='models/'+a.sha256+'.glb'
-      eq(sha(readFileSync(join(prod,model))),a.sha256)
-      files.push(model)
+      inputs[key][name]=JSON.parse(b)
     }
-    contents[key]=manifest(prod,files)
-    const scripts=hash([solution,acceptance])
-    function add(mode,group,test,increment=0){
-      for(const variant of 'ABC')expected.push({key,group,mode,seed:seed+increment,
-        caseId:test.id,offset:group==='offset'?4:0,scripts,viewport:mode==='mouse'?'1280x720':'390x844',test,variant})
-    }
-    const both=['mouse','touch']
-    for(const m of both)for(const c of acceptance.cases){
-      eq(c.observeMs,id==='L02'||c.id==='misaligned-row'?1100:950)
-      eq(c.expected.settlements,0)
-      add(m,'negative',{...c,kind:'author',timeoutMs:1000+c.observeMs+c.steps.reduce((sum,s)=>sum+s.timeoutMs,0)})
-    }
-    const solve={kind:'solution',id:'solve',steps:solution.steps,observeMs:0,timeoutMs:solution.timeoutMs,expected:{raw:{},tolerance:0,settlements:1}}
-    for(let i=0;i<3;i++)for(const m of both)add(m,'normal-'+(i+1),solve,id==='L03'?i:0)
-    add('touch','offset',solve)
+    const {level}=inputs[key]
+    eq(level.id+'@'+level.revision,key,'E_CT_REVISION')
+    contents[key]=publicDigest(prod,level)
   }
-  // Digest of the nine independent QA input hashes, in original registration order.
-  eq(hash(identities),'13ae6781955e7b3624173304a0b8568ed825392e1ae1cb0b6ce138edb641ff65')
-  eq(p.contents,contents)
-  eq(p.nav,{schemaVersion:1,defaultKey:'L01@6',entries})
-  eq(p.jobs.length,123)
-  eq(new Set(p.jobs.map(j=>j.session)).size,123)
-  for(const [i,{session,...j}] of p.jobs.entries()){
-    assert.match(session,/^[0-9a-f-]{36}$/)
-    eq(j,expected[i],'plan row '+(i+1))
-  }
-  return p
+  eq(identities,reg.protocol.inputs,'E_CT_INPUT_HASH')
+  eq(p.contents,contents,'E_CT_CONTENT')
+  checkJobs(reg,p,inputs)
+  return {p,inputs}
 }
 function image(png,viewport){
   eq(png.subarray(0,8).toString('hex'),'89504e470d0a1a0a')
@@ -107,14 +102,15 @@ function image(png,viewport){
     i=end+4
   }
   eq(type,'IEND')
-  const raster=inflateSync(Buffer.concat(data))
-  eq(raster.length,h*(1+w*(png[25]===2?3:4)))
+  const size=h*(1+w*(png[25]===2?3:4))
+  const raster=inflateSync(Buffer.concat(data),{maxOutputLength:size})
+  eq(raster.length,size)
 }
 
 function route(t,mode){
   const ct=t.commands?.length>0&&t.frames.every(f=>Number.isInteger(f.units))&&t.initial?.epoch
   const rt=t.dispatchClock&&t.timing&&t.dispatch?.length&&t.dispatch.every(s=>Number.isFinite(s.ms)&&s.ackMs>=s.ms)
-  if(mode==='ct')assert(t.schema==='ct-browser/1'&&ct&&!rt,'MODE_CT')
+  if(mode==='ct')assert(t.schema==='ct-browser/1'&&ct&&!rt&&!t.dispatchClock&&!t.timing,'MODE_CT')
   else assert(!t.schema&&!ct&&rt&&!t.commands&&t.input.every(e=>e.units===undefined),'MODE_RT')
 }
 function timeline(t){
@@ -128,9 +124,13 @@ function timeline(t){
   const {epoch}=t.initial
   assert.match(epoch,/^[0-9a-f-]{36}$/)
   eq(t.initial,{epoch,seq:0,tick:0,units:0,received:0,draw:3,finished:false})
-  assert(t.input.length>0&&t.input.length===t.dispatch.length&&t.input.length===t.raw.received,'RECEIPT')
+  assert(t.input.length===t.dispatch.length&&t.input.length===t.raw.received,'RECEIPT')
   eq([t.rendered,t.tick+1],[t.draws.length,t.frames.length])
-  assert(Number.isSafeInteger(t.observeAt.seq)&&t.observeAt.seq>0&&t.observeAt.seq<=t.commands.length,'OBSERVED')
+  assert(Number.isSafeInteger(t.observeAt.seq)&&t.observeAt.seq>=0&&t.observeAt.seq<=t.commands.length,'OBSERVED')
+  if(t.observeAt.seq===0){
+    eq(t.observeAt,t.initial,'OBSERVED')
+    eq([t.scheduledEnd,t.input.length],[0,0],'OBSERVED')
+  }
   for(const [i,f] of t.frames.entries()){
     eq([f.tick,f.units],[i,50*i],'PHYSICS')
     assert(Number.isFinite(f.randomState))
@@ -152,15 +152,16 @@ function timeline(t){
       eq([units,tick,received],[prev.units,prev.tick,prev.received+1],'BARRIER')
       const s=t.dispatch[received-1],e=t.input[received-1]
       eq([s.units,s.tick,s.seq,s.draw,e.units,e.tick,e.seq],[units,tick,received,prev.draw,units,tick,received],'RECEIPT')
-      assert(s.wall<=s.ack&&(!prev.received||s.wall>=t.dispatch[received-2].ack)&&e.receivedAt>=e.time,'ACK')
+      assert(Number.isFinite(s.ack)&&s.wall<=s.ack&&(!prev.received||s.wall>=t.dispatch[received-2].ack)&&e.receivedAt>=e.time,'ACK')
     }
     if(seq===t.observeAt.seq)eq(state,t.observeAt,'OBSERVED')
     prev=state
   }
-  eq(prev,t.last)
+  eq(prev,t.last,'LAST')
   eq([prev.tick,prev.received,prev.draw],[t.tick,t.input.length,t.draws.length])
   for(const [i,d] of t.draws.entries()){
     eq(d.seq,i+1)
+    assert(Number.isSafeInteger(d.units)&&Number.isFinite(d.startedAt)&&d.startedAt>=0,'DRAW_CLOCK')
     assert(d.startedAt<=d.time&&d.units>=50*d.tick&&d.tick<=t.tick)
     if(i<3)eq([d.units,d.tick,d.received],[0,0,0])
   }
@@ -174,8 +175,8 @@ function project([x,y,z],p){
   return [p.left+p.width*(1+row(0)/den)/2,p.top+p.height*(1-row(1)/den)/2]
 }
 // Only the final wait of a solution can run past the completed presentation.
-// These durations are fixed by the registered v6 levels and the 350ms hold.
-function endpoint(t,j){
+// The registered presentation is rounded to controlled units at its final paint.
+function endpoint(t,j,level){
   const steps=j.test.steps
   const scheduled=steps.reduce((u,s)=>u+s.durationMs*3,0)
   eq(t.scheduledEnd,scheduled,'SCRIPT_END')
@@ -184,13 +185,14 @@ function endpoint(t,j){
     eq(t.observeAt.units,scheduled,'NEGATIVE_END')
     return scheduled
   }
-  const duration=j.key==='L02@6'?10800:1050
+  const seconds=Math.max(.35,level.onWin[0].motion?.seconds??0)
+  const duration=Math.ceil(seconds*3000)
   const victory=t.tick*50,terminal=victory+duration
   const h=t.presentation.history
   eq([t.frames.find(f=>f.events===1)?.tick,h[0]?.units,h[0]?.elapsed],[t.tick,victory,0],'VICTORY_START')
   eq([t.last.units,t.last.finished,h.at(-1)?.units,h.at(-1)?.elapsed,h.at(-1)?.pageShown],
-    [terminal,true,terminal,duration/3000,true],'VICTORY_END')
-  assert(h.every((p,i)=>p.units>=victory&&p.units<=terminal&&p.elapsed===(p.units-victory)/3000&&
+    [terminal,true,terminal,seconds,true],'VICTORY_END')
+  assert(h.every((p,i)=>p.units>=victory&&p.units<=terminal&&p.elapsed===Math.min(seconds,(p.units-victory)/3000)&&
     (!i||h[i-1].units<=p.units)&&p.pageShown===(i===h.length-1)),'PRESENTATION')
   if(terminal<scheduled){
     const tail=steps.at(-1)
@@ -201,9 +203,11 @@ function endpoint(t,j){
   eq(t.observeAt.units,scheduled,'SOLUTION_END')
   return scheduled
 }
-function schedule(t,j,advances){
-  const stop=endpoint(t,j)
-  let index=0,last,origin,push=false,shift=j.offset,now=0,down=false
+function schedule(t,j,advances,level){
+  const passive=j.test.kind==='author'&&j.test.steps.every(s=>s.type==='wait')
+  eq(t.input.length===0,passive,'SCRIPT_RECEIPTS')
+  const stop=endpoint(t,j,level)
+  let index=0,last,origin,push=false,shift=j.offset,now=0,down=false,held,pointer
   const expectedAdvances=[],waits=j.variant==='C'?[[0,0,600]]:[]
   const [width,height]=j.viewport.split('x').map(Number)
   function advance(goal){
@@ -217,9 +221,28 @@ function schedule(t,j,advances){
     const end=now+step.durationMs*3
     assert(step.durationMs<=step.timeoutMs)
     if(step.type==='wait'){advance(k===j.test.steps.length-1?stop:end);continue}
-    const d=t.draws[t.dispatch[index].draw-1]
+    const first=t.dispatch[index]
+    const d=t.draws[(step.part?first.sampleDraw:first.draw)-1]
     let point
-    if(step.target){
+    if(step.part){
+      const item=d.parts?.[step.target]?.[step.part]
+      assert(item?.partId&&item.center?.length===2&&item.center.every(Number.isFinite),'PART')
+      const current=t.commands.findLast(c=>c.received===index&&c.units===now)??t.initial
+      eq([d.seq,d.units,d.received],[current.draw,now,index],'STALE_PART')
+      if(['move','up'].includes(step.type)){
+        assert(held,'NO_CAPTURE')
+        eq([step.target,step.part,item.partId],[held.target,held.part,held.id],'CAPTURE')
+        eq([d.projection.width,d.projection.height],held.size,'PART_VIEW')
+      }
+      if(step.deltaView){
+        assert(held&&!step.anchor&&step.deltaView.length===2&&step.deltaView.every(v=>Math.abs(v)<=2),'DELTA')
+        point=held.origin.map((x,i)=>x+step.deltaView[i]*Math.min(...held.size))
+      }else{
+        assert(item.visible&&(!step.anchor||step.anchor==='center'),'PART_HIDDEN')
+        if(item.anchors?.center)eq(item.anchors.center,item.center,'PART_ANCHOR')
+        point=item.center
+      }
+    }else if(step.target){
       assert(d.visible[step.target])
       point=d.screen[step.target]
       const o=t.frames[d.tick].objects.find(o=>o.id===step.target)
@@ -231,7 +254,10 @@ function schedule(t,j,advances){
     function event(type,point){
       const e=t.input[index],s=t.dispatch[index++]
       eq([s.step,s.type,s.units,e.type,e.pointerType],[k,type,now,'pointer'+type,j.mode],'SCRIPT')
+      if(type==='down')eq(s.target,step.target,'TARGET')
       eq([s.x,s.y],point,'POINT')
+      eq([s.part,s.anchor,s.deltaView],[step.part,step.anchor,step.deltaView],'PART_ROLE')
+      if(step.part)eq([s.target,s.sampleDraw],[step.target,d.seq],'PART_DRAW')
       assert([e.x,e.y].every((n,i)=>n>=0&&n<[width,height][i]))
       const precise=point.every((n,i)=>Math.fround(n)===[e.x,e.y][i])
       const floored=point.every((n,i)=>Math.floor(n)===[e.x,e.y][i])
@@ -239,16 +265,32 @@ function schedule(t,j,advances){
       if(type==='down'){
         assert(!down)
         down=true
-        eq(s.target,step.target)
+        pointer=e.pointerId
         eq(e.ray.projection,d.projection,'CAMERA')
-        if(step.target){
-          eq([e.hitId,e.visible,e.center],[step.target,true,d.screen[step.target]])
-          if(shift)eq([e.x,e.y],[Math.fround(e.center[0]+4),Math.fround(e.center[1])])
+        if(step.part){
+          const item=d.parts[step.target][step.part]
+          eq([e.hitId,e.hitPart,e.hitPartId,e.partVisible,e.partCenter],
+            [step.target,step.part,item.partId,true,item.center],'PART_HIT')
+          held={target:step.target,part:step.part,id:item.partId,origin:[e.x,e.y],
+            gesture:e.gestureId,size:[d.projection.width,d.projection.height]}
+        }else if(step.target){
+          eq([e.hitId,e.hitPart??null,e.visible,e.center],[step.target,null,true,d.screen[step.target]],'TARGET')
+        }
+        if(shift){
+          assert(step.target&&shift===4&&j.mode==='touch','OFFSET')
+          const center=step.part?e.partCenter:e.center
+          eq([e.x,e.y],[Math.fround(center[0]+shift),Math.fround(center[1])],'OFFSET')
         }
         push=e.gesture==='pending'&&step.durationMs===0
       }else{
         assert(down)
         if(type==='up')down=false
+      }
+      eq(e.pointerId,pointer,'POINTER')
+      if(held){
+        eq([e.gesture,e.capturedId,e.capturedPart,e.capturedPartId,e.gestureId,e.termination],
+          ['part',held.target,held.part,held.id,held.gesture,type==='up'?'pointerup':null],'CAPTURE')
+        if(type==='up')held=undefined
       }
       last=point
     }
@@ -273,13 +315,18 @@ function schedule(t,j,advances){
       if(step.type!=='down')event('up',last)
     }
   }
-  eq([index,now,shift,down],[t.input.length,t.observeAt.units,0,['held-rock','held-mug'].includes(j.caseId)])
+  const lastAction=j.test.steps.findLast(s=>s.type!=='wait'&&s.type!=='move')
+  const remainsHeld=lastAction?.type==='down'
+  assert(!remainsHeld||j.group==='negative','UNRELEASED')
+  eq([index,now,shift,down],[t.input.length,t.observeAt.units,0,remainsHeld])
   eq(t.waits.map(w=>[w.received,w.units,w.ms]),waits)
   assert(t.waits.every(w=>w.elapsed>=w.ms&&Number.isFinite(w.elapsed)))
   const budget=j.test.timeoutMs*3
   if(j.group==='negative'){
     advance(Math.max(now+j.test.observeMs*3,(t.observeAt.tick+1)*50))
-    assert(now===t.last.units&&!t.last.finished&&t.tick>t.input.at(-1).tick,'WINDOW')
+    assert(now===t.last.units&&!t.last.finished&&t.tick===Math.floor(now/50)&&
+      t.observeAt.tick===Math.floor(t.scheduledEnd/50)&&t.tick>t.observeAt.tick&&
+      (passive||t.tick>t.input.at(-1).tick),'WINDOW')
   }else{
     assert(t.last.finished&&t.presentation.history.at(-1)?.pageShown)
     while(now<t.last.units)advance(Math.min(t.last.units,now+1500))
@@ -287,17 +334,30 @@ function schedule(t,j,advances){
   assert(now<=budget)
   eq(advances,expectedAdvances,'CHUNKING')
 }
-function verify(t,j){
+export function verify(t,j,level){
   route(t,'ct')
-  eq([t.seed,t.raw.id+'@'+t.raw.revision,t.dt,t.ready,t.paused,t.errors,t.pauses],[j.seed,j.key,1/60,true,false,[],[]])
-  schedule(t,j,timeline(t))
+  eq([t.raw.id+'@'+t.raw.revision,level.id+'@'+level.revision],[j.key,j.key],'REVISION')
+  eq([t.seed,t.dt,t.ready,t.paused,t.errors,t.pauses],[j.seed,1/60,true,false,[],[]])
+  const advances=timeline(t)
   const {raw,tolerance,settlements}=j.test.expected
+  eq(t.frames.reduce((n,f)=>n+f.events,0),settlements,'SETTLEMENT')
+  schedule(t,j,advances,level)
   for(const [path,expected] of Object.entries(raw)){
-    const actual=path.split('/').reduce((v,k)=>Array.isArray(v)&&!/^\d+$/.test(k)?v.find(x=>x.id===k):v[k],t.frames.at(-1))
+    const parts=path.split('/')
+    let actual=t.frames.at(-1)
+    if(parts[0]==='objects'){
+      parts.shift()
+      const id=parts.shift()
+      actual=actual.objects.find(o=>o.id===id)
+    }
+    for(const key of parts){
+      assert(actual&&Object.hasOwn(actual,key),'MISSING '+path)
+      actual=actual[key]
+    }
     if(typeof expected==='number')assert(Number.isFinite(actual)&&Math.abs(expected-actual)<=tolerance,path)
     else eq(actual,expected,path)
   }
-  return oracle(j.key,t,settlements)
+  return oracle({...level,seed:j.seed},t,settlements)
 }
 
 function canonical(t){
@@ -333,12 +393,18 @@ function unique(t,seen){
   assert(!seen.has(digest),'REUSE')
   seen.add(digest)
 }
-function challenge(t,peer,j,rt){
+const timestamps=t=>hash([t.frames.map(f=>f.time),t.input.map(e=>e.receivedAt),t.draws.map(d=>d.startedAt)])
+function freshTime(t,seen){
+  const id=timestamps(t)
+  assert(!seen.has(id),'REUSED_CLOCK')
+  seen.add(id)
+}
+function challenge(t,peer,j,rt,level,negative){
   const checks=[]
   const base=canonical(t)
   const existing=new Set([witness(peer)])
   route(rt,'rt')
-  verify(t,j)
+  verify(t,j,level)
   compare(base,canonical(peer))
   function probe(name,stage,code,clean,mutate,check){
     const original=hash(clean)
@@ -364,7 +430,7 @@ function challenge(t,peer,j,rt){
   probe('advance through input','command','CROSSED_INPUT',t,x=>x.commands.find(c=>c.op==='barrier').op='advance',timeline)
   probe('changed tick','frame','PHYSICS',t,x=>x.frames[1].tick++,timeline)
   probe('missing receipt','input','RECEIPT',t,x=>x.input.pop(),timeline)
-  probe('projection swap','screen','CAMERA',t,x=>x.input[0].ray.projection.matrix[12]+=.25,x=>verify(x,j))
+  probe('projection swap','screen','CAMERA',t,x=>x.input[0].ray.projection.matrix[12]+=.25,x=>verify(x,j,level))
   probe('backwards time','clock','CLOCK',t,x=>x.draws[2].time=x.draws[1].time-1,timeline)
   probe('state field mutation','canonical','DIVERGENCE /frames/1/objects/',t,
     x=>x.frames[1].objects[0].position[0]+=.01,x=>compare(base,canonical(x)))
@@ -372,39 +438,59 @@ function challenge(t,peer,j,rt){
     const {session,job}=x
     Object.assign(x,peer,{session,job})
   },x=>unique(x,new Set(existing)))
-  probe('short negative window','duration','WINDOW',t,x=>x.last.units-=50,x=>schedule(x,j,x.commands.filter(c=>c.op==='advance').map(c=>c.units)))
-  eq(checks.length,12)
+  probe('short negative window','duration','WINDOW',negative.trace,x=>x.last.units-=50,
+    x=>schedule(x,negative.job,x.commands.filter(c=>c.op==='advance').map(c=>c.units),negative.level))
+  probe('wrong revision','identity','REVISION',t,x=>x.raw.revision++,x=>verify(x,j,level))
+  probe('wrong target','input','TARGET',t,x=>x.dispatch[0].target='!wrong',x=>verify(x,j,level))
+  probe('wrong settlement','frame','SETTLEMENT',t,x=>x.frames.at(-1).events++,x=>verify(x,j,level))
+  probe('recycled timeline','identity','REUSED_CLOCK',t,x=>{
+    for(const [name,field] of [['frames','time'],['input','receivedAt'],['draws','startedAt']])
+      x[name].forEach((entry,i)=>entry[field]=peer[name][i][field])
+  },x=>freshTime(x,new Set([timestamps(peer)])))
   return checks
 }
 
-function review(dir,p,pin,realtime){
+export function review(dir,p,pin,realtime,inputs){
+  assert(p.jobs.length&&p.jobs[0].group==='negative','E_CT_NEGATIVE_REQUIRED')
+  const expectedFiles=['started.json','index.json','summary.json','plan.json']
+  for(let i=1;i<=p.jobs.length;i++){
+    const stem=String(i).padStart(3,'0')
+    expectedFiles.push(stem+'.json.gz',stem+'.png')
+  }
+  eq(readdirSync(dir).sort(),expectedFiles.sort(),'E_CT_FILES')
+  eq(sha(regular(join(dir,'plan.json'))),pin,'E_CT_PLAN')
   const started=read(join(dir,'started.json')),index=read(join(dir,'index.json'))
-  eq([started.pin,index.pin,index.results.length],[pin,pin,123])
+  eq([started.pin,index.pin,index.results.length],[pin,pin,p.jobs.length])
   const rows=[],seen=new Set(),epochs=new Set(),files=new Set()
-  let reference,first,renderer,checks
+  let reference,first,renderer,checks,negative,previousEnd=Date.parse(started.start)
+  const times=new Set()
   for(const [i,j] of p.jobs.entries()){
     const id=String(i+1).padStart(3,'0')
-    const bytes=readFileSync(join(dir,id+'.json.gz')),png=readFileSync(join(dir,id+'.png'))
+    const level=inputs[j.key].level
+    const bytes=regular(join(dir,id+'.json.gz')),png=regular(join(dir,id+'.png'))
     const result={session:j.session,trace:sha(bytes),png:sha(png),errors:[]}
     eq(result,index.results[i],id)
     const t=JSON.parse(gunzipSync(bytes))
     eq([t.session,t.pin,t.job],[j.session,pin,hash(j)],id)
-    assert(Date.parse(t.start)>=Date.parse(started.start)&&Date.parse(t.end)>=Date.parse(t.start),'run clock '+id)
+    assert(Date.parse(t.start)>=previousEnd&&Date.parse(t.end)>=Date.parse(t.start),'E_CT_RUN_CLOCK '+id)
+    previousEnd=Date.parse(t.end)
     renderer??=t.renderer
     assert(renderer&&renderer===t.renderer,id)
     assert(!epochs.has(t.initial.epoch)&&!files.has(result.trace),id)
     epochs.add(t.initial.epoch)
     files.add(result.trace)
     unique(t,seen)
+    freshTime(t,times)
     image(png,j.viewport)
     try{
-      const verdict=verify(t,j)
+      const verdict=verify(t,j,level)
       const state=canonical(t)
       if(j.variant==='A'){reference=state;first=t}
       else compare(reference,state)
-      if(i===1){
-        const rt=readFileSync(realtime)
-        checks=challenge(first,t,p.jobs[0],JSON.parse(realtime.endsWith('.gz')?gunzipSync(rt):rt))
+      if(i===0)negative={trace:t,job:j,level}
+      if(!checks&&j.variant==='B'&&j.group==='normal-1'&&j.mode==='mouse'){
+        const rt=regular(realtime)
+        checks=challenge(first,t,p.jobs[i-1],JSON.parse(realtime.endsWith('.gz')?gunzipSync(rt):rt),level,negative)
       }
       rows.push({id,key:j.key,group:j.group,mode:j.mode,caseId:j.caseId,seed:j.seed,variant:j.variant,
         received:t.input.length,tick:t.tick,scheduledEnd:t.scheduledEnd,observeAt:t.observeAt.units,
@@ -422,20 +508,29 @@ function review(dir,p,pin,realtime){
       }))
     }))}
   eq(read(join(dir,'summary.json')),summary)
+  assert(checks?.length,'E_CT_CHALLENGES')
+  eq(sha(regular(join(dir,'plan.json'))),pin,'E_CT_PLAN')
   return {renderer,independentEpochs:epochs.size,uniqueRecordings:seen.size,verified:rows.length,
     settlements:rows.filter(r=>r.oracle.actual!==null).length,negative:rows.filter(r=>r.group==='negative').length,
     exactOffset:rows.filter(r=>r.group==='offset').length,rows,checks}
 }
-if(import.meta.url===pathToFileURL(process.argv[1]).href){
+if(process.argv[1]&&import.meta.url===pathToFileURL(process.argv[1]).href){
   const args=process.argv.slice(2)
   const reg=args[0]==='--registration'?registration(resolve(args.splice(0,2)[1])):registration()
   const [w,relative,pin,realtime,...extra]=args
   assert(relative&&/^evidence\/ct-[\w-]+$/.test(relative)&&pin&&!extra.length)
   const dir=resolve(w,relative)
   const candidate=bindCandidate(reg,w)
-  const p=preflight(w,dir,pin,reg)
+  const {p,inputs}=preflight(w,dir,pin,reg)
   const report={pin,batch:p.batch,source:p.source,scope:p.scope,browser:p.browser,expected:p.jobs.length,
     started:new Date(),stage:realtime?'review':'preflight',registration:reg.planHash,candidate}
-  if(realtime)Object.assign(report,review(dir,p,pin,realtime))
+  if(realtime){
+    Object.assign(report,review(dir,p,pin,realtime,inputs))
+    const start=reg.protocol.negative.indexOf('CT as RT')
+    assert(start>=0,'E_CT_CHALLENGES')
+    eq(report.checks.map(c=>c.name),reg.protocol.negative.slice(start),'E_CT_CHALLENGES')
+    eq(sha(regular(join(dir,'plan.json'))),pin,'E_CT_PLAN')
+    eq(bindCandidate(reg,w),candidate,'E_CT_CANDIDATE')
+  }
   console.log(JSON.stringify({...report,completed:new Date()},null,2))
 }

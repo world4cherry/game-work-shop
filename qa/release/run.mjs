@@ -6,7 +6,7 @@ import {existsSync, mkdirSync, readFileSync, realpathSync, writeFileSync} from '
 import {dirname, isAbsolute, join, relative, resolve} from 'node:path'
 import {verifyCheckout, root} from '../../scripts/verify-clean.mjs'
 import {recorder} from '../dual/record.mjs'
-import {sha} from '../dual/matrix.mjs'
+import {sha} from '../dual/digest.mjs'
 
 const [version, destination, ...extra] = process.argv.slice(2)
 assert(/^(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)(-rc\.[1-9]\d*)?$/.test(version)

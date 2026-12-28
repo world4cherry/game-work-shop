@@ -1,10 +1,17 @@
-import {requireProduction as assertRegisteredWorks} from '../tools/project-paths.mjs'
-assertRegisteredWorks()
-// A stability check in addition to the normal suite. Never retry or discard a failed trial.
+// One predeclared touch group, including every failed attempt. The same
+// order is used for concurrent pressure and each independent quiet group.
+import {loadProtocol} from '../../qa/dual/rt-registration.mjs'
+import {touchRows,windowArgs} from '../../qa/dual/matrix.mjs'
+import {touchProof} from '../../qa/dual/rt-touch.mjs'
+import {oracle} from '../../qa/dual/rt-oracle.mjs'
+import {checkContent,mark} from '../../qa/dual/rt-observe.mjs'
 import assert from 'node:assert/strict'
 import {spawnSync} from 'node:child_process'
 import {mkdirSync,mkdtempSync,readFileSync,writeFileSync} from 'node:fs'
 
+const {protocol}=loadProtocol()
+const key=protocol.focus
+const seen=new Set()
 const read=path=>JSON.parse(readFileSync(path,'utf8'))
 mkdirSync('evidence',{recursive:true})
 const root=mkdtempSync('evidence/m1-touch-')
@@ -15,35 +22,34 @@ function verify(path,seed,offset){
   const summary=read(path+'/summary.json')
   assert.deepEqual(summary.errors,[])
   assert.equal(summary.cases.length,1)
+  assert.deepEqual(summary.command,windowArgs(key,seed,offset))
+  assert.equal(summary.cases[0].path,path+'/case-1.json')
   const identity=[summary.commit,summary.dirty,summary.buildHash]
   reference??=identity
   assert.deepEqual(identity,reference)
   const r=read(summary.cases[0].path)
   assert.equal(r.result,'通过',r.failures.join(' '))
-  assert.deepEqual([r.levelId,r.revision,r.seed,r.actual.observedSeed],['L03',6,seed,seed])
+  assert.deepEqual([r.levelId+'@'+r.revision,r.seed,r.actual.observedSeed,r.caseId],[key,seed,seed,'solve'])
+  assert.equal(checkContent(path,'../production',key,seed,'solution'),r.actual.contentHash)
+  const dir=path+'/levels/'+key.replace('@','/')+'/'
+  const solution=read(dir+'solution.json'),level=read(dir+'level.json')
+  assert.equal(r.expected.timeoutMs,solution.timeoutMs)
   assert.match(r.device,/390x844 touch$/)
   assert.equal(r.actual.settlements,1)
   const trace=read(r.evidence.find(p=>p.endsWith('.frames.json')))
   assert.deepEqual(trace.pauses,[])
   assert.deepEqual(trace.errors,[])
   assert.deepEqual(trace.input,r.actual.samples)
-  assert.deepEqual(trace.input.map(e=>[e.pointerType,e.type,e.hitId]),
-    ['fly-left','fly-right'].flatMap(id=>['pointerdown','pointerup'].map(type=>['touch',type,id])))
-  assert.deepEqual([...new Set(trace.draws.map(d=>d.eliminated))],[0,1,2])
-  assert.equal(trace.presentation.history.at(-1).pageShown,true)
-  const first=trace.input[0]
-  if(offset){
-    assert(first.visible)
-    assert.equal(Math.fround(first.x),Math.fround(first.center[0]+offset))
-    assert.equal(Math.fround(first.y),Math.fround(first.center[1]))
-  }
+  assert.deepEqual(trace.dispatch,r.input)
+  assert.equal(trace.seed,seed)
+  mark(seen,trace)
+  touchProof(trace,solution,offset,level)
+  oracle(level,trace,1)
   return trace.input.map(e=>e.tick)
 }
 
-for(let round=1;round<=3;round++)for(const seed of [42,43,44])for(const offset of [0,4]){
-  const args=['--import','tsx','tools/replay.ts','--levels','../production/levels',
-    '--id','L03','--revision','6','--case','solution','--seed',String(seed),'--mode','touch']
-  if(offset)args.push('--offset-x',String(offset))
+for(const {round,seed,offset} of touchRows('pressure',key)){
+  const args=['--import','tsx','tools/replay.ts',...windowArgs(key,seed,offset)]
   const job=spawnSync(process.execPath,args,{encoding:'utf8',timeout:90000})
   const path=job.stdout?.split(/\r?\n/)[0]
   const row={round,seed,offset,path,exit:job.status}

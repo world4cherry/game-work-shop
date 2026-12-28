@@ -1,6 +1,6 @@
 import {join,resolve} from 'node:path'
 import {verifyCheckout} from '../../scripts/verify-clean.mjs'
-import {dir,o,hash,assert,eq,protocol,planHash,fs,save,identity,root,repo,read,sha,candidate,ctPlan,reg,lines} from './rt-base.mjs'
+import {dir,o,hash,assert,eq,protocol,planHash,fs,save,identity,root,repo,read,sha,candidate,ctPlan,reg,lines,reviewFiles} from './rt-base.mjs'
 import {verifyFiles,verifySeal} from './rt-registration.mjs'
 
 const main=verifyCheckout(repo), copy=verifyCheckout(o.src)
@@ -18,9 +18,9 @@ const preexisting=fs.readdirSync(join(o.work,'evidence'))
 const build=JSON.parse(read(join(o.work,where,'plan.json'))).source.build
 eq(preexisting.sort(),[where.slice(9),build.slice(9)].sort(),'fresh build and plan only')
 assert(!fs.existsSync(o.win)&&!fs.existsSync(o.probe))
-for(const name of ['current','history','independent41','runCT','delay','parallel18'])
+for(const name of [...Object.keys(protocol.currentRTplans),'independent','runCT','delay','pressure'])
   assert(!fs.existsSync(join(o.log,name+'.log')),'already started '+name)
-const checks=['base','oracle','seal','registration'].map(k=>[k,hash(join(root,'rt-'+k+'.mjs'))])
+const checks=reviewFiles.map(k=>[k,hash(join(root,k+'.mjs'))])
 const seal={at:new Date().toISOString(),planHash,pin,candidate,ctPlan,identities,preexisting,
   commit:reg.commit,tree:reg.tree,node:reg.node,dirty:false,edge:protocol.environment.version,
   suites:protocol.currentRTplans,checks}

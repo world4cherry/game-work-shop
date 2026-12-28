@@ -96,9 +96,13 @@ export function windowFrom(root,logs,files,read=readFileSync,listNames=readdirSy
     return item
   }
   step('delay','delay')
-  for(const key of ['current','history','lab','gallery'])step(key,'suites')
-  step('parallel18','pressure')
-  const independent=step('independent41','independent')
+  const suites=json(join(root,'review','seal.json')).suites
+  assert(suites&&['current','lab','gallery'].every(k=>Object.hasOwn(suites,k)),'missing suites')
+  assert(Object.keys(suites).every(k=>['current','history','lab','gallery'].includes(k)))
+  for(const key of Object.keys(suites))step(key,'suites')
+  if(!Object.hasOwn(suites,'history'))assert(!steps.some(x=>x.step==='history'),'unregistered history')
+  step('pressure','pressure')
+  const independent=step('independent','independent')
   const session=(name,probeOnly)=>{
     const dir=join(root,name)
     const manifest=json(join(dir,'session.json'))

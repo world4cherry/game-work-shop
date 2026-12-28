@@ -100,7 +100,7 @@ async function controlled(){
   await collect('fault',()=>verify('fault','rt-fault'))
   await collect('runCT',()=>test('runCT','--import','tsx','qa/ct.mjs','run',dir,pin))
   await collect('reportCT',()=>test('reportCT','--import','tsx','qa/ct.mjs','report',dir,pin))
-  await collect('extra',()=>test('extra','experiments/ct-extra.mjs',build))
+  await collect('extra',()=>test('extra','--import','tsx','experiments/ct-extra.mjs',build))
   await collect('extraProof',()=>host('extraProof','extra-proof',work,logs,dir,pin))
   await collect('clock',()=>host('clock','clock-compare',join(root,'workshop'),work,join(review,'clocks.json')))
   await collect('motion',()=>host('motion','motion-matrix',work,join(review,'motion.json')))
@@ -139,15 +139,21 @@ async function realtime(){
         const {dir,pin}=plan()
         const [suite]=lines('current')
         assert.match(suite,/^evidence\/suite-[\w-]+$/)
-        const path=read(join(work,suite,'index.json'))[0].path
+        const first=registered.expected.find(v=>v.scope==='current'&&v.group==='normal-1'&&v.mode==='mouse')
+        const matches=read(join(work,suite,'index.json')).filter(g=>g.group===first.group&&g.id+'@'+g.rev===first.key)
+        assert.equal(matches.length,1,'E_RT_CONTROL')
+        const {path}=matches[0]
         assert.match(path,/^evidence\/replay-[\w-]+$/)
         const summary=read(join(work,path,'summary.json'))
+        const firstCase=summary.cases[0]
+        assert.deepEqual([firstCase.id+'@'+firstCase.revision,firstCase.mode,firstCase.seed,firstCase.caseId],
+          [first.key,first.mode,first.seed,first.caseId],'E_RT_CONTROL')
         assert.deepEqual([summary.commit,summary.dirty,summary.buildHash],[seal.commit,false,seal.identities['dist-test']])
         assert(!seal.preexisting.includes(path.slice(9)))
         await host('ctReview','ct-review','--registration',original,work,dir,pin,join(work,path,'case-1.frames.json'))
       })
     }
-    if(open)await collect('x26',()=>test('x26','--import','tsx','experiments/check-x26.mjs',lines('independent41')[0],
+    if(open)await collect('x26',()=>test('x26','--import','tsx','experiments/check-x26.mjs',lines('independent')[0],
       join(run,'touch-independent'),registered.protocol.currentRTplans.current))
   }
   ledger()

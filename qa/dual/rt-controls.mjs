@@ -1,5 +1,6 @@
 import {assert,eq,json,hash,o,root,save,lines,dir} from './rt-base.mjs'
 import {offsetCheck,telemetry} from './rt-observe.mjs'
+import {touchProof} from './rt-touch.mjs'
 const seal=json(dir+'/seal.json')
 
 const name=lines(o.log+'/delay.log')[0]
@@ -8,7 +9,9 @@ for(let i=0;i<8;i++){
  const file=o.work+'/'+name+'/'+i+'.json',x=json(file),mode=['normal','all','normal','all','normal','all','first','outgoing'][i]
  eq([x.mode,x.hold,x.browser],[mode,mode==='normal'?0:20,seal.edge])
  const t=telemetry(x,true)
- if(mode==='all'){assert(x.error.includes('sampling budget exhausted'));eq(x.commands,[]);assert(x.samples>=2)}
+ eq([x.seed,x.timing[0].sample.lead,x.trial.steps[1].target],[331,2,'target-1'])
+ if(mode==='normal')touchProof(x,x.trial,4)
+ if(mode==='all'){assert(x.error.includes('sampling budget exhausted'));eq(x.commands,[]);eq(x.input,[]);eq(x.dispatch,[]);assert(x.samples>=2)}
  else{
   eq(x.commands.map(y=>y.type),mode==='normal'?['touchStart','touchEnd','touchStart','touchEnd']:['touchStart','touchEnd'])
   if(mode==='outgoing'){

@@ -1,22 +1,18 @@
-import {requireProduction as assertRegisteredWorks} from '../tools/project-paths.mjs'
-assertRegisteredWorks()
 // Additional screen fixtures only, outside the scored matrix. No level writes or engine hooks.
-// Run from workshop with node experiments/ct-extra.mjs evidence/controlled-...
+// Run from workshop with node --import tsx experiments/ct-extra.mjs evidence/controlled-...
 import {chromium} from 'playwright'
-import {mkdirSync,mkdtempSync,readFileSync,writeFileSync} from 'node:fs'
-import {join} from 'node:path'
+import {mkdirSync,mkdtempSync,writeFileSync} from 'node:fs'
+import {join,resolve} from 'node:path'
+import {fileURLToPath} from 'node:url'
+import {requireProduction} from '../tools/project-paths.mjs'
+import {modes,fixture,turns,navigation as nav} from '../../qa/dual/ct-probes.mjs'
+import {sha,hash} from '../../qa/dual/ct-expect.mjs'
 import assert from 'node:assert/strict'
 import {setTimeout as delay} from 'node:timers/promises'
 import {preview,browserReady} from '../tools/serve.mjs'
 
-const build=process.argv[2]
-assert(build,'Pass the private controlled build directory')
-mkdirSync('evidence',{recursive:true})
-const out=mkdtempSync('evidence/ct-extra-')
-console.log(out)
-const save=(name,data)=>writeFileSync(join(out,name+'.json'),JSON.stringify(data),{flag:'wx'})
 const equal=assert.deepStrictEqual
-const left='fly-left',right='fly-right',book='book-red'
+const left='target-1',right='target-2',plate='plate'
 const obj=(snap,id)=>snap.frame.objects.find(o=>o.id===id)
 const f32=point=>point.map(Math.fround)
 const distance=(a,b)=>Math.hypot(...a.map((n,i)=>n-b[i]))
@@ -27,7 +23,7 @@ function project([x,y,z],{matrix:m,width,height,left,top}){
 
 const jobs=[]
 function add(id,level,seed,run){jobs.push({id,level,seed,run})}
-add('clock','L03',42,async t=>{
+add('clock','motion',42,async t=>{
   const begin=await t.read()
   equal([begin.state.tick,begin.state.units,begin.state.draw],[0,0,3])
   for(let i=0;i<3;i++)await t.command('barrier')
@@ -68,9 +64,9 @@ add('clock','L03',42,async t=>{
   await t.dispose()
 })
 
-for(const ms of [499,500,501])add('hold-'+ms,'L01',61501,async t=>{
+for(const ms of [499,500,501])add('hold-'+ms,'single-anchor',42,async t=>{
   const start=await t.read()
-  const down=await t.press(start,book)
+  const down=await t.press(start,plate)
   await t.reject(t.request('advance',50),'CT_UNCONFIRMED')
   await t.ack(down)
   await delay(550)
@@ -80,20 +76,20 @@ for(const ms of [499,500,501])add('hold-'+ms,'L01',61501,async t=>{
   const at=await t.read()
   equal([at.gesture,at.ring],ms===499?['pending',true]:['carry',false])
   if(ms>=500){
-    assert(obj(at,book).position[1]<.2)
+    assert(obj(at,plate).position[1]<.2)
     await t.go(1950)
     equal((await t.read()).carryHeight,.65)
     // A kinematic command is consumed at the next physics step.
     await t.go(2000)
-    assert(Math.abs(obj(await t.read(),book).position[1]-.65)<.001)
+    assert(Math.abs(obj(await t.read(),plate).position[1]-.65)<.001)
   }
   await t.up()
   equal((await t.read()).gesture,'idle')
 })
 
-add('jitter','L01',61501,async t=>{
+add('jitter','single-anchor',42,async t=>{
   const s=await t.read()
-  const [x,y]=s.draw.screen[book].map(Math.round)
+  const [x,y]=s.draw.screen[plate].map(Math.round)
   const threshold=t.touch?8:4
   await t.down([x,y])
   await t.go(1497)
@@ -107,9 +103,9 @@ add('jitter','L01',61501,async t=>{
   equal((await t.read()).gesture,'idle')
 })
 
-add('resize','L01',61501,async t=>{
+add('resize','single-anchor',42,async t=>{
   const start=await t.read()
-  await t.down(start.draw.screen[book])
+  await t.down(start.draw.screen[plate])
   await t.go(1497)
   await t.resize()
   await t.go(2600)
@@ -117,10 +113,10 @@ add('resize','L01',61501,async t=>{
   equal([end.gesture,end.ring],['idle',false])
   assert.notEqual(end.draw.projection.width,start.draw.projection.width)
   await t.up()
-  await t.tapTarget(await t.read(),book)
+  await t.tapTarget(await t.read(),plate)
 })
 
-add('orbit','L01',61501,async t=>{
+add('orbit','single-anchor',42,async t=>{
   const before=await t.read()
   await t.down([15,220])
   await t.move([85,250])
@@ -128,21 +124,21 @@ add('orbit','L01',61501,async t=>{
   const after=await t.read()
   assert(Math.abs(after.orbit.yaw-before.orbit.yaw)>10)
   assert.notDeepEqual(after.draw.projection,before.draw.projection)
-  await assert.rejects(()=>t.press(before,book),/STALE_VIEW/)
+  await assert.rejects(()=>t.press(before,plate),/STALE_VIEW/)
   equal((await t.read()).state,after.state)
   await t.zoom()
   const s=await t.read()
   assert(s.orbit.zoom>after.orbit.zoom)
-  const point=project(obj(s,book).position,s.draw.projection)
-  assert(distance(point,s.draw.screen[book])<.001)
+  const point=project(obj(s,plate).position,s.draw.projection)
+  assert(distance(point,s.draw.screen[plate])<.001)
   const hit=await t.down(point)
-  equal(hit.hitId,book)
+  equal(hit.hitId,plate)
   equal(hit.ray.projection,s.draw.projection)
   await t.up()
 })
 
-add('cancel','L01',61501,async t=>{
-  await t.down((await t.read()).draw.screen[book])
+add('cancel','single-anchor',42,async t=>{
+  await t.down((await t.read()).draw.screen[plate])
   await t.go(1400)
   if(t.touch)await t.cancel()
   else await t.blur()
@@ -151,8 +147,8 @@ add('cancel','L01',61501,async t=>{
   equal([s.gesture,s.ring,s.captured],['idle',false,false])
 })
 
-add('rail','L02',61502,async t=>{
-  const s=await t.read(),key='shunt-b'
+add('guide','guides',42,async t=>{
+  const s=await t.read(),key='probe-x'
   await t.tapTarget(s,key)
   const begin=await t.read(),[x,y]=begin.draw.screen[key]
   if(t.touch){
@@ -165,7 +161,7 @@ add('rail','L02',61502,async t=>{
   }
 })
 
-add('blank-repeat','L03',42,async t=>{
+add('blank-repeat','motion',42,async t=>{
   const initial=await t.read(),point=initial.draw.screen[left]
   await t.down([6,315])
   await t.up()
@@ -175,16 +171,19 @@ add('blank-repeat','L03',42,async t=>{
   await t.up()
   equal((await t.read()).draw.eliminated,0)
   const old=await t.down(point)
-  equal(old.hitId,null)
+  // At x=-3.15, z=-0.5 this ray reaches the implicit support at z=-1
+  // after the moving box has left it. It must not initiate a gesture.
+  equal(old.hitId,'$base')
+  assert(!old.gesture)
   await t.up()
   await t.go(1500)
   equal((await t.read()).draw.eliminated,0)
 })
 
 // First turn of the left target per seed, fixed before dispatch. No searching for a hittable frame.
-for(const [seed,turn] of [[42,36],[43,20],[44,57]]){
+for(const [seed,turn] of turns){
   for(const [label,tick,first] of [['straight',6,right],['before-turn',turn-1,left],['after-turn',turn+1,left]]){
-    add(seed+'-'+label,'L03',seed,async t=>{
+    add(seed+'-'+label,'motion',seed,async t=>{
       await t.go(tick*50)
       const sample=await t.read()
       equal([sample.draw.eliminated,sample.frame.tick],[0,tick])
@@ -194,7 +193,7 @@ for(const [seed,turn] of [[42,36],[43,20],[44,57]]){
       await t.go((tick+10)*50)
       const accelerated=await t.read()
       const top=await t.maxSpeed(second,tick)
-      assert(Math.abs(top-5.1)<.001,'missing last-target acceleration '+top)
+      assert(Math.abs(top-(second===left?2.4:2.1))<.001,'missing last-target acceleration '+top)
       await t.tapTarget(accelerated,second)
       const both=await t.read()
       equal([both.draw.eliminated,both.frame.events],[2,0])
@@ -207,28 +206,52 @@ for(const [seed,turn] of [[42,36],[43,20],[44,57]]){
   }
 }
 
-add('occlusion','L03',42,async t=>{
+add('occlusion','motion',42,async t=>{
   // A natural crossing. Hit the rear center and require both intersections in order.
-  await t.go(815*50)
+  // Horizontal distance 6.30 m closes at 1.75 m/s, at physical tick 216.
+  await t.go(216*50)
   const s=await t.read()
   equal([s.draw.visible[left],s.draw.visible[right]],[false,true])
   const event=await t.down(s.draw.screen[left])
   equal(event.ray.hits.slice(0,2).map(hit=>hit.id),[right,left])
   equal(event.hitId,right)
   await t.up()
-  await t.go(816*50)
+  await t.go(217*50)
   const result=await t.read()
   equal([obj(result,left).alive,obj(result,right).alive,result.draw.eliminated],[true,false,1])
 })
 
-async function exercise(browser,base,mode,job){
+export async function exerciseExtras(build,out,version){
+  assert(build&&out)
+  const save=(name,data)=>writeFileSync(join(out,name+'.json'),JSON.stringify(data),{flag:'wx'})
+  const server=preview(build,0,undefined,undefined,nav,out)
+  const plan=modes.flatMap(mode=>jobs.map(({level,id,seed})=>({mode,level,id,seed})))
+  const results=[]
+  let browser
+  try{
+    await browserReady(server)
+    browser=await chromium.launch({channel:'msedge'})
+    if(version)equal(browser.version(),version,'E_CT_BROWSER')
+    save('plan',{build,plan,nav,browser:browser.version()})
+    const base='http://127.0.0.1:'+server.address().port
+    for(const mode of modes)for(const job of jobs)results.push(await exercise(browser,base,mode,job,{build,out,save}))
+  }finally{
+    save('summary',{build,expected:plan.length,passed:results.filter(r=>r.pass).length,results})
+    await browser?.close()
+    server.close()
+  }
+  assert.equal(results.filter(r=>r.pass).length,plan.length)
+  return {browser:browser.version(),results}
+}
+
+async function exercise(browser,base,mode,job,{build,out,save}){
   const touch=mode==='touch',viewport=touch?{width:390,height:844}:{width:1280,height:720}
-  const context=await browser.newContext({viewport,isMobile:touch,hasTouch:touch})
+  const context=await browser.newContext({viewport,isMobile:touch,hasTouch:touch,serviceWorkers:'block'})
   const page=await context.newPage()
   page.setDefaultTimeout(6000)
   const cdp=await page.context().newCDPSession(page)
   const name=mode+'-'+job.id
-  const trace={...job,mode,viewport,build,browser:browser.version(),errors:[],samples:[],events:[],commands:[]}
+  const trace={...job,mode,viewport,build,browser:browser.version(),archives:{},errors:[],samples:[],events:[],commands:[]}
   const result={name,pass:false}
   page.on('pageerror',e=>trace.errors.push(e.message))
   let state,point
@@ -253,6 +276,7 @@ async function exercise(browser,base,mode,job){
   }
   const archive=async label=>{
     const raw=await page.evaluate(()=>JSON.stringify(window.observe()))
+    trace.archives[label]=sha(raw)
     writeFileSync(join(out,name+'-'+label+'.json'),raw,{flag:'wx'})
   }
   const request=(op,units=state.units)=>({op,epoch:state.epoch,seq:state.seq+1,tick:state.tick,received:state.received,units})
@@ -400,18 +424,18 @@ async function exercise(browser,base,mode,job){
     return Math.max(...p.slice(1).map((xyz,i)=>60*Math.hypot(...xyz.map((n,j)=>n-p[i][j]))))
   },[id,from])
   try{
-    const path='/levels/'+job.level+'/6/level.json'
-    const data=JSON.parse(readFileSync('../production'+path,'utf8'))
-    data.seed=job.seed
+    const data=fixture(job)
+    const path='/levels/'+data.id+'/'+data.revision+'/level.json'
     trace.fixture=data
-    await page.route('**'+path,route=>route.fulfill({json:data}))
-    await page.goto(base+'/?id='+job.level+'&v=6')
+    await page.route(base+path,route=>route.fulfill({json:data}))
+    await page.goto(base+'/?id='+data.id+'&v='+data.revision)
     await ready(null)
     await job.run({touch,read,archive,request,reject,command,go,ui,press,ack,down,up,move,tapTarget,
       second,zoom,restart,resize,blur,cancel,maxSpeed,dispose})
     await archive('raw')
     equal(trace.errors,[])
     result.pass=true
+    result.proof=hash(trace)
   }catch(error){
     result.error=error.stack
     await archive('failed').catch(e=>trace.errors.push(e.message))
@@ -424,22 +448,14 @@ async function exercise(browser,base,mode,job){
   return result
 }
 
-const entries=JSON.parse(readFileSync('../production/levels/L03/6/art.json','utf8')).navigation
-const nav={schemaVersion:1,entries,defaultKey:'L01@6'}
-const server=preview(build,0,undefined,undefined,nav,'../production/levels')
-const modes=['mouse','touch']
-const plan=modes.flatMap(mode=>jobs.map(job=>({mode,...job})))
-const results=[]
-let browser
-try{
-  await browserReady(server)
-  browser=await chromium.launch({channel:'msedge'})
-  save('plan',{build,plan,nav,browser:browser.version()})
-  const base='http://127.0.0.1:'+server.address().port
-  for(const mode of modes)for(const job of jobs)results.push(await exercise(browser,base,mode,job))
-}finally{
-  save('summary',{build,expected:plan.length,passed:results.filter(r=>r.pass).length,results})
-  await browser?.close()
-  server.close()
+if(process.argv[1]&&fileURLToPath(import.meta.url)===resolve(process.argv[1])){
+  requireProduction()
+  const {registration}=await import('../../qa/dual/rt-registration.mjs')
+  const reg=registration()
+  const [build,...extra]=process.argv.slice(2)
+  assert(!extra.length&&/^evidence\/controlled-[\w-]+$/.test(build),'E_CT_BUILD')
+  mkdirSync('evidence',{recursive:true})
+  const out=mkdtempSync('evidence/ct-extra-')
+  console.log(out)
+  await exerciseExtras(build,out,reg.protocol.environment.version)
 }
-assert.equal(results.filter(r=>r.pass).length,plan.length)

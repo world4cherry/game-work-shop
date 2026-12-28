@@ -1,0 +1,19 @@
+{
+  "schema": "workshop-batch/2",
+  "dataRef": "content-v1-fa9867b32865d6dbe55cce2d8e06f34913e37fe2c580992c6e5e7ce72774ebeb",
+  "focus": null,
+  "current": [],
+  "history": [],
+  "lab": [
+    "lab@1",
+    "lab@2"
+  ],
+  "gallery": [
+    "gallery@1",
+    "gallery@2",
+    "gallery@3",
+    "gallery@4",
+    "gallery@5",
+    "gallery@6"
+  ]
+}

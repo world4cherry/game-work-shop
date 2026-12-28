@@ -3,7 +3,7 @@ import assert from 'node:assert/strict'
 import {spawn} from 'node:child_process'
 import {openSync,closeSync,writeFileSync,readFileSync,readdirSync} from 'node:fs'
 import {join} from 'node:path'
-import {sha} from './matrix.mjs'
+import {sha} from './digest.mjs'
 
 export function recorder(run) {
   const logs=join(run,'logs'), jobs=join(logs,'steps')

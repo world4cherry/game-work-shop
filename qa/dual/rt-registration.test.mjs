@@ -1,8 +1,8 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import {readFileSync,writeFileSync,mkdirSync,mkdtempSync} from 'node:fs'
+import {readFileSync,writeFileSync,mkdirSync,mkdtempDisposableSync} from 'node:fs'
 import {join} from 'node:path'
-import {loadProtocol,verifyReceipt,verifyFiles,verifySeal,verifyOpening,original,checkCT,bindCT} from './rt-registration.mjs'
+import {loadProtocol,readRegistration,verifyReceipt,verifyFiles,verifySeal,verifyOpening,original,checkCT,bindCT} from './rt-registration.mjs'
 import {project,sha} from './matrix.mjs'
 
 // The former sealed run cannot be rescored. Exercise the seal verifier on
@@ -22,22 +22,26 @@ const seal={at:new Date(0).toISOString(),planHash:reg.planHash,candidate:sha('re
   node:reg.node,dirty:false,edge:protocol.environment.version,pin:sha('files'),ctPlan:sha('plan'),suites:protocol.currentRTplans}
 const ct={scope:'current',browser:seal.edge,source:{commit:reg.commit,dirty:false,node:reg.node},
   jobs:expected.filter(r=>r.scope==='current').flatMap((row,i)=>['A','B','C'].map(variant=>({...row,variant,session:i+variant})))}
-function temp(){
+function temp(t){
   const dir=join(project,'.cache/registration-tests')
   mkdirSync(dir,{recursive:true})
-  return mkdtempSync(join(dir,'case-'))
+  const copy=mkdtempDisposableSync(join(dir,'case-'))
+  t.after(()=>copy.remove())
+  return copy.path
 }
-test('withdrawn registration is rejected and synthetic seal checks stay usable',()=>{
-  assert.throws(()=>loadProtocol(),/E_REGISTERED_CONTENT/)
+test('protocol controls exercise the same seal checks without issuing a production decision',()=>{
+  const opened=readRegistration()
+  if(!opened.batch.current.length)assert.throws(()=>loadProtocol(),/E_NO_PRODUCTION|E_REGISTERED/)
   assert.equal(ct.jobs.length,6)
   checkCT(reg,ct)
   verifySeal(reg,seal.candidate,seal)
   verifyReceipt(reg,receipt)
 })
-for(const target of ['plan.json','rt.json'])test('reject changed registration bytes '+target,()=>{
-  const dir=temp()
-  for(const name of ['plan.json','rt.json'])writeFileSync(join(dir,name),readFileSync(join(original,name),'utf8')+(name===target?' ':''))
-  assert.throws(()=>loadProtocol(dir),/E_REGISTRATION|E_RT_MATRIX/)
+const files=['rules.v2.json','batch.v2.json','batch.v2.sha256']
+for(const target of files)test('reject changed registration bytes '+target,t=>{
+  const dir=temp(t)
+  for(const name of files)writeFileSync(join(dir,name),readFileSync(join(original,name),'utf8')+(name===target?' ':''))
+  assert.throws(()=>readRegistration(dir),/E_REGISTRATION|E_BATCH_PIN/)
 })
 for(const [field,value] of [['commit','3'.repeat(40)],['node','v1'],['kind','approved'],['dirty',true],['status','modified']])
   test('candidate drift '+field,()=>assert.throws(()=>verifyReceipt(reg,{...receipt,[field]:value})))
@@ -59,8 +63,8 @@ test('refuse omissions, repeated paths, extra source or copy bytes and malformed
   }
   for(const bad of [[a,a],[{...a,name:'../b'}],[{...a,sha:'x'}]])assert.throws(()=>verifyFiles(bad,bad,bad))
 })
-test('a new valid digest does not authorize a substituted CT identity',()=>{
-  const work=temp(),path='evidence/ct-identity'
+test('a new valid digest does not authorize a substituted CT identity',t=>{
+  const work=temp(t),path='evidence/ct-identity'
   mkdirSync(join(work,path),{recursive:true})
   const bind=plan=>{
     const raw=JSON.stringify(plan)
@@ -98,8 +102,8 @@ for(const [field,value] of [['key','different@4'],['seed',-10],['mode','touch'],
     assert.throws(()=>checkCT(reg,changed))
   })
 }
-test('reject wrong directory, replayed digest, changed CT build and missing job',()=>{
-  const work=temp()
+test('reject wrong directory, replayed digest, changed CT build and missing job',t=>{
+  const work=temp(t)
   const path='evidence/ct-test'
   mkdirSync(join(work,path),{recursive:true})
   const raw=JSON.stringify(ct),record=path+' '+sha(raw)
@@ -115,4 +119,10 @@ test('CT verifier rejects repeated sessions and incomplete or reordered triplets
   for(const permutation of [[0,1,2,3,4,4],[0,1,2],[1,0,2,3,4,5],[0,1,5,3,4,2]]){
     assert.throws(()=>checkCT(reg,{...ct,jobs:permutation.map(i=>ct.jobs[i])}))
   }
+})
+
+test('a reordered complete triplet cannot substitute for the registered input order',()=>{
+  const changed=structuredClone(ct)
+  changed.jobs.push(...changed.jobs.splice(0,3))
+  assert.throws(()=>checkCT(reg,changed),/E_CT_KEYS/)
 })

@@ -1,20 +1,8 @@
-import fs from 'node:fs'
-import {resolve,dirname} from 'node:path'
-import {fileURLToPath} from 'node:url'
-import {createHash} from 'node:crypto'
-import assert from 'node:assert/strict'
+import {resolve} from 'node:path'
+import {windowArgs as argumentsFor} from './matrix.mjs'
 import {registration as loadRegistration,bindCandidate,bindCT,verifyOpening} from './rt-registration.mjs'
-export {assert,fs}
-export const root=dirname(fileURLToPath(import.meta.url)).replaceAll('\\','/'),repo=root+'/../..',eq=assert.deepStrictEqual
-export const sha=b=>createHash('sha256').update(b).digest('hex'),read=f=>fs.readFileSync(f),hash=f=>sha(read(f))
-export const data=f=>read(f).toString().replace(/^\uFEFF/,''),json=f=>JSON.parse(data(f)),lines=f=>data(f).trimEnd().split(/\r?\n/),jsonl=f=>lines(f).map(x=>JSON.parse(x))
-export const save=(f,x)=>fs.writeFileSync(f,typeof x==='string'?x:JSON.stringify(x,null,2)+'\n',{flag:'wx'})
-export function list(path,parent=''){
- return fs.readdirSync(path+'/'+parent).flatMap(name=>{
- const rel=parent+name,info=fs.lstatSync(path+'/'+rel);assert(!info.isSymbolicLink()&&!/[\n\r\t:\\]/.test(rel));if(info.isDirectory())return list(path,rel+'/');assert(info.isFile());return rel})
-}
-export const tree=(p,keys=list(p))=>[...keys].sort((a,b)=>Buffer.compare(Buffer.from(a),Buffer.from(b))).map(n=>{const b=read(p+'/'+n);return [sha(b),b.length,n].join('\t')+'\n'}).join('')
-export const filed=(p,k)=>{assert(/^[\w.-]+$/.test(k)&&k!=='.'&&k!=='..');return p+'/'+k}
+import {assert,fs,eq,read,json,hash,lines,tree,sha} from './rt-files.mjs'
+export * from './rt-files.mjs'
 const [platform,logs,registration,output]=process.argv.slice(2)
 assert(platform&&logs&&registration&&output,'Pass candidate parent, log root, QA plan directory and new review directory')
 export const dir=resolve(output),o={platformRoot:resolve(platform),src:resolve(platform,'src'),work:resolve(platform,'src/workshop'),log:resolve(logs),win:resolve(platform,'touch-independent'),probe:resolve(platform,'touch-check-env')}
@@ -26,8 +14,10 @@ if(fs.existsSync(dir+'/seal.json')||fs.existsSync(o.platformRoot+'/opened.json')
  verifyOpening(reg,json(o.platformRoot+'/opened.json'),read(dir+'/seal.json'),candidate,ctPlan,hash(o.log+'/pin.json'))
 }
 export const refs=protocol.currentRTplans
-export const expList=[['current','current'],['history','history'],['lab','lab'],['gallery','gallery'],['independent41','current']]
-export const stepLogs={'current':'audit-current','history':'audit-history','lab':'audit-lab','gallery':'audit-gallery','independent41':'review41'}
+export const reviewFiles=['rt-base','rt-files','rt-oracle','support-witness','rt-seal','rt-registration','digest','matrix',
+  'rt-observe','rt-touch','rt-probes','rt-challenge','rt-fault','fault-probe','rt-controls','rt-review']
+export const expList=[...Object.keys(refs).map(k=>[k,k]),['independent','current']]
+export const stepLogs={current:'audit-current',history:'audit-history',lab:'audit-lab',gallery:'audit-gallery',independent:'review-independent'}
 export const identityKeys=['production','qa/fixtures','scripts','workshop/engine','workshop/contracts','workshop/player','workshop/capabilities','workshop/workbench','workshop/tools','workshop/experiments','workshop/qa']
 export function sourceManifests({src,work}){
  const core=['package.json','package-lock.json','index.html','tsconfig.json']
@@ -41,4 +31,4 @@ export function identity({src,work}){
  return Object.fromEntries(Object.entries(m).map(([k,s])=>[k,sha(s)]))
 }
 export const key=row=>[row.key,row.group,row.mode,row.seed,row.caseId,row.offset,row.expectedSettlements].join('/')
-export function windowArgs(seed,offset){return ['--levels','../production/levels','--id','L03','--revision','6','--case','solution','--seed',String(seed),'--mode','touch',...(offset?['--offset-x','4']:[])]}
+export function windowArgs(seed,offset){return argumentsFor(protocol.focus,seed,offset)}

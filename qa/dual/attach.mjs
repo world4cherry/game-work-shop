@@ -1,6 +1,7 @@
 // Optional, internal read-only projection. Never grants independent approval.
 // Usage matches rt-review.mjs. Run after CT & RT independent checks.
-import {eq,assert,json,jsonl,lines,hash,sha,save,identity,dir,o,planHash} from './rt-base.mjs'
+import {eq,assert,json,jsonl,lines,hash,sha,save,identity,dir,o,planHash,reg} from './rt-base.mjs'
+import {verifyCoverage} from './rt-registration.mjs'
 import {powerProof} from './power-proof.mjs'
 import {checkExtra} from './extra-proof.mjs'
 const seal=json(dir+'/seal.json')
@@ -33,6 +34,7 @@ eq(json(path+'/plan.json').browser,seal.edge)
 eq(independent.browser,seal.edge)
 eq([independent.registration,independent.candidate],[seal.planHash,seal.candidate])
 eq(independent.verified,report.entries.flatMap(e=>e.rows).length)
+verifyCoverage(reg,independent,rt)
 const fixtures=['controlled.test.ts','m1-levels.test.ts','physics.test.ts','productionPhysics.test.ts','world.test.ts']
 const digest=data=>sha(JSON.stringify(data))
 let ids

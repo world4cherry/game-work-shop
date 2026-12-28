@@ -92,10 +92,14 @@ function checkSchedule(job,t){
   }
   equal(t.waits.map(w=>[w.received,w.units,w.ms]),waits)
   ok(t.waits.every(w=>Number.isFinite(w.elapsed)&&w.elapsed>=w.ms))
-  ok(i>0&&t.last.units<=3*timeoutMs,'E_CT_TIMEOUT')
+  const observationOnly=kind==='author'&&steps.every(s=>s.type==='wait')
+  ok(observationOnly?i===0:i>0,'E_CT_INPUT_COUNT')
+  ok(t.last.units<=3*timeoutMs,'E_CT_TIMEOUT')
   if(kind==='author'){
     equal(t.last.units,Math.max(units+observeMs*3,50*(t.observeAt.tick+1)),'E_CT_OBSERVE')
-    ok(t.tick>t.input.at(-1).tick,'E_CT_SHORT')
+    equal(t.observeAt.tick,Math.floor(units/50),'E_CT_OBSERVE')
+    ok(t.tick>t.observeAt.tick&&t.tick===Math.floor(t.last.units/50)&&
+      (!i||t.tick>t.input.at(-1).tick)&&!t.last.finished,'E_CT_SHORT')
     advance(t.last.units)
   }else{
     ok(t.last.finished&&t.presentation.history.at(-1)?.pageShown,'E_CT_PRESENTATION')
@@ -122,7 +126,7 @@ export function checkCommands(t){
     }else ok(op==='advance'&&s.units>prev.units&&s.received===prev.received&&!prev.finished,'E_CT_ADVANCE')
     prev=s
   }
-  equal(prev,t.last)
+  equal(prev,t.last,'E_CT_LAST')
   equal([prev.draw,prev.tick,prev.received,t.dispatch.length],[t.draws.length,t.tick,t.input.length,t.input.length])
   ok(t.draws.every((d,i)=>Number.isSafeInteger(d.units)&&d.units>=50*d.tick&&(!i||d.units>=t.draws[i-1].units)))
   ok(t.frames.every(f=>Number.isFinite(f.randomState)&&f.units===50*f.tick),'E_CT_STATE')

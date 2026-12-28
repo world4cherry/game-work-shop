@@ -29,6 +29,8 @@ function Test-ReplaySource {
   node --import tsx --input-type=module -e "import {loadApproval,checkLive} from './tools/approval.ts';import {execFileSync} from 'node:child_process';const a=loadApproval(process.argv[1]);checkLive(a);const git=(...args)=>execFileSync('git',args).toString().trim();if(a.source.commit!==git('rev-parse','HEAD') || a.source.dirty!==!!git('status','--porcelain'))throw Error('source')" $id
   if($LASTEXITCODE){throw 'Check source identity'}
 }
+node --input-type=module -e "import {loadProtocol} from '../qa/dual/rt-registration.mjs';loadProtocol()"
+if($LASTEXITCODE){throw 'Check registered touch batch'}
 Test-ReplaySource
 $root=New-Item -Path "../../$Run" -ItemType Directory
 if($Candidate){Copy-Item -LiteralPath $Candidate -Destination "$root/candidate.json"}
@@ -65,6 +67,9 @@ try{
  Write-HostState 'requested'
 @'
 import {chromium} from 'playwright'
+import {loadProtocol} from '../qa/dual/rt-registration.mjs'
+const {protocol}=loadProtocol()
+const [focus,revision]=protocol.focus.split('@')
 import {profiles,acceptProbes,assertHost} from './experiments/touch-policy.mjs'
 import {readFileSync} from 'node:fs'
 const profile=profiles[process.argv[2]]
@@ -84,10 +89,11 @@ try{
    const cd=await browser.newBrowserCDPSession()
    const {gpu}=await cd.send('SystemInfo.getInfo')
    const page=await browser.newPage({viewport:{width:390,height:844},hasTouch:true,isMobile:true,serviceWorkers:'block'})
-   await page.goto('http://127.0.0.1:'+server.address().port+'/?id=L03&v=6')
+   await page.goto('http://127.0.0.1:'+server.address().port+'/?'+new URLSearchParams({id:focus,v:revision}))
    await page.waitForSelector('canvas[data-ready]')
    await page.waitForTimeout(2000)
    const z=await page.evaluate(()=>window.observe())
+   if(z.raw.id!==focus||String(z.raw.revision)!==revision)throw Error('E_TOUCH_FOCUS')
    const draws=z.draws.filter(d=>d.time>=z.readyAt)
    const interval=median(draws.slice(1).map((d,i)=>d.time-draws[i].time))
    const lag=median(draws.map(d=>d.time-z.frames[d.tick].time))

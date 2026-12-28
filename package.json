@@ -21,7 +21,7 @@
     "test:release": "node scripts/python.mjs qa/release/verify.py --controls",
     "qa:dual": "node qa/dual/run.mjs",
     "qa:camera": "node qa/camera/run.mjs",
-    "test:dual": "node --test --test-concurrency=1 qa/dual/rt-registration.test.mjs qa/dual/rt-power.test.mjs",
+    "test:dual": "node --test --test-concurrency=1 qa/dual/rt-registration.test.mjs qa/dual/rt-power.test.mjs qa/dual/matrix.test.mjs qa/dual/ct-expect.test.mjs qa/dual/rt-oracle.test.mjs",
     "setup": "node scripts/run.mjs setup",
     "check": "node scripts/run.mjs check",
     "test": "node scripts/run.mjs test",

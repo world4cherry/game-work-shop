@@ -55,7 +55,8 @@ function fixture(){
   timer('pressure',7,11)
   timer('probe',24,30)
   timer('independent',31,160)
-  const steps=['delay','current','history','lab','gallery','parallel18','independent41']
+  files[join(root,'review','seal.json')]=json({suites:{current:'a',history:'b',lab:'c',gallery:'d'}})
+  const steps=['delay','current','history','lab','gallery','pressure','independent']
   add(join(logs,'steps.jsonl'),steps.map((step,i)=>{
     const s=[2,7,10,14,18,9,33][i]
     return {step,start:time(s),end:time(s+1),status:0}

@@ -1,5 +1,7 @@
 import {execFileSync} from 'node:child_process'
 import {randomUUID} from 'node:crypto'
+import {existsSync} from 'node:fs'
+import {join} from 'node:path'
 import {deepStrictEqual as equal,ok} from 'node:assert/strict'
 import {file,json,manifest,sha,tree} from '../workbench/catalog/manifest.ts'
 import {toolFiles} from '../tools/approval.ts'
@@ -11,6 +13,31 @@ import {validateArt} from '../contracts/art.ts'
 export const levels='../production/levels'
 export const read=p=>json(file(p))
 export const hash=value=>sha(JSON.stringify(value))
+// Only the level and explicitly selected runtime assets belong in this digest.
+// Absence is a declared property of the scene, never a missing-file fallback.
+export function publicContent(level,root=levels){
+  const dir=level.id+'/'+level.revision+'/'
+  const files=new Map()
+  const add=name=>{
+    const bytes=file(join(root,dir,name))
+    files.set('levels/'+dir+name,bytes)
+    return bytes
+  }
+  equal(json(add('level.json')),level,'E_CT_LEVEL')
+  if(level.scene.art){
+    const art=json(add('art.json'))
+    validateArt(art,level)
+    for(const a of art.assets){
+      const name='models/'+a.sha256+'.glb'
+      const bytes=file(join(root,'..',name))
+      equal([sha(bytes),bytes.length],[a.sha256,a.bytes],'E_CT_MODEL')
+      files.set(name,bytes)
+    }
+  }else{
+    for(const name of ['art.json','layout.json'])ok(!existsSync(join(root,dir,name)),'E_CT_UNDECLARED_ART')
+  }
+  return manifest(files).hash
+}
 export function matrix(){
   const rows=[],contents={}
   for(const job of schedule(['--all','--scope','current'],levels).jobs){
@@ -19,21 +46,9 @@ export function matrix(){
     const dir=sel.id+'/'+sel.revision+'/'
     const path=levels+'/'+dir
     const get=name=>read(path+name+'.json')
-    const suite=plan(sel,cfg,get('level'),get('solution'),get('acceptance'))
-    const art=get('art')
-    validateArt(art,suite.level)
-    if(!contents[key]){
-      const files=new Map()
-      for(const name of ['level','art'])
-        files.set('levels/'+dir+name+'.json',file(path+name+'.json'))
-      for(const a of art.assets){
-        const name='models/'+a.sha256+'.glb'
-        const bytes=file('../production/'+name)
-        equal(sha(bytes),a.sha256)
-        files.set(name,bytes)
-      }
-      contents[key]=manifest(files).hash
-    }
+    const source=get('level')
+    const suite=plan(sel,cfg,source,get('solution'),get('acceptance'))
+    contents[key]??=publicContent(source)
     for(const mode of cfg.modes)for(const test of suite.trials){
       const input={key,group:job.group,mode,seed:suite.level.seed,caseId:test.id,offset:cfg.offset,
         scripts:hash([get('solution'),get('acceptance')]),viewport:mode==='mouse'?'1280x720':'390x844',test}

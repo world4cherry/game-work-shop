@@ -1,6 +1,7 @@
-import {root,eq,assert,json,lines,jsonl,expected,save,o,dir,identity,refs,expList,stepLogs,hash,sha,tree,fs,key,windowArgs,planHash} from './rt-base.mjs'
+import {root,eq,assert,json,lines,jsonl,expected,save,o,dir,identity,refs,expList,stepLogs,hash,sha,tree,fs,key,windowArgs,planHash,protocol,reviewFiles} from './rt-base.mjs'
 import {failure,inspect,checkContent} from './rt-observe.mjs'
-import {levelRoot} from './matrix.mjs'
+import {levelsFor} from './matrix.mjs'
+const levelRoot=levelsFor(protocol.content)
 import {dirname} from 'node:path'
 const seal=json(dir+'/seal.json'),name='engineered',history=false
 const file=dir+'/review.json';assert(!fs.existsSync(file))
@@ -30,8 +31,8 @@ stage('seal',()=>{
  eq(manifest,seal.identities);eq(planHash,seal.planHash)
  eq(hash(o.log+'/pin.json'),seal.pin);eq(hash(o.platformRoot+'/candidate.json'),seal.candidate)
  const source=root
- eq(seal.checks.map(([k])=>k),['base','oracle','seal','registration'])
- for(const [key,h] of seal.checks)eq(hash(source+'/rt-'+key+'.mjs'),h)
+ eq(seal.checks.map(([k])=>k),reviewFiles)
+ for(const [key,h] of seal.checks)eq(hash(source+'/'+key+'.mjs'),h)
  for(const x of json(o.log+'/pin.json'))eq(hash(o.src+'/'+x.name),x.sha.toLowerCase())
  for(const id of ['review','observe','challenge','oracle','base'])out[id+'Hash']=hash(root+'/rt-'+id+'.mjs')
  assert(expList.every(([name])=>start(step(name))>=Date.parse(seal.at)))
@@ -61,7 +62,7 @@ for(const [label,scope] of expList)stage(label,()=>{
  eq(sha(tree(d)),b.tree);eq(hash(s+'/'+(i+1)+'.tsv'),b.tree);eq(hash(d+'/summary.json'),b.digest)
  stage(label+' job '+i,()=>{eq(b.exit,0);eq(b.errors,[]);eq(b.failed,[])})
  const sm=json(d+'/summary.json');verify(d,sm);eq(sm.command,pl.jobs[i].args);eq(sm.cases.length,b.count)
- const code=b.id+'@'+b.rev,content=checkContent(d,dirname(levelRoot),code,sm.cases[0].seed)
+ const code=b.id+'@'+b.rev,content=checkContent(d,dirname(levelRoot),code,sm.cases[0].seed,b.group)
  for(const [j,c] of sm.cases.entries()){
  const row=r.cases[actual.length];eq(row.path,c.path);eq(row.result,c.result);eq(row.content,content)
  const v={key:code,group:b.group,mode:c.mode,seed:c.seed,caseId:c.caseId,expectedSettlements:+(c.kind==='solution'),offset:b.group==='offset'?4:0}
@@ -71,22 +72,22 @@ for(const [label,scope] of expList)stage(label,()=>{
  eq(actual,order.map(key),'E_TRIAL_ORDER');eq([...actual].sort(),wanted.map(key).sort());eq(actual.length,r.cases.length);info.checked=actual.length
 })
 stage('pressure',()=>{
- const pressure=step('parallel18'),[path,...rows]=lines(o.log+'/parallel18.log')
+ const pressure=step('pressure'),[path,...rows]=lines(o.log+'/pressure.log')
  assert(/^evidence\/m1-touch-[\w-]+$/.test(path));assert(!seal.preexisting.includes(path.slice(9)))
  assert(start(pressure)>=Date.parse(seal.at))
- assert(expList.slice(0,4).some(([k])=>start(step(k))<finish(pressure)&&start(pressure)<finish(step(k))),'missing concurrent load')
+ assert(expList.slice(0,-1).some(([k])=>start(step(k))<finish(pressure)&&start(pressure)<finish(step(k))),'missing concurrent load')
  const data=json(path+'/index.json'),wanted=expected.filter(x=>x.scope==='pressure')
- eq(data.identity,[seal.commit,seal.dirty,manifest['dist-test']]);eq(data.results.length,18)
- eq(rows.length,18)
+ eq(data.identity,[seal.commit,seal.dirty,manifest['dist-test']]);eq(data.results.length,wanted.length)
+ eq(rows.length,wanted.length)
  let prev=start(pressure)
  for(const [j,x] of data.results.entries()){
   const d=x.path,stamp=pth(d);assert(stamp>prev&&stamp<finish(pressure));prev=stamp
   const {scope:_,...v}=wanted[j];eq([x.round,x.seed,x.offset],[v.round,v.seed,v.offset])
   const sm=json(d+'/summary.json');verify(d,sm);eq(sm.command,windowArgs(v.seed,v.offset));eq(sm.cases.length,1)
-  const content=checkContent(d,'../production',v.key,v.seed)
+  const content=checkContent(d,'../production',v.key,v.seed,'solution')
   const row=trial(d,1,sm,v,'pressure',{order:j+1,indexExit:x.exit},content)
   stage('pressure job '+j,()=>{
-   eq(lines(path+'/'+(j+1)+'.log'),[d,'L03 6 '+v.seed+' touch solution solve 通过  '+d+'/case-1.json'])
+   eq(lines(path+'/'+(j+1)+'.log'),[d,v.key.replace('@',' ')+' '+v.seed+' touch solution solve 通过  '+d+'/case-1.json'])
    eq(x.exit,0);eq(rows[j],[x.round,x.seed,x.offset,d,'OK'].join(' '));eq(row.ticks,x.ticks)
   })
  }
@@ -95,9 +96,9 @@ stage('pressure',()=>{
 const pre=stage('probe record',()=>json(o.win+'/preflight.json'))??{}
 const ledger=stage('window record',()=>jsonl(o.win+'/run-history.jsonl'))??[]
 stage('sequence',()=>{
- assert(expList.slice(0,4).every(([label])=>finish(step(stepLogs[label]))<=start(step('independent41'))))
+ assert(expList.slice(0,-1).every(([label])=>finish(step(stepLogs[label]))<=start(step('independent'))))
  eq(pre.pass,true);eq(pre.rows.length,3);eq(ledger.length,5)
- const delta=Date.parse(pre.rows[0].at)-finish(step('review41'));out.toFirstProbeMs=delta;assert(delta>=30000)
+ const delta=Date.parse(pre.rows[0].at)-finish(step('review-independent'));out.toFirstProbeMs=delta;assert(delta>=30000)
  for(const [i,p] of pre.rows.entries()){
  eq(p.visibility,'visible');eq(p.inputs,0);eq(p.browser,seal.edge);eq(p.renderer,pre.rows[0].renderer)
  assert(p.interval>14&&p.interval<19&&p.lag<p.interval/3)
@@ -111,19 +112,19 @@ for(let [i,g] of ledger.entries())stage('group '+(i+1),()=>{
  if(i)assert(gap>=15000)
  const log=o.win+'/reg-touch-'+group+'.log',[path,...records]=lines(log)
  assert(/^evidence\/m1-touch-[\w-]+$/.test(path));assert(!seal.preexisting.includes(path.slice(9)))
+ const jobs=expected.filter(x=>x.scope==='window'&&x.group===group)
  const data=json(path+'/index.json')
- eq(data.identity,[seal.commit,seal.dirty,manifest['dist-test']]);eq(data.results.length,18)
- const rows=records.filter(y=>/^[123] 4[234] [04] /.test(y));eq(rows.length,18)
- if(!g.status)eq(records.length,18)
+ eq(data.identity,[seal.commit,seal.dirty,manifest['dist-test']]);eq(data.results.length,jobs.length)
+ const rows=records.filter(y=>/^[123] 4[234] [04] /.test(y));eq(rows.length,jobs.length)
+ if(!g.status)eq(records.length,jobs.length)
  const entry={...g,gap,path,index:hash(path+'/index.json'),log:hash(log),failed:0}
  groups.push(entry)
  let prev=start(g)
- const jobs=expected.filter(x=>x.scope==='window'&&x.group===group)
  for(let [j,x] of data.results.entries()){
  const d=x.path,stamp=pth(d);assert(stamp>prev&&stamp<finish(g));prev=stamp
  const {scope:_,...v}=jobs[j];eq([x.round,x.seed,x.offset],[v.round,v.seed,v.offset])
  const sm=json(d+'/summary.json');verify(d,sm);eq(sm.command,windowArgs(v.seed,v.offset));eq(sm.cases.length,1)
- const content=checkContent(d,'../production',v.key,v.seed)
+ const content=checkContent(d,'../production',v.key,v.seed,'solution')
  const row=trial(d,1,sm,v,'window',{order:j+1,indexExit:x.exit},content)
  const trace=lines(path+'/'+(j+1)+'.log');eq(trace[0],d)
  const prefix=[x.round,x.seed,x.offset,d].join(' ');assert(rows[j].startsWith(prefix+' '))
@@ -131,13 +132,13 @@ for(let [i,g] of ledger.entries())stage('group '+(i+1),()=>{
   entry.failed++;failure(row,'window failure');row.indexError=String(x.error??'').slice(0,180)
  }else{
  eq(x.exit,0);eq(rows[j],prefix+' OK');eq(row.ticks,x.ticks)
- eq(trace,[d,'L03 6 '+v.seed+' touch solution solve 通过  '+d+'/case-1.json'])
+ eq(trace,[d,v.key.replace('@',' ')+' '+v.seed+' touch solution solve 通过  '+d+'/case-1.json'])
  }
  }
  eq(g.status,entry.failed?1:0)
 })
 stage('lifecycle',()=>{
- const inputs=[...expList.map(([k])=>k),'parallel18']
+ const inputs=[...expList.map(([k])=>k),'pressure']
  const timers=fs.readdirSync(o.log).filter(x=>/-timer\.log$/.test(x)).map(path=>{
    const rows=jsonl(o.log+'/'+path)
    eq(rows.map(r=>r.phase),['before','requested','released'])
@@ -182,7 +183,7 @@ stage('lifecycle',()=>{
    }
    if(probe){
      probeStart=Date.parse(host[0].date);probeEnd=Date.parse(host.at(-1).date)
-     assert(probeEnd<start(step('independent41')))
+     assert(probeEnd<start(step('independent')))
    }else{
      assert(start(ledger[0])>=Date.parse(host[2].date)&&finish(ledger[4])<=time)
      for(const [i,g] of ledger.entries()){
@@ -190,8 +191,8 @@ stage('lifecycle',()=>{
      }
    }
  }
- for(const [k] of expList.slice(0,4))assert(finish(step(stepLogs[k]))<probeStart)
- assert(finish(step('parallel18'))<probeStart)
+ for(const [k] of expList.slice(0,-1))assert(finish(step(stepLogs[k]))<probeStart)
+ assert(finish(step('pressure'))<probeStart)
  out.firstProbe=hash(o.probe+'/preflight.json')
 })
 out.counts={}
@@ -202,13 +203,22 @@ for(const label of [...expList.map(x=>x[0]),'window','pressure']){
    events:incomplete?null:rows.reduce((sum,x)=>sum+x.received,0),successes:rows.reduce((sum,x)=>sum+(x.actual||0),0)}
  if(incomplete)out.counts[label].incomplete=incomplete
 }
-const target=shots.filter(x=>['independent41','window'].includes(x.scope)),win=shots.filter(x=>x.scope==='window')
+const target=shots.filter(x=>['independent','window'].includes(x.scope)),win=shots.filter(x=>x.scope==='window')
 stage('totals',()=>{
- eq(seen.size,336);eq(new Set(shots.map(x=>x.trace)).size,336);eq(new Set(target.map(x=>x.fingerprint)).size,131)
- for(const o of [0,4])eq(win.filter(x=>x.offset===o).length,45)
+ eq(shots.length,expected.length)
+ eq(seen.size,expected.length);eq(new Set(shots.map(x=>x.trace)).size,expected.length)
+ eq(new Set(target.map(x=>x.fingerprint)).size,protocol.counts.independent+protocol.counts.window)
+ for(const [scope,count] of Object.entries(protocol.counts))eq(out.counts[scope]?.cases??0,count,scope)
+ for(const o of [0,4])eq(win.filter(x=>x.offset===o).length,expected.filter(x=>x.scope==='window'&&x.offset===o).length)
 })
 const fails=shots.filter(x=>x.issues),rawFailure=fails.some(x=>x.reported==='失败'||x.indexExit)
-if(!rawFailure)stage('window totals',()=>{eq(out.counts.window.events,360);eq(out.counts.window.successes,90)})
+if(!rawFailure)stage('window totals',()=>{
+ for(const scope of ['pressure','window']){
+  const rows=shots.filter(x=>x.scope===scope)
+  eq(out.counts[scope].events,rows.reduce((sum,x)=>sum+x.sent,0))
+  eq(out.counts[scope].successes,protocol.counts[scope])
+ }
+})
 out.result=rawFailure?'失败':issues.length||fails.length?'阻塞':'通过'
 save(file,out);console.log(out.result,out.counts,issues.slice(0,4),fails.slice(0,3).map(x=>[x.scope,x.d,x.issues,x.source]))
 if(out.result!=='通过')process.exitCode=1

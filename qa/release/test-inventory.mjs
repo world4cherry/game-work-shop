@@ -4,7 +4,7 @@ import {execFileSync} from 'node:child_process'
 import {readFileSync,writeFileSync} from 'node:fs'
 import {relative,resolve,join} from 'node:path'
 import {root} from '../../scripts/verify-clean.mjs'
-import {sha} from '../dual/matrix.mjs'
+import {sha} from '../dual/digest.mjs'
 
 const [dir,...extra]=process.argv.slice(2)
 assert(dir&&!extra.length,'test-inventory <acceptance run>')

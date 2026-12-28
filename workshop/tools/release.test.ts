@@ -2,6 +2,7 @@ import {it,expect,beforeEach,afterEach} from 'vitest'
 import {mkdirSync,mkdtempDisposableSync} from 'node:fs'
 import {join} from 'node:path'
 import {makeProbe} from './testing/roster'
+import {readRoster} from './project-paths.mjs'
 import {prepareRange,restore} from './release'
 import {checkSets,digest,makeMatrix,requiredMatrix,checkReceipt,receiptKeys,type Approval} from './approval'
 let tmp:ReturnType<typeof mkdtempDisposableSync>,levels:string
@@ -17,9 +18,10 @@ const scope={schemaVersion:1 as const,dataRef:'synthetic-range',defaultKey:'seco
   entries:[{key:'first@3',parent:'first@1'},{key:'second@1',parent:null}]}
 const first={negative:['idle','edge','held'],random:false}
 const policy={'first@3':first,'second@1':{...first,random:true}}
-it('rejects unrelated registries and publishing archived sites in foundation mode',()=>{
+it('rejects unrelated registries and invalid approval IDs before site publication',()=>{
   expect(()=>prepareRange({...scope,dataRef:'content-v1-'+'0'.repeat(64)},policy,levels)).toThrow('E_BINDING /dataRef')
-  expect(()=>restore('0'.repeat(64),'unused',true)).toThrow('E_NO_PRODUCTION')
+  const expected=readRoster().mode==='foundation'?'E_NO_PRODUCTION':'E_APPROVAL /id'
+  expect(()=>restore('invalid',join(tmp.path,'unused'),true)).toThrow(expected)
 })
 it('E04 swaps one exact revision without revising siblings or imposing uniform revisions',()=>{
   const current=prepareRange(scope,policy,levels)

@@ -7,6 +7,7 @@ import {createCatalog} from './index'
 import {fullCount} from './audit'
 import {manifest,sha} from './manifest'
 import suites from '../../tools/suites.json'
+import negatives from '../../tools/candidate-cases.json'
 
 let tmp:ReturnType<typeof mkdtempDisposableSync>
 let archiveDir:string,playerDir:string,observeDir:string
@@ -36,7 +37,8 @@ it('does not publish previews or test files and preserves original player bytes'
   expect(c.entries.filter(e=>e.group==='current').map(e=>e.key)).toEqual(suites.current)
   expect(c.entries.filter(e=>e.group==='history').map(e=>e.key)).toEqual(suites.history)
   const count=(group:string)=>c.entries.filter(e=>e.group===group).map(e=>fullCount(e,regressionLevels))
-  expect(count('current')).toEqual([])
+  expect(count('current')).toEqual(suites.current.map((key:string)=>
+    2*(negatives as Record<string,string[]>)[key].length+7))
   for(const [group,total] of [['lab',18],['gallery',24]] as const)
     expect(count(group).reduce((a,b)=>a+b,0)).toBe(total)
   expect(c.entries.flatMap(e=>e.errors)).toEqual([])
@@ -65,7 +67,8 @@ it('ignores legacy yard arguments without reading cached files or changing the o
   const c=await load({drafts:[yard,yard]})
   expect(c.siteHash).toBe(clean.siteHash)
   expect(c.draftFiles.size).toBe(0)
-  expect(c.entries.filter(e=>e.group==='current'||e.group==='history')).toEqual([])
+  expect(c.entries.filter(e=>e.group==='current'||e.group==='history').map(e=>e.key))
+    .toEqual([...suites.current,...suites.history])
   await expect(load({drafts:[resolve(tmp.path,'m1-review/levels')]})).rejects.toThrow('E_PATH')
   expect(c.entries.flatMap(e=>e.errors)).toEqual([])
 })
@@ -77,13 +80,14 @@ it('keeps one bad candidate visible while the others remain playable and rejects
   cpSync(regressionLevels+'/lab/1',folder,{recursive:true,filter:f=>!f.endsWith('preview.webp')})
   cpSync(regressionLevels+'/lab/2',resolve(levels,'lab/2'),{recursive:true})
   const c=await load({levels})
-  expect(c.entries[0].errors[0]).toContain('preview.webp')
+  expect(c.entries.find(e=>e.key==='lab@1')!.errors[0]).toContain('preview.webp')
   expect(c.cover('lab@1')).toBeUndefined()
-  expect(c.entries[1].playable).toBe(true)
+  expect(c.entries.find(e=>e.key==='lab@2')!.playable).toBe(true)
   writeFileSync(resolve(archiveDir,'identities','lab@2.tsv'),'changed')
   const conflict=await load({levels})
-  expect(conflict.entries[1].playable).toBe(false)
-  expect(conflict.entries[1].errors[0]).toContain('冲突')
+  const damaged=conflict.entries.find(e=>e.key==='lab@2')!
+  expect(damaged.playable).toBe(false)
+  expect(damaged.errors[0]).toContain('冲突')
 })
 
 it('blocks a fixture navigation link that would expose unregistered content',async()=>{
@@ -102,17 +106,17 @@ it('blocks a fixture navigation link that would expose unregistered content',asy
 })
 
 it('ties public QA results to all three digests, removes private data and rechecks on save',archiveIO,async()=>{
-  const {key,contentHash,playerHash,observeHash}= (await load()).entries[0]
+  const {key,contentHash,playerHash,observeHash}= (await load()).entries.find(e=>e.key==='lab@1')!
   const info={key,contentHash,playerHash,observeHash,run:'qa-test',result:'通过',summary:'演练',expected:8,actual:8}
   const path=resolve(tmp.path,'qa.json')
   writeFileSync(path,JSON.stringify([{...info,expected:1,actual:1},{...info,playerHash:observeHash},
     {...info,contentHash:playerHash},{...info,private:'redacted'}]))
   const c=await load({qa:[path]})
-  const qa=c.entries[0].independent
+  const qa=c.entries.find(e=>e.key===key)!.independent
   expect(qa.map(q=>q.result)).toEqual(['阻塞','阻塞','阻塞','通过'])
   expect(qa[0].expected).toBe(8)
   expect(JSON.stringify(qa)).not.toContain('redacted')
-  expect(c.entries[1].independent).toEqual([])
+  expect(c.entries.find(e=>e.key==='lab@2')!.independent).toEqual([])
   writeFileSync(path,'[]')
   await expect(c.verify(key,true)).rejects.toThrow('独立摘要变动')
 })

@@ -6,6 +6,7 @@ import assert from 'node:assert/strict'
 import {startDesk} from './server.ts'
 import {inspectCheck} from './inspect/browser.mjs'
 import {shareHost} from './share/host.ts'
+import {readRoster} from '../tools/project-paths.mjs'
 
 mkdirSync('evidence',{recursive:true})
 const out=mkdtempSync('evidence/desk-browser-')
@@ -14,6 +15,7 @@ const runs=process.argv.slice(2)
 const drafts=process.env.WORKSHOP_TEST_DRAFT?[resolve(process.env.WORKSHOP_TEST_DRAFT)]:[]
 const settings={home:resolve(out,'test-home'),mode:'演练',runs,drafts,qa:[],port:0}
 const desk=await startDesk(settings)
+const {scope,suites,desk:registered}=readRoster()
 const evidence={errors:[],checks:[],rounds:[]}
 let browser,page,site
 const mark=name=>{evidence.checks.push(name);console.log(name)}
@@ -45,10 +47,22 @@ async function device(hasTouch){
   p.on('pageerror',e=>evidence.errors.push(String(e)))
   await p.goto(desk.origin+'/desk/')
   page=p
-  await p.getByRole('heading',{name:'仅研发模式'}).waitFor()
-  assert.equal(await p.locator('iframe').count(),0)
-  assert.equal(await p.locator('nav a').count(),desk.db.state().entries.length)
-  await p.locator('a[href="?key=interaction%403"]').click()
+  if(scope.defaultKey){
+    await ready(scope.defaultKey)
+    assert.equal(await p.getByLabel('目录分组').inputValue(),'current')
+    for(const key of suites.current){
+      await choose(key)
+      assert.equal(await game().locator('h1').innerText(),desk.db.item(key).title)
+      assert.equal(await game().locator('dialog[open]').count(),0)
+    }
+    await p.getByLabel('目录分组').selectOption('interaction')
+    await t('level-interaction@3').click()
+  }else{
+    await p.getByRole('heading',{name:'仅研发模式'}).waitFor()
+    assert.equal(await p.locator('iframe').count(),0)
+    assert.equal(await p.locator('nav a').count(),desk.db.state().entries.length)
+    await p.locator('a[href="?key=interaction%403"]').click()
+  }
   await ready('interaction@3')
 }
 async function settleAndReset(touch){
@@ -157,9 +171,9 @@ try{
   browser=await chromium.launch({channel:'msedge'})
   await device(false)
   const state=desk.db.state()
-  assert.ok(!state.rehearsal)
-  assert.equal(state.entries.filter(e=>e.group!=='draft').length,9)
-  assert.ok(state.entries.every(e=>e.readonly))
+  assert.equal(Boolean(state.rehearsal),scope.entries.some(row=>row.parent))
+  assert.deepEqual(state.entries.filter(e=>e.group!=='draft').map(e=>e.key),registered)
+  assert.ok(state.entries.every(e=>e.playable && e.readonly===(e.group!=='current')))
   assert.equal(new Set(state.entries.map(e=>e.key)).size,state.entries.length)
   for(const name of ['sign','return','fresh'])assert.equal(await t(name).count(),0)
   await shot('dashboard')

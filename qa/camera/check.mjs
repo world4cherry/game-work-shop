@@ -1,6 +1,7 @@
 // Run from workshop with node --import tsx ../qa/camera/check.mjs NEW_OUTPUT.
 import {readFileSync,writeFileSync,mkdirSync,readdirSync} from 'node:fs'
 import {regular} from '../../scripts/paths.mjs'
+import {foundationBytes} from '../fixture-manifest.mjs'
 import {join,resolve,dirname} from 'node:path'
 import {pathToFileURL,fileURLToPath} from 'node:url'
 import {gzipSync} from 'node:zlib'
@@ -18,7 +19,7 @@ const saveJSON=(name,data)=>save(name,JSON.stringify(data,null,2)+'\n')
 const identity=dir=>name=>[name,sha(readFileSync(join(dir,name)))]
 const candidateFiles=['package-lock.json','player/camera-projection.ts','player/camera-framing.ts','player/orbit.ts']
 const manifest=()=>Object.fromEntries(candidateFiles.map(identity(join(candidate,'workshop'))))
-const content=regular(join(root,'qa/fixtures/manifest.json'))
+const content=foundationBytes(regular(join(root,'qa/fixtures/manifest.json')))
 assert.equal(sha(content),plan.content)
 assert.equal(sha(regular(join(root,'workshop/package-lock.json'))),plan.lock)
 const revisions=JSON.parse(content).revisions

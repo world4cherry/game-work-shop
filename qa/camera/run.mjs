@@ -5,7 +5,8 @@ import {mkdirSync,mkdtempSync,readFileSync,readdirSync,writeFileSync,realpathSyn
 import {fileURLToPath} from 'node:url'
 import {join,resolve,dirname} from 'node:path'
 import {recorder} from '../dual/record.mjs'
-import {requireProduction} from '../../scripts/paths.mjs'
+import {requireProduction,inspectContent} from '../../scripts/paths.mjs'
+import {foundationBytes} from '../fixture-manifest.mjs'
 import {registration,foundationPin,plan,sha} from './geometry.mjs'
 
 const qa=dirname(fileURLToPath(import.meta.url))
@@ -26,7 +27,9 @@ const dir=name=>join(out,name)
 mkdirSync(dir('logs/steps'),{recursive:true})
 const {step,ledger}=recorder(out)
 const run=(name,task,...rest)=>step(name,work,[process.execPath,'--import','tsx',join(qa,task+'.mjs'),...rest],{collect:true})
-const tree=sha(readFileSync(join(project,'qa/fixtures/manifest.json')))
+const union=readFileSync(join(project,'qa/fixtures/manifest.json'))
+inspectContent()
+const tree=sha(['geometry','browser'].includes(suite)?foundationBytes(union):union)
 assert.equal(tree,plan.content)
 const timed=suite==='budget'
 const runControlled=suite==='compat'||suite==='full'
@@ -36,7 +39,7 @@ function controlledBuild(){
   return join(work,'evidence',roots[0])
 }
 const own=runControlled?controlledBuild():undefined
-const meta={suite,registration,foundationPin,content:tree,timed,started:new Date().toISOString(),node:process.version}
+const meta={suite,registration,foundationPin,content:tree,union:sha(union),timed,started:new Date().toISOString(),node:process.version}
 const save=(name,obj)=>writeFileSync(dir(name),JSON.stringify(obj,null,2)+'\n',{flag:'wx'})
 save('start.json',meta)
 if(suite==='geometry'||suite==='full'){

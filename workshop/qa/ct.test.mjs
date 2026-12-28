@@ -2,11 +2,16 @@ import {expect,it} from 'vitest'
 import {spawnSync} from 'node:child_process'
 import {canonical,compare,checkCommands} from './ct-check.mjs'
 import {processBudget} from '../tools/runs.ts'
+import {readRoster} from '../tools/project-paths.mjs'
 import {matrix} from './ct-plan.mjs'
 import {bounded} from '../tools/replay-deadline.ts'
+import {emptyView} from '../../qa/empty-view.mjs'
 
-it('does not manufacture a controlled plan from an empty production roster',()=>{
-  expect(()=>matrix()).toThrow('E_NO_PRODUCTION')
+it('does not manufacture a controlled plan from an empty production roster',{timeout:30000},async t=>{
+  if(readRoster().mode==='foundation')expect(()=>matrix()).toThrow('E_NO_PRODUCTION')
+  const empty=emptyView({after:fn=>t.onTestFinished(fn)})
+  const isolated=await empty.load('workshop/qa/ct-plan.mjs')
+  expect(()=>isolated.matrix()).toThrow('E_NO_PRODUCTION')
 })
 it('distinguishes a contact, RNG, camera or object mutation from presentation timing',()=>{
   const sample={frames:[{time:1,randomState:42,objects:[{id:'cup',alive:true}],contacts:[

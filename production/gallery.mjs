@@ -3,7 +3,7 @@ import { writeFileSync, mkdirSync, existsSync, readdirSync } from 'node:fs'
 import { join, resolve } from 'node:path'
 import assert from 'node:assert/strict'
 import { root, registry, models, levelDir, regular, sha, inspectContent } from '../scripts/paths.mjs'
-import { composeLayoutBytes } from '../workshop/tools/layout-bytes.mjs'
+import { registeredLayout } from './gallery-layout.mjs'
 
 const read = path => JSON.parse(regular(path))
 const catalog = join(root, 'art-review/catalog')
@@ -20,13 +20,12 @@ if (out) {
   mkdirSync(join(out, 'models'), {recursive: true})
 }
 let count = 0
-for (const {key, art} of index.revisions) {
-  if (!art) continue
+for (const {key, art:hasArt, location} of index.revisions) {
+  if (!hasArt) continue
   const [id, rev] = key.split('@')
   const dir = levelDir(id, rev)
   const text = regular(join(dir, 'layout.json')).toString('utf8')
-  const layout = JSON.parse(text)
-  const assets = [...new Set(layout.placements.map(p => p.asset))].map(asset => {
+  const {art, encoded} = registeredLayout(text, location, id, asset => {
     assert(byID.has(asset), 'Unapproved model ' + asset)
     const {id, sha256, bytes, license} = byID.get(asset)
     const file = sha256 + '.glb'
@@ -38,12 +37,8 @@ for (const {key, art} of index.revisions) {
     used.add(file)
     return {id,sha256,bytes,license}
   })
-  // The interaction recipes list assets before placements. All other recipes
-  // place the table immediately after placements, before optional model data.
-  const position = Object.keys(layout).indexOf('placements') + (id === 'interaction' ? 0 : 1)
-  const encoded = composeLayoutBytes(text, assets, position)
   const original = regular(join(dir,'art.json'))
-  assert.deepEqual({...layout,assets}, JSON.parse(original), 'E_ART value ' + key)
+  assert.deepEqual(art, JSON.parse(original), 'E_ART value ' + key)
   assert(encoded.equals(original), 'E_ART bytes ' + key)
   if (out) {
     const dest = join(out, 'levels', id, rev)

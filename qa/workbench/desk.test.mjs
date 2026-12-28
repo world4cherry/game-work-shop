@@ -10,7 +10,8 @@ import { startDesk,readGates } from '../../workshop/workbench/server.ts'
 import { startBatchDesk } from '../../workshop/workbench/batch/server.ts'
 import { startArtDesk } from '../../workshop/workbench/art/server.ts'
 import { deskHome } from '../../workshop/workbench/local.ts'
-import { root } from '../../scripts/paths.mjs'
+import { readRoster, root } from '../../scripts/paths.mjs'
+import {emptyView} from '../empty-view.mjs'
 
 const base=join(root,'.cache','desk-tests')
 mkdirSync(base,{recursive:true})
@@ -62,7 +63,7 @@ test('isolated defaults, fresh library, port conflicts before any database write
   assert.equal(readFileSync(join(old,'selection.json'),'utf8'),'unrelated')
 })
 
-test('foundation rehearsal offers nine read-only fixtures, without candidate or stale choice',async()=>{
+test('fresh rehearsal has exactly the registered candidates and nine read-only fixtures',async()=>{
   const home=join(run,'review')
   const options={...rehearsal,home}
   let desk=await startDesk(options)
@@ -71,22 +72,37 @@ test('foundation rehearsal offers nine read-only fixtures, without candidate or 
     assert.deepEqual(identity,desk.identity)
     const fresh=await api(desk,'state')
     assert.equal(fresh.mode,'演练')
-    assert(!fresh.warning && !fresh.rehearsal)
-    assert.equal(fresh.entries.length,9)
-    assert(fresh.entries.every(e=>e.playable&&e.readonly&&!e.reviews.length&&!e.archived.length))
-    assert(fresh.entries.every(e=>['lab','gallery','interaction'].includes(e.group)))
+    assert(!fresh.warning)
+    const {desk:keys,suites,scope} = readRoster()
+    assert.equal(Boolean(fresh.rehearsal),scope.entries.some(row=>row.parent))
+    if(fresh.rehearsal) assert.equal(fresh.rehearsal.selected,fresh.rehearsal.candidate)
+    assert.deepEqual(fresh.entries.map(e=>e.key),keys)
+    assert(fresh.entries.every(e=>e.playable&&!e.reviews.length&&!e.archived.length&&!e.errors.length))
+    const fixtures=fresh.entries.filter(e=>['lab','gallery','interaction'].includes(e.group))
+    assert.equal(fixtures.length,9)
+    assert(fixtures.every(e=>e.readonly))
+    const live=fresh.entries.filter(e=>e.group==='current')
+    assert.deepEqual(live.map(e=>e.key),suites.current)
+    assert.deepEqual(live.filter(e=>e.defaultEntry).map(e=>e.key),scope.defaultKey?[scope.defaultKey]:[])
+    assert(live.every(e=>e.batch&&!e.readonly&&e.status==='待验收'))
     assert.equal((await fetch(desk.origin+'/api/instance',{headers:{origin:'http://127.0.0.1:1'}})).status,403)
     assert.equal((await fetch(desk.origin+'/api/decision',{method:'POST'})).status,409)
     const row=candidate(fresh,'lab@1')
     await api(desk,'decision',decision(row),409)
     await api(desk,'decision',{...decision(row),proof:'f'.repeat(64)},409)
-    await api(desk,'rehearse',{revision:1},409)
+    await api(desk,'rehearse',{revision:0},409)
     await api(desk,'export?key=lab@1&batch='+row.batch,undefined,409)
-    await api(desk,'fresh',{},409)
+    if(!live.length) await api(desk,'fresh',{},409)
+    else {
+      const renewed=await api(desk,'fresh',{})
+      assert(live.every(e=>candidate(renewed,e.key).batch!==e.batch))
+      assert(renewed.entries.every(e=>!e.reviews.length))
+    }
+    const beforeRestart=candidate(await api(desk,'state'),row.key).batch
     desk.close()
     desk=await startDesk(options)
     assert.notEqual(desk.identity.instance,identity.instance)
-    assert.equal(candidate(await api(desk,'state'),row.key).batch,row.batch)
+    assert.equal(candidate(await api(desk,'state'),row.key).batch,beforeRestart)
     const gate=join(run,'incomplete-gate.json')
     const check={key:row.key,contentHash:row.contentHash,playerHash:'e'.repeat(64),checks:[{id:'M0',result:'通过',evidence:''}]}
     writeFileSync(gate,JSON.stringify([check]))
@@ -99,17 +115,19 @@ test('foundation rehearsal offers nine read-only fixtures, without candidate or 
     assert.match(evaluate(row)[0],/已变化/)
   }finally{desk.close()}
 })
-test('foundation refuses formal sign-off before creating a record library',async()=>{
+test('foundation refuses formal sign-off before creating a record library',async t=>{
+  const {startDesk}=await emptyView(t).load('workshop/workbench/server.ts')
   const home=join(run,'formal-negative')
   await assert.rejects(startDesk({...rehearsal,home,mode:'正式'}),/E_NO_PRODUCTION/)
   assert(!existsSync(home))
 })
-test('managed CLI rejects old approval selection, comparisons, LAN sharing and formal signing before opening a record library',()=>{
+test('managed CLI rejects old approval selection, comparisons, LAN sharing and formal signing before opening a record library',t=>{
+  const {workshop}=emptyView(t)
   const previous='a'.repeat(64)
   for(const options of [['--approved',previous],['--compare',previous],['--share-ip','192.168.5.4'],['--formal']]){
     const home=join(run,'reject-'+options[0].slice(2))
     const result=spawnSync(process.execPath,['--import','tsx','workbench/start.ts','--home',home,...options],
-      {cwd:join(root,'workshop'),encoding:'utf8',windowsHide:true,timeout:30000})
+      {cwd:workshop,encoding:'utf8',windowsHide:true,timeout:30000})
     assert.ifError(result.error)
     assert.equal(result.status,1,options.join(' '))
     assert.match(result.stderr,/E_NO_PRODUCTION/)

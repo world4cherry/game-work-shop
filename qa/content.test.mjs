@@ -3,27 +3,74 @@ import assert from 'node:assert/strict'
 import { readFileSync, lstatSync, readdirSync, mkdirSync, writeFileSync, mkdtempSync } from 'node:fs'
 import { join, resolve } from 'node:path'
 import {
-  requireProduction, levelDir, registry, combinedLevels, inspectContent, sourceLevels,
+  requireProduction, readRoster, levelDir, registry, combinedLevels, inspectContent, sourceLevels,
   fixtureLevels, regular, models, root, sha
 } from '../scripts/paths.mjs'
 import { startPreview } from '../scripts/preview.mjs'
 import { validate } from '../workshop/contracts/validate.ts'
 import { validateArt } from '../workshop/contracts/art.ts'
+import { partRecord, partsDigest } from '../workshop/contracts/parts.ts'
+import { registeredLayout } from '../production/gallery-layout.mjs'
 import { verifyDelivery, guardOutput } from '../workshop/tools/production.ts'
 import { preview, browserReady } from '../workshop/tools/serve.mjs'
+import {foundationBytes} from './fixture-manifest.mjs'
+import {emptyView} from './empty-view.mjs'
 
 const manifest = JSON.parse(regular(registry))
 const levels = combinedLevels()
-const current = []
+const {suites,scope:productionScope} = readRoster()
+const current = suites.current
 const json = file => JSON.parse(regular(file))
+
+test('registered art reproduces author bytes, seals bound parts and rejects supplied assets', () => {
+  const asset = 'cozy-home/doorbell@1'
+  const {id,sha256,bytes,license} = json(join(root,'art-review/catalog/assets.json')).assets.find(a => a.id === asset)
+  const model = {id,sha256,bytes,license}
+  const part = partRecord(id)
+  const placement = {asset, bind:'panel', partBindings:{button:'upper'}}
+  const placements = [placement, {asset}]
+  const text = '\uFEFF{"placements":' + JSON.stringify(placements) + ',"scale":-0.0}'
+  const calls = []
+  const {art,encoded} = registeredLayout(text, 'production', 'probe', key => {
+    calls.push(key)
+    return model
+  })
+  const expected = {placements, scale:0, assets:[{...model,parts:{version:part.schemaVersion,sha256:partsDigest(part)}}]}
+  assert.deepEqual(calls, [asset])
+  assert.deepEqual(art, expected)
+  assert.deepEqual(encoded, Buffer.from(JSON.stringify(expected,null,2) + '\n'))
+  const plain = JSON.stringify({placements:[{asset}]})
+  assert.deepEqual(registeredLayout(plain,'production','probe',()=>model).art.assets, [model])
+  assert.throws(() => registeredLayout(text,'production','probe',()=>({...model,bytes:bytes+1})), /E_PART_HASH/)
+  for (const location of ['production','fixture']) {
+    assert.throws(() => registeredLayout('{"placements":[],"assets":[]}',location,'probe',()=>assert.fail()), /E_LAYOUT/)
+  }
+})
+
+test('a production registration never absorbs a changed historical fixture', () => {
+  const pinned = foundationBytes(regular(registry))
+  const changed = JSON.parse(pinned)
+  const extra = 'f'.repeat(64)
+  changed.revisions.unshift({key:'probe@1', location:'production', models:[extra]})
+  changed.models.push(extra)
+  assert.deepEqual(foundationBytes(Buffer.from(JSON.stringify(changed))), pinned)
+  changed.revisions[0].location = 'unknown'
+  assert.throws(() => foundationBytes(Buffer.from(JSON.stringify(changed))), /E_FIXTURES location/)
+  changed.revisions[0].location = 'production'
+  changed.revisions.find(r => r.location === 'fixture').digest = '0'.repeat(64)
+  assert.throws(() => foundationBytes(Buffer.from(JSON.stringify(changed))), /E_FIXTURES/)
+})
 
 test('registered content has a unique location, complete union, exact bytes and no linked copies', () => {
   const {files,index} = inspectContent()
   assert.deepEqual(index, manifest)
-  assert.equal(files.size, 56 + 40)
-  assert.equal(manifest.revisions.length, 11)
-  assert.equal(manifest.revisions.filter(r => r.desk).length, 9)
-  assert.deepEqual(manifest.revisions.filter(r => r.location === 'production').map(r => r.key), current)
+  const base = JSON.parse(foundationBytes(regular(registry)))
+  assert.deepEqual([base.revisions.length, base.models.length], [11,40])
+  const deployed = manifest.revisions.filter(r => r.location === 'production')
+  assert.equal(files.size, 56 + deployed.reduce((n,r)=>n+(r.art?7:5),0) + manifest.models.length)
+  assert.equal(manifest.revisions.length, 11 + current.length)
+  assert.equal(manifest.revisions.filter(r => r.desk).length, 9 + current.length)
+  assert.deepEqual(deployed.map(r => r.key).sort(), [...current].sort())
   for (const [name, bytes] of files) {
     const file = resolve(levels, '..', name)
     assert(regular(file).equals(bytes), name)
@@ -37,7 +84,7 @@ test('registered content has a unique location, complete union, exact bytes and 
   }
 })
 
-test('11 level and 9 art contracts, 8 authored solution/acceptance pairs and 3 scene-only fixtures', () => {
+test('all production contracts plus 11 fixtures, including 9 art and 8 authored editions', () => {
   let arts = 0, authored = 0, interactions = 0
   const union = new Set()
   for (const row of manifest.revisions) {
@@ -57,17 +104,18 @@ test('11 level and 9 art contracts, 8 authored solution/acceptance pairs and 3 s
         assert.equal(sha(file),asset.sha256)
       }
     }
-    if (id === 'interaction') {
+    if (row.location === 'fixture' && id === 'interaction') {
       assert.deepEqual(readdirSync(dir).sort(), ['art.json','layout.json','level.json','preview.webp'])
       interactions++
       continue
     }
-    const doc = verifyDelivery(join(levels,id,v),{draft:id === 'gallery' || id === 'lab'})
+    const doc = verifyDelivery(join(levels,id,v),{draft:row.location === 'fixture'})
     assert.equal(doc.info.hash, row.digest, row.key)
     assert.deepEqual(doc.level, level)
     authored++
   }
-  assert.deepEqual([arts,authored,interactions,union.size],[9,8,3,40])
+  const newArt = manifest.revisions.filter(r => r.location==='production' && r.art).length
+  assert.deepEqual([arts,authored,interactions],[9+newArt,8+current.length,3])
   assert.deepEqual([...union].sort(),manifest.models)
 })
 
@@ -91,15 +139,42 @@ async function checkLevel(url,id,v) {
     assert.equal((await fetch(url+base+name)).status,404,name)
 }
 
-test('foundation refuses production entry points even when a fixture is requested', async () => {
+test('foundation refuses production entry points even when a fixture is requested', async t => {
+  const {load} = emptyView(t)
+  const {requireProduction} = await load('scripts/paths.mjs')
+  const {startPreview} = await load('scripts/preview.mjs')
   assert.throws(()=>requireProduction(), /E_NO_PRODUCTION/)
   for(const key of [undefined,'lab@1','unregistered@1'])
     await assert.rejects(startPreview(key,0), /E_NO_PRODUCTION/)
   // Direct QA entry points must reject before they read archived levels or start a browser.
   for (const path of ['camera/browser','camera/cover-cross','camera/play-audit','camera/ride','camera/scene-proof',
     'dual/run','dual/clock-compare']) {
-    await assert.rejects(import('./'+path+'.mjs'), /E_NO_PRODUCTION/, path)
+    await assert.rejects(load('qa/'+path+'.mjs'), /E_NO_PRODUCTION/, path)
   }
+  const {restore} = await load('workshop/tools/release.ts')
+  assert.throws(()=>restore('0'.repeat(64),'unused',true), /E_NO_PRODUCTION/)
+  const {schedule} = await load('workshop/tools/runs.ts')
+  assert.throws(()=>schedule(['--all'],levels), /E_NO_PRODUCTION/)
+})
+
+test('live preview exposes exactly the selected roster or fails closed on an empty list', async () => {
+  if(!current.length) {
+    assert.throws(()=>requireProduction(), /E_NO_PRODUCTION/)
+    await assert.rejects(startPreview(undefined,0), /E_NO_PRODUCTION/)
+    return
+  }
+  const {scope} = requireProduction()
+  assert.deepEqual(scope,productionScope)
+  for(const key of ['lab@1','unregistered@1']) await assert.rejects(startPreview(key,0), /当前样例/)
+  const server = await startPreview(undefined,0)
+  try {
+    const url = 'http://127.0.0.1:'+server.address().port
+    const nav = await (await fetch(url+'/navigation.json')).json()
+    assert.equal(nav.defaultKey,scope.defaultKey)
+    assert.deepEqual(nav.entries.map(e=>e.id+'@'+e.revision),current)
+    for(const key of current) await checkLevel(url,...key.split('@'))
+    assert.equal((await fetch(url+'/levels/lab/1/level.json')).status,404)
+  } finally { server.close() }
 })
 
 // A self-contained independent inventory with two unrelated initial editions

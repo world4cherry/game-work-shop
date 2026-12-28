@@ -1,5 +1,5 @@
 import {makeProbe} from './testing/roster'
-import {combinedLevels} from './project-paths.mjs'
+import {combinedLevels,readRoster} from './project-paths.mjs'
 const regressionLevels=combinedLevels()
 import {it,expect,vi} from 'vitest'
 import {execFileSync} from 'node:child_process'
@@ -13,9 +13,22 @@ const sha=(content:string|Buffer)=>createHash('sha256').update(content).digest('
 const read=(path:string)=>JSON.parse(readFileSync(path,'utf8'))
 const save=(path:string,v:unknown)=>writeFileSync(path,JSON.stringify(v))
 
-it('A07.3 rejects empty production and history without using an implicit fixture',async()=>{
-  expect(()=>schedule(['--all'],root)).toThrow('E_NO_PRODUCTION')
-  expect(()=>targets('history')).toThrow('E_SCOPE')
+it('A07.3 schedules the exact active editions without using an implicit fixture',async()=>{
+  const {suites,policy}=readRoster()
+  if(!suites.current.length)expect(()=>schedule(['--all'],root)).toThrow('E_NO_PRODUCTION')
+  else {
+    const {jobs}=schedule(['--all'],root)
+    expect(jobs.map(j=>j.id+'@'+j.rev)).toEqual(suites.current.flatMap(key=>Array(5).fill(key)))
+    for(const [i,key] of suites.current.entries()){
+      const batch=jobs.slice(i*5,i*5+5)
+      expect(batch.map(j=>j.group)).toEqual(['negative','normal-1','normal-2','normal-3','offset'])
+      expect(batch.slice(1,4).map(j=>options(j.args).seed)).toEqual(policy[key].random?[42,43,44]:Array(3).fill(undefined))
+      expect(batch[4].args.slice(-4)).toEqual(['--mode','touch','--offset-x','4'])
+    }
+    await expect(checkScope('current',jobs)).resolves.toHaveLength(suites.current.length)
+  }
+  if(!suites.history.length)expect(()=>targets('history')).toThrow('E_SCOPE')
+  else expect(targets('history')).toEqual(suites.history)
   await expect(checkScope('current',[])).rejects.toThrow('E_SCOPE')
   for(const suite of ['lab','gallery','sample']){
     const {jobs}=schedule(['--all','--scope',suite],root)

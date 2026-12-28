@@ -1,4 +1,4 @@
-import {combinedLevels} from './project-paths.mjs'
+import {combinedLevels,registry} from './project-paths.mjs'
 const regressionLevels=combinedLevels()
 import {expect,it} from 'vitest'
 import {spawnSync} from 'node:child_process'
@@ -14,8 +14,16 @@ it('compiles a standalone draft verifier with no task or default historical exam
     const {buildTools}=await import(main)
     await buildTools(root)
     const read=(p:string)=>readFileSync(join(root,p),'utf8')
+    const registered=JSON.parse(readFileSync(registry,'utf8')).revisions as {key:string}[]
+    expect(registered.length).toBeGreaterThan(0)
+    const auditor='./author-archive.mjs'
+    const {auditPublicFile}=await import(auditor)
     for(const name of ['contracts/cli','contracts/author','tools/compose','tools/replay','tools/kit']){
-      expect(read(name+'.mjs')).not.toMatch(/lab@1|gallery@1|L0[123]@|H10_COMPOSE|taskHash|WORKSHOP_APPROVED_|__AUTHOR_KIT__/)
+      const code=read(name+'.mjs')
+      for(const {key} of registered)expect(code).not.toContain(key)
+      const internal=/(?<![\w.-])[a-z]\d{2,}@\d+|H10_COMPOSE|taskHash|WORKSHOP_APPROVED_|__AUTHOR_KIT__|CT_INTERNAL|controlledSession/i
+      expect(code.match(internal)?.[0],name).toBeUndefined()
+      auditPublicFile('runtime/'+name+'.mjs',Buffer.from(code))
     }
     writeFileSync(join(root,'kit.json'),'{"budget":{}}')
     const path=join(root,'data/levels/lab/1'),attempt=join(root,'selfcheck/1234567890123-abc123')

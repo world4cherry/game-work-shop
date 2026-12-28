@@ -15,7 +15,8 @@ PROJECT = Path(__file__).resolve().parents[2]
 SHOP = PROJECT / 'workshop'
 EXPERIMENTS = SHOP / 'experiments'
 check = runpy.run_path(str(EXPERIMENTS / 'verify-author-zip.py'))['check']
-scan = runpy.run_path(str(EXPERIMENTS / 'at18-unpack.py'))['scan']
+unpack = runpy.run_path(str(EXPERIMENTS / 'at18-unpack.py'))
+scan = unpack['scan']
 TOOLS = 'files level pack play site environment transfer batch'.split()
 MODULES = {
     'playwright': '037e856836e7b45c47e642169b8069700f1ca759c1d28af100efa78bab9110e0',
@@ -246,7 +247,7 @@ def controls():
         (scan, 'qa/ct.mjs', b'', True), (scan, 'tools/level.mjs', b'window.ct.run()', True),
         (scan, 'docs/QUICKSTART.md', b'{"steps":[{"type":"down"}]}', True),
         (scan, 'runtime/dist/assets/a.js', b'CT_INTERNAL', False),
-        (scan, 'runtime/tools/kit.mjs', b'fly-left', True)]
+        (scan, 'runtime/tools/kit.mjs', b'synthetic-answer', True)]
     for fun, *args in cases:
         try:
             fun(*args)
@@ -258,7 +259,65 @@ def controls():
     for name in ('docs/PARTS.md', 'runtime/catalog/simready.json', 'runtime/catalog/CC-BY-4.0.txt'):
         allowed(name)
         assert name in SCOPE
-    print('release boundary controls', len(cases), 'rejected; clean control passed')
+    cloud = runpy.run_path(str(EXPERIMENTS / 'check-r11-cloud.py'))
+    prior, references = cloud['reference_material']()
+    assert prior
+    refused = len(cases)
+
+    def reject(expected, function, *args):
+        nonlocal refused
+        try:
+            function(*args)
+        except (AssertionError, ValueError) as error:
+            assert expected in str(error), (expected, str(error))
+            refused += 1
+            return
+        raise AssertionError('accepted ' + expected)
+
+    # Missing trusted material must never silently become an empty deny list.
+    for reader in (unpack['registered'], cloud['reference_material']):
+        reject('E_REGISTRY', reader, PROJECT / 'qa/release')
+    for name in ('QA/test.txt', 'runtime/controlled/task.mjs', 'docs/hidden.Frames.JSON',
+                 'runtime/fixture.map', 'tools/Private/alias', 'tools/solution.json', 'runtime\\QA\\a.json'):
+        reject('private path', scan, name, b'export {}', True)
+        reject(name, cloud['permitted_path'], name)
+    reject('model path', scan, 'runtime/extra.glb', b'not a pinned model', True)
+    probe = 'runtime/tools/kit.mjs'
+    registered = json.loads((PROJECT/'qa/fixtures/manifest.json').read_bytes())['revisions']
+    for row in registered:
+        ident, revision = row['key'].split('@')
+        for text in (row['key'], ident + '%40' + revision, '?id=' + ident + '&v=' + revision,
+                     f'\\LEVELS\\{ident}\\{revision}\\level.json',
+                     json.dumps({'revision': int(revision), 'levelId': ident})):
+            reject('private sample', scan, probe, text.encode(), True)
+            reject('Private signal', cloud['screen'], probe, text.encode(), references)
+    signals = {
+        'controlled entry point': [b'window [ "ct" ]', rb'globalThis["\u0063t"]',
+                                   b'self?.ct.run()', rb'qa\ct-plan', b'controlledSession', b'CT_UNCONFIRMED'],
+        'authorization marker': [b'WORKSHOP_APPROVED_NAV', b'WORKSHOP_KIT_HASH', b'__AUTHOR_KIT__',
+                                 b'H10_COMPOSE', b'{"taskHash":"test"}', b'BEGIN TEST PRIVATE KEY',
+                                 b'Authorization: Bearer synthetic-example', b'{"apiKey":"sample-only"}'],
+        'private sample': [b'Z87@16', b'{steps: [ {type: "sample"} ]}', b'{"cases":[{"id":"probe"}]}',
+                           rb'{"st\u0065ps":[{"id":"synthetic"}]}', rb'{\"steps\":\n[{\"type\":\"sample\"}]}',
+                           b'{winCondition:{durationMs:7,type:"hold"}}', b'caseId="synthetic-answer"',
+                           b'{"payload":{"expected":{"settlements":1}}}', b'expected:{raw:{probe:7}}',
+                           b'sourceMappingURL=data:text/plain,'],
+    }
+    for reason, values in signals.items():
+        for data in values:
+            reject(reason, scan, probe, data, True)
+            reject('Private signal', cloud['screen'], probe, data, references)
+            if reason == 'controlled entry point':
+                reject(reason, scan, 'dist/assets/bundle.js', data, False)
+    clean = [b'{"steps":{"type":"array"},"cases":[]}', b'{"id":"cozy-home/apple@1"}',
+             b'node tools/level.mjs compose my-game@1', b'const empty={steps:[],cases:[]}',
+             b'{"id":"toggle@1","inputs":[]}', b'export const slot="author"',
+             b'expected: { raw: {}, tolerance: 0, settlements: 1 }', b'nvidia-simready/appliance-toaster-a01@1']
+    for data in clean:
+        scan(probe, data, True)
+        cloud['screen'](probe, data, references)
+    print('release boundary controls', refused, 'rejected;', len(clean), 'clean pairs;',
+          len(registered), 'protected revisions')
 
 
 if __name__ == '__main__':

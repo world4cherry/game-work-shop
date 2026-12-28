@@ -1,7 +1,7 @@
 import {combinedLevels} from '../../tools/project-paths.mjs'
 const regressionLevels=combinedLevels()
 import {expect,it,vi} from 'vitest'
-import {readRun} from './audit'
+import {matchesRequiredCases,readRun} from './audit'
 import {snapshot} from './snapshot'
 import {file,manifest,sha} from './manifest'
 import {schedule,checkScope} from '../../tools/runs'
@@ -16,6 +16,19 @@ vi.mock('./manifest',async original=>{
   return {...source,
     file:(p:string)=>inputs.get(p)??source.file(p),
     tree:(p:string)=>new Map([...inputs].filter(([name])=>name.startsWith(p+'/')).map(([name,b])=>[name.slice(p.length+1),b]))}
+})
+
+it('matches all registered negative IDs regardless of order and without changing either input',()=>{
+  const required=Object.freeze(['idle','edge','held'])
+  const rows=(...ids:string[])=>Object.freeze(ids.map(id=>({id})))
+  const authored=rows('held','idle','edge')
+  expect(matchesRequiredCases(authored,required)).toBe(true)
+  expect(matchesRequiredCases(authored,undefined)).toBe(false)
+  expect(matchesRequiredCases([],[])).toBe(false)
+  expect(matchesRequiredCases(rows('edge','held'),required)).toBe(false)
+  expect(matchesRequiredCases(rows(...required,'extra'),required)).toBe(false)
+  expect(matchesRequiredCases(rows('idle','edge','edge'),required)).toBe(false)
+  expect(matchesRequiredCases(rows('idle','idle'),['idle','idle'])).toBe(false)
 })
 
 it('keeps the previous current run on the original history keys after promotion',async()=>{

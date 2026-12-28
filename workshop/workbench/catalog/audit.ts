@@ -29,12 +29,17 @@ function expectedCases(job:Job,levels:string){
   const negatives=opt.kind==='solution'?0:json(file(resolve(levels,job.id,job.rev,'acceptance.json'))).cases.length
   return opt.modes.length*(negatives+(opt.kind==='author'?0:1))
 }
+// The registration and the authored cases may be ordered differently.
+export function matchesRequiredCases(cases:readonly {id:string}[],expected:readonly string[]|undefined){
+  return !!expected?.length && new Set(expected).size===expected.length &&
+    isDeepStrictEqual(cases.map(c=>c.id).sort(),[...expected].sort())
+}
 export function fullCount(entry:Entry,levels:string){
   if(!['current','history','lab','gallery'].includes(entry.group))return 0
   const {jobs}=schedule(['--all','--scope',entry.group],levels)
   if(entry.group==='current'){
     const cases=json(file(resolve(levels,entry.id,String(entry.revision),'acceptance.json'))).cases
-    if(!isDeepStrictEqual(cases.map((c:{id:string})=>c.id).sort(),required[entry.key as keyof typeof required]))return 0
+    if(!matchesRequiredCases(cases,required[entry.key as keyof typeof required]))return 0
   }
   return jobs.filter(job=>job.id+'@'+job.rev===entry.key).reduce((sum,job)=>sum+expectedCases(job,levels),0)
 }

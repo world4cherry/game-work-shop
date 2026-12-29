@@ -1,0 +1,329 @@
+{
+  "schemaVersion": 1,
+  "series": "A",
+  "baseline": "da6cc175f54620f98f007301215e332aabc1304f",
+  "scope": "独立参考教材，不登记生产。播放器与作者包另行提供。",
+  "capabilityGuide": "CAPABILITIES.md",
+  "examples": [
+    {
+      "code": "A1",
+      "id": "a1-marble",
+      "revision": 2,
+      "seed": 4101,
+      "title": "弹珠清场",
+      "task": "两颗弹珠都拖出蓝框，松手停稳。拖空白处转视角。",
+      "topic": "拖出边界并停稳",
+      "keywords": [
+        "清空区域",
+        "去重计数",
+        "持续判定",
+        "掉落保护",
+        "拖放",
+        "物理碰撞",
+        "压线",
+        "转镜",
+        "自然透视",
+        "俯看",
+        "缩放"
+      ],
+      "geometry": "中央矩形与双重边框同界，小熊和箭头是静态装饰。",
+      "guide": "a1-marble/README.md",
+      "level": "a1-marble/example/level.json",
+      "layout": "a1-marble/example/layout.json",
+      "verification": {
+        "solution": "a1-marble/verification/solution.json",
+        "cases": "a1-marble/verification/acceptance.json",
+        "expectedSettlements": {
+          "idle": 0,
+          "one-left": 0,
+          "edge-overlap": 0,
+          "held-outside": 0,
+          "reacquire-after-view": 0
+        }
+      },
+      "capabilities": [
+        "studio@1",
+        "orbit@1",
+        "pointer@1",
+        "box@1",
+        "solid@1",
+        "impact@1",
+        "ball@1",
+        "drag@1",
+        "rock@1",
+        "hold@1",
+        "all@1",
+        "targetsValid@1",
+        "allReleased@1",
+        "still@1",
+        "countInZone@1",
+        "compare@1",
+        "showSuccess@1"
+      ],
+      "dependencyOnly": ["pointer@1", "solid@1"],
+      "models": [
+        "cozy-parts/tabletop@1",
+        "cozy-parts/marble@1"
+      ],
+      "parentRevision": 1,
+      "parentDirectory": "a1-marble/revisions/1/"
+    },
+    {
+      "code": "A2",
+      "id": "a2-train",
+      "revision": 2,
+      "seed": 4102,
+      "title": "小火车选站",
+      "task": "只亮一盏灯，拖车到灯旁松手。拖空白处转视角。",
+      "topic": "独占信号与离散停靠",
+      "keywords": [
+        "轨道",
+        "两种解法",
+        "互斥条件",
+        "开关",
+        "整物点击",
+        "条件组合",
+        "纠错",
+        "转镜",
+        "自然透视",
+        "俯看",
+        "缩放"
+      ],
+      "geometry": "两座宽面信号灯用独立圆形几何组绑定，月台和森林车站不参加判定。",
+      "guide": "a2-train/README.md",
+      "level": "a2-train/example/level.json",
+      "layout": "a2-train/example/layout.json",
+      "verification": {
+        "solution": "a2-train/verification/solution.json",
+        "cases": "a2-train/verification/acceptance.json",
+        "expectedSettlements": {
+          "idle": 0,
+          "wrong-side": 0,
+          "both-lit": 0,
+          "dark-station": 0,
+          "still-holding": 0,
+          "restore-right": 1,
+          "reacquire-after-view": 0
+        }
+      },
+      "capabilities": [
+        "railway@1",
+        "studio@1",
+        "orbit@1",
+        "pointer@1",
+        "box@1",
+        "solid@1",
+        "drag@1",
+        "click@1",
+        "indicator@1",
+        "all@1",
+        "allReleased@1",
+        "any@1",
+        "compare@1",
+        "not@1",
+        "at@1",
+        "showSuccess@1"
+      ],
+      "dependencyOnly": ["studio@1", "pointer@1", "solid@1"],
+      "models": [
+        "cozy-parts/locomotive@1",
+        "cozy-parts/railway@1"
+      ],
+      "parentRevision": 1,
+      "parentDirectory": "a2-train/revisions/1/"
+    },
+    {
+      "code": "A3",
+      "id": "a3-garden",
+      "revision": 2,
+      "seed": 4103,
+      "title": "温室送蝶",
+      "task": "点飞三只蝴蝶，误点蜜蜂再点它。拖空白处转视角。",
+      "topic": "移动目标与可逆误触",
+      "keywords": [
+        "追踪",
+        "移动目标",
+        "放飞",
+        "点击消除",
+        "末只变速",
+        "警示",
+        "当局恢复",
+        "转镜",
+        "自然透视",
+        "俯看",
+        "缩放"
+      ],
+      "geometry": "三只蝴蝶是独立的振翅几何组，花园围景固定。蜜蜂绑定资源包原件。",
+      "guide": "a3-garden/README.md",
+      "level": "a3-garden/example/level.json",
+      "layout": "a3-garden/example/layout.json",
+      "verification": {
+        "solution": "a3-garden/verification/solution.json",
+        "cases": "a3-garden/verification/acceptance.json",
+        "expectedSettlements": {
+          "waiting": 0,
+          "one-left": 0,
+          "all-away-still-alert": 0,
+          "calm-keeps-progress": 0,
+          "reacquire-after-view": 0
+        }
+      },
+      "capabilities": [
+        "studio@1",
+        "orbit@1",
+        "pointer@1",
+        "box@1",
+        "solid@1",
+        "click@1",
+        "wander@1",
+        "indicator@1",
+        "all@1",
+        "eliminated@1",
+        "not@1",
+        "compare@1",
+        "showSuccess@1"
+      ],
+      "dependencyOnly": ["pointer@1", "solid@1"],
+      "models": [
+        "cozy-animals/cute-bee@1"
+      ],
+      "parentRevision": 1,
+      "parentDirectory": "a3-garden/revisions/1/"
+    }
+  ],
+  "byCapability": {
+    "studio@1": [
+      "A1",
+      "A2",
+      "A3"
+    ],
+    "orbit@1": [
+      "A1",
+      "A2",
+      "A3"
+    ],
+    "pointer@1": [
+      "A1",
+      "A2",
+      "A3"
+    ],
+    "box@1": [
+      "A1",
+      "A2",
+      "A3"
+    ],
+    "solid@1": [
+      "A1",
+      "A2",
+      "A3"
+    ],
+    "impact@1": [
+      "A1"
+    ],
+    "ball@1": [
+      "A1"
+    ],
+    "drag@1": [
+      "A1",
+      "A2"
+    ],
+    "rock@1": [
+      "A1"
+    ],
+    "hold@1": [
+      "A1"
+    ],
+    "all@1": [
+      "A1",
+      "A2",
+      "A3"
+    ],
+    "targetsValid@1": [
+      "A1"
+    ],
+    "allReleased@1": [
+      "A1",
+      "A2"
+    ],
+    "still@1": [
+      "A1"
+    ],
+    "countInZone@1": [
+      "A1"
+    ],
+    "compare@1": [
+      "A1",
+      "A2",
+      "A3"
+    ],
+    "showSuccess@1": [
+      "A1",
+      "A2",
+      "A3"
+    ],
+    "railway@1": [
+      "A2"
+    ],
+    "click@1": [
+      "A2",
+      "A3"
+    ],
+    "indicator@1": [
+      "A2",
+      "A3"
+    ],
+    "any@1": [
+      "A2"
+    ],
+    "not@1": [
+      "A2",
+      "A3"
+    ],
+    "at@1": [
+      "A2"
+    ],
+    "wander@1": [
+      "A3"
+    ],
+    "eliminated@1": [
+      "A3"
+    ]
+  },
+  "byAsset": {
+    "cozy-parts/tabletop@1": {
+      "source": "https://grab3d.com/models/furniture/kids-desk-and-chair/",
+      "license": "CC0-1.0",
+      "examples": [
+        "A1"
+      ]
+    },
+    "cozy-parts/marble@1": {
+      "source": "https://grab3d.com/models/tools/ball-bearing/",
+      "license": "CC0-1.0",
+      "examples": [
+        "A1"
+      ]
+    },
+    "cozy-parts/locomotive@1": {
+      "source": "https://grab3d.com/models/toys/wooden-train/",
+      "license": "CC0-1.0",
+      "examples": [
+        "A2"
+      ]
+    },
+    "cozy-parts/railway@1": {
+      "source": "https://grab3d.com/models/vehicles/steam-train/",
+      "license": "CC0-1.0",
+      "examples": [
+        "A2"
+      ]
+    },
+    "cozy-animals/cute-bee@1": {
+      "source": "https://grab3d.com/models/animals/cute-bee/",
+      "license": "CC0-1.0",
+      "examples": [
+        "A3"
+      ]
+    }
+  }
+}

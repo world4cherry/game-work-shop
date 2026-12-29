@@ -1,0 +1,46 @@
+{
+  "schemaVersion": 1,
+  "levelId": "a2-train",
+  "revision": 2,
+  "seed": 4102,
+  "timeoutMs": 20000,
+  "steps": [
+    {
+      "type": "click",
+      "target": "left",
+      "durationMs": 76,
+      "timeoutMs": 5000
+    },
+    {
+      "type": "down",
+      "target": "train",
+      "durationMs": 90,
+      "timeoutMs": 5000
+    },
+    {
+      "type": "move",
+      "world": [
+        -2,
+        0.69,
+        -0.01
+      ],
+      "durationMs": 570,
+      "timeoutMs": 5000
+    },
+    {
+      "type": "up",
+      "world": [
+        -2,
+        0.69,
+        -0.01
+      ],
+      "durationMs": 0,
+      "timeoutMs": 5000
+    },
+    {
+      "type": "wait",
+      "durationMs": 200,
+      "timeoutMs": 5000
+    }
+  ]
+}

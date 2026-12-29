@@ -1,0 +1,52 @@
+{
+  "schemaVersion": 1,
+  "levelId": "a3-garden",
+  "revision": 2,
+  "seed": 4103,
+  "timeoutMs": 22000,
+  "steps": [
+    {
+      "type": "wait",
+      "durationMs": 520,
+      "timeoutMs": 3000
+    },
+    {
+      "type": "click",
+      "target": "west",
+      "durationMs": 0,
+      "timeoutMs": 3000
+    },
+    {
+      "type": "wait",
+      "durationMs": 330,
+      "timeoutMs": 3000
+    },
+    {
+      "type": "click",
+      "target": "south",
+      "durationMs": 0,
+      "timeoutMs": 3000
+    },
+    {
+      "type": "wait",
+      "durationMs": 330,
+      "timeoutMs": 3000
+    },
+    {
+      "type": "click",
+      "target": "east",
+      "durationMs": 0,
+      "timeoutMs": 3000
+    },
+    {
+      "type": "wait",
+      "durationMs": 330,
+      "timeoutMs": 3000
+    },
+    {
+      "type": "wait",
+      "durationMs": 900,
+      "timeoutMs": 3000
+    }
+  ]
+}

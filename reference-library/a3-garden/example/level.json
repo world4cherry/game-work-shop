@@ -1,0 +1,311 @@
+{
+  "schemaVersion": 1,
+  "id": "a3-garden",
+  "revision": 2,
+  "seed": 4103,
+  "scene": {
+    "title": "温室送蝶",
+    "task": "点飞三只蝴蝶，误点蜜蜂再点它。拖空白处转视角。",
+    "template": "studio@1",
+    "gravity": [
+      0,
+      -9.81,
+      0
+    ],
+    "camera": "perspective",
+    "framing": {
+      "profile": "natural@1",
+      "min": [
+        -3.08,
+        -0.18,
+        -2.02
+      ],
+      "max": [
+        3.08,
+        2.48,
+        3.42
+      ]
+    },
+    "art": "art@1",
+    "orbit": {
+      "center": [
+        0,
+        0.94,
+        0.7
+      ],
+      "yawLimit": 180,
+      "minPitch": 37,
+      "maxPitch": 81,
+      "minZoom": 0.8,
+      "maxZoom": 1.9,
+      "views": [
+        {
+          "id": "near",
+          "label": "近看",
+          "center": [
+            0,
+            0.94,
+            0.7
+          ],
+          "yaw": 0,
+          "pitch": 51,
+          "zoom": 1.3
+        },
+        {
+          "id": "angle",
+          "label": "斜看",
+          "center": [
+            0,
+            0.94,
+            0.7
+          ],
+          "yaw": 28,
+          "pitch": 44,
+          "zoom": 1.06
+        },
+        {
+          "id": "above",
+          "label": "俯看花圃",
+          "center": [
+            0,
+            0.94,
+            0.7
+          ],
+          "yaw": 0,
+          "pitch": 71,
+          "zoom": 1.22
+        }
+      ]
+    }
+  },
+  "objects": [
+    {
+      "id": "west",
+      "prefab": "box@1",
+      "tags": [
+        "butterflies"
+      ],
+      "size": [
+        1.55,
+        1.35,
+        0.54
+      ],
+      "position": [
+        -1.27,
+        0.9,
+        -0.03
+      ],
+      "rotation": [
+        -47,
+        11,
+        0
+      ],
+      "physics": {
+        "type": "kinematic"
+      },
+      "behaviors": [
+        {
+          "type": "click",
+          "action": "eliminate"
+        },
+        {
+          "type": "wander",
+          "min": [
+            -1.66,
+            0.81,
+            -0.37
+          ],
+          "max": [
+            -0.88,
+            0.99,
+            0.31
+          ],
+          "speed": 0.53,
+          "lastSpeed": 0.636
+        }
+      ]
+    },
+    {
+      "id": "east",
+      "prefab": "box@1",
+      "tags": [
+        "butterflies"
+      ],
+      "size": [
+        1.55,
+        1.35,
+        0.54
+      ],
+      "position": [
+        1.28,
+        0.93,
+        -0.08
+      ],
+      "rotation": [
+        -47,
+        -12,
+        0
+      ],
+      "physics": {
+        "type": "kinematic"
+      },
+      "behaviors": [
+        {
+          "type": "click",
+          "action": "eliminate"
+        },
+        {
+          "type": "wander",
+          "min": [
+            0.88,
+            0.84,
+            -0.42
+          ],
+          "max": [
+            1.68,
+            1.02,
+            0.26
+          ],
+          "speed": 0.49,
+          "lastSpeed": 0.588
+        }
+      ]
+    },
+    {
+      "id": "south",
+      "prefab": "box@1",
+      "tags": [
+        "butterflies"
+      ],
+      "size": [
+        1.55,
+        1.35,
+        0.54
+      ],
+      "position": [
+        -0.9,
+        0.95,
+        2.23
+      ],
+      "rotation": [
+        -47,
+        6,
+        0
+      ],
+      "physics": {
+        "type": "kinematic"
+      },
+      "behaviors": [
+        {
+          "type": "click",
+          "action": "eliminate"
+        },
+        {
+          "type": "wander",
+          "min": [
+            -1.58,
+            0.86,
+            1.98
+          ],
+          "max": [
+            -0.22,
+            1.04,
+            2.48
+          ],
+          "speed": 0.57,
+          "lastSpeed": 0.684
+        }
+      ]
+    },
+    {
+      "id": "bee",
+      "prefab": "box@1",
+      "tags": [
+        "pollinator"
+      ],
+      "size": [
+        1.0024,
+        0.973,
+        1.4
+      ],
+      "position": [
+        1.46,
+        0.96,
+        2.12
+      ],
+      "rotation": [
+        -24,
+        -12,
+        0
+      ],
+      "physics": {
+        "type": "kinematic"
+      },
+      "behaviors": [
+        {
+          "type": "click",
+          "action": "toggle",
+          "initial": false
+        },
+        {
+          "type": "wander",
+          "min": [
+            1.11,
+            0.88,
+            1.86
+          ],
+          "max": [
+            1.81,
+            1.04,
+            2.38
+          ],
+          "speed": 0.31
+        }
+      ]
+    }
+  ],
+  "zones": [],
+  "signals": [
+    {
+      "id": "alert",
+      "kind": "input",
+      "object": "bee",
+      "property": "on"
+    }
+  ],
+  "outputs": [
+    {
+      "type": "indicator",
+      "source": "alert",
+      "mode": "text",
+      "label": "需要再点蜜蜂"
+    }
+  ],
+  "winCondition": {
+    "type": "all",
+    "children": [
+      {
+        "type": "eliminated",
+        "tag": "butterflies",
+        "op": "==",
+        "value": 3
+      },
+      {
+        "type": "not",
+        "child": {
+          "type": "compare",
+          "target": "bee",
+          "property": "on",
+          "op": "==",
+          "value": true
+        }
+      }
+    ]
+  },
+  "onWin": [
+    {
+      "type": "showSuccess",
+      "message": "三只蝴蝶飞出温室，蜜蜂又安心采蜜了！"
+    }
+  ]
+}

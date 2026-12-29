@@ -1,0 +1,280 @@
+{
+  "schemaVersion": 1,
+  "id": "a2-train",
+  "revision": 2,
+  "seed": 4102,
+  "scene": {
+    "template": "railway@1",
+    "title": "小火车选站",
+    "task": "只亮一盏灯，拖车到灯旁松手。拖空白处转视角。",
+    "gravity": [
+      0,
+      -9.81,
+      0
+    ],
+    "camera": "perspective",
+    "art": "art@1",
+    "framing": {
+      "profile": "natural@1",
+      "min": [
+        -3.51,
+        -0.69,
+        -2.54
+      ],
+      "max": [
+        3.51,
+        1.52,
+        2.22
+      ]
+    },
+    "orbit": {
+      "center": [
+        0,
+        0.43,
+        -0.16
+      ],
+      "yawLimit": 180,
+      "minPitch": 36,
+      "maxPitch": 82,
+      "minZoom": 0.8,
+      "maxZoom": 1.9,
+      "views": [
+        {
+          "id": "near",
+          "label": "近看",
+          "center": [
+            0,
+            0.43,
+            -0.16
+          ],
+          "yaw": 0,
+          "pitch": 51,
+          "zoom": 1.27
+        },
+        {
+          "id": "angle",
+          "label": "斜看",
+          "center": [
+            0,
+            0.43,
+            -0.16
+          ],
+          "yaw": 28,
+          "pitch": 44,
+          "zoom": 1.06
+        },
+        {
+          "id": "above",
+          "label": "俯看站台",
+          "center": [
+            0,
+            0.43,
+            -0.16
+          ],
+          "yaw": 0,
+          "pitch": 72,
+          "zoom": 1.22
+        }
+      ]
+    }
+  },
+  "objects": [
+    {
+      "id": "train",
+      "prefab": "box@1",
+      "size": [
+        2,
+        1.205,
+        0.656
+      ],
+      "position": [
+        0,
+        0.69,
+        -0.01
+      ],
+      "tags": [
+        "car"
+      ],
+      "physics": {
+        "type": "kinematic",
+        "translations": [
+          true,
+          false,
+          false
+        ]
+      },
+      "behaviors": [
+        {
+          "type": "drag",
+          "plane": "XZ",
+          "rail": [
+            -2,
+            2,
+            2
+          ]
+        }
+      ]
+    },
+    {
+      "id": "left",
+      "prefab": "box@1",
+      "size": [
+        1.08,
+        0.83,
+        0.91
+      ],
+      "position": [
+        -2,
+        1,
+        -1.46
+      ],
+      "physics": {
+        "type": "fixed"
+      },
+      "behaviors": [
+        {
+          "type": "click",
+          "action": "toggle",
+          "initial": false
+        }
+      ]
+    },
+    {
+      "id": "right",
+      "prefab": "box@1",
+      "size": [
+        1.08,
+        0.83,
+        0.91
+      ],
+      "position": [
+        2,
+        1,
+        -1.46
+      ],
+      "physics": {
+        "type": "fixed"
+      },
+      "behaviors": [
+        {
+          "type": "click",
+          "action": "toggle",
+          "initial": false
+        }
+      ]
+    }
+  ],
+  "zones": [],
+  "signals": [
+    {
+      "id": "leftLit",
+      "kind": "input",
+      "object": "left",
+      "property": "on"
+    },
+    {
+      "id": "rightLit",
+      "kind": "input",
+      "object": "right",
+      "property": "on"
+    }
+  ],
+  "outputs": [
+    {
+      "type": "indicator",
+      "source": "leftLit",
+      "mode": "text",
+      "label": "正面左灯亮"
+    },
+    {
+      "type": "indicator",
+      "source": "rightLit",
+      "mode": "text",
+      "label": "正面右灯亮"
+    }
+  ],
+  "winCondition": {
+    "type": "all",
+    "children": [
+      {
+        "type": "allReleased",
+        "tag": "car"
+      },
+      {
+        "type": "any",
+        "children": [
+          {
+            "type": "all",
+            "children": [
+              {
+                "type": "compare",
+                "target": "left",
+                "property": "on",
+                "op": "==",
+                "value": true
+              },
+              {
+                "type": "not",
+                "child": {
+                  "type": "compare",
+                  "target": "right",
+                  "property": "on",
+                  "op": "==",
+                  "value": true
+                }
+              },
+              {
+                "type": "at",
+                "target": "train",
+                "position": [
+                  -2,
+                  0.69,
+                  -0.01
+                ],
+                "tolerance": 0.15
+              }
+            ]
+          },
+          {
+            "type": "all",
+            "children": [
+              {
+                "type": "compare",
+                "target": "right",
+                "property": "on",
+                "op": "==",
+                "value": true
+              },
+              {
+                "type": "not",
+                "child": {
+                  "type": "compare",
+                  "target": "left",
+                  "property": "on",
+                  "op": "==",
+                  "value": true
+                }
+              },
+              {
+                "type": "at",
+                "target": "train",
+                "position": [
+                  2,
+                  0.69,
+                  -0.01
+                ],
+                "tolerance": 0.15
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "onWin": [
+    {
+      "type": "showSuccess",
+      "message": "信号正确，小火车到站！"
+    }
+  ]
+}

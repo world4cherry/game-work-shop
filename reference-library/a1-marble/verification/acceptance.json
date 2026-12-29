@@ -1,0 +1,296 @@
+{
+  "schemaVersion": 1,
+  "levelId": "a1-marble",
+  "seed": 4101,
+  "revision": 2,
+  "cases": [
+    {
+      "id": "idle",
+      "source": "author",
+      "initial": "reset",
+      "steps": [],
+      "observeMs": 1200,
+      "expected": {
+        "raw": {
+          "inZone": 2
+        },
+        "tolerance": 0,
+        "settlements": 0
+      }
+    },
+    {
+      "id": "one-left",
+      "source": "author",
+      "initial": "reset",
+      "steps": [
+        {
+          "type": "wait",
+          "durationMs": 450,
+          "timeoutMs": 4000
+        },
+        {
+          "type": "down",
+          "target": "pearl",
+          "durationMs": 0,
+          "timeoutMs": 4000
+        },
+        {
+          "type": "move",
+          "world": [
+            -2.32,
+            0.515,
+            -0.108
+          ],
+          "durationMs": 540,
+          "timeoutMs": 4000
+        },
+        {
+          "type": "up",
+          "world": [
+            -2.32,
+            0.515,
+            -0.108
+          ],
+          "durationMs": 0,
+          "timeoutMs": 4000
+        },
+        {
+          "type": "wait",
+          "durationMs": 300,
+          "timeoutMs": 4000
+        }
+      ],
+      "observeMs": 1200,
+      "expected": {
+        "raw": {
+          "inZone": 1,
+          "objects/pearl/dragging": false
+        },
+        "tolerance": 0,
+        "settlements": 0
+      }
+    },
+    {
+      "id": "edge-overlap",
+      "source": "author",
+      "initial": "reset",
+      "steps": [
+        {
+          "type": "wait",
+          "durationMs": 450,
+          "timeoutMs": 4000
+        },
+        {
+          "type": "down",
+          "target": "pearl",
+          "durationMs": 0,
+          "timeoutMs": 4000
+        },
+        {
+          "type": "move",
+          "world": [
+            -2.32,
+            0.515,
+            -0.108
+          ],
+          "durationMs": 540,
+          "timeoutMs": 4000
+        },
+        {
+          "type": "up",
+          "world": [
+            -2.32,
+            0.515,
+            -0.108
+          ],
+          "durationMs": 0,
+          "timeoutMs": 4000
+        },
+        {
+          "type": "wait",
+          "durationMs": 300,
+          "timeoutMs": 4000
+        },
+        {
+          "type": "down",
+          "target": "berry",
+          "durationMs": 0,
+          "timeoutMs": 4000
+        },
+        {
+          "type": "move",
+          "world": [
+            1.56,
+            0.515,
+            0.728
+          ],
+          "durationMs": 540,
+          "timeoutMs": 4000
+        },
+        {
+          "type": "up",
+          "world": [
+            1.56,
+            0.515,
+            0.728
+          ],
+          "durationMs": 0,
+          "timeoutMs": 4000
+        }
+      ],
+      "observeMs": 1200,
+      "expected": {
+        "raw": {
+          "inZone": 1,
+          "objects/berry/dragging": false
+        },
+        "tolerance": 0,
+        "settlements": 0
+      }
+    },
+    {
+      "id": "held-outside",
+      "source": "author",
+      "initial": "reset",
+      "steps": [
+        {
+          "type": "wait",
+          "durationMs": 450,
+          "timeoutMs": 4000
+        },
+        {
+          "type": "down",
+          "target": "pearl",
+          "durationMs": 0,
+          "timeoutMs": 4000
+        },
+        {
+          "type": "move",
+          "world": [
+            -2.32,
+            0.515,
+            -0.108
+          ],
+          "durationMs": 540,
+          "timeoutMs": 4000
+        },
+        {
+          "type": "up",
+          "world": [
+            -2.32,
+            0.515,
+            -0.108
+          ],
+          "durationMs": 0,
+          "timeoutMs": 4000
+        },
+        {
+          "type": "wait",
+          "durationMs": 300,
+          "timeoutMs": 4000
+        },
+        {
+          "type": "down",
+          "target": "berry",
+          "durationMs": 0,
+          "timeoutMs": 4000
+        },
+        {
+          "type": "move",
+          "world": [
+            2.32,
+            0.515,
+            0.728
+          ],
+          "durationMs": 540,
+          "timeoutMs": 4000
+        }
+      ],
+      "observeMs": 1200,
+      "expected": {
+        "raw": {
+          "inZone": 0,
+          "objects/berry/dragging": true
+        },
+        "tolerance": 0,
+        "settlements": 0
+      }
+    },
+    {
+      "id": "reacquire-after-view",
+      "source": "author",
+      "initial": "reset",
+      "steps": [
+        {
+          "type": "click",
+          "view": "near",
+          "durationMs": 65,
+          "timeoutMs": 4200
+        },
+        {
+          "type": "click",
+          "view": "angle",
+          "durationMs": 65,
+          "timeoutMs": 4200
+        },
+        {
+          "type": "wait",
+          "durationMs": 450,
+          "timeoutMs": 4000
+        },
+        {
+          "type": "down",
+          "target": "pearl",
+          "durationMs": 0,
+          "timeoutMs": 4000
+        },
+        {
+          "type": "move",
+          "world": [
+            -2.32,
+            0.515,
+            -0.108
+          ],
+          "durationMs": 540,
+          "timeoutMs": 4000
+        },
+        {
+          "type": "up",
+          "world": [
+            -2.32,
+            0.515,
+            -0.108
+          ],
+          "durationMs": 0,
+          "timeoutMs": 4000
+        },
+        {
+          "type": "wait",
+          "durationMs": 300,
+          "timeoutMs": 4000
+        },
+        {
+          "type": "click",
+          "view": "above",
+          "durationMs": 65,
+          "timeoutMs": 4200
+        },
+        {
+          "type": "click",
+          "view": "reset",
+          "durationMs": 65,
+          "timeoutMs": 4200
+        }
+      ],
+      "observeMs": 1200,
+      "expected": {
+        "raw": {
+          "inZone": 1,
+          "objects/pearl/dragging": false
+        },
+        "tolerance": 0,
+        "settlements": 0
+      }
+    }
+  ]
+}

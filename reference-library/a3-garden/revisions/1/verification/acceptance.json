@@ -1,0 +1,201 @@
+{
+  "schemaVersion": 1,
+  "levelId": "a3-garden",
+  "revision": 1,
+  "seed": 4103,
+  "cases": [
+    {
+      "id": "waiting",
+      "source": "author",
+      "initial": "reset",
+      "steps": [],
+      "observeMs": 850,
+      "expected": {
+        "settlements": 0,
+        "tolerance": 0,
+        "raw": {
+          "objects/bee/alive": true,
+          "objects/bee/on": false,
+          "signals/alert": false,
+          "objects/west/alive": true,
+          "objects/east/alive": true,
+          "objects/south/alive": true
+        }
+      }
+    },
+    {
+      "id": "one-left",
+      "source": "author",
+      "initial": "reset",
+      "steps": [
+        {
+          "type": "wait",
+          "durationMs": 520,
+          "timeoutMs": 3000
+        },
+        {
+          "type": "click",
+          "target": "east",
+          "durationMs": 0,
+          "timeoutMs": 3000
+        },
+        {
+          "type": "wait",
+          "durationMs": 330,
+          "timeoutMs": 3000
+        },
+        {
+          "type": "click",
+          "target": "west",
+          "durationMs": 0,
+          "timeoutMs": 3000
+        },
+        {
+          "type": "wait",
+          "durationMs": 330,
+          "timeoutMs": 3000
+        }
+      ],
+      "observeMs": 850,
+      "expected": {
+        "settlements": 0,
+        "tolerance": 0,
+        "raw": {
+          "objects/bee/alive": true,
+          "objects/bee/on": false,
+          "signals/alert": false,
+          "objects/east/alive": false,
+          "objects/west/alive": false,
+          "objects/south/alive": true
+        }
+      }
+    },
+    {
+      "id": "all-away-still-alert",
+      "source": "author",
+      "initial": "reset",
+      "steps": [
+        {
+          "type": "wait",
+          "durationMs": 520,
+          "timeoutMs": 3000
+        },
+        {
+          "type": "click",
+          "target": "bee",
+          "durationMs": 0,
+          "timeoutMs": 3000
+        },
+        {
+          "type": "wait",
+          "durationMs": 330,
+          "timeoutMs": 3000
+        },
+        {
+          "type": "click",
+          "target": "west",
+          "durationMs": 0,
+          "timeoutMs": 3000
+        },
+        {
+          "type": "wait",
+          "durationMs": 330,
+          "timeoutMs": 3000
+        },
+        {
+          "type": "click",
+          "target": "east",
+          "durationMs": 0,
+          "timeoutMs": 3000
+        },
+        {
+          "type": "wait",
+          "durationMs": 330,
+          "timeoutMs": 3000
+        },
+        {
+          "type": "click",
+          "target": "south",
+          "durationMs": 0,
+          "timeoutMs": 3000
+        },
+        {
+          "type": "wait",
+          "durationMs": 330,
+          "timeoutMs": 3000
+        }
+      ],
+      "observeMs": 850,
+      "expected": {
+        "settlements": 0,
+        "tolerance": 0,
+        "raw": {
+          "objects/bee/alive": true,
+          "objects/bee/on": true,
+          "signals/alert": true,
+          "objects/east/alive": false,
+          "objects/west/alive": false,
+          "objects/south/alive": false
+        }
+      }
+    },
+    {
+      "id": "calm-keeps-progress",
+      "source": "author",
+      "initial": "reset",
+      "steps": [
+        {
+          "type": "wait",
+          "durationMs": 520,
+          "timeoutMs": 3000
+        },
+        {
+          "type": "click",
+          "target": "south",
+          "durationMs": 0,
+          "timeoutMs": 3000
+        },
+        {
+          "type": "wait",
+          "durationMs": 330,
+          "timeoutMs": 3000
+        },
+        {
+          "type": "click",
+          "target": "bee",
+          "durationMs": 0,
+          "timeoutMs": 3000
+        },
+        {
+          "type": "wait",
+          "durationMs": 330,
+          "timeoutMs": 3000
+        },
+        {
+          "type": "click",
+          "target": "bee",
+          "durationMs": 0,
+          "timeoutMs": 3000
+        },
+        {
+          "type": "wait",
+          "durationMs": 330,
+          "timeoutMs": 3000
+        }
+      ],
+      "observeMs": 850,
+      "expected": {
+        "settlements": 0,
+        "tolerance": 0,
+        "raw": {
+          "objects/bee/alive": true,
+          "objects/bee/on": false,
+          "signals/alert": false,
+          "objects/west/alive": true,
+          "objects/east/alive": true,
+          "objects/south/alive": false
+        }
+      }
+    }
+  ]
+}

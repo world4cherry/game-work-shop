@@ -61,6 +61,10 @@ switch (task) {
     worker('desk:browser')
     node(art, '--test', 'viewer.test.mjs')
     break
+  case 'test:mechanical':
+    if (!extra.length) worker('build')
+    node(workshop, '--import', 'tsx', '../qa/dual/mechanical-suite.mjs', ...extra)
+    break
   case 'test:play':
     const {suites} = requireProduction()
     node(workshop, '--import', 'tsx', '../qa/play.mjs')

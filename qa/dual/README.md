@@ -2,9 +2,19 @@
 
 ## 基础阶段运行什么
 
-在仓库根目录完成 `npm run setup` 后执行 `npm run test:dual`。当前 131 项工具自测覆盖[登记与封存](rt-registration.test.mjs)、[供电连续性](rt-power.test.mjs)、[矩阵](matrix.test.mjs)、[受控预期](ct-expect.test.mjs)和[胜负复算](rt-oracle.test.mjs)。[基础回归](../foundation/README.md)与[相机场景演练](../camera/README.md)另跑。它们均不生成生产批次结论。
+在仓库根目录完成 `npm run setup` 后执行 `npm run test:dual`。工具自测覆盖[登记与封存](rt-registration.test.mjs)、[供电连续性](rt-power.test.mjs)、[矩阵](matrix.test.mjs)、[受控预期](ct-expect.test.mjs)、[输入约束](input-contract.test.mjs)、[受控取点](ct-input.test.mjs)、[实时触摸](rt-touch.test.mjs)和[胜负复算](rt-oracle.test.mjs)。[基础回归](../foundation/README.md)与[相机场景演练](../camera/README.md)另跑。它们均不生成生产批次结论。
 
 [生产入口](run.mjs)先检查生产清单。当前 `current` 与 `history` 都为空，`focus` 为 `null`。`npm run qa:dual` 及各阶段、[正式时钟对照](clock-compare.mjs)均应因 `E_NO_PRODUCTION` 停止。安装依赖和新建输出目录不能代替登记。
+
+### 机械交互演练
+
+在仓根执行 `npm run test:mechanical`。默认重建播放器并新建受控构建。若已执行 `npm run build`，可用 `npm run test:mechanical -- <受控构建绝对路径>` 搭配同轮 `workshop/dist-test`。每次在 `workshop/evidence/mechanical-*` 新建结果目录。先看 `suite.json`，再查受控的 `summary.json`、实时的 `realtime.json` 和各会话的原始记录。用同一场景分别对照三件事。
+
+1. [脚本](input-contract.mjs)在输入前确定坐标来源、手势归属和唯一偏移。当前批次每份正解的首个非等待动作须为有目标的按下或点击。只有偏移行在该点横向加 4 CSS 像素，按实收的 Float32 精度核对。普通作者回放仍可先切视角。
+2. [独立几何检查](input-geometry.mjs)用关卡绑定、部件标定和本次绘制重建操作点。中心、外缘及表面分别证明可见性。对拖动核对起点、捕获、十段移动和释放。视角操作核对按钮、实收、抬起时焦点、保存姿态及后续重绘。切换后须重新采样。受控回放按物理时钟和事件屏障取证，实时回放按采样时刻、派发时限和实收时刻取证。
+3. [场景](mechanical-scenes.mjs)检查按键互斥、旋钮提交角度、压杆锁定与脱扣回程。[平移场景](pan-scene.mjs)检查返回保留平移、复位恢复初始视角，单独移动镜头不能通关。压杆脱扣、归位、抬指和结算是四个事件，分别核对回程步数、稳定时间和通关前抬指。
+
+[受控演练](mechanical-browser.mjs)在鼠标、模拟触摸下分别跑 4 个正解和 4 个反例，另跑一次外缘偏移，共 17 场。[故障对照](mechanical-faults.mjs)只改内存副本，核对拒绝原因并回读原件。[实时演练](mechanical-realtime.mjs)用独立页面跑 4 个模拟触摸正解。以上均为本机工程检查，不计入正式双轨或真机签收。
 
 ### 受控浏览器演练
 
@@ -25,8 +35,8 @@ if ($LASTEXITCODE -eq 0) {
 ## 变更登记
 
 1. 先审查[生产与回归套件](../../workshop/tools/suites.json)、实际修订、解法、作者反例和内容清单。按[矩阵](matrix.mjs)独立编写[有序批次](registration/batch.v2.json)并更新[整文件字节摘要](registration/batch.v2.sha256)。`dataRef` 绑定完整内容清单。按套件顺序列出当前条目，每个条目声明 `key`、`seed`、`random`、`negative` 和 `condition`，反例 ID 须与输入同序且至少一个，每个反例结算为零。含 `wander` 要登记随机性。
-2. `focus` 必须是当前条目，正解第一个非等待步骤须为有目标的 `click` 或 `down`。兼容、实验和图集键按 `history`、`lab`、`gallery` 顺序核对，允许 `history` 为空。`interaction` 单独用于研发回归。重复、缺失、错版、错序、未登记或无法复算的输入均应停下查明。
-3. [固定判据](registration/rules.v2.json)与[触摸环境](../../workshop/experiments/touch-environment.json)分别锁定摘要。调整环境或判据应先评审[读取器](rt-registration.mjs)和控制用例，不能在测量中换版本或根据运行结果回填。工程通道和已审通道分别核实。
+2. `focus` 必须是当前条目。所有当前条目的正解第一个非等待步骤须为有目标的 `click` 或 `down`。兼容、实验和图集键按 `history`、`lab`、`gallery` 顺序核对，允许 `history` 为空。`interaction` 单独用于研发回归。重复、缺失、错版、错序、未登记或无法复算的输入均应停下查明。
+3. [固定判据](registration/rules.v3.json)与[触摸环境](../../workshop/experiments/touch-environment.json)分别锁定摘要。调整环境或判据应先评审[读取器](rt-registration.mjs)和控制用例，不能在测量中换版本或根据运行结果回填。工程通道和已审通道分别核实。
 
 ### 如何计算本轮分母
 

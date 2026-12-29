@@ -1,0 +1,112 @@
+{
+  "schema": "workshop-rules/3",
+  "environment": {
+    "system": "Windows x64",
+    "browser": "msedge",
+    "version": "159.0.4402.78",
+    "flags": [],
+    "local": true,
+    "approval": "engineering only",
+    "mask": 4095,
+    "power": "AC",
+    "timing": "Paired 1 ms timer on AC. Retain before, request, release and continuity checks.",
+    "order": "All registered suites with concurrent pressure, three probes, independent current, quiet 30s, then three fresh probes and five serial groups with 15s minimum gaps.",
+    "probes": "all visible and zero inputs; same renderer & version; 14 < interval < 19; lag < interval/3",
+    "candidate": "Clean main, an independently checked source copy and one fresh seal per run. No score repair or retries in place."
+  },
+  "registration": "4cc9dc4a8d0fcf26edb558bf93d9839e5aff1ca7255ddfd493a72c90cc8cc4cd",
+  "variants": [
+    "A",
+    "B",
+    "C"
+  ],
+  "ct": [
+    "same candidate, wasm, plan, viewport and seed. fresh contexts A single tick, B 1/7/13 chunks split at boundaries, C hold 600 ms realtime before start and 75ms after key sampling. Canonical state + input order + settlement tick must match. Never reuse raw record.",
+    "tick 0 initial. 3000 units/sec or exact equivalent, 50 units/step. No prediction, only mouse or browser CDP, real input receives bound to epoch+seq+tick+draw. In offset mode the first contact must follow the registered input policy. No late input continuation.",
+    "full negative observation from last action incl. final receipt + physics coverage. held left down. zero forbidden wins; original raw expectations. solution fully paired. independent T01 no early success, max 1 tick late. final win shown once.",
+    "Recompute settlement from registered conditions and per-step measurements. Keep timing checks separate from real-time runs."
+  ],
+  "logic": [
+    "step0",
+    "dt60",
+    "hold29/30/31",
+    "interrupted18then30",
+    "support60",
+    "reset",
+    "cursor/old-epoch",
+    "push4/5mouse",
+    "push8/9touch",
+    "hold499/500/501",
+    "rise150",
+    "cancel",
+    "foreground occlusion",
+    "turn, acceleration and camera",
+    "first divergent field",
+    "segment overflow"
+  ],
+  "negative": [
+    "x ULP",
+    "y drift",
+    "duplicate",
+    "damaged screenshot",
+    "changed viewport",
+    "false projected center",
+    "hidden target",
+    "seed",
+    "build",
+    "content",
+    "pointer mode",
+    "offset",
+    "invoked at cutoff",
+    "changed page cutoff",
+    "changed transport cutoff",
+    "forged driver bound",
+    "invalid sample limit",
+    "half frame overdue",
+    "render spike",
+    "wrong received step",
+    "order",
+    "missing last trial",
+    "copy across groups",
+    "short gap",
+    "CT as RT",
+    "RT as CT",
+    "stale epoch",
+    "order inversion",
+    "advance through input",
+    "changed tick",
+    "missing receipt",
+    "projection swap",
+    "backwards time",
+    "state field mutation",
+    "rename recycled artifact",
+    "short negative window",
+    "wrong revision",
+    "wrong target",
+    "wrong settlement",
+    "recycled timeline"
+  ],
+  "faults": [
+    "premature alignment",
+    "accept occupied region",
+    "double elimination credit",
+    "restored controls"
+  ],
+  "input": {
+    "offset": {
+      "mode": "touch",
+      "x": 4,
+      "y": 0,
+      "precision": "Float32",
+      "appliesTo": "first non-wait step of every current solution, a targeted click or down"
+    },
+    "origins": {
+      "target": "visible object centre",
+      "part": "visible part centre",
+      "surface": "declared visible rim or face reprojected from calibrated local coordinates",
+      "delta": "actual captured press plus displacement scaled by the short side of its viewport"
+    },
+    "camera": "A toolbar click needs its own visible button, two trusted receipts, an accepted transition and a new paint. Pan begins on empty canvas, preserves orientation and zoom, and remains within its configured limit.",
+    "capture": "Changing a drag destination never changes the owner. A view command invalidates repeat. The selected surface and centre have independent visibility."
+  }
+}

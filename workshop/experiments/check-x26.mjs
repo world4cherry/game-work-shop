@@ -8,12 +8,24 @@ import {pathToFileURL} from 'node:url'
 import {requireProduction} from '../tools/project-paths.mjs'
 import {options,plan} from '../tools/replay-core.ts'
 import {checkObservation} from '../tools/trace-audit.ts'
+import {inputPlan,receiptPoint} from '../../qa/dual/input-contract.mjs'
 
 const read=p=>readFileSync(p,'utf8').replace(/^\uFEFF/,'')
 const json=p=>JSON.parse(read(p))
 const hash=p=>createHash('sha256').update(readFileSync(p)).digest('hex')
 const makeStats=()=>({cases:0,offset:0,sent:0,received:0,settlements:0})
 const eq=assert.deepStrictEqual
+
+// Bind the trace to the requested target before measuring. Sample time
+// and event time may differ, especially for moving body centres.
+export function checkWindowOffset(hit,timing,step,offset){
+  const point=receiptPoint(step,hit)
+  eq([timing.touch,timing.target,timing.part,timing.anchor,timing.offset,timing.receivedTick],
+    [true,step.target,step.part,step.anchor,offset,hit.tick],'E_WINDOW_TARGET')
+  eq([hit.pointerType,hit.type,hit.seq],['touch','pointerdown',1],'E_WINDOW_PRESS')
+  if(step.anchor&&step.anchor!=='center')eq(timing.receivedAnchor,point,'E_WINDOW_ANCHOR')
+  eq([hit.x,hit.y],[Math.fround(point[0]+offset),Math.fround(point[1])],'E_WINDOW_OFFSET')
+}
 
 // Check the script's press/release structure independently of the detailed
 // timing, coordinates, optional move on release and coalescing proof in checkInput.
@@ -152,10 +164,11 @@ function recheck(current,windowDir,pin,roster,registration){
           eq([...new Set(trace.draws.map(d=>d.eliminated))],Array.from({length:targets.length+1},(_,i)=>i))
         }
         if(o.offset){
-          const t=trace.timing[0],hit=trace.input[0],center=t.part?hit.partCenter:hit.center
-          assert.equal(t.receivedTick,hit.tick)
-          assert.equal(Math.fround(hit.x),Math.fround(center[0]+o.offset))
-          assert.equal(Math.fround(hit.y),Math.fround(center[1]))
+          const intent=inputPlan(trial.steps,mode,o.offset)
+          const first=intent.findIndex(s=>s.shift!==0)
+          const t=trace.timing[0],hit=trace.input[0]
+          eq(t.step,first,'E_WINDOW_STEP')
+          checkWindowOffset(hit,t,trial.steps[first],intent[first].shift)
           const key=t.sample.reason+' / '+(hit.tick-t.sample.tick)
           windows[key]=(windows[key]??0)+1
         }

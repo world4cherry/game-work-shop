@@ -1,5 +1,6 @@
 import {oracle} from './rt-oracle.mjs'
 import {offsetCheck,touchProof} from './rt-touch.mjs'
+import {receiptPoint} from './input-contract.mjs'
 export {offsetCheck,telemetry} from './rt-touch.mjs'
 import {assert,hash,sha,read,eq,json,tree,list} from './rt-files.mjs'
 import {inflateSync} from 'node:zlib'
@@ -39,13 +40,14 @@ export function checkContent(path,ref,code,seed,group){
  eq(names.sort(),[...required].sort());const content=sha(tree(path,names));eq(hash(path+'/content-0.tsv'),content)
  return content
 }
-export function calcHit(raw,q){
+export function calcHit(raw,q,anchor){
  const p=q.ray.projection,m=p.matrix,target=raw.frames[q.tick].objects.find(o=>o.id===q.hitId)
  assert(target?.alive&&target.enabled&&target.present)
  const [x,y,z]=target.position,u=x*m[3]+y*m[7]+z*m[11]+m[15],a=x*m[0]+y*m[4]+z*m[8]+m[12],b=x*m[1]+y*m[5]+z*m[9]+m[13]
  const center=[p.left+(1+a/u)*p.width/2,p.top+(1-b/u)*p.height/2]
  assert(center.every((v,i)=>Math.abs(v-q.center[i])<1e-6),'reprojection')
- return [q.x-center[0],q.y-center[1]]
+ const origin=q.hitPart==null?center:receiptPoint({target:q.hitId,part:q.hitPart,anchor},q)
+ return [q.x-origin[0],q.y-origin[1]]
 }
 export function elapsed(raw,q){
  const t=raw.timing?.[0],p=t?.dispatchProbe,s=t?.sample
@@ -86,13 +88,19 @@ export function inspect({d,n,sm,row,seen,imageSize,trial,window,content}){
  const q=raw.input[0],pic=read(p+'.png')
  row.image=sha(pic);row.received=raw.input.length
  row.fingerprint=mark(seen,raw)
- if(window&&q?.hitId){row.delta=calcHit(raw,q);row.latency=elapsed(raw,q);row.ticks=raw.input.map(v=>v.tick);row.receivedAt=q.tick}
+ const base=d+'/levels/'+trial.key.replace('@','/')+'/'
+ const solution=window||trial.offset?json(base+'solution.json'):null
+ const first=solution?.steps.find(s=>s.type==='down'||s.type==='click')
+ if(window){
+  row.ticks=raw.input.map(v=>v.tick)
+  if(q?.hitId){row.delta=calcHit(raw,q,first?.anchor);row.latency=elapsed(raw,q);row.receivedAt=q.tick}
+ }
  eq(raw.raw.id+'@'+raw.raw.revision,trial.key);eq(raw.seed,trial.seed)
  eq(doc.caseId,trial.caseId);eq(a.observedSeed,trial.seed);eq(doc.expected.settlements,trial.expectedSettlements)
  checkImage(pic,...imageSize)
  eq(raw.input,a.samples);eq(raw.dispatch,doc.input);eq(raw.pauses,[]);eq(raw.errors,[])
  assert(raw.input.every(e=>e.pointerType===trial.mode));eq(raw.raw.received,raw.input.length)
- if(trial.offset&&q)offsetCheck(q,trial.offset)
+ if(trial.offset&&q)offsetCheck(q,trial.offset,first?.anchor)
  if(doc.result==='失败')return
  eq(doc.result,'通过');eq(doc.errorCode,null);eq(doc.failures,[]);eq(row.actual,trial.expectedSettlements)
  eq(raw.frames.find(x=>x.events)?.tick??null,a.firstSettlementTick)
@@ -101,12 +109,10 @@ export function inspect({d,n,sm,row,seen,imageSize,trial,window,content}){
  assert(raw.frames.every(x=>!('units' in x))&&!raw.commands&&!raw.session,'CT as RT')
  assert(raw.draws.every((e,i)=>e.seq===i+1&&(!i||raw.draws[i-1].time<=e.time)))
  assert(raw.input.every((e,i)=>e.seq===i+1&&(!i||raw.input[i-1].receivedAt<=e.receivedAt)))
- const base=d+'/levels/'+trial.key.replace('@','/')+'/'
  const level=json(base+'level.json')
  eq([level.id+'@'+level.revision,level.seed],[trial.key,trial.seed])
  row.oracle=oracle(level,raw,trial.expectedSettlements)
  if(window||trial.offset){
-  const solution=json(base+'solution.json')
   eq(doc.expected.timeoutMs,solution.timeoutMs)
   row.transport=touchProof(raw,solution,trial.offset,level)
   if(window&&trial.offset){

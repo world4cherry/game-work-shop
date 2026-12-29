@@ -99,6 +99,10 @@ for(const [name,change,why] of [
   ['random switch',x=>x.batch.current[1].random=false,'E_RANDOM'],
   ['undeclared movement',x=>x.docs['index-probe@13'].level.objects[0].behaviors=[{type:'wander'}],'E_RANDOM'],
   ['no touch target',x=>x.docs['probe-two@7'].solution.steps=[{type:'wait'}],'E_OFFSET_TARGET'],
+  ['camera before a non-focus offset',x=>x.docs['index-probe@13'].solution.steps.unshift(
+    {type:'wait'},{type:'click',view:'near'}),'E_OFFSET_TARGET'],
+  ['untargeted first drag on a non-focus level',x=>x.docs['index-probe@13'].solution.steps.unshift(
+    {type:'down',world:[0,1,0]}),'E_OFFSET_TARGET'],
   ['missing declared art',x=>delete x.docs['gallery@1'].art,'E_ART'],
   ['missing source digest',x=>x.index.revisions.at(-1).digest=null,'E_DIGEST']
 ])test('batch rejects '+name,()=>{

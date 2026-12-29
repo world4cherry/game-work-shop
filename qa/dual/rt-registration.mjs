@@ -9,7 +9,7 @@ import {project,sha,compileBatch,controlledOrder} from './matrix.mjs'
 import {requireProduction,registry,regular} from '../../scripts/paths.mjs'
 
 export const original=fileURLToPath(new URL('./registration/',import.meta.url))
-const protocolDigest='29788050f038818ad6a4aaeae4a2aa7e87287f8b002e1bbcbaeab74ecadf7a0f'
+const protocolDigest='448c5933875571e694b0892ef6d6e257e21c1bb4c18ab416d3d853a50246cff1'
 const config='experiments/touch-environment.json'
 const eq=assert.deepStrictEqual
 const read=readFileSync
@@ -18,10 +18,10 @@ const git=(cwd,...args)=>execFileSync('git',['--no-optional-locks',...args],{cwd
 // Rule changes require review of the verifier. A new batch only needs its
 // independent declaration and byte pin. Neither can be generated from a run.
 export function readRegistration(directory=original){
-  const rules=regular(join(directory,'rules.v2.json'))
+  const rules=regular(join(directory,'rules.v3.json'))
   eq(sha(rules),protocolDigest,'E_REGISTRATION')
   const protocol=JSON.parse(rules)
-  eq(protocol.schema,'workshop-rules/2')
+  eq(protocol.schema,'workshop-rules/3')
   const data=regular(join(directory,'batch.v2.json'))
   eq(regular(join(directory,'batch.v2.sha256')).toString(),sha(data)+'\n','E_BATCH_PIN')
   const batch=JSON.parse(data)

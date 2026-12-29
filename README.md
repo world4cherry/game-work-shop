@@ -122,6 +122,7 @@ node tools/level.mjs create my-game 42
 | 基础阶段回归 | `npm run test:foundation`，详见[基础验证](qa/foundation/README.md) |
 | 默认、观测及集成测试 | `npm test`、`npm run test:observe`、`npm run test:integration` |
 | 播放器、工作台与资源浏览器 | `npm run test:browser` |
+| 机械交互与相机端到端回归 | `npm run test:mechanical`，在 Edge 中核对[受控回放、故障对照和实时触摸](qa/dual/README.md#机械交互演练) |
 | 双轨工具自测与相机检查 | `npm run test:dual`、`npm run qa:camera`、`npm run qa:camera -- browser`。完整场景和性能采样另见[相机专项](qa/camera/README.md)中的 `-- scenarios` 和 `-- budget` |
 | 交接演练 | `npm run test:handoff`，核对操作员演练、E03 受控作者样例及 H10 模拟签发、接收和重复接收 |
 

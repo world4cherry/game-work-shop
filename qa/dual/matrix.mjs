@@ -2,6 +2,7 @@
 // or release result is an input to this module.
 import assert from 'node:assert/strict'
 import {sha} from './digest.mjs'
+import {inputPlan} from './input-contract.mjs'
 export {project,sha} from './digest.mjs'
 
 const eq=assert.deepStrictEqual
@@ -121,10 +122,9 @@ export function compileBatch(batch,{roster,index,content,readDocs}){
         eq(spec.negative,roster.cases[key],'E_CASES')
       }
       const inputs=readDocs(record)
-      if(key===batch.focus){
-        const first=inputs.solution.steps.find(s=>s.type!=='wait')
-        assert(first?.target&&['click','down'].includes(first.type),'E_OFFSET_TARGET')
-      }
+      // Each current solution has its own offset row. Focus only determines
+      // which one gets the additional pressure and window runs.
+      if(scope==='current')inputPlan(inputs.solution.steps,'touch',4)
       const {rows,jobs,input}=entry(scope,key,spec,record,inputs,content)
       expected.push(...rows)
       plan.jobs.push(...jobs)

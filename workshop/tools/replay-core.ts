@@ -72,8 +72,12 @@ export type Options=ReturnType<typeof options>
 // Only the formal offset job must prove a visible target at the very
 // first press. Single author runs can select a view before aiming.
 export function checkFormalOffset(steps:Step[]){
-  const i=steps.findIndex(s=>s.type==='click'||s.type==='down')
-  if(i>=0&&steps[i].view!==undefined)throw Error('E_OFFSET /steps/'+i+'/view 正式偏移测试首个按下须指定可见目标')
+  const i=steps.findIndex(s=>s.type!=='wait'),first=steps[i]
+  if(!first)throw Error('E_OFFSET /steps 正式偏移测试需要至少一次按下')
+  if(!['click','down'].includes(first.type)||!first.target||first.view!==undefined){
+    const field=first.view!==undefined?'view':'target'
+    throw Error('E_OFFSET /steps/'+i+'/'+field+' 正式偏移测试首个按下须指定可见目标')
+  }
 }
 
 // A fixed step may contain several releases. Only the primary key has an

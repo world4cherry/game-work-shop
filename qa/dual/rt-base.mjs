@@ -15,6 +15,7 @@ if(fs.existsSync(dir+'/seal.json')||fs.existsSync(o.platformRoot+'/opened.json')
 }
 export const refs=protocol.currentRTplans
 export const reviewFiles=['rt-base','rt-files','rt-oracle','support-witness','rt-seal','rt-registration','digest','matrix',
+  'input-contract','input-geometry','ct-input','ct-expect','ct-review',
   'rt-observe','rt-touch','rt-probes','rt-challenge','rt-fault','fault-probe','rt-controls','rt-review']
 export const expList=[...Object.keys(refs).map(k=>[k,k]),['independent','current']]
 export const stepLogs={current:'audit-current',history:'audit-history',lab:'audit-lab',gallery:'audit-gallery',independent:'review-independent'}

@@ -94,7 +94,13 @@ it('requires a separate click and leaves old first-press offset cases unchanged'
   const object:Step={type:'click',target:'body',durationMs:0,timeoutMs:500}
   expect(()=>checkFormalOffset([wait,step,object])).toThrow('E_OFFSET /steps/1/view')
   checkFormalOffset([wait,object,step])
-  checkFormalOffset([wait])
+  checkFormalOffset([wait,{...object,type:'down',part:'dial',anchor:'rim'}])
+  const unbound:Partial<Step>[]=[{x:21,y:12},{world:[0,0,0]},{repeat:true}]
+  for(const first of unbound){
+    const click:Step={type:'click',durationMs:0,timeoutMs:500,...first}
+    expect(()=>checkFormalOffset([wait,click,object])).toThrow('E_OFFSET /steps/1/target')
+  }
+  expect(()=>checkFormalOffset([wait])).toThrow('E_OFFSET /steps')
 })
 
 it('preserves the original snapshot across a switch and clears it on back',()=>{

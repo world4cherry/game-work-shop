@@ -37,7 +37,7 @@ test('protocol controls exercise the same seal checks without issuing a producti
   verifySeal(reg,seal.candidate,seal)
   verifyReceipt(reg,receipt)
 })
-const files=['rules.v2.json','batch.v2.json','batch.v2.sha256']
+const files=['rules.v3.json','batch.v2.json','batch.v2.sha256']
 for(const target of files)test('reject changed registration bytes '+target,t=>{
   const dir=temp(t)
   for(const name of files)writeFileSync(join(dir,name),readFileSync(join(original,name),'utf8')+(name===target?' ':''))

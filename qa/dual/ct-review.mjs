@@ -11,6 +11,9 @@ import assert from 'node:assert/strict'
 import {oracle} from './rt-oracle.mjs'
 import {registration,bindCandidate,checkCT} from './rt-registration.mjs'
 import {checkJobs,hash,sha} from './ct-expect.mjs'
+import {partHit,viewClick} from './ct-input.mjs'
+import {anchorPoint,panGesture,project} from './input-geometry.mjs'
+import {inputPlan,receiptPoint} from './input-contract.mjs'
 import {regular} from '../../scripts/paths.mjs'
 const eq=assert.deepEqual
 const read=name=>JSON.parse(regular(name))
@@ -167,13 +170,6 @@ function timeline(t){
   }
   return advances
 }
-function project([x,y,z],p){
-  const m=p.matrix
-  const row=i=>m[i]*x+m[4+i]*y+m[8+i]*z+m[12+i]
-  const den=row(3)
-  assert(m.every(Number.isFinite)&&den>0&&Math.abs(row(2))<=den)
-  return [p.left+p.width*(1+row(0)/den)/2,p.top+p.height*(1-row(1)/den)/2]
-}
 // Only the final wait of a solution can run past the completed presentation.
 // The registered presentation is rounded to controlled units at its final paint.
 function endpoint(t,j,level){
@@ -207,7 +203,9 @@ function schedule(t,j,advances,level){
   const passive=j.test.kind==='author'&&j.test.steps.every(s=>s.type==='wait')
   eq(t.input.length===0,passive,'SCRIPT_RECEIPTS')
   const stop=endpoint(t,j,level)
-  let index=0,last,origin,push=false,shift=j.offset,now=0,down=false,held,pointer
+  const plan=inputPlan(j.test.steps,j.mode,j.offset)
+  let index=0,last,origin,push=false,now=0,down=false,held,pointer
+  let panMode=false,panStart
   const expectedAdvances=[],waits=j.variant==='C'?[[0,0,600]]:[]
   const [width,height]=j.viewport.split('x').map(Number)
   function advance(goal){
@@ -218,68 +216,69 @@ function schedule(t,j,advances,level){
     }
   }
   for(const [k,step] of j.test.steps.entries()){
+    const {kind,shift}=plan[k]
     const end=now+step.durationMs*3
     assert(step.durationMs<=step.timeoutMs)
-    if(step.type==='wait'){advance(k===j.test.steps.length-1?stop:end);continue}
+    if(kind==='wait'){advance(k===j.test.steps.length-1?stop:end);continue}
     const first=t.dispatch[index]
-    const d=t.draws[(step.part?first.sampleDraw:first.draw)-1]
+    const isPart=kind==='part'||kind==='surface'||kind==='delta'
+    const d=t.draws[(isPart?first.sampleDraw:first.draw)-1]
     let point
-    if(step.part){
+    if(kind==='view')point=viewClick(t,index,step.view,[width,height],level.scene.orbit)
+    else if(isPart){
+      assert(d,'STALE_PART')
       const item=d.parts?.[step.target]?.[step.part]
       assert(item?.partId&&item.center?.length===2&&item.center.every(Number.isFinite),'PART')
       const current=t.commands.findLast(c=>c.received===index&&c.units===now)??t.initial
       eq([d.seq,d.units,d.received],[current.draw,now,index],'STALE_PART')
       if(['move','up'].includes(step.type)){
         assert(held,'NO_CAPTURE')
-        eq([step.target,step.part,item.partId],[held.target,held.part,held.id],'CAPTURE')
+        eq([step.target,step.part,item.partId,item.partProfile],[held.target,held.part,held.id,held.profile],'CAPTURE')
         eq([d.projection.width,d.projection.height],held.size,'PART_VIEW')
       }
-      if(step.deltaView){
-        assert(held&&!step.anchor&&step.deltaView.length===2&&step.deltaView.every(v=>Math.abs(v)<=2),'DELTA')
+      if(kind==='delta'){
         point=held.origin.map((x,i)=>x+step.deltaView[i]*Math.min(...held.size))
       }else{
-        assert(item.visible&&(!step.anchor||step.anchor==='center'),'PART_HIDDEN')
-        if(item.anchors?.center)eq(item.anchors.center,item.center,'PART_ANCHOR')
-        point=item.center
+        point=anchorPoint(level,step,item,d.projection)
       }
-    }else if(step.target){
+    }else if(kind==='target'){
       assert(d.visible[step.target])
       point=d.screen[step.target]
       const o=t.frames[d.tick].objects.find(o=>o.id===step.target)
       const xy=project(o.position,d.projection)
       assert(xy.every((a,i)=>Math.abs(a-point[i])<1e-5),'TARGET_PROJECTION')
-    }else if(step.world)point=project(step.world,d.projection)
-    else if(step.repeat)point=origin
-    else point=[step.x,step.y]
-    function event(type,point){
+    }else if(kind==='world')point=project(step.world,d.projection)
+    else if(kind==='repeat')point=origin
+    else if(kind==='screen')point=[step.x,step.y]
+    else assert.fail('INPUT_SOURCE')
+    function event(type,xy){
       const e=t.input[index],s=t.dispatch[index++]
       eq([s.step,s.type,s.units,e.type,e.pointerType],[k,type,now,'pointer'+type,j.mode],'SCRIPT')
       if(type==='down')eq(s.target,step.target,'TARGET')
-      eq([s.x,s.y],point,'POINT')
+      eq([s.x,s.y],xy,'POINT')
+      eq([s.view,e.view],[step.view,step.view],'VIEW_RECEIPT')
       eq([s.part,s.anchor,s.deltaView],[step.part,step.anchor,step.deltaView],'PART_ROLE')
-      if(step.part)eq([s.target,s.sampleDraw],[step.target,d.seq],'PART_DRAW')
+      if(isPart)eq([s.target,s.sampleDraw],[step.target,d.seq],'PART_DRAW')
       assert([e.x,e.y].every((n,i)=>n>=0&&n<[width,height][i]))
-      const precise=point.every((n,i)=>Math.fround(n)===[e.x,e.y][i])
-      const floored=point.every((n,i)=>Math.floor(n)===[e.x,e.y][i])
+      const precise=xy.every((n,i)=>Math.fround(n)===[e.x,e.y][i])
+      const floored=xy.every((n,i)=>Math.floor(n)===[e.x,e.y][i])
       assert(precise||j.mode==='mouse'&&floored,'DELIVERY')
       if(type==='down'){
         assert(!down)
         down=true
         pointer=e.pointerId
-        eq(e.ray.projection,d.projection,'CAMERA')
-        if(step.part){
+        if(kind!=='view')eq(e.ray?.projection,d.projection,'CAMERA')
+        if(step.target)eq(receiptPoint(step,e),point,isPart?'PART_HIT':'TARGET')
+        if(isPart){
           const item=d.parts[step.target][step.part]
-          eq([e.hitId,e.hitPart,e.hitPartId,e.partVisible,e.partCenter],
-            [step.target,step.part,item.partId,true,item.center],'PART_HIT')
-          held={target:step.target,part:step.part,id:item.partId,origin:[e.x,e.y],
+          partHit(step,item,e,point,shift)
+          held={target:step.target,part:step.part,id:item.partId,profile:item.partProfile,origin:[e.x,e.y],
             gesture:e.gestureId,size:[d.projection.width,d.projection.height]}
-        }else if(step.target){
-          eq([e.hitId,e.hitPart??null,e.visible,e.center],[step.target,null,true,d.screen[step.target]],'TARGET')
+        }else if(panMode&&step.type==='down'&&!step.target){
+          panStart={index:index-1,orbit:d.orbit}
         }
         if(shift){
-          assert(step.target&&shift===4&&j.mode==='touch','OFFSET')
-          const center=step.part?e.partCenter:e.center
-          eq([e.x,e.y],[Math.fround(center[0]+shift),Math.fround(center[1])],'OFFSET')
+          eq([e.x,e.y],[Math.fround(point[0]+shift),Math.fround(point[1])],'OFFSET')
         }
         push=e.gesture==='pending'&&step.durationMs===0
       }else{
@@ -287,14 +286,29 @@ function schedule(t,j,advances,level){
         if(type==='up')down=false
       }
       eq(e.pointerId,pointer,'POINTER')
+      if(panStart){
+        const paint=t.draws[s.draw]
+        eq([paint?.received,paint?.orbit],[e.seq,e.orbit],'PAN')
+        if(type==='up'||index===t.input.length){
+          panGesture(t.input.slice(panStart.index,index),panStart.orbit,level.scene.orbit.pan.limit)
+          panStart=undefined
+        }
+      }
       if(held){
         eq([e.gesture,e.capturedId,e.capturedPart,e.capturedPartId,e.gestureId,e.termination],
           ['part',held.target,held.part,held.id,held.gesture,type==='up'?'pointerup':null],'CAPTURE')
         if(type==='up')held=undefined
       }
-      last=point
+      last=xy
     }
-    if(step.type==='move'){
+    if(kind==='view'){
+      event('down',point)
+      advance(end)
+      event('up',point)
+      panMode=t.input[index-1].orbit.panMode
+      push=false
+      origin=undefined
+    }else if(step.type==='move'){
       const from=last,begin=now
       for(let n=1;n<=10;n++){
         advance(begin+Math.round((end-begin)*n/10))
@@ -309,7 +323,6 @@ function schedule(t,j,advances,level){
         if(j.variant==='C'&&step.target)waits.push([index,now,75])
         origin=[point[0]+shift,point[1]]
         event('down',origin)
-        shift=0
       }
       advance(end)
       if(step.type!=='down')event('up',last)
@@ -318,7 +331,7 @@ function schedule(t,j,advances,level){
   const lastAction=j.test.steps.findLast(s=>s.type!=='wait'&&s.type!=='move')
   const remainsHeld=lastAction?.type==='down'
   assert(!remainsHeld||j.group==='negative','UNRELEASED')
-  eq([index,now,shift,down],[t.input.length,t.observeAt.units,0,remainsHeld])
+  eq([index,now,down],[t.input.length,t.observeAt.units,remainsHeld])
   eq(t.waits.map(w=>[w.received,w.units,w.ms]),waits)
   assert(t.waits.every(w=>w.elapsed>=w.ms&&Number.isFinite(w.elapsed)))
   const budget=j.test.timeoutMs*3

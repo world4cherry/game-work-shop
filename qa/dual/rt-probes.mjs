@@ -1,10 +1,15 @@
 import assert from 'node:assert/strict'
 import {inspect,calcHit,mark,offsetCheck,checkImage,telemetry} from './rt-observe.mjs'
+import {json} from './rt-files.mjs'
 
 const eq=assert.deepStrictEqual
 export function checkProbes({opts,win,trace,timed,image,groups,expected,negative}){
  const q=trace.input[0]
  const {trial,sm}=opts
+ const solution=json(opts.d+'/levels/'+trial.key.replace('@','/')+'/solution.json')
+ const {anchor}=solution.steps.find(s=>s.type==='down'||s.type==='click')
+ const check=hit=>offsetCheck(hit,4,anchor)
+ check(q)
  telemetry(timed)
  const checks=[]
  function reject(name,fn){let message
@@ -15,13 +20,17 @@ export function checkProbes({opts,win,trace,timed,image,groups,expected,negative
   telemetry(timed)
   checks.push({name,message,control:'passed'})
  }
- reject('x ULP',()=>offsetCheck({...q,x:q.x+2**(Math.floor(Math.log2(q.x))-23)},4))
- reject('y drift',()=>offsetCheck({...q,y:q.y+.1},4))
+ reject('x ULP',()=>check({...q,x:q.x+2**(Math.floor(Math.log2(q.x))-23)}))
+ reject('y drift',()=>check({...q,y:q.y+.1}))
  reject('duplicate',()=>mark(opts.seen,{...trace,debug:true}))
  reject('damaged screenshot',()=>checkImage(image.subarray(0,80),390,844))
  reject('changed viewport',()=>checkImage(image,430,932))
- reject('false projected center',()=>calcHit(trace,{...q,center:[q.center[0]+1,q.center[1]]}))
- reject('hidden target',()=>offsetCheck({...q,visible:false,partVisible:false},4))
+ reject('false projected center',()=>calcHit(trace,{...q,center:[q.center[0]+1,q.center[1]]},anchor))
+ const hidden=structuredClone(q)
+ if(anchor==='rim'||anchor==='face')hidden.partSurfaces[anchor].visible=false
+ else if(q.hitPart!=null)hidden.partVisible=false
+ else hidden.visible=false
+ reject('hidden target',()=>check(hidden))
  const mutate=(name,props)=>reject(name,()=>inspect({...opts,row:{},seen:new Set(),...props}))
  mutate('seed',{trial:{...trial,seed:trial.seed+1}})
  mutate('build',{sm:{...sm,buildHash:'x'}})

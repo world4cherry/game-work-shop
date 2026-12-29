@@ -3,6 +3,7 @@ import {createHash} from 'node:crypto'
 import {inflateSync} from 'node:zlib'
 import {verifyObservation} from './observe-r10'
 import {checkInput} from './input-proof'
+import {namedAnchor,receiptAnchor} from './replay-parts'
 import {assess,requireInteraction,type Trial} from './replay-core'
 import type {Level} from '../engine/types'
 
@@ -26,24 +27,38 @@ export function checkCapture(bytes:Buffer){
   }
   fail()
 }
-export function checkPress(state:any,mode:string,offset:number,steps:{type:string,target?:string,part?:string}[]){
-  const expected=steps.flatMap((s,i)=>s.type==='down'||s.type==='click'?[{i,target:s.target,part:s.part}]:[])
+type PressStep={type:string,target?:string,part?:string,anchor?:string,view?:string}
+export function checkPress(state:any,mode:string,offset:number,steps:PressStep[]){
+  const expected=steps.flatMap((s,i)=>s.type==='down'||s.type==='click'?[{i,...s}]:[])
   const down=state.input.filter((e:any)=>e.type==='pointerdown')
   const sent=state.dispatch.filter((e:any)=>e.type==='down')
   if(down.length!==expected.length||sent.length!==down.length||offset&&!down.length)
     throw Error('核验失败，按下次数不符')
-  for(const [idx,{target,part,i}] of expected.entries()){
+  let panMode=false
+  for(const [idx,{target,part,anchor,view,i,type}] of expected.entries()){
     const e=down[idx],s=sent[idx]
-    if(e.pointerType!==mode||s.step!==i||target!==s.target||part!==s.part||target&&
-      (e.hitId!==target||(part?e.hitPart!==part||!e.partVisible:!e.visible||e.hitPart!=null)))
+    const origin=part?receiptAnchor(e,anchor):e.center
+    if(e.pointerType!==mode||s.step!==i||target!==s.target||part!==s.part||anchor!==s.anchor||
+      view!==s.view||view!==e.view||target&&
+      (e.hitId!==target||(part?e.hitPart!==part||!origin:!e.visible||e.hitPart!=null)))
       throw Error('核验失败，实收输入不符')
-    const center=part?e.partCenter:e.center
-    if(idx===0&&offset&&(!target||!center||Math.fround(center[0]+offset)!==Math.fround(e.x)||
-      Math.fround(center[1])!==Math.fround(e.y)))throw Error('核验失败，实收偏移不符')
+    if(view!==undefined){
+      const up=state.input[e.seq]
+      if(type!=='click'||e.gesture!=='view'||e.seq!==s.seq||target||e.hitId!==null||
+        up?.view!==view||up.viewAccepted!==true)throw Error('核验失败，镜头按钮实收不符')
+      panMode=up.orbit.panMode
+      continue
+    }
+    if(panMode&&type==='down'&&!target&&e.hitId===null&&e.gesture==='camera'&&e.orbit?.panMode)continue
+    const shift=offset
+    offset=0
+    if((shift||namedAnchor(anchor))&&(!target||!origin||Math.fround(origin[0]+shift)!==Math.fround(e.x)||
+      Math.fround(origin[1])!==Math.fround(e.y)))throw Error('核验失败，实收偏移不符')
   }
+  if(offset)throw Error('核验失败，实收偏移不符')
 }
 export function checkObservation(state:any,level:Level,mode:string,offset:number,
-  steps:{type:string,target?:string,part?:string}[],png:Buffer,passed:boolean,
+  steps:PressStep[],png:Buffer,passed:boolean,
   proof?:{report:any,trial:Trial,viewport:string,legacy?:boolean,seen?:Set<string>}){
   checkCapture(png)
   // Preserve genuine interrupted runs as failures. Only complete observations

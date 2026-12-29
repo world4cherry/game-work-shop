@@ -1,7 +1,9 @@
 import {isDeepStrictEqual as same} from 'node:util'
 import {Matrix4} from 'three'
 import type {Step,Trial} from './replay-core'
-import {partAim,partFields,partPress,verifyPartReceipt,type PartPress} from './replay-parts'
+import {verifyPanGesture,verifyViewStep} from './observe-view'
+import {isViewClick} from './replay-view'
+import {namedAnchor,partAim,partFields,partPress,receiptAnchor,verifyPartReceipt,visibleAnchor,type PartPress} from './replay-parts'
 
 type Viewport={width:number,height:number}
 type Projection=Viewport&{matrix:number[],left?:number,top?:number}
@@ -58,7 +60,11 @@ function aim(draws:any[],timing:any,action:Step,step:number,mode:string,shift:nu
     const expected=partAim(action,d,held,'/steps/'+step)
     check(s.lead===0&&s.part===action.part&&s.partId===expected.partId&&same(s.center,expected.center)&&
       s.reason===expected.reason&&same(s.xy,expected.xy)&&s.visible===expected.visible&&
-      s.anchor===expected.anchor&&same(s.origin,expected.origin)&&s.short===expected.short,p+'/part')
+      s.anchor===('anchor' in expected?expected.anchor:undefined)&&same(s.origin,expected.origin)&&s.short===expected.short,p+'/part')
+    if(namedAnchor(action.anchor)){
+      const item=d.parts[target][action.part]
+      check(s.partProfile===item.partProfile&&same(s.surface,item.surfaces[action.anchor]),p+'/anchor')
+    }
     return [expected.xy[0]+shift,expected.xy[1]]
   }
   check(d.visible[target]&&same(s.center,d.screen[target]),p+'/draw')
@@ -94,8 +100,12 @@ export function checkInput(state:any,mode:string,offset:number,test:Trial,action
   }
   let sent=0,got=0,samples=0,clock=0,previousDraw=0
   let point:number[]|undefined,press:number[]|undefined,down:any,held:PartPress|undefined
-  let moves:any[]=[]
+  let moves:any[]=[],panMode=false,blankPan=false
   function finish(end:any,index:number){
+    if(blankPan){
+      verifyPanGesture(down,moves,end,'/input')
+      blankPan=false
+    }
     // A moving button's projected anchor can shift between down and up.
     // Only accept the driver's single, independently verified reprojection.
     // Explicit moves and offsets must always prove a full drag trajectory.
@@ -115,6 +125,8 @@ export function checkInput(state:any,mode:string,offset:number,test:Trial,action
   }
   for(const [i,s] of steps.entries()){
     const path='/steps/'+i
+    if(s.deltaView!==undefined)check((s.type==='move'||s.type==='up')&&s.part&&held&&
+      s.target===held.target&&s.part===held.part,path+'/deltaView')
     const span=timeline?.[i]
     const from=sent
     while(dispatch[sent]?.step===i)sent++
@@ -125,12 +137,21 @@ export function checkInput(state:any,mode:string,offset:number,test:Trial,action
       clock=span.start
     }
     check(s.durationMs<s.timeoutMs,path+'/durationMs')
-    if(s.type==='wait'){
+    if(s.view!==undefined){
+      check(!down&&!held&&isViewClick(s),path+'/view')
+      previousDraw=verifyViewStep(state,s,i,mode,offset,got,timing[samples++],part,previousDraw)
+      check(part[0].ms>=clock&&part[1].ms>=part[0].ms+s.durationMs,path+'/durationMs')
+      clock=part[1].ms
+      panMode=input[got+1].orbit.panMode
+      got+=2
+      point=press=undefined
+    }else if(s.type==='wait'){
       check(!part.length,path+'/wait')
       clock+=s.durationMs
     }else{
       const first=part[0],end=part.at(-1)
-      check(first&&first.ms>=clock&&part.every(e=>e.target===s.target&&same(partFields(e),partFields(s))),path+'/dispatch')
+      check(first&&first.ms>=clock&&part.every(e=>e.view===undefined&&e.target===s.target&&
+        same(partFields(e),partFields(s))),path+'/dispatch')
       const pressStep=s.type==='click'||s.type==='down'
       check(pressStep===!down,path+'/sequence')
       let goal:number[]
@@ -188,7 +209,12 @@ export function checkInput(state:any,mode:string,offset:number,test:Trial,action
         check(end.ms>=(immediate?dispatch[from-1].ms:clock)+s.durationMs,path+'/move duration')
         clock=end.ms
       }else{
-        check(point&&part.length===(same(point,goal)?1:2)&&
+        // partAim already checked the captured role and viewport. Omit a
+        // move only if the last dispatch still resolves to the actual down.
+        const origin=held?.origin
+        const atOrigin=origin&&point&&s.deltaView?.[0]===0&&s.deltaView[1]===0&&
+          point.every((v,k)=>Math.fround(v)===origin[k]&&goal[k]===origin[k])
+        check(point&&part.length===(same(point,goal)||atOrigin?1:2)&&
           (part.length===1||first.type==='move'&&close(xy(first),goal)),path+'/up point')
         clock=(part.length===1?clock:first.ms)+s.durationMs
       }
@@ -203,19 +229,30 @@ export function checkInput(state:any,mode:string,offset:number,test:Trial,action
         // The browser may coalesce moves. Match an ordered subsequence and
         // require the endpoint, including release after an automatic reset.
         if(event.type==='move'&&!received(event,e))continue
-        check(received(event,e)&&e.pointerType===mode&&(!down||e.pointerId===down.pointerId),path+'/receipt')
+        check(received(event,e)&&e.pointerType===mode&&e.gesture!=='view'&&e.view===undefined&&
+          (!down||e.pointerId===down.pointerId),path+'/receipt')
         got++
         if(event.type==='down'){
           down=e
+          blankPan=panMode&&s.type==='down'&&!s.target
+          if(blankPan)check(e.gesture==='camera'&&e.hitId===null&&e.capturedId===null&&
+            e.orbit?.panMode===true,path+'/pan')
           if(s.target){
             const d=draws.findLast((d:any)=>d.received<e.seq)
             if(s.part){
               const item=d?.parts?.[s.target]?.[s.part]
-              held=partPress(s,e,timingRow.sample.partId,viewport,path)
-              check(item?.visible&&item.partId===held.partId&&same(item.center,e.partCenter)&&
+              held=partPress(s,e,timingRow.sample.partId,viewport,path,offset,timingRow.sample.partProfile)
+              const anchor=visibleAnchor(item,s.anchor)
+              check(anchor&&item.partId===held.partId&&same(item.center,e.partCenter)&&
                 same(e.partCenter,timingRow.partCenter)&&e.seq===timingRow.receivedSeq&&
                 ['hitPart','hitPartId','capturedId','capturedPart','capturedPartId','gestureId']
                   .every(k=>e[k]===timingRow[k]),path+'/part hit')
+              if(namedAnchor(s.anchor)){
+                check(item.partProfile===e.partProfile&&item.nodePath===e.nodePath&&item.visible===e.partVisible&&
+                  same(item.surfaces[s.anchor],e.partSurfaces[s.anchor])&&same(anchor,receiptAnchor(e,s.anchor))&&
+                  same(d.projection,e.ray.projection)&&same(anchor,timingRow.receivedAnchor)&&
+                  e.partProfile===timingRow.receivedProfile,path+'/anchor hit')
+              }
             }else check(e.visible&&d?.visible[s.target]&&e.hitPart==null,path+'/hit')
             check(e.hitId===s.target&&d?.tick===e.tick&&
               same(e.center,d.screen[s.target])&&timingRow.sample.selectedMs<=e.receivedAt&&
@@ -223,9 +260,9 @@ export function checkInput(state:any,mode:string,offset:number,test:Trial,action
               timingRow.eventMs===e.time&&same(timingRow.actual,xy(e))&&
               same(timingRow.receivedCenter,e.center)&&timingRow.hitId===s.target,path+'/hit')
           }
-          if(offset){
-            const center=s.part?e.partCenter:e.center
-            check(s.target&&Math.fround(center[0]+offset)===e.x&&Math.fround(center[1])===e.y,path+'/offset')
+          if(offset&&!blankPan){
+            const origin=s.part?receiptAnchor(e,s.anchor):e.center
+            check(s.target&&origin&&Math.fround(origin[0]+offset)===e.x&&Math.fround(origin[1])===e.y,path+'/offset')
             offset=0
           }
         }else{

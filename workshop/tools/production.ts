@@ -1,4 +1,5 @@
 import {validatePartSteps} from '../contracts/step-parts'
+import {checkMechanicalSupport,checkViewSteps} from '../contracts/mechanical-support'
 import {rawValidator} from './replay-core'
 declare const __AUTHOR_KIT__:boolean
 import {createHash} from 'node:crypto'
@@ -120,6 +121,7 @@ function snapshot(dir:string,options?:Verification){
   }
   const level:Level=json('level.json')
   check('level.json',()=>validate('Level',level))
+  check('level.json',()=>checkMechanicalSupport(level))
   checkLocation(dir,level,false)
   const key=level.id+'@'+level.revision
   if(options?!options.draft:!withPreview||withPreview.has(key)){
@@ -131,6 +133,9 @@ function snapshot(dir:string,options?:Verification){
   const solution=json('solution.json'),acceptance=json('acceptance.json')
   check('solution.json',()=>validate('Solution',solution,level))
   check('acceptance.json',()=>validate('Acceptance',acceptance,level))
+  check('solution.json',()=>checkViewSteps(solution.steps,'/steps','Solution'))
+  acceptance.cases.forEach((c:{steps:unknown[]},i:number)=>
+    check('acceptance.json',()=>checkViewSteps(c.steps,'/cases/'+i+'/steps','Acceptance')))
   if(typeof __AUTHOR_KIT__!=='undefined'&&__AUTHOR_KIT__){
     if(acceptance.cases.some((c:{source:string})=>c.source!=='author'))
       fail('E_SOURCE','acceptance.json/cases','author only')
@@ -146,8 +151,8 @@ function snapshot(dir:string,options?:Verification){
   if(level.scene.art){
     const art=json('art.json')
     check('art.json',()=>validateArt(art,level))
-    check('solution.json',()=>validatePartSteps(art,solution.steps,'/steps'))
-    acceptance.cases.forEach((c:{steps:unknown[]},i:number)=>check('acceptance.json',()=>validatePartSteps(art,c.steps,'/cases/'+i+'/steps')))
+    check('solution.json',()=>validatePartSteps(art,solution.steps,'/steps',level.objects))
+    acceptance.cases.forEach((c:{steps:unknown[]},i:number)=>check('acceptance.json',()=>validatePartSteps(art,c.steps,'/cases/'+i+'/steps',level.objects)))
     const {assets,...layout}=art
     if(!isDeepStrictEqual(layoutValues(json('layout.json')),layoutValues(layout)))fail('E_REF','layout.json','differs from art.json')
     parts=art.models?.reduce((n:number,m:{parts:unknown[]})=>n+m.parts.length,0)??0

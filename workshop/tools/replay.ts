@@ -9,6 +9,7 @@ import {fileURLToPath} from 'node:url'
 import {chromium,type Browser} from 'playwright'
 import {validate,validateCaseReport} from '../contracts/validate'
 import {validateArt} from '../contracts/art'
+import {validatePartSteps} from '../contracts/step-parts'
 import {assess,options,plan,requireInteraction,type Options,type Selection,type Trial} from './replay-core'
 import {drive,recorder} from './replay-browser'
 import {bounded,cleanupMs,diagnosticsMs} from './replay-deadline'
@@ -75,6 +76,15 @@ function prepare(sel:Selection,opts:Options,index:number){
   if(suite.level.scene.art){
     const art=read('art')
     validateArt(art,suite.level)
+    // Only new named points need a profile check here. Preserve the legacy
+    // centre-only failure path, including its live role and hit diagnostics.
+    // The legacy timeout probe has no /cases entry of its own.
+    const cases=suite.trials.filter(test=>test.kind!=='probe')
+    for(const [i,test] of cases.entries()){
+      if(!test.steps.some(s=>s.anchor&&s.anchor!=='center'))continue
+      const named=test.steps.map(s=>s.anchor&&s.anchor!=='center'?s:{})
+      validatePartSteps(art,named,test.kind==='author'?'/cases/'+i+'/steps':'/steps',suite.level.objects)
+    }
     writeFileSync(dir+'/art.json',inputs.art)
     paths.push('levels/'+sub+'/art.json')
     mkdirSync(run+'/models',{recursive:true})

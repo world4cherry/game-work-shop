@@ -3,6 +3,7 @@ import type {Level} from '../engine/types'
 import {createCamera} from '../player/camera-projection'
 import type {Step} from './replay-core'
 import {inViewport,motionSample,project} from './input-proof'
+import {namedAnchor,receiptAnchor,visibleAnchor} from './replay-parts'
 import {framingCoverage} from './framing-coverage'
 import type {LayoutSource} from './layout-geometry'
 
@@ -104,6 +105,14 @@ export function inputPreflight(level:Level,solution:{steps:Step[]},acceptance:{c
           ...(s.part?{target:s.target,part:s.part,anchor:s.deltaView?undefined:s.anchor??'center',deltaView:s.deltaView}:{})}
         if(s.durationMs>=s.timeoutMs)issues.push({...info,reason:'step-timeout'})
         if(s.type==='wait')continue
+        if(s.view!==undefined){
+          pending.push({...info,view:s.view,reason:'requires-view-button'})
+          checks.push({...info,view:s.view,point:null,intermediate:0,live:true})
+          prev=press=undefined
+          priorPending=pressPending=false
+          changed=true
+          continue
+        }
         // A local part point cannot be inferred from the body's centre. Its
         // projection, visibility, and offsets are evidence of a live draw.
         if(s.part){
@@ -167,8 +176,13 @@ const movement=(frames:any[],id:string)=>{
   return positions.reduce((max,p)=>Math.max(max,Math.hypot(p[0]-start[0],p[1]-start[1],p[2]-start[2])),0)
 }
 function failureReason(message:string){
+  if(/\/view\b/.test(message))return 'view-not-confirmed'
   if(/outside viewport/.test(message))return 'outside-viewport'
   if(/E_TIMEOUT/.test(message))return 'timeout'
+  if(/viewport changed/.test(message))return 'viewport-changed'
+  if(/stale projection/.test(message))return 'part-projection-stale'
+  if(/missing anchor/.test(message))return 'part-anchor-missing'
+  if(/hidden or occluded/.test(message))return 'part-surface-unproven'
   if(/E_CAPTURE/.test(message))return 'part-capture-lost'
   if(/E_HIT/.test(message))return 'target-not-confirmed'
   if(/E_OFFSET/.test(message))return 'offset-mismatch'
@@ -268,10 +282,12 @@ export function diagnoseInput(trace:any,test:Test,viewport:Viewport,failure?:str
     if(draw&&draw.time-e.receivedAt>2000/60)
       risks.push({...at,reason:'draw-delay',detail:{drawSeq:draw.seq,drawMs:draw.time-e.receivedAt}})
     return {...base,...at,status:'received',hitId:e.hitId,capturedId:e.capturedId,gesture:e.gesture,
+      ...(e.gesture==='view'?{view:e.view,viewAccepted:e.viewAccepted,buttonDraw:e.drawSeq}:{}),
       ...(e.gesture==='part'||e.hitPart||e.capturedPart?{hitPart:e.hitPart,hitPartId:e.hitPartId,
         capturedPart:e.capturedPart,capturedPartId:e.capturedPartId,termination:e.termination}:{}),
       ...(e.controlId?{controlId:e.controlId,partGesture:e.partGesture,deltaRatio:e.deltaRatio,
         degraded:e.degraded,fallback:e.fallback,inside:e.inside,restRelease:e.restRelease}:{}),
+      ...(e.dragIssue?{dragIssue:e.dragIssue}:{}),
       queueMs,deliveryMs,physicsTick:physics?.tick??null,drawSeq:draw?.seq??null,drawTick:draw?.tick??null,
       simulationMs:physics?physics.time-e.receivedAt:null,drawMs:draw?draw.time-e.receivedAt:null}
   })
@@ -329,15 +345,26 @@ export function diagnoseInput(trace:any,test:Test,viewport:Viewport,failure?:str
       if(trace?.gesture==='idle')owners.push('none')
     }
     const gesture=owners.at(-1)
-    const changed=group.some(g=>g.orbit&&e.orbit&&['yaw','pitch','zoom'].some(k=>g.orbit[k]!==e.orbit[k]))
+    const changed=group.some(g=>g.orbit&&e.orbit&&(
+      ['yaw','pitch','zoom','panMode','view'].some(k=>g.orbit[k]!==e.orbit[k])||
+      g.orbit.center?.some((v:number,i:number)=>v!==e.orbit.center?.[i])))
     const covered=draws.findIndex(d=>d.received>=e.seq)
     const draw=covered<0?draws.at(-1):draws[covered-1]
     const hitDisplacement=!e.hitId?null:e.hitId===selected?displacement:movement(range,e.hitId)
     const role=(step===null?undefined:test.steps[step]?.part)??intend?.part
     const surface=target&&role?draw?.parts?.[target]?.[role]:undefined
+    const anchor=step===null?undefined:test.steps[step]?.anchor
+    const named=namedAnchor(anchor)
+    const sample=named?surface?.surfaces?.[anchor]:undefined
+    const selectedPoint=role?visibleAnchor(surface,anchor):undefined
+    const receipt=named?receiptAnchor(e,anchor):undefined
+    const dragIssues=group.filter(g=>g.dragIssue).map(g=>({seq:g.seq,tick:g.tick,reason:g.dragIssue}))
     const up=group.find(g=>g.type==='pointerup'&&g.gestureId===e.gestureId)
+    const view=step===null?undefined:test.steps[step]?.view
     const release=up?frames[up.tick+1]:undefined
     const detail={expected:target??null,hit:e.hitId,owners,displacement,hitDisplacement,
+      ...(view!==undefined||e.view!==undefined?{view:e.view,expectedView:view,viewAccepted:up?.viewAccepted,
+        viewButton:e.viewButton,viewBefore:e.viewBefore,viewAfter:up?.orbit,buttonDraw:e.drawSeq}:{}),
       ...(e.controlId?{controlId:e.controlId,partGesture:e.partGesture,
         degraded:group.some(g=>g.degraded),fallback:group.some(g=>g.fallback),
         controlBefore:frames[e.tick]?.controls?.[e.hitId]?.[e.controlId],
@@ -347,6 +374,9 @@ export function diagnoseInput(trace:any,test:Test,viewport:Viewport,failure?:str
         releaseTickEvents:release?.controlEvents?.filter((a:any)=>a.object===e.hitId&&a.control===e.controlId)}:{}),
       ...(role||e.hitPart?{expectedPart:role??null,partId:surface?.partId,hitPart:e.hitPart,hitPartId:e.hitPartId,
         capturedPart:e.capturedPart,capturedPartId:e.capturedPartId,termination:group.at(-1)?.termination}:{}),
+      ...(named?{anchor,partProfile:surface?.partProfile,anchorPoint:sample?.point,anchorVisible:!!selectedPoint,
+        anchorReason:sample?.reason,receivedAnchor:receipt,receivedProfile:e.partProfile}:{}),
+      ...(dragIssues.length?{dragIssues,next:'调整视角，从可见外缘重新起手，沿轴心外侧连续拖动。'}:{}),
       foreground:ray[0]??null,center:role?surface?.center:target?draw?.screen?.[target]:undefined,
       centerVisible:role?surface?.visible:target?draw?.visible?.[target]:undefined,
       ...(role?{touch44:surface?.touch44,perimeter:surface?.perimeter,axisDegraded:surface?.axisDegraded}:{} )}
@@ -367,20 +397,29 @@ export function diagnoseInput(trace:any,test:Test,viewport:Viewport,failure?:str
     }
     if(!blocked&&role&&target===e.hitId){
       if(role!==e.hitPart||surface&&surface.partId!==e.hitPartId)fail('wrong-part')
+      else if(e.termination==='degraded')fail('part-gesture-degraded')
       else if(e.gesture!=='part')fail('part-locked')
       else if(group.some(g=>g.capturedId!==target||g.capturedPart!==role||g.capturedPartId!==e.hitPartId||
-        g.pointerId!==e.pointerId||g.termination&&g.termination!=='pointerup'))fail('part-capture-lost')
-      else if(!surface?.visible)absent('part-surface-unproven')
-      else if(surface.touch44===false)risk('part-small')
+        g.pointerId!==e.pointerId||g.gestureId!==e.gestureId||g.termination&&g.termination!=='pointerup'))fail('part-capture-lost')
+      else if(named?(!selectedPoint||!receipt||e.partProfile!==surface?.partProfile||
+        receipt.some((v,i)=>v!==selectedPoint[i])):!surface?.visible)absent('part-surface-unproven')
+      else if(!named&&surface.touch44===false)risk('part-small')
+      if(e.gesture==='part'&&dragIssues.length)risk('part-gesture-degraded')
     }
-    if(!target){
+    if(view!==undefined||e.view!==undefined){
+      if(!view||view!==e.view||e.gesture!=='view'||e.hitId!==null)fail('wrong-view')
+      else if(!up?.viewAccepted||up.view!==view)absent('view-not-confirmed')
+    }else if(!target&&e.gesture==='camera'&&e.orbit?.panMode){
+      if(e.hitId!==null)fail('camera-obstructed')
+      else if(group.some(g=>g.type==='pointermove')&&!changed)absent('camera-unchanged')
+    }else if(!target){
       if(e.hitId)risk('object-unspecified')
       if(!e.hitId)risk('no-hit')
       if(ray.length>1)risk('multiple-surfaces')
       if(e.gesture==='camera')risk('camera-owned')
     }
     if(intend?.gesture){
-      if(gesture!==intend.gesture){
+      if(gesture!==intend.gesture&&!(gesture==='view'&&intend.gesture==='camera')){
         if(e.gesture==='camera')fail('camera-owned')
         else absent('gesture-mismatch')
       }
@@ -390,7 +429,7 @@ export function diagnoseInput(trace:any,test:Test,viewport:Viewport,failure?:str
         if(!actions.some(a=>a.id===e.hitId&&types.includes(a.type)))absent('no-action')
       }
     }
-    if(intend?.result==='cameraChanged'&&(gesture!=='camera'||!changed))absent('camera-unchanged')
+    if(intend?.result==='cameraChanged'&&(!['camera','view'].includes(gesture??'')||!changed))absent('camera-unchanged')
     if(intend?.result==='unsettled'&&settlements!==0)fail('settlement')
     if(blocked||intend?.result==='stationary'||intend?.result==='moved'){
       if(displacement===null)absent('motion-unobserved')
@@ -416,7 +455,10 @@ export function diagnoseInput(trace:any,test:Test,viewport:Viewport,failure?:str
     const world=step===null?undefined:test.steps[step]?.world
     const attempted=world&&draw?attemptedPoint(world,draw.projection):undefined
     const reason=attempted?.depth!==undefined?'projection-depth':failureReason(failure)
-    issues.push({step,reason,tick:draw?.tick??endTick,detail:{failure,world,attempted,rejected:span?.rejected}})
+    const part=trace?.timing?.find((row:any)=>row.step===step&&namedAnchor(row.anchor))
+    issues.push({step,reason,tick:draw?.tick??part?.sample?.tick??endTick,detail:{failure,world,attempted,rejected:span?.rejected,
+      ...(part?{target:part.target,part:part.part,anchor:part.anchor,sample:part.sample,
+        next:'核对该部件的档案和取点。调整视角后等待重新绘制，再从可见表面起手。'}:{})}})
   }
   if(test.kind==='author'&&!window.complete)issues.push({step:null,reason:'incomplete-window',tick:endTick,detail:window})
   // Stable order retains a concrete event diagnosis ahead of its generic

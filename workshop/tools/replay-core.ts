@@ -4,11 +4,12 @@ import {readdirSync} from 'node:fs'
 import {resolve} from 'node:path'
 import {validate} from '../contracts/validate'
 import {compileSignals} from '../contracts/signals'
-import type {Level} from '../engine/types'
+import {checkMechanicalSupport,checkViewSteps} from '../contracts/mechanical-support'
+import type {Control,Level,PressGroup} from '../engine/types'
 
 export type Step = {
   type:'click'|'down'|'move'|'up'|'wait', target?:string, x?:number, y?:number,
-  part?:string,anchor?:string,deltaView?:[number,number],
+  part?:string,anchor?:string,deltaView?:[number,number],view?:string,
   durationMs:number, timeoutMs:number, world?:[number,number,number],repeat?:true
 }
 type Raw = Record<string,number|boolean>
@@ -68,12 +69,59 @@ export function uniqueOptions(args:string[]){
 }
 export type Options=ReturnType<typeof options>
 
+// Only the formal offset job must prove a visible target at the very
+// first press. Single author runs can select a view before aiming.
+export function checkFormalOffset(steps:Step[]){
+  const i=steps.findIndex(s=>s.type==='click'||s.type==='down')
+  if(i>=0&&steps[i].view!==undefined)throw Error('E_OFFSET /steps/'+i+'/view 正式偏移测试首个按下须指定可见目标')
+}
+
+// A fixed step may contain several releases. Only the primary key has an
+// activate/released pair; companion changes carry its sequence and source.
+function acceptedGroupPress(group:PressGroup,spec:Control,start:any,end:any,events:any[]){
+  const sequence=start.pressSequence
+  if(start.pressGroup!==group.id||end.pressGroup!==group.id||!Number.isSafeInteger(sequence)||sequence<1||
+    sequence!==end.pressSequence||start.termination!==null||start.activated!==false||
+    end.tap!==true||end.moved!==false||end.activated!==true||
+    typeof start.wasLatched!=='boolean'||end.wasLatched!==start.wasLatched||start.latched!==start.wasLatched||
+    typeof end.latched!=='boolean'||start.pressQ!==end.pressQ||!Number.isFinite(start.pressQ)||
+    start.pressQ<spec.min||start.pressQ>spec.max)return false
+  const batch=events.filter(event=>event.sequence===sequence)
+  const primary=(event:any,kind:string)=>event?.object===start.capturedId&&event.control===spec.id&&
+    event.kind===kind&&event.group===undefined&&event.source===undefined
+  if(!primary(batch[0],'activate')||!primary(batch.at(-1),'released'))return false
+  const changed=new Set<string>()
+  for(const event of batch.slice(1,-1)){
+    if(event.object!==start.capturedId||event.group!==group.id||event.source!==spec.id||
+      !['latched','unlatched'].includes(event.kind)||changed.has(event.control)||
+      !group.modes.some(mode=>mode.key===event.control))return false
+    if(event.control===spec.id&&end.latched!==(event.kind==='latched'))return false
+    changed.add(event.control)
+  }
+  return changed.has(spec.id)===(start.wasLatched!==end.latched)
+}
+
+// A lock is committed by the first release. A later detached grip can
+// outlive the entire return and has no second release transaction.
+function acceptedLock(spec:Control,start:any,end:any,events:any[]){
+  const sequence=start.pressSequence
+  if(!Number.isSafeInteger(sequence)||sequence<1||start.termination!==null||
+    start.pressQ!==spec.initial||end.pressQ!==start.pressQ||start.latched!==false||
+    end.latched!==true||end.cycle!==sequence||[start,end].some(e=>e.detached!==false||
+      e.activated!==false||e.wasLatched!==false||e.returning!==false||e.cancelFor!==undefined))return false
+  const batch=events.filter(e=>e.sequence===sequence&&e.kind!=='unlatched'&&e.kind!=='returned')
+  return batch.length===3&&batch.every((e,i)=>e.object===start.capturedId&&e.control===spec.id&&
+    e.kind===['changed','latched','released'][i]&&e.group===undefined)&&
+    batch[1].cycle===sequence&&batch[1].source===spec.id
+}
+
 // A raw pointerdown on the background, or a hit on a decoration, is not a game
 // action. Require an accepted action by the first settlement, on the same object.
 export function requireInteraction(frames:any[],samples:any[],settled:number|null,level?:Pick<Level,'objects'>){
   const hits=new Map<string,number>()
   let down:any
   for(const e of samples){
+    if(e.gesture==='view'||e.view!==undefined)continue
     if(e.gesture!=='part'){
       if(e.type==='pointerdown'&&e.hitId!=null&&!hits.has(e.hitId))hits.set(e.hitId,e.tick)
       continue
@@ -85,7 +133,7 @@ export function requireInteraction(frames:any[],samples:any[],settled:number|nul
       continue
     }
     if(!down||e.pointerId!==down.pointerId)continue
-    if(!['gestureId','controlId','capturedId','capturedPart','capturedPartId'].every(k=>down[k]===e[k])||
+    if(!['gestureId','controlId','capturedId','capturedPart','capturedPartId','pressGroup','pressSequence'].every(k=>down[k]===e[k])||
       e.type!=='pointermove'&&e.type!=='pointerup'){
       down=undefined
       continue
@@ -96,15 +144,32 @@ export function requireInteraction(frames:any[],samples:any[],settled:number|nul
     if(settled===null||e.tick+1>settled||start.tick>e.tick||start.seq>=e.seq||e.termination!=='pointerup'||
        !start.hitPartId||start.hitId!==start.capturedId||start.hitPart!==start.capturedPart||
        start.hitPartId!==start.capturedPartId)continue
-    const spec=level?.objects.find(o=>o.id===e.capturedId)?.controls?.find(c=>c.id===e.controlId&&c.part===e.capturedPart)
-    if(!spec||spec.driver==='link')continue
+    const body=level?.objects.find(o=>o.id===e.capturedId)
+    const spec=body?.controls?.find(c=>c.id===e.controlId&&c.part===e.capturedPart)
+    if(!body||!spec||spec.driver==='link')continue
     const consumed=(s:any)=>frames[s.tick+1]?.partInputs?.some((p:any)=>
       p.seq===s.seq&&p.type===s.type&&p.id===s.capturedId&&p.part===s.capturedPart&&p.partId===s.capturedPartId&&
       p.gestureId===s.gestureId&&p.pointerId===s.pointerId&&p.termination===s.termination)
     if(!consumed(start)||!consumed(e))continue
     const activate=spec.type==='press'||spec.type==='toggle'
     if(activate&&e.inside!==true)continue
-    if(frames[e.tick+1].controlEvents?.some((a:any)=>a.object===e.capturedId&&a.control===spec.id&&
+    const events=frames[e.tick+1].controlEvents??[]
+    const group=body.pressGroups?.find(g=>g.release===spec.id||g.modes.some(m=>m.key===spec.id))
+    if(group){
+      if(acceptedGroupPress(group,spec,start,e,events))return
+      continue
+    }
+    if(start.pressGroup!==undefined)continue
+    if(spec.latch){
+      if(acceptedLock(spec,start,e,events))return
+      continue
+    }
+    const owner=body.controls?.find(c=>c.latch?.cancelControl===spec.id)
+    if(owner){
+      if(start.cancelFor!==owner.id||e.cancelFor!==owner.id||!Number.isSafeInteger(start.pressSequence)||
+        start.pressSequence<1||start.activated!==false||e.activated!==true||e.moved!==false||e.tap!==true)continue
+    }else if(start.pressSequence!==undefined||start.cancelFor!==undefined||e.cancelFor!==undefined)continue
+    if(events.some((a:any)=>a.object===e.capturedId&&a.control===spec.id&&
       a.kind===(activate?'activate':'changed')))return
   }
   for(const frame of frames){
@@ -117,8 +182,8 @@ export function requireInteraction(frames:any[],samples:any[],settled:number|nul
   throw Error('E_INTERACTION /steps no accepted input before first settlement at tick '+settled)
 }
 
-const fields=new Set(['q','committed','ratio','value','index','activations','active','enabled','on'])
-const booleanFields=new Set(['active','enabled','on'])
+const booleanFields=new Set(['active','enabled','on','latched','returning'])
+const fields=new Set(['q','committed','ratio','value','index','activations',...booleanFields])
 function signalPath(parts:string[]){
   return parts.length===2&&idPattern.test(parts[1])
 }
@@ -130,6 +195,8 @@ function controlPath(parts:string[]){
 // frame. Dots are ordinary ID characters. A role cannot stand in for a control.
 export function rawValidator(level:Level){
   const objects=new Map(level.objects.map(o=>[o.id,new Set(o.controls?.map(c=>c.id))]))
+  const modes=new Set(level.objects.flatMap(o=>o.pressGroups?.flatMap(g=>g.modes.map(m=>o.id+'/'+m.key))??[]))
+  const latches=new Set(level.objects.flatMap(o=>o.controls?.filter(c=>c.type==='slide'&&c.latch).map(c=>o.id+'/'+c.id)??[]))
   const signals=level.signals&&compileSignals(level).info
   return (raw:Raw,path:string)=>{
     for(const [key,value] of Object.entries(raw)){
@@ -138,7 +205,9 @@ export function rawValidator(level:Level){
       const at=path+'/'+key.replaceAll('~','~0').replaceAll('/','~1')
       if(group==='objects'&&!objects.has(id))throw Error('E_REF '+at+' '+key)
       if(group!=='signals'&&group!=='controls')continue
-      if(group==='signals'?(!signalPath(parts)||!signals?.has(id)):(!controlPath(parts)||!objects.get(id)?.has(control)))
+      if(group==='signals'?(!signalPath(parts)||!signals?.has(id)):(!controlPath(parts)||!objects.get(id)?.has(control)||
+        field==='latched'&&!modes.has(id+'/'+control)&&!latches.has(id+'/'+control)||
+        field==='returning'&&!latches.has(id+'/'+control)))
         throw Error('E_REF '+at+' '+key+' 核对 signals/信号ID 或 controls/机身ID/控件ID/字段')
       const boolean=group==='signals'?signals?.get(id)?.unit===null:booleanFields.has(field)
       if(typeof value!==(boolean?'boolean':'number'))throw Error('E_TYPE '+at+' '+key+' 预期'+(boolean?'布尔值':'数值'))
@@ -149,6 +218,7 @@ export function rawValidator(level:Level){
 // Cross-validate the supplied documents before creating the per-run seeded copies.
 export function plan(selection:Selection,opts:Options,source:Level,solution?:any,acceptance?:any){
   validate('Level',source)
+  checkMechanicalSupport(source)
   if(source.id!==selection.id) throw Error('E_REF Level /id '+selection.id)
   if(source.revision!==selection.revision) throw Error('E_REF Level /revision '+selection.revision)
   const seed=opts.seed??source.seed,level={...source,seed}
@@ -160,6 +230,7 @@ export function plan(selection:Selection,opts:Options,source:Level,solution?:any
     documents.acceptance={...acceptance,seed}
     const checkRaw=rawValidator(source)
     for(const [i,c] of acceptance.cases.entries()){
+      checkViewSteps(c.steps,'/cases/'+i+'/steps','Acceptance')
       checkRaw(c.expected.raw,'Acceptance /cases/'+i+'/expected/raw')
       const budget=c.steps.reduce((sum:number,s:Step)=>sum+s.timeoutMs,c.observeMs+1000)
       trials.push({...c,kind:'author',timeoutMs:Math.min(opts.timeout??budget,budget)})
@@ -167,6 +238,7 @@ export function plan(selection:Selection,opts:Options,source:Level,solution?:any
   }
   if(opts.kind!=='author'){
     validate('Solution',solution,source)
+    checkViewSteps(solution.steps,'/steps','Solution')
     documents.solution={...solution,seed}
     const solve:Trial={kind:'solution',id:'solve',steps:solution.steps,observeMs:0,
       timeoutMs:Math.min(opts.timeout??solution.timeoutMs,solution.timeoutMs),
@@ -192,6 +264,7 @@ function scalar(frame:any,key:string){
     if(!value||typeof value!=='object'||!Object.hasOwn(value,part)) return
     value=value[part]
   }
+  if(parts[0]==='controls'&&['latched','returning'].includes(parts[3])&&typeof value!=='boolean')return
   if(typeof value==='boolean'||Number.isFinite(value)) return value as boolean|number
 }
 export function assess(frames:any[],expected:Expected){

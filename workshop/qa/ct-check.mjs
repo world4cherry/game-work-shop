@@ -1,15 +1,19 @@
 import {deepStrictEqual as equal,ok} from 'node:assert/strict'
-import {assess,requireInteraction} from '../tools/replay-core.ts'
+import {assess,checkFormalOffset,requireInteraction} from '../tools/replay-core.ts'
 import {checkCapture,checkPress} from '../tools/trace-audit.ts'
 import {verifyObservation} from '../tools/observe-r10.ts'
 import {project,inViewport} from '../tools/input-proof.ts'
-import {partAim,partFields,partPress,verifyPartReceipt} from '../tools/replay-parts.ts'
+import {verifyPanGesture,verifyViewPair} from '../tools/observe-view.ts'
+import {isViewClick,viewCenter} from '../tools/replay-view.ts'
+import {namedAnchor,partAim,partFields,partPress,receiptAnchor,verifyPartReceipt} from '../tools/replay-parts.ts'
 import {hash,levels,read} from './ct-plan.mjs'
 import {viewport} from './ct-drive.mjs'
 
 function checkSchedule(job,t){
   const {steps,observeMs,timeoutMs,kind}=job.test
+  if(job.group==='offset'&&kind==='solution')checkFormalOffset(steps)
   let units=0,i=0,press,shift=job.offset,last,pending=false,held
+  let pressed=false,panMode=false,panStart
   const waits=job.variant==='C'?[[0,0,600]]:[]
   const chunks=[]
   let current=0
@@ -25,20 +29,22 @@ function checkSchedule(job,t){
     const start=units
     units+=3*s.durationMs
     ok(s.durationMs<=s.timeoutMs&&units<=3*timeoutMs,'E_CT_TIMEOUT')
+    if(s.view!==undefined)ok(!pressed&&!held&&isViewClick(s),'E_CT_VIEW_STEP '+step)
     if(s.type==='wait'){advance(units);continue}
-    const draw=t.draws[(s.part?t.dispatch[i]?.sampleDraw:t.dispatch[i]?.draw)-1]
+    const draw=t.draws[(s.part||s.view?t.dispatch[i]?.sampleDraw:t.dispatch[i]?.draw)-1]
     ok(draw,'E_CT_DRAW')
-    if(s.part){
+    if(s.part||s.view){
       const cursor=t.commands.findLast(c=>c.received===i&&c.units===start)??t.initial
       equal([draw.seq,draw.units,draw.received],[cursor.draw,start,i],'E_CT_STALE_POINT '+step)
     }
     const path='/steps/'+step
-    const goal=s.part?partAim(s,draw,held,path).xy:
+    const goal=s.view?viewCenter(draw.viewButtons[s.view]):s.part?partAim(s,draw,held,path).xy:
       s.target?draw.screen[s.target]:s.world?project(s.world,draw.projection):s.repeat?press:[s.x,s.y]
     if(s.target&&!s.part)ok(draw.visible[s.target],'E_CT_VISIBLE')
     function expect(type,at,point){
       advance(at)
       const event=t.input[i],sent=t.dispatch[i]
+      equal([sent.view,event.view],[s.view,s.view],'E_CT_BUTTON '+step)
       equal(partFields(sent),partFields(s),'E_CT_ROLE '+step)
       if(s.part)equal([sent.target,sent.sampleDraw],[s.target,draw.seq],'E_CT_DRAW '+step)
       if(held){
@@ -57,6 +63,26 @@ function checkSchedule(job,t){
       i++
       return event
     }
+    if(s.view){
+      const a=t.dispatch[i],b=t.dispatch[i+1],sample=a.button,r=draw.viewButtons[s.view]
+      const {left,top,width,height}=r
+      ok(r.visible&&r.enabled&&left>=0&&top>=0&&left+width<=draw.projection.width&&
+        top+height<=draw.projection.height&&sample.selectedMs>=draw.time,'E_CT_VISIBLE '+step)
+      equal([sample.seq,sample.tick,sample.received,sample.orbit,sample.drawMs,sample.view,sample.topHit],
+        [draw.seq,draw.tick,i,draw.orbit,draw.time,s.view,s.view],'E_CT_SAMPLE '+step)
+      equal([sample.viewport,sample.xy,sample.rect],[[draw.projection.width,draw.projection.height],goal,
+        {left,top,width,height}],'E_CT_BUTTON '+step)
+      const down=expect('down',start,goal),up=expect('up',units,goal)
+      verifyViewPair(down,up,t.draws,s.view,path)
+      equal([down.drawSeq,up.drawSeq,b.sampleDraw,a.target,b.target],[a.draw,b.draw,a.draw,undefined,undefined])
+      equal([down.x,down.y,up.x,up.y],[...goal,...goal],'E_CT_HIT '+step)
+      ok(sample.selectedMs<=down.receivedAt&&t.draws[up.drawSeq]?.received===up.seq,'E_CT_PAINT '+step)
+      equal(t.draws[up.drawSeq].orbit,up.orbit,'E_CT_PAINT '+step)
+      panMode=up.orbit.panMode
+      press=last=undefined
+      pending=false
+      continue
+    }
     if(s.type==='move'){
       const from=last,immediate=pending&&steps[step-1]?.type==='down'&&!steps[step-1].durationMs
       for(let j=1;j<=10;j++){
@@ -68,18 +94,31 @@ function checkSchedule(job,t){
     }
     if(s.type!=='up'){
       if(job.variant==='C'&&s.target)waits.push([i,start,75])
-      press=[goal[0]+shift,goal[1]]
+      const pan=panMode&&s.type==='down'&&!s.target
+      if(pan)panStart=i
+      press=[goal[0]+(pan?0:shift),goal[1]]
       const hit=expect('down',start,press)
       if(s.part){
-        held=partPress(s,hit,draw.parts[s.target][s.part].partId,viewport(job.mode),path)
-        equal(hit.partCenter,goal,'E_CT_CENTER '+step)
+        const item=draw.parts[s.target][s.part]
+        held=partPress(s,hit,item.partId,viewport(job.mode),path,shift,item.partProfile)
+        equal(hit.partCenter,item.center,'E_CT_CENTER '+step)
+        equal(receiptAnchor(hit,s.anchor),goal,'E_CT_ANCHOR '+step)
+        if(namedAnchor(s.anchor))equal([hit.nodePath,hit.partVisible,hit.partAnchors,hit.partSurfaces],
+          [item.nodePath,item.visible,item.anchors,item.surfaces],'E_CT_SURFACE '+step)
       }else if(s.target)equal(hit.center,goal,'E_CT_CENTER')
       equal(hit.ray.projection,draw.projection,'E_CT_CAMERA')
       pending=hit.gesture==='pending'
-      shift=0
+      if(!pan)shift=0
     }else if(last[0]!==goal[0]||last[1]!==goal[1])expect('move',start,goal)
     advance(units)
-    if(s.type!=='down')expect('up',units,last)
+    if(s.type!=='down'){
+      const up=expect('up',units,last)
+      if(panStart!==undefined){
+        verifyPanGesture(t.input[panStart],t.input.slice(panStart+1,i-1),up,path)
+        panStart=undefined
+      }
+    }
+    pressed=s.type==='down'
   }
   equal([i,units,shift],[t.input.length,t.scheduledEnd,0])
   // A trailing solution wait can outlast the victory animation. The world

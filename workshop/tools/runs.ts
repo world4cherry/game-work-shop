@@ -6,7 +6,7 @@ import {parseArgs} from 'node:util'
 import {resolve,basename} from 'node:path'
 import {jobStamp,loadApproval,approvalRoot,checkLive,runBinding,matchRun,checkSets,digest,type Approval} from './approval'
 import {production} from './production'
-import {options,plan as replayPlan,uniqueOptions} from './replay-core'
+import {checkFormalOffset,options,plan as replayPlan,uniqueOptions} from './replay-core'
 import required from './candidate-cases.json'
 import reviewPolicy from './review-policy.json'
 import suites from './suites.json'
@@ -175,6 +175,8 @@ export function report(dir:string){
       const suite=replayPlan(opts.selections[0],opts,read(root+'level.json'),
         opts.kind==='author'?undefined:read(root+'solution.json'),
         opts.kind==='solution'?undefined:read(root+'acceptance.json'))
+      if((plan.scope==='current'||plan.scope==='approved')&&job.group==='offset')
+        for(const test of suite.trials)if(test.kind==='solution')checkFormalOffset(test.steps)
       const trials=opts.modes.flatMap(mode=>suite.trials.map(trial=>({mode,trial})))
       const expected=trials.map(({mode,trial})=>mode+'/'+trial.kind+'/'+trial.id)
       const actual=summary.cases.map((c:any)=>c.mode+'/'+c.kind+'/'+c.caseId)
@@ -247,8 +249,11 @@ export function report(dir:string){
 export async function checkScope(scope:string,jobs:Job[]){
   if(!jobs.length)throw Error('E_SCOPE empty jobs')
   const seen=new Set<string>(),inputs=[]
+  const jobDir=(job:Job)=>resolve(options(job.args).levels,job.id,job.rev)
+  const offsets=new Set((scope==='current'||scope==='approved')?
+    jobs.filter(job=>job.group==='offset').map(jobDir):[])
   for(const job of jobs){
-    const dir=resolve(options(job.args).levels,job.id,job.rev)
+    const dir=jobDir(job)
     if(seen.has(dir))continue
     seen.add(dir)
     if(scope==='current'||scope==='history'){
@@ -259,6 +264,7 @@ export async function checkScope(scope:string,jobs:Job[]){
     const input=await production('validate',['--dir',dir])
     if(!('id' in input)||input.id!==job.id||String(input.revision)!==job.rev)
       throw Error('E_REF '+dir+'/level.json /id /revision')
+    if(offsets.has(dir))checkFormalOffset(read(resolve(dir,'solution.json')).steps)
     const docs:Record<string,string>={}
     for(const name of ['level','solution','acceptance','art']){
       const file=resolve(dir,name+'.json')

@@ -6,7 +6,7 @@ import {deepStrictEqual as equal,ok} from 'node:assert/strict'
 import {file,json,manifest,sha,tree} from '../workbench/catalog/manifest.ts'
 import {toolFiles} from '../tools/approval.ts'
 import {releaseFiles,navigation} from '../tools/publish.ts'
-import {options,plan} from '../tools/replay-core.ts'
+import {checkFormalOffset,options,plan} from '../tools/replay-core.ts'
 import {schedule} from '../tools/runs.ts'
 import {validateArt} from '../contracts/art.ts'
 
@@ -48,6 +48,8 @@ export function matrix(){
     const get=name=>read(path+name+'.json')
     const source=get('level')
     const suite=plan(sel,cfg,source,get('solution'),get('acceptance'))
+    if(job.group==='offset')for(const trial of suite.trials)
+      if(trial.kind==='solution')checkFormalOffset(trial.steps)
     contents[key]??=publicContent(source)
     for(const mode of cfg.modes)for(const test of suite.trials){
       const input={key,group:job.group,mode,seed:suite.level.seed,caseId:test.id,offset:cfg.offset,

@@ -10,6 +10,7 @@ import pins from './intake-pins.json'
 export const digest=(data:Buffer|string)=>createHash('sha256').update(data).digest('hex')
 type Asset={id:string,sha256:string,license:string,bytes:number}
 type RecordRow=Asset & {
+  tags:string[],roles:string[],triangles:number,
   pack:string,style:string,conversion:string,version:number,inputHash:string,proof:keyof typeof pins,source:string,original:string,
   size:number[],center:number[],units:string,suggestedCollider:string,author:string
 }

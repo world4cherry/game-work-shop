@@ -11,7 +11,27 @@ node tools/level.mjs assets 家具
 node tools/level.mjs assets chair
 ```
 
-每次传一个连续关键词，按 ID、标签和角色做子串匹配，最多列出前 12 个结果。查看 `matched`、`restricted` 和 `results`。零命中时换中文同义词、英文部件名或包名。需要精确筛选时，读取[完整目录](../runtime/catalog/assets.json)的 `assets` 数组。只用目录中的完整 `id`，保留包名前缀和 `@版本`。
+`assets` 是 `author assets` 的简写。关键词可以是模型 ID、标签、角色、部件名或常用别名。查特定版本时用[完整目录](../runtime/catalog/assets.json)中的 `id`，保留包名前缀和 `@版本`。
+
+### 按部件和动作找模型
+
+```sh
+node tools/level.mjs author assets 按钮 --action press@1
+node tools/level.mjs assets 旋钮 --action rotate
+node tools/level.mjs assets --drivable
+```
+
+关键词、`--action` 和 `--drivable` 至少给一项。只知道动作时可用 `assets --action 按压`，动作也可写 `press` 或 `press@1`。用 `--drivable` 查含任意可驱动部件的模型。两种筛选都要求部件已核准（`verified`）、允许驱动（`drive`），且 `supports` 与当前包的 `installed` 包含同一版本的动作。
+
+多个词放在同一对引号里。例如 `assets "收音机 旋钮" --action rotate` 要求模型是收音机，且**同一个部件**既是旋钮又支持旋转。收音机另有可按压的按钮，不能据此把旋钮当成按钮。
+
+普通关键词同时检索模型名称和动作，例如 `press` 也能找到冲压机。只查能按压的部件时用 `--action press`。若 `via` 含 `unbound`，说明只有模型字段命中，没有对应的可绑定部件。同一部件的多个可用动作供选型时比较，一个角色只能绑定一个控件。
+
+1. **看范围。** `action` 是筛选的动作版本，未指定时为 `null`。顶层 `drivable` 表示是否筛选可驱动部件。`matched` 和 `restricted` 分别是命中与受限的模型数，`partCount` 和 `drivableCount` 分别是全部命中部件数和其中可驱动的数量。`results` 最多显示前 12 件模型，每件只列匹配的部件。
+2. **核对部件。** 看 `via` 了解命中依据，再看 `parts` 中的 `partId`、`state`、`actions`、行程 `range` 和单位 `unit`。例如恒温器 `cozy-home/thermostat@1` 的旋钮是 `dial`。跟随 `partsCommand` 用 `author parts` 核验整机、轴向和端点。有 `profiles` 时再核对档案、取点与刻度。详见[判断可用范围](PARTS.md#判断可用范围)。
+3. **确认状态。** 模型的 `state` 为 `drivable` 时，仍须逐个检查部件。只绑定同为 `drivable` 且支持目标动作的部件。遇到只读（`readOnly`）、待标定（`pending`）、装饰（`decorative`）或不可用（`unavailable`）的结果，另选操作对象。
+
+### 按模型包查看
 
 | 包 | 件数 | 内容 |
 |---|---:|---|
@@ -83,6 +103,8 @@ node tools/level.mjs choose projects/my-game/selfcheck/choose.json
 
 省略 `style` 或 `pack` 就不限制该项。每次允许 1–32 个槽位，`maxBytes` 为正整数字节。单槽内的关键词须全部匹配，优先考虑匹配完整 ID、标签或角色较多的模型，随后按字节数、面数排序。工具逐槽选择，重复使用同一摘要只计一次，不会替后续槽位预留预算。输出 `bytes` 只计模型。最终还要核对完整关卡用量。
 
+**从部件查询转入选型。** `choose` 和 `fit` 只在模型 ID、标签和角色中匹配关键词。将 `assets` 结果中的 `choose` 片段合入槽位，保留其完整 ID 和 `exact: true`，另填位置、尺寸和预算。用 `fit` 复查空间时，将完整 ID 填入 `category`。仅复制“旋钮”一词可能漏掉恒温器或选到其他模型。
+
 默认允许子串。按槽位查看 `matches` 的 `tags`、`roles` 和 `partial`。当预算不足时，`cup` 可能只匹配到 `cupcake` 的一部分，此时 `partial` 会列出 `cup`。给该槽位加 `"exact": true` 可要求每个词都与某一完整字段相符，忽略大小写和关键词两端的空格。需要特定款式时用完整 ID。精确标签也不能证明模型具有可用开口、可分离零件或正确的朝向。需按空间筛选时使用[样板指南的 fit](VISUAL-QUALITY.md)。
 
 从结果取 `placements` 数组放入 `layout.json` 对应字段。`items` 用于复核来源、尺寸和建议形状，`assets` 元数据由组合工具生成。多个槽位复用同一模型时，每个可交互实例仍要绑定不同的对象。
@@ -101,12 +123,15 @@ node tools/level.mjs choose projects/my-game/selfcheck/choose.json
 
 | 提示 | 处理 |
 |---|---|
+| `E_ASSET_MISSING` | 未找到模型或部件。核对关键词、完整 ID 和版本 |
+| `E_NO_MATCHING_PART` | 有候选但没有部件满足筛选条件。先移除动作筛选，按完整 ID 复查部件状态和支持的动作 |
+| `E_ACTION_UNAVAILABLE` | 当前包没有该动作版本。用 `author list control` 查可选动作。拆卸等未开放操作不能用近义词代替 |
 | `E_NO_MATCH` | 逐个关键词检索，检查风格和包名，再缩小范围 |
 | `E_BUDGET` | 复用相同模型，调整挑选顺序或更换较小的模型 |
 | `E_HASH`、`E_LICENSE`、`E_PROOF` | 停止使用相关资源，核对完整安装来源和对应版本，保留失败记录 |
 | `E_REF`、`E_MISSING` | 检查 `bind`、模型 ID、重复绑定和漏绑的交互对象 |
 
-若没有同款，先查可独立使用的同风格近似物件和拆分部件，确认替代后同步修改文案。保留交互提示和碰撞调试，仍有缺口时注明需要补充的素材。不要编辑公共目录、原模型、许可或校验摘要。
+`assets` 遇到表中前三种情况仍正常退出，读取 `status`、`code` 和 `results` 判断是否可继续。若没有同款，先查可独立使用的同风格近似物件和拆分部件，确认替代后同步修改文案。保留交互提示和碰撞调试，仍有缺口时注明需要补充的素材。不要编辑公共目录、原模型、许可或校验摘要。
 
 ## 从素材转入实物验证
 

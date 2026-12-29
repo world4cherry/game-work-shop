@@ -26,6 +26,7 @@ const direct=new Set(['doctor','doctor --static','environment','environment --st
   'author search "*" 受力','author search "*" 掉落','author search "*" 整物旋转',
   'author search object 摩擦','author inspect drag@1 stack@1 orbit@1',
   'assets doorbell','author parts cozy-home/doorbell@1','author parts nvidia-simready/appliance-radio-old-a01@1',
+  'author assets 按钮 --action press@1','assets 旋钮 --action rotate','assets --drivable',
   'author list control','author search control 按压','author search control knob','author inspect drag@1 press@1',
   'author inspect press@1 slide@1 orbit@1','author inspect rotate@1 slide@1 press@1 link@1 state@1',
   'author search control 非等距','author search control 按键组','author search control 二次下压','author search control 再压一次弹起',

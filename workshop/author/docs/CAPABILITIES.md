@@ -89,6 +89,7 @@ node tools/level.mjs assets 厨房
 2. **看提示。** `reason` 解释用词和限制，`fieldHints` 说明应填写的字段，`related` 可跨类别指向相关入口。三者都不改变依赖。按 `next` 检查推荐能力的 `features`。例如在 `control` 类查 `latch` 时，结果也可能包含相关开关。跟随推荐检查 `slide@1`，确认 `features.latch` 为 1 后再配置锁扣。遇到“旋转”先区分物体姿态和玩家转镜，遇到“变形”先排查[模型与投影](LIMITATIONS.md)。
 3. **看空结果。** 普通查询退出 0。即使 `status` 为“缺失”，也只说明本次未命中。先查 `categories`，换词或列举实际类别。漏写类别时补上类别或 `"*"`。合法类别没有有效关键词时会列出整类，`via` 中的 `category` 表示没有按词筛选。
 4. **查版本和组合。** 含 `@` 的词只按精确 `ID@主版本` 匹配，区分大小写。错类别、未知版本或缺失的精确查询在标准错误流报 `E_CAPABILITY` 并退出 1。用 `author inspect` 展开依赖并检查同一对象的冲突。引用错误或组合受限时读取标准输出 JSON 中的 `issues`，退出码为 1。
+5. **从动作找模型。** `author search control` 查已装配的控件。跟随结果中的 `assetsCommand` [按动作找模型](ASSETS.md#按部件和动作找模型)。例如查到 `rotate@1` 后，用 `assets --action rotate@1` 找到支持旋转的部件，再按完整模型 ID 查 `author parts`。
 
 ## 哪些值能写进引用
 

@@ -56,6 +56,15 @@ it('limits child invocations to public commands and fixed task paths',()=>{
   expect(()=>call({op:'run',args:['init'],stdin:'data'})).toThrow('E_REQUEST')
   expect(()=>call({op:'close',more:true})).toThrow('E_REQUEST')
 })
+it('allows only a term and bounded read-only filters in author asset queries',()=>{
+  const allowed=(...args)=>permitted(['author','assets',...args],task,dir)
+  for(const args of [['厨房'],['--drivable'],['--action','按压'],['收音机 旋钮','--action','rotate@1','--drivable'],
+    ['--drivable','--action','rotate','旋钮']])expect(allowed(...args)).toBe(true)
+  for(const args of [[],['  '],['--action'],['--action','--drivable'],['--action','../file'],['a','b'],
+    ['a','--out','path'],['--drivable','--drivable'],['--action','slide','--action','press']])
+    expect(allowed(...args)).toBe(false)
+  expect(permitted(['author','parts','id','--drivable'],task,dir)).toBe(false)
+})
 it('images must be tool-generated and in the image channel',()=>{
   const {call,root}=fixture()
   const path='evidence/marker.png'

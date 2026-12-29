@@ -17,6 +17,21 @@ const notes=['selfcheck/design.json','selfcheck/layout-plan.json','selfcheck/cho
 const sources=['level.json','solution.json','acceptance.json','layout.json']
 const maxBytes=16*1024*1024
 
+// This adapter is mounted independently of the author kit. Accept only a
+// single search term and the two read-only flags, never arbitrary options.
+function assetQuery(args){
+  if(!args.length||args.length>4)return false
+  const seen=new Set()
+  for(let i=0;i<args.length;i++){
+    const value=args[i].trim()
+    const key=value.startsWith('-')?value:'term'
+    if(!value||seen.has(key)||!['term','--drivable','--action'].includes(key))return false
+    seen.add(key)
+    if(key==='--action'&&!/^[\p{L}\p{N}][\p{L}\p{N}_.@-]*$/u.test(args[++i]?.trim()??''))return false
+  }
+  return true
+}
+
 export function permitted(args,t,dir){
   if(!Array.isArray(args)||args.length>64||args.some(a=>typeof a!=='string'||!a.length||a.length>1024||/[\x00-\x1f]/.test(a)))return false
   const [op,a,b,c]=args
@@ -35,7 +50,8 @@ export function permitted(args,t,dir){
     case 'author':
       if(a==='refs')return n===3&&b===dir+'/level.json'
       if(a==='assess')return n===3&&b==='selfcheck/design.json'
-      return a==='list'&&(n===2||n===3)||a==='search'&&n===4||(a==='assets'||a==='parts')&&n===3||a==='inspect'&&n>=3
+      if(a==='assets')return assetQuery(args.slice(2))
+      return a==='list'&&(n===2||n===3)||a==='search'&&n===4||a==='parts'&&n===3||a==='inspect'&&n>=3
     default:return false
   }
 }

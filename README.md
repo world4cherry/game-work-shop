@@ -83,8 +83,13 @@ node tools/level.mjs author search control 旋钮
 node tools/level.mjs author search control 互锁
 node tools/level.mjs author search control 再压一次弹起
 node tools/level.mjs author inspect press@1 slide@1 orbit@1
+node tools/level.mjs author assets 按钮 --action press@1
+node tools/level.mjs assets 旋钮 --action rotate
+node tools/level.mjs author parts cozy-home/thermostat@1
 node tools/level.mjs author parts nvidia-simready/appliance-radio-old-a01@1
 ```
+
+`author search control` 查工具包支持的动作，[`assets`](workshop/author/docs/ASSETS.md) 按名称、部件或动作找模型，`author parts` 按完整模型 ID 核对部件。例如查旋钮可以找到恒温器的 `dial` 和收音机的多个旋钮。用 `assets --drivable` 查看有哪些模型含可驱动部件。
 
 创建前先写清玩家根据什么线索作选择，做错后能看见什么变化，怎样在这一局纠正。可以先看[相邻开关练习](workshop/author/docs/LEVEL-DESIGN.md#相邻开关练习)，再为自己的玩法设计一个[近失误反例](workshop/author/docs/TESTING.md#从错误倒推反例)。实物操作还要比对模型面板和部件查询结果。
 

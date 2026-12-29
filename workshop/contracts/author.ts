@@ -24,6 +24,22 @@ function error(path:string, message:string):never {
 }
 const record = (v:unknown) => !!v && typeof v === 'object' && !Array.isArray(v)
 
+function assetOptions(args:string[]){
+  let term:string|undefined,action:string|undefined,drivable=false
+  const invalid=():never=>{throw Error('E_ASSET_QUERY author assets [关键词] [--action 动作] [--drivable]，至少提供一项。多词请加引号。')}
+  for(let i=0;i<args.length;i++){
+    const arg=args[i].trim()
+    if(arg==='--action'&&action===undefined){
+      action=args[++i]?.trim()
+      if(!action||action.startsWith('-'))invalid()
+    }else if(arg==='--drivable'&&!drivable)drivable=true
+    else if(!arg||arg.startsWith('-')||term!==undefined)invalid()
+    else term=arg
+  }
+  if(!term&&!drivable&&!action)invalid()
+  return {term:term??'',action,drivable}
+}
+
 // Keep the existing array of versioned capabilities. Signal declarations
 // have no standalone major. Publish their resolved inputs and units once,
 // alongside the first capability consuming the graph.
@@ -134,22 +150,29 @@ if (/\/author\.(ts|mjs|js)$/.test(import.meta.url) && process.argv[1] && pathToF
       console.log(JSON.stringify(report,null,2))
       if(report.issues.length)process.exitCode=1
     }
-    else if ((op==='assets'||op==='parts')&&a&&!b){
-      const catalog=resolve(process.env.CATALOG??(typeof __AUTHOR_KIT__!=='undefined'&&__AUTHOR_KIT__?'catalog':'../art-review/catalog'),'assets.json')
-      if(op==='assets')console.log(JSON.stringify(searchAssets(json(catalog).assets,a),null,2))
-      else {
-        try {
-          const {entries,verify}=approvedCatalog(resolve(catalog,'..'))
+    else if (op==='assets'||op==='parts'&&a&&process.argv.length===4){
+      const catalog=resolve(process.env.CATALOG??(typeof __AUTHOR_KIT__!=='undefined'&&__AUTHOR_KIT__?'catalog':'../art-review/catalog'))
+      const query=op==='assets'?assetOptions(process.argv.slice(3)):undefined
+      try {
+        const {entries,verify}=approvedCatalog(catalog)
+        if(query){
+          const report=searchAssets(entries,query.term,query)
+          // Verify every displayed candidate against the pinned catalogue,
+          // conversion proof and original GLB before returning any result.
+          for(const asset of report.results)verify(asset)
+          console.log(JSON.stringify(report,null,2))
+        }else{
           const asset=entries.find(row=>row.id===a)
           if(asset)verify(asset)
           const result=queryParts(entries,a)
           console.log(JSON.stringify(result,null,2))
           if(result.status!=='verified')process.exitCode=1
-        }catch(error){
-          console.log(JSON.stringify({asset:a,status:'forbidden',code:'E_PART_SOURCE',parts:[],
-            reason:error instanceof Error?error.message:String(error),next:'请恢复同版本已核验的完整工具包。'},null,2))
-          process.exitCode=1
         }
+      }catch(error){
+        const failed=query?{term:query.term,status:'受限',results:[]}:{asset:a,status:'forbidden',parts:[]}
+        console.log(JSON.stringify({...failed,code:'E_PART_SOURCE',
+          reason:error instanceof Error?error.message:String(error),next:'请恢复同版本已核验的完整工具包。'},null,2))
+        process.exitCode=1
       }
     }
     else if (op==='assess'&&a&&!b){
@@ -162,7 +185,7 @@ if (/\/author\.(ts|mjs|js)$/.test(import.meta.url) && process.argv[1] && pathToF
       const result = editObjects(json(a), json(b))
       writeFileSync(out, JSON.stringify(result,null,2)+'\n', {flag:'wx'})
       console.log(JSON.stringify({id:result.id, revision:result.revision, out}))
-    } else error('/', 'author list [category] | search <category or "*"> <term> | inspect ID@major ... | assets keyword | parts ID@major | assess design.json | refs level.json')
+    } else error('/', 'author list [category] | search <category or "*"> <term> | inspect ID@major ... | assets [keyword] [--action control] [--drivable] | parts ID@major | assess design.json | refs level.json')
   } catch (e) {
     console.error(e instanceof Error ? e.message : e)
     process.exitCode = 1

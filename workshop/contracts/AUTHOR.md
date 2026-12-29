@@ -7,6 +7,8 @@ node "$run" author list rule
 node "$run" author search "*" 关灯
 node "$run" author inspect drag@1 pointer@1
 node "$run" author assets 厨房
+node "$run" author assets 旋钮 --action rotate@1
+node "$run" author assets --drivable
 ```
 
 1. `list` 列出已装配描述符，第一条例举规则。类别可选 scene、material、object、interaction、behavior、control、link、rule、feedback。省略类别即列全量。主版本精确查询填写完整且大小写一致的 ID@主版本。未知版本退出 1，按提示复查。
@@ -14,7 +16,7 @@ node "$run" author assets 厨房
 3. `inspect` 是同一对象的依赖和冲突预检。第三条应列出拖拽与指针依赖。冲突或未装配退出 1。仅登记的说明、素材和文字建议都不能安装行为。组合仍须用 `author refs` 校验完整 Level，再核对实收事件、可见反馈和重置。不同对象可使用不同手势。
 4. `assets` 只搜索公开素材。第四条返回按标签查询的候选及受限数量，未收录的词可返回零项。按来源、许可、尺寸、原点、碰撞建议和字节挑选，用 choose 再验文件与预算。已装配与任务授权分开核对，不确定时停止并确认。
 
-查询部件时可运行 `node "$run" author parts nvidia-simready/appliance-radio-old-a01@1`。对照 `partId`、`status`、`access` 和动作版本。只有部件已验证、允许驱动且支持所需的已装配动作时，才继续设计角色绑定。模型存在不代表任务允许使用。角色名由布局定义，回放用角色，信号用控件 ID。
+`--action` 要求匹配的部件支持指定的已装配动作，`--drivable` 可列出有可驱动部件的模型。多词放在同一对引号内。结果只列出匹配的部件，`choose` 字段给出精确选型片段。查询全部部件时可运行 `node "$run" author parts nvidia-simready/appliance-radio-old-a01@1`。对照 `partId`、`status`、`access` 和动作版本。只有部件已验证、允许驱动且支持所需的已装配动作时，才继续设计角色绑定。模型存在不代表任务允许使用。角色名由布局定义，回放用角色，信号用控件 ID。
 
 ## 一页设计单
 

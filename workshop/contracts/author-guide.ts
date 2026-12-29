@@ -1,7 +1,8 @@
 declare const __AUTHOR_KIT__:boolean
 import {capabilities, ContractError} from './validate'
 import level from './Level.schema.json'
-import {permittedSource} from './parts'
+import {command,controlVerbs,requiresSeparation,separationGap} from './author-language'
+export {searchAssets} from './asset-discovery'
 import {installedSignalCapabilities} from './assembly'
 import {installedMechanicalFeatures,type MechanicalFeature,type MechanicalVersions} from './mechanical-features'
 
@@ -9,7 +10,6 @@ type RecordOfCapability = ReturnType<typeof capabilities>[number]
 const scene=level.properties.scene.properties
 const key=(c:RecordOfCapability)=>c.id+'@'+c.version
 const isScene=(c:RecordOfCapability)=>c.category==='scene'&&scene.template.enum.includes(key(c))
-const command=(args:string)=>(typeof __AUTHOR_KIT__!=='undefined'&&__AUTHOR_KIT__?'node tools/level.mjs author ':'author ')+args
 const framing='scene.camera 选投影。可选 scene.framing.profile 取景时须显式指定投影，正交 parallel@1 配 orthographic，弱透视 mild@1 或自然透视 natural@1 配 perspective。min、max 逐轴递增并包含镜头中心，另核操作范围和近远裁剪。省略 framing 沿用旧取景。'
 const orbit='scene.orbit 填对象，省略时固定镜头。启用后在空白处拖动环绕，滚轮或双指缩放。与取景分开选择，同时设置 framing 时缩放区间须包含 1。转镜后重新取点，检查重开。'
 const rotation='物体初始姿态看 objects[].rotation，刚体各轴能否转动看 physics.rotations 和 physics.lockRotation。判定姿态还要核对目标轴与角度容差。'
@@ -25,7 +25,7 @@ const art='scene.art 填 art@1 时须配套 layout.json，再组合并核对模�
 type Guide = {terms:string[], note:string}
 const guide:Record<string,Guide> = {}
 function explain(ref:string, terms:string, note:string){
-  guide[ref]={terms:terms.split(' '),note}
+  guide[ref]={terms:[...new Set([...terms.split(' '),...controlVerbs.get(ref)??[]])],note}
 }
 
 // Versioned language hints only. Never infer an installed component from a hint.
@@ -60,13 +60,6 @@ explain('indicator@1','指示灯 亮灯 发光 局部高亮 亮度 文字 提示
   '在 outputs 用 source 引用 signals。lamp 指定单个 object 和 control，progress 或 text 指定 label。数值信号须提供 range，布尔信号省略。')
 explain('signalAudio@1','音量 声音 音效 连续增益 程序噪声 噪音 静音 音频 gain noise audio sound volume',
   '在 outputs 用 source 引用 signals。gain 和 noise 各最多一个，均要 label。数值信号须提供 range。保留无声提示，音频不参与判定。')
-
-const separationGap='当前未装配 detach 或 attach。真实拆装缺少部件分离、独立刚体转换和安装插槽对准。显隐、消灭与整物拖动都不能证明拆装成功。'
-function requiresSeparation(text:string){
-  return text.split(/[。！？；，,;\n]/).some(s=>
-    !/(?:不(?:要求|支持|涉及|需要|做|含|用|允许)|无须|无需|禁止|排除|without|no\s+)(?:真实|真|实际|物理)?/i.test(s)&&
-    /拆[卸下装解]|卸下|拧下|取下|拔出|装回|重新安装|(?:部件|零件|配件|螺丝|电池|插头).{0,10}(?:分离|取走|取出|装入)|(?:分离|取出|取走|安装)(?:部件|零件|配件|螺丝|电池|插头)|\b(?:detach|attach|unscrew|disassemble|reassemble)\b/i.test(s))
-}
 
 // Search for concepts, never map a particular prompt to a level or solution.
 const groups=[
@@ -361,6 +354,7 @@ export function searchCapabilities(category='*',term=''){
     // Ordinary terms and exact ID queries retain their original shape.
     // Only an explicit option search or inspect advertises installed versions.
     ...(topic?.feature&&topic.aliases.includes(key(entry))?mechanicalOptions([key(entry)]):{}),
+    ...(entry.category==='control'?{assetsCommand:command('assets --action '+key(entry))}:{}),
     installation:'已装配', status:'需验证',
     constraints:hint(entry)?.note??'先核对参数、依赖与同对象冲突，再验证目标实测状态。',
     inspect:'author inspect '+key(entry)
@@ -502,19 +496,4 @@ export function assessDesign(value:unknown){
   return {task:value.task,key:value.key,catalog:value.catalog,goals,...(gaps.length?{gaps}:{}),
     proposal:category==='A'&&issues.length?'待核定':category,issues,
     advice:advice+'。仅核对设计声明与能力引用，实际预算、许可、画面和操作仍须另验。'}
-}
-
-type Asset={id:string,source:string,license:string,proof:string,bytes:number,size:number[],center:number[],
-  units:string,suggestedCollider:string,tags:string[],roles:string[],sha256:string}
-
-export function searchAssets(rows:Asset[],term:string){
-  const text=term.trim().toLowerCase()
-  const matches=rows.filter(a=>text&&[a.id,...a.tags,...a.roles].some(v=>v.toLowerCase().includes(text)))
-  const authorized=matches.filter(permittedSource)
-  return {term,matched:matches.length,restricted:matches.length-authorized.length,
-    status:authorized.length?'需验证':matches.length?'受限':'缺失',
-    axes:'glTF，Y 向上。size 和 center 按本地 XYZ，center 相对原点。应用缩放和枢轴后复测碰撞。',
-    results:authorized.slice(0,12).map(({id,source,license,bytes,size,center,units,suggestedCollider,sha256})=>
-      ({id,source,license,bytes,size,center,units,suggestedCollider,sha256})),
-    next:'仅列前 12 件。按标签细查，再用 choose 核实预算与模型摘要。素材不提供行为。'}
 }

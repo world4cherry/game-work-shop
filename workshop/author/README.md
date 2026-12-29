@@ -38,6 +38,8 @@ node tools/level.mjs author search "*" 旋转视角
 
 要操作模型上的旋钮、滑杆或按键，先按[部件指南](docs/PARTS.md#从实物选择操作)查询准确的模型版本，再创建作品。例子可用 `node tools/level.mjs author parts nvidia-simready/appliance-radio-old-a01@1`。先找真实面板上的用途，再核对 `partId`、可驱动状态和动作版本。最后确认手势、行程、刻度和松手后的状态。目录能查到模型，并不保证每个部件都能动。
 
+已有按键或滑杆可以配置[保持、互锁与再次压入脱扣](docs/PARTS.md#把机构用到其他设备)。用 `node tools/level.mjs author inspect press@1 slide@1 orbit@1` 查当前包的可选功能。近看小部件时可配[平移、聚焦和预设视角](docs/LEVEL-FORMAT.md#平移与命名视图)，用真实按钮切换、返回或重置镜头。
+
 `scene.camera` 选择投影，`scene.framing` 选择取景和活动范围，`scene.orbit` 决定是否可转。三者分别核对。再查玩家动作、状态、判定和反馈。使用 `node tools/level.mjs help` 查看命令。写入限 `projects/<id>/`，导出由工具生成到 `output/`。
 
 | 当前问题 | 使用手册 |

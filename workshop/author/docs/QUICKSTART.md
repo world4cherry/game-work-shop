@@ -41,6 +41,8 @@ node tools/level.mjs author parts nvidia-simready/appliance-radio-old-a01@1
 
 在[部件表](PARTS.md#从实物选择操作)找到对应标识，核对 `verified`、`drive` 和可用动作版本交集。若玩家需要拧动，请分别检查圆弧手势与实际刻度。缺少关节或所需动作时先记录[能力缺口](LIMITATIONS.md)。
 
+要复用已有机构，按[换设备步骤](PARTS.md#把机构用到其他设备)区分普通回弹、保持联动与两段脱扣。用 `node tools/level.mjs author inspect press@1 slide@1 orbit@1` 查 `features` 和 `constraints`。部件太小时选[局部视图](LEVEL-FORMAT.md#平移与命名视图)，再按[镜头按钮与手势](INTERACTION.md#镜头按钮与手势)验证进入、返回和重开。
+
 只为新作品执行下列命令。
 
 ```sh

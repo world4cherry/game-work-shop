@@ -11,12 +11,20 @@ node tools/level.mjs author inspect drag@1 stack@1 orbit@1
 node tools/level.mjs capabilities scene
 node tools/level.mjs author search scene 取景
 node tools/level.mjs author search "*" 旋转视角
+node tools/level.mjs author search interaction 平移
+node tools/level.mjs author search interaction 聚焦
+node tools/level.mjs author search interaction 预设视角
+node tools/level.mjs author search interaction 恢复视角
 node tools/level.mjs author inspect studio@1 orbit@1
 node tools/level.mjs author search "*" 开关
 node tools/level.mjs author list behavior drag@1
 node tools/level.mjs author inspect drag@1 snap@1
 node tools/level.mjs author list control
 node tools/level.mjs author search control 按压
+node tools/level.mjs author search control 按键组
+node tools/level.mjs author search control 再压一次弹起
+node tools/level.mjs author search control 非等距
+node tools/level.mjs author inspect rotate@1 slide@1 press@1 link@1 state@1
 node tools/level.mjs author search control knob
 node tools/level.mjs author inspect drag@1 press@1
 node tools/level.mjs author search link 联动
@@ -34,7 +42,7 @@ node tools/level.mjs assets 厨房
 | scene | studio、railway | 场景、重力、镜头、[取景预设](LEVEL-FORMAT.md#取景预设)及可选美术 |
 | object | ball、box、rock、book | 预制体及默认碰撞几何 |
 | material | solid | 基础着色 |
-| interaction | pointer、orbit | 鼠标、单指及视角控制 |
+| interaction | pointer、orbit | 鼠标、触摸、转镜、缩放，以及可选的[平移与命名视图](LEVEL-FORMAT.md#平移与命名视图) |
 | behavior | drag、snap、click、wander | 拖动和推提、吸附、切换和消灭、自主移动 |
 | control | press、toggle、rotate、slide、hinge | [单个部件](PARTS.md)按压、切换、旋转、滑动或开合 |
 | link | link | [信号与联动](PARTS.md#信号与联动)，写入记忆、驱动或使能 |
@@ -46,9 +54,10 @@ node tools/level.mjs assets 厨房
 
 ## 先分清动作发生在哪里
 
-- **只换观察角度**。查 `orbit@1`。从空白处转镜或缩放，再拾取原目标。物体本身的姿态应保持不变。
+- **只改变观察位置**。查 `orbit@1`。缩放改变当前画面的大小。平移能把屏幕边缘的物体移到中央。聚焦读取目标物体或部件当时的世界位置，预设还可以指定观察方向。选好视角后再拾取原目标，核对设备本身的位置、姿态与操作进度不变。
 - **整件物品运动**。查 `drag@1` 与物体自由度。通过位移、姿态、接触与速度核实受力结果。如果只需点整物切换状态，使用 `click@1` 的 `toggle` 动作。
-- **机身上的部件运动**。旋钮、拨杆、滑杆、按键先查[实物操作](PARTS.md#从实物选择操作)。模型要有已核准的可驱动部件，且 `supports` 与 `installed` 有符合需求的同版本控件。按下回弹用 `press@1`，端点保持用 `toggle@1`。旋钮绕心、拉杆沿轴需分别选手势。再查[信号与联动](PARTS.md#信号与联动)决定如何保持状态和反馈。
+- **机身上的部件运动**。旋钮、拨杆、滑杆、按键先查[实物操作](PARTS.md#从实物选择操作)。模型要有已核准的可驱动部件，且 `supports` 与 `installed` 有符合需求的同版本控件。按下回弹用 `press@1`，按键互锁另配 `pressGroups`，点按切换两端用 `toggle@1`。真实手势查 `strict`，标定点查 `partProfile`，非等距档位查 `stops`。再查[信号与联动](PARTS.md#信号与联动)决定如何保持状态和反馈。
+- **核对可选字段**。看 `author inspect` 返回的 `features` 与 `constraints`，例如 `pressGroups: 1` 表示当前包支持按键组第 1 版，`latch: 1` 可做[两段压杆](PARTS.md#两段压杆)。`author parts` 决定具体模型能用的部件和档案，`author refs` 记录当前配置实际引用的字段。选项名不能用作独立能力 ID。
 - **部件改变玩法**。按[相邻开关练习](LEVEL-DESIGN.md#相邻开关练习)把几个输入合成同一个可观察的判据。用同一来源显示进度并判定完成，另测一次误操作和恢复。
 
 ## 按玩法查能力
@@ -67,6 +76,7 @@ node tools/level.mjs assets 厨房
 | 横排、排齐、归位 | 自由排列查 `row@1`，精确锚点查 `snap@1` 与 `at@1` | 横排看全组深度差、姿态和相邻净距，不限顺序。横排成员不能同时吸附 |
 | 分类、入区 | `countInZone@1`、`targetsValid@1`、`allReleased@1` | 区域按相交计入，须测部分进入、错区、移出和重复覆盖 |
 | 旋转视角、缩放、双指缩放 | 在 `scene.orbit` 配置环绕和缩放范围，取景另查 `scene.framing` | 从空白处拖动，转镜后重新取点。滚轮和双指捏合另行实操，重开检查初始视角 |
+| 平移、聚焦、局部特写、预设视角、恢复视角 | 查 `orbit@1` 的 `pan`、`views` 和 `viewClick`，配置[平移与命名视图](LEVEL-FORMAT.md#平移与命名视图)，回放用[镜头按钮与手势](INTERACTION.md#镜头按钮与手势) | 先挪动一个部件，再聚焦它，换到另一个视图后返回一次。核对最初的构图和已挪动的部件。重置镜头后再检查设备进度 |
 | 按键、旋钮、滑块、开合 | 先核对[模型部件](PARTS.md)和行程，再选 `press@1`、`toggle@1`、`rotate@1`、`slide@1` 或 `hinge@1` | 真实按下必须命中正确实例与角色，另验取消、端点及释放 |
 | 完全回弹、防连按 | 仅 `press@1` 可填 `requireReturn: true`。回程时长由 `returnSteps` 控制 | 提前按下不会中断回弹或增加计数。回到初值后重新按下才生效。省略或填 `false` 可连按 |
 | 联动、计数、指示灯 | `link@1` 读写信号，`state@1` 判胜，`indicator@1` 和 `signalAudio@1` 提供反馈 | 长按不得重复计数，提前确认与保持被打断要分测，静音也能判断进度 |
@@ -76,7 +86,7 @@ node tools/level.mjs assets 厨房
 ## 如何使用查询结果
 
 1. **按词检索。** 用 `author search <类别> <关键词>`。跨类别请把星号写成 `"*"`，含空格的词也加引号。`results` 只列所选类别的已装配项。`via` 记录原字段、同义词或组合依据。再看 `constraints`、`parameters` 的单位和范围、`states`、`events`。例如开关要核对动作、状态比较与可见反馈是否同步。
-2. **看提示。** `reason` 解释用词和限制，`fieldHints` 说明应填写的字段，`related` 可跨类别指向相关入口。三者都不改变依赖。`next` 给出下一步。遇到“旋转”先区分物体姿态和玩家转镜，遇到“变形”先排查[模型与投影](LIMITATIONS.md)。
+2. **看提示。** `reason` 解释用词和限制，`fieldHints` 说明应填写的字段，`related` 可跨类别指向相关入口。三者都不改变依赖。按 `next` 检查推荐能力的 `features`。例如在 `control` 类查 `latch` 时，结果也可能包含相关开关。跟随推荐检查 `slide@1`，确认 `features.latch` 为 1 后再配置锁扣。遇到“旋转”先区分物体姿态和玩家转镜，遇到“变形”先排查[模型与投影](LIMITATIONS.md)。
 3. **看空结果。** 普通查询退出 0。即使 `status` 为“缺失”，也只说明本次未命中。先查 `categories`，换词或列举实际类别。漏写类别时补上类别或 `"*"`。合法类别没有有效关键词时会列出整类，`via` 中的 `category` 表示没有按词筛选。
 4. **查版本和组合。** 含 `@` 的词只按精确 `ID@主版本` 匹配，区分大小写。错类别、未知版本或缺失的精确查询在标准错误流报 `E_CAPABILITY` 并退出 1。用 `author inspect` 展开依赖并检查同一对象的冲突。引用错误或组合受限时读取标准输出 JSON 中的 `issues`，退出码为 1。
 

@@ -9,6 +9,8 @@ import type { Level, Spec } from '../engine/types'
 import {queryParts} from './parts'
 import {approvedCatalog} from '../tools/intake-assets'
 import {compileSignals} from './signals'
+import {checkMechanicalSupport,mechanicalReferences} from './mechanical-support'
+import type {MechanicalFeature} from './mechanical-features'
 
 type Fields = Partial<Omit<Spec, 'id' | 'physics'>> & {physics?: Partial<Spec['physics']>}
 export type Edit =
@@ -26,7 +28,37 @@ const record = (v:unknown) => !!v && typeof v === 'object' && !Array.isArray(v)
 // have no standalone major. Publish their resolved inputs and units once,
 // alongside the first capability consuming the graph.
 export function authorReferences(level:Level){
-  const rows=capabilityReferences(level)
+  const base=capabilityReferences(level)
+  const options=mechanicalReferences(level)
+  if(options.length)checkMechanicalSupport(level)
+  const signalOwner=base.find(row=>['link@1','state@1','indicator@1','signalAudio@1'].includes(row.ref))
+  // A signal has no descriptor of its own. Prefer the state expression for
+  // its property, then its existing graph owner, then the source control.
+  const graphOwner=base.find(row=>row.ref==='state@1')??signalOwner
+  const propertyOwners=new Map<string,typeof base[number]>()
+  level.signals?.forEach((s,i)=>{
+    if(s.property!=='latched'&&s.property!=='returning')return
+    const control=level.objects.find(o=>o.id===s.object)?.controls?.find(c=>c.id===s.control)
+    const owner=graphOwner??base.find(row=>row.ref===control?.type+'@1')
+    if(owner)propertyOwners.set('/signals/'+i+'/property',owner)
+  })
+  const rows=base.map(row=>{
+    if(!options.length)return row
+    const features:Partial<Record<MechanicalFeature,1>>={}
+    const featurePaths:Partial<Record<MechanicalFeature,string[]>>={}
+    const owners=new Set(row.paths)
+    for(const {feature,path} of options){
+      const belongs=feature==='pan'||feature==='views'?row.ref==='orbit@1':
+        feature==='pressGroups'?row.ref==='press@1':
+        feature==='mechanicalEvents'?(path.startsWith('/links/')?row.ref==='link@1':row===propertyOwners.get(path)):
+        row.category==='control'&&owners.has(path.slice(0,path.lastIndexOf('/'))+'/type')
+      if(!belongs)continue
+      features[feature]=1
+      const paths=featurePaths[feature]??=[]
+      paths.push(path)
+    }
+    return Object.keys(features).length?{...row,features,featurePaths}:row
+  })
   if(!level.signals?.length)return rows
   const {order,info}=compileSignals(level)
   const plan={
@@ -36,8 +68,8 @@ export function authorReferences(level:Level){
     links:level.links?.map((l,i)=>({...l,path:'/links/'+i}))??[],
     outputs:level.outputs?.map((out,i)=>({...out,path:'/outputs/'+i}))??[]
   }
-  const owner=rows.find(row=>['link@1','state@1','indicator@1','signalAudio@1'].includes(row.ref))??rows[0]
-  return rows.map(row=>row===owner?{...row,signalPlan:plan}:row)
+  const owner=signalOwner??propertyOwners.values().next().value??base[0]
+  return rows.map(row=>row.ref===owner.ref?{...row,signalPlan:plan}:row)
 }
 
 /** Apply the entire batch to a copy. References and selectors are checked before it can be saved. */

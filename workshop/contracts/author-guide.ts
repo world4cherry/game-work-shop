@@ -3,6 +3,7 @@ import {capabilities, ContractError} from './validate'
 import level from './Level.schema.json'
 import {permittedSource} from './parts'
 import {installedSignalCapabilities} from './assembly'
+import {installedMechanicalFeatures,type MechanicalFeature,type MechanicalVersions} from './mechanical-features'
 
 type RecordOfCapability = ReturnType<typeof capabilities>[number]
 const scene=level.properties.scene.properties
@@ -106,6 +107,10 @@ function referenceProblem(rows:RecordOfCapability[],ref:string,category?:string)
     return '这是 signals 的字段或类型。请查 '+command('inspect link@1 state@1')+'。'
   if(ref.endsWith('@1')&&!rows.some(c=>key(c)===ref)){
     const name=ref.slice(0,-2)
+    if(Object.hasOwn(mechanicalGuide,name)){
+      const option=mechanicalGuide[name as MechanicalFeature]
+      return '这是配置选项，不能作为能力写入 refs。请查 '+option.path+'，用 '+command('inspect '+option.owners.join(' '))+' 核对已开放版本。'
+    }
     const physics=level.properties.objects.items.properties.physics.properties
     const field=name==='gravity'?'scene.gravity':Object.hasOwn(physics,name)?'physics.'+name:
       name==='pushLift'?'drag.gesture=pushLift':rows.some(c=>key(c)==='drag@1'&&Object.hasOwn(c.parameters,name))?'drag.'+name:null
@@ -143,7 +148,95 @@ export function findCapabilities(category='*',term=''){
 
 // The old list filter above stays unchanged. A search can also explain an
 // ambiguous intent or suggest related, installed entries outside the filter.
-type Topic={reason:string, aliases:string[], related:string[], fields:string[], gap?:boolean}
+type Topic={reason:string, aliases:string[], related:string[], fields:string[], gap?:boolean, feature?:MechanicalFeature}
+const mechanicalGuide:Record<MechanicalFeature,{owners:string[],terms:string[],path:string,hint:string}>={
+  partProfile:{
+    owners:['rotate@1','hinge@1','slide@1','press@1','toggle@1'],
+    terms:['部件档案','表面取点','外缘','外缘取点','外缘旋钮','旋钮外缘','rim','anchor=rim','表面点','face','anchor=face'],
+    path:'objects[].controls[].partProfile',
+    hint:'按资产版本查 author parts，核对角色绑定的部件与档案 ID@版本。回放沿用 center，只有档案列出的旋钮外缘 rim 或表面点 face 才能用作 anchor。转镜后重查可见性。'
+  },
+  strict:{
+    owners:['rotate@1','hinge@1','slide@1'],
+    terms:['真实手势','严格手势','真实旋转','跟手旋转','真实绕轴旋转','真实滑动','沿轴拖动'],
+    path:'objects[].controls[].strict',
+    hint:'仅手动输入可设 strict=true。rotate 和 hinge 明确选 arcDrag 或 axisDrag，slide 选 axisDrag。投影退化时重新取点，不允许水平回退。'
+  },
+  stops:{
+    owners:['rotate@1','slide@1'],
+    terms:['非等距','非等距档位','不等距','不等距档位','分档表','刻度表','档位表'],
+    path:'objects[].controls[].stops',
+    hint:'手动旋钮或滑杆按实测填写 {q,value}。q 严格递增并覆盖两端，initial 在档，value 严格单调可递减。与 steps、map、reverse 互斥。'
+  },
+  pressGroups:{
+    owners:['press@1'],
+    terms:['按键组','保持键','按下保持','按住不弹','互锁','互斥按键','联动按下','组合保持','再次按压释放','组释放'],
+    path:'objects[].pressGroups',
+    hint:'同机身 press 的控件 ID 写入 modes[].key。also 同步压住组内其他键，只有真实按键产生 activate。from 列出允许切入的主键，空闲写 null。repeat 选 release 可再按释放。组 release 引用独立瞬时键。requireReturn 只限制重按时机。'
+  },
+  latch:{
+    owners:['slide@1'],
+    terms:['机械锁扣','锁扣','两段压杆','压杆','卡位','脱扣','二次下压','再压一次弹起','自动回位','controls[].latch','slide.latch','catchat','tripat','cancelcontrol','completesignal'],
+    path:'objects[].controls[].latch',
+    hint:'滑杆用 strict=true 和 axisDrag。从 initial 所在静止端量行程，要求 0 < catchAt < tripAt ≤ 1。首压在 catchAt 或更深处松手才锁住，再次下压至 tripAt 立即脱扣。同一步按 completeSignal 上升沿、同机瞬时键 cancelControl、手动脱扣的顺序裁决。脱扣后经过 returnSteps 个固定步回到静止端。布尔锁存另查 link。'
+  },
+  mechanicalEvents:{
+    owners:['link@1','state@1'],
+    terms:['机械事件','机械释放','机械回位','锁定事件','回位事件','latched','unlatched','returning','returned'],
+    path:'signals[].property、links[].on.event',
+    hint:'布尔状态 latched 适用于保持模式键与锁扣压杆，returning 只适用于锁扣压杆。link 可订阅 latched 和 unlatched，压杆首次回到静止端才发 returned。机械事件按发生时的条件判断，released 仅表示有效松手。'
+  },
+  pan:{
+    owners:['orbit@1'],
+    terms:['平移镜头','镜头平移','平移视角','相机平移','双指平移','scene.orbit.pan'],
+    path:'scene.orbit.pan',
+    hint:'limit 按米限制相对观察基准的偏移。右键拖动、双指移动中点或点击 pan 后单指拖空白处。再次点击 pan 恢复转镜。物体移动另查 physics.translations。'
+  },
+  views:{
+    owners:['orbit@1'],
+    terms:['聚焦','聚焦部件','部件聚焦','聚焦对象','特写','部件特写','局部特写','局部放大','预设','预设视角','视角预设','返回','返回原视角','恢复','恢复视角','重置','重置镜头','重置视角','scene.orbit.views','focus','back','reset'],
+    path:'scene.orbit.views[]',
+    hint:'focus 选 object 和可选的部件角色 part，在当前世界位置按 zoom 聚焦。maxZoom 默认 1.8，有命名视图时可显式设到 8，否则上限为 5。省略方向时保留当前朝向。预设方向成对给出 yaw、pitch，固定 center 也须给出方向。back 恢复首次进入特写前的姿态并清除暂存。reset 恢复初始构图并保留控件状态。'
+  },
+  viewClick:{
+    owners:['orbit@1','pointer@1'],
+    terms:['镜头回放','视角回放','镜头按钮','视角按钮','click.view'],
+    path:'steps[].view',
+    hint:'正解或反例只填 type=click、view、durationMs 和 timeoutMs。view 指向可见的命名按钮或 back、reset、pan。先松手再切换，切换后重新取点。按钮不能代替部件操作。正式首触偏移测试要求首个按下就是指定目标。'
+  }
+}
+const featureNames=Object.keys(mechanicalGuide) as MechanicalFeature[]
+function optionHint(name:MechanicalFeature){
+  if(name==='mechanicalEvents'&&installedMechanicalFeatures.latch!==1)
+    return '按键组模式键的输入状态 latched 为布尔值，组释放键没有此状态。link 订阅 latched 或 unlatched，按整组提交后的状态判断。released 表示真实按键的有效松手。'
+  if(name==='stops'&&installedMechanicalFeatures.latch===1)return mechanicalGuide[name].hint+' 也与 latch 互斥。'
+  return mechanicalGuide[name].hint
+}
+function mechanicalOptions(refs:string[]):{features?:MechanicalVersions}{
+  const features:Partial<Record<MechanicalFeature,1>>={}
+  for(const name of featureNames)
+    if(installedMechanicalFeatures[name]===1&&mechanicalGuide[name].owners.some(ref=>refs.includes(ref)))features[name]=1
+  return Object.keys(features).length?{features}:{}
+}
+function mechanicalTopic(text:string,category:string):Topic|undefined{
+  if(text==='拧旋钮')return {reason:'按实物轴与限位选择旋钮手势。',aliases:['rotate@1'],related:[],
+    fields:['普通旋钮可在 objects[].controls 选 gesture=arcDrag 绕中心拖动。严格手势和命名外缘取点另查已开放的选项版本。']}
+  const name=featureNames.find(k=>k.toLowerCase()===text||mechanicalGuide[k].terms.includes(text))
+  if(!name)return
+  const {owners,path}=mechanicalGuide[name]
+  const refs=/外缘|^(?:anchor=)?rim$|^(?:真实|跟手|真实绕轴)旋转$/.test(text)?['rotate@1']:
+    /^(?:真实滑动|沿轴拖动)$/.test(text)?['slide@1']:owners
+  const needsLatch=name==='mechanicalEvents'&&['机械回位','回位事件','returning','returned'].includes(text)
+  if(installedMechanicalFeatures[name]!==1||needsLatch&&installedMechanicalFeatures.latch!==1){
+    // Preserve older hits on latch, stackSurface, fallback, reset and 恢复.
+    if(text==='latch'||text==='恢复'||text==='face'&&category!=='control'||
+       (text==='back'||text==='reset')&&category!=='interaction')return
+    const missing=installedMechanicalFeatures[name]===1?'latch':name
+    return {gap:true,reason:'当前未开放 '+missing+' 选项。关联项仅说明基础能力。',aliases:[],related:refs,
+      fields:[path+' 尚不可用。请先核对所属能力的 features 版本。']}
+  }
+  return {reason:'按所属能力核对 '+name+' 选项及使用前提。',aliases:refs,related:[],fields:[path+'。'+optionHint(name)],feature:name}
+}
 // The public list API still filters the original descriptors. Only the richer
 // search can explain a field or a multi-capability behaviour in author terms.
 function physicalTopic(text:string,bodies:string[],scenes:string[]):Topic|undefined{
@@ -197,14 +290,22 @@ const bodyFields:[string[],string][]=[
   [['自适应支撑面','stacksurface'],lift],
   [['物理','刚体','动态体','动态刚体','运动学','运动学刚体','固定体','physics','type'],'physics.type 可选 fixed、dynamic 或 kinematic。需要重力、自由下落和受力响应时使用 dynamic。']
 ]
-function topicFor(rows:RecordOfCapability[],word:string):Topic|undefined{
+function topicFor(rows:RecordOfCapability[],word:string,category:string):Topic|undefined{
   if(!word||word.includes('@'))return
   const text=word.toLowerCase().replace(/\s+/g,'')
   const scenes=rows.filter(isScene).map(key)
   const bodies=rows.filter(c=>c.category==='object'&&Object.hasOwn(c.parameters,'rotations')).map(key)
   const view=[...scenes,'orbit@1']
   const physical=physicalTopic(text,bodies,scenes)
+  if(text==='平移'&&physical&&(category==='interaction'||installedMechanicalFeatures.pan===1)){
+    const camera=mechanicalTopic('平移镜头',category)!
+    if(category==='interaction')return camera
+    return {reason:'区分刚体平移与镜头平移。',aliases:[...physical.aliases,...camera.aliases],
+      related:[],fields:[...physical.fields,...camera.fields],feature:camera.feature}
+  }
   if(physical)return physical
+  const mechanical=mechanicalTopic(text,category)
+  if(mechanical)return mechanical
   if(/^(?:防连按|防止连按|等待回弹|完全回弹|回弹后再按|回弹后才能按|回弹锁定|requirereturn)$/.test(text))
     return {reason:'按键可独立要求回弹完成后才接受下一次按下。',aliases:['press@1'],related:[],
       fields:['仅 press 可用 requireReturn。设为 true 时，回弹未满 returnSteps 步的按下不会捕获指针、发出控件事件或打断回弹。默认 false。']}
@@ -236,7 +337,7 @@ export function searchCapabilities(category='*',term=''){
   const categories=[...new Set(rows.map(c=>c.category))]
   const valid=category==='*'||categories.includes(category)
   const word=term.trim()
-  const topic=valid?topicFor(rows,word):undefined
+  const topic=valid?topicFor(rows,word,category):undefined
   const found=topic?.gap?[]:lookup(rows,category,word)
   const selected=new Set(found.map(({entry})=>key(entry)))
   const related=[]
@@ -257,13 +358,20 @@ export function searchCapabilities(category='*',term=''){
   }
   const results=found.map(({entry,via})=>({
     ...entry, ref:key(entry),via,
+    // Ordinary terms and exact ID queries retain their original shape.
+    // Only an explicit option search or inspect advertises installed versions.
+    ...(topic?.feature&&topic.aliases.includes(key(entry))?mechanicalOptions([key(entry)]):{}),
     installation:'已装配', status:'需验证',
     constraints:hint(entry)?.note??'先核对参数、依赖与同对象冲突，再验证目标实测状态。',
     inspect:'author inspect '+key(entry)
   }))
   const list=command(valid&&category!=='*'?'list '+category:'list')
   const sample=/^[\p{L}\p{N}_.@-]+$/u.test(word||category)?word||category:'取景'
-  const first=results[0]??related[0]
+  // A legacy match may precede the installed option's owner. Keep the list
+  // order and category boundary, but prefer an inspect that explains it.
+  const feature=topic?.feature
+  const owner=feature&&results.find(row=>row.features?.[feature]!==undefined)
+  const first=owner??results[0]??related[0]
   let reason=topic?.reason??'命中字段见 via，使用限制见 constraints。'
   let next=first?'请查 '+command('inspect '+first.ref)+'，核对依赖、冲突和实际配置。':
     '按类别列举 '+list+'，或换关键词。仍无依据时记录需求、查过的词与替代方案，向维护者反馈缺口。'
@@ -332,7 +440,10 @@ export function inspectCombination(refs:string[], declarations: string[]=[]){
     constraints.push('分配到不同部件时两者可以共存。同一部件只能有一个控件。需要按下回弹并切换状态时，用 press 的 activate 事件经 link 翻转 flag。')
   if(installedSignalCapabilities.some(ref=>selected.has(ref)))
     constraints.push('信号 ID、机身对象 ID 和控件 ID 分字段引用，不能用点拼路径。执行 author refs 并组合布局以核对来源、单位和绑定。')
-  return {refs,closure:[...selected],issues:[...issues],status:issues.size?'受限':'需验证',constraints,
+  // An implicit pointer dependency must not advertise camera replay on every control.
+  const options=mechanicalOptions(refs.filter(ref=>selected.has(ref)))
+  for(const name of featureNames)if(options.features?.[name])constraints.push(mechanicalGuide[name].path+'。'+optionHint(name))
+  return {refs,closure:[...selected],...options,issues:[...issues],status:issues.size?'受限':'需验证',constraints,
     next:'同对象检查才合并行为。依赖清单不自动补全配置。请用 author refs 检验实际引用与跨字段前提。'}
 }
 

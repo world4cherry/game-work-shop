@@ -11,6 +11,8 @@ import {parsePlan} from '../tools/batch.mjs'
 import {visualPlan,fitMaterials} from '../tools/visual-quality-plan.ts'
 import {solveLayout} from '../tools/layout-solver.ts'
 import {validate} from '../contracts/validate.ts'
+import {validateArt} from '../contracts/art.ts'
+import {partRecord,withPartDigests} from '../contracts/parts.ts'
 
 const docs=['README.md','AGENTS.md',...('ASSETS CAPABILITIES EXPORT INTERACTION LAYOUT LEVEL-DESIGN '+
   'LEVEL-FORMAT LIMITATIONS PARTS QUICKSTART TESTING TRANSFER TROUBLESHOOTING VISUAL-QUALITY')
@@ -25,6 +27,9 @@ const direct=new Set(['doctor','doctor --static','environment','environment --st
   'author search object 摩擦','author inspect drag@1 stack@1 orbit@1',
   'assets doorbell','author parts cozy-home/doorbell@1','author parts nvidia-simready/appliance-radio-old-a01@1',
   'author list control','author search control 按压','author search control knob','author inspect drag@1 press@1',
+  'author inspect press@1 slide@1 orbit@1','author inspect rotate@1 slide@1 press@1 link@1 state@1',
+  'author search control 非等距','author search control 按键组','author search control 二次下压','author search control 再压一次弹起',
+  'author search interaction 平移','author search interaction 聚焦','author search interaction 预设视角','author search interaction 恢复视角',
   'author search link 联动','author inspect press@1 toggle@1','author inspect link@1 state@1 indicator@1 signalAudio@1',
   'author search "*" 旋转视角','author inspect studio@1 orbit@1','author search "*" 开关',
   'author list behavior drag@1','author inspect drag@1 snap@1','assets 家具','assets chair','assets 厨房',
@@ -105,13 +110,27 @@ export function inspectGuides(get,names){
   assert.equal(registry.length,38)
   assert.deepEqual(refs.sort(),registry.map(c=>c.category+'/'+c.id+'@'+c.version).sort(),'E_GUIDE_CAPABILITIES')
   assert.equal(examples.filter(x=>x.kind==='expected-rejection').length,2)
-  assert.equal(Object.values(samples).flat().length,20,'unreviewed JSON example')
+  assert.deepEqual(Object.fromEntries(Object.entries(samples).map(([k,v])=>[k,v.length])),{
+    'docs/ASSETS.md':1,'docs/LAYOUT.md#inline':6,'docs/LEVEL-FORMAT.md':4,'docs/LEVEL-FORMAT.md#inline':1,
+    'docs/PARTS.md':8,'docs/TRANSFER.md':1,'docs/VISUAL-QUALITY.md':2,'docs/VISUAL-QUALITY.md#inline':4
+  },'unreviewed JSON example')
   return {routes,links,examples,samples,documents:delivery,capabilities:refs}
+}
+
+// The guide specifies the roles in prose. Keep this layout independent of
+// the JSON fragments so a typo in a control or view cannot bind itself.
+function verifyArt(level,catalogue,bindings){
+  const placements=bindings.map(p=>({...p,position:[0,0,0],extent:1,yaw:0,pivot:'base'}))
+  const assets=catalogue.assets.filter(a=>placements.some(p=>p.asset===a.id))
+    .map(({id,sha256,bytes,license})=>({id,sha256,bytes,license}))
+  validateArt({schemaVersion:1,title:'Guide',task:'Check controls',credit:'Guide',
+    palette:{sky:'#ffffff',base:'#eeeeee',accent:'#000000'},navigation:[{label:'Guide',revision:1}],
+    placements,assets:withPartDigests(placements,assets)},level)
 }
 
 export function verifySnippets(samples,assets){
   const level=json('../qa/fixtures/levels/lab/1/level.json')
-  const [scene,drag,rule]=samples['docs/LEVEL-FORMAT.md']
+  const [scene,orbit,drag,rule]=samples['docs/LEVEL-FORMAT.md']
   level.scene=scene
   const item=level.objects.find(o=>o.id==='orb')
   item.physics.lockRotation=false
@@ -120,12 +139,45 @@ export function verifySnippets(samples,assets){
   validate('Level',level)
   const probe=structuredClone(level)
   probe.scene.art='art@1'
-  probe.objects.find(o=>o.id==='orb').controls=samples['docs/PARTS.md'][0].controls
+  const [button,dial,transport,slider,timer,choice,graph,state]=samples['docs/PARTS.md']
+  probe.objects.find(o=>o.id==='orb').controls=button.controls
   validate('Level',probe)
-  const [,graph,state]=samples['docs/PARTS.md']
   probe.objects.find(o=>o.id==='orb').id='panel'
   Object.assign(probe,graph,{winCondition:state})
   validate('Level',probe)
+  const bell='cozy-home/doorbell@1'
+  verifyArt(probe,assets,[{bind:'panel',asset:bell,partBindings:{actuator:'upper'}}])
+  const body={id:'device',prefab:'box@1',physics:{type:'fixed'},position:[0,0,0],controls:[dial,...slider.controls]}
+  const bench={...level,scene:{...level.scene,art:'art@1',orbit},objects:[body],...timer,
+    winCondition:{...rule,target:body.id}}
+  const bindings=[{bind:body.id,asset:'nvidia-simready/appliance-toaster-a01@1',
+    partBindings:{browning:'dial',handle:'lever',abort:'cancel'}}]
+  validate('Level',bench)
+  const steps=samples['docs/LEVEL-FORMAT.md#inline']
+  assert.equal(steps[0].view,'detail')
+  validate('Solution',{schemaVersion:1,levelId:bench.id,revision:bench.revision,seed:bench.seed,
+    timeoutMs:5000,steps},bench)
+  assert.deepEqual(dial.stops.map(s=>s.value),[5,4,3,2,1])
+  assert.equal(slider.controls[0].latch.completeSignal,timer.signals.find(s=>s.kind==='stable').id)
+  // The press-group examples omit the controls. Each key needs its own
+  // calibrated stroke, including the radio's nonzero rest positions.
+  for(const [bind,group,asset,partBindings] of [
+    ['deck',transport,'nvidia-simready/appliance-radio-old-a01@1',
+      {play:'button4',rec:'button2',stop:'button5',pause:'button1'}],
+    ['panel',choice,bell,{a:'upper',b:'lower'}]
+  ]){
+    const {parts}=partRecord(asset)
+    const controls=Object.entries(partBindings).map(([id,partId])=>{
+      const {rest,pressed}=parts.find(p=>p.partId===partId).endpoints
+      return {id,part:id,type:'press',min:Math.min(rest,pressed),max:Math.max(rest,pressed),initial:rest,pressed}
+    })
+    bindings.push({bind,asset,partBindings})
+    bench.objects.push({...body,id:bind,controls,...group})
+    validate('Level',bench)
+  }
+  verifyArt(bench,assets,bindings)
+  assert.deepEqual(transport.pressGroups[0].modes.find(mode=>mode.key==='rec').also,['play'])
+  assert.deepEqual(choice.pressGroups[0].modes.map(m=>[m.key,m.repeat]),[['a','release'],['b','release']])
   const [fit,plan]=samples['docs/VISUAL-QUALITY.md']
   assert(fitMaterials(assets,fit).candidates.length)
   assert.equal(visualPlan({id:'my-game',revision:1},plan).stage,'sample')

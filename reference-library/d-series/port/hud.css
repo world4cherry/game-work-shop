@@ -1,0 +1,125 @@
+.game.port{
+  --night:#13252e;--sky:#273a44;--lit:#ffd15a;
+  width:100%;height:100dvh;min-height:300px;margin:0;padding:0;
+  display:flex;flex-direction:column;background:var(--night);color:#f2f4ef;
+  font-variant-numeric:tabular-nums;overflow:hidden
+}
+.port header,.port footer{background:var(--night);padding:0 clamp(14px,2.2vw,44px);flex:none}
+.port header{height:62px}
+.port .quay-name{display:flex;align-items:center;gap:16px;font-size:19px;font-weight:800}
+.quay-name span{display:flex;align-items:center;gap:10px}
+.quay-name i{display:block;width:19px;height:18px;background:repeating-linear-gradient(90deg,var(--lit) 0 4px,transparent 4px 7px);transform:skew(-18deg)}
+.port nav{background:#0b1920;border:1px solid #354650;border-radius:9px;gap:0;padding:3px}
+.port nav a{min-width:87px;font-family:Arial,"Microsoft YaHei UI",sans-serif;color:#b7c9cf;font-weight:700;border-radius:6px;min-height:31px}
+.port nav a:hover,.port .tool:hover,.port #views button:hover:enabled,.port #credit:hover{background:#344b56;color:white}
+.port nav a[aria-current]{background:var(--lit);color:#172229}
+.port .tools{gap:6px}
+.port .tool,.port #credit{color:#ecf3f5;background:transparent;width:37px;height:37px;border:1px solid #435963;border-radius:9px;box-shadow:none}
+.port #stage{min-height:0;flex:1;height:auto;background:#a8c5d1;position:relative}
+.port #stage:before{display:none}
+.port #world:focus-visible{outline:2px solid var(--lit);outline-offset:-2px}
+.port #stage .loading{background:var(--sky);color:white}
+.port #markers,.manifest,.telemetry,.port #cue{pointer-events:none;position:absolute}
+.manifest,.telemetry,.port #cue{color:white;background:#10212bf2;box-shadow:0 3px 12px #1826333d;border:1px solid #ffffff29;border-radius:12px}
+.manifest,.telemetry{top:18px;display:flex;gap:14px;align-items:center;min-height:58px;padding:8px 15px;font-size:14px;font-weight:600}
+.manifest{left:clamp(12px,2vw,38px)}
+.manifest>div,.telemetry{display:flex;align-items:center}
+.manifest>div{gap:7px}
+.manifest strong{width:42px;display:flex;align-items:center;justify-content:center;height:32px;font:bold 20px/1 Arial;opacity:.72;border-radius:5px;background:var(--paint);border:1px solid #ffffff4a}
+.manifest strong.current{opacity:1;outline:2px solid var(--lit);outline-offset:2px}
+.manifest strong svg{display:none}
+.manifest strong.sent{opacity:1;background:#234c41;color:#a7eed3;font-size:14px}
+.manifest .sent svg{width:13px;height:13px;display:inline}
+.telemetry{right:clamp(12px,2vw,38px)}
+#wind{color:#d7e7ec;white-space:nowrap}
+#clock{font:700 19px/1.3 Consolas,monospace;letter-spacing:.01em;border-left:1px solid #475d68;padding-left:14px}
+#markers{inset:0}
+#markers i{position:absolute;left:0;top:0}
+#hook:after{position:absolute;content:'';top:-20px;left:-11px;width:22px;height:13px;clip-path:polygon(0 0,50% 48%,100% 0,100% 50%,50% 100%,0 50%);background:#fff0ab;animation:lift-pulse 1.4s ease-in-out infinite}
+#hook{filter:drop-shadow(0 1px 2px #172332) drop-shadow(0 1px 1px #172332)}
+#trailer:before{position:absolute;content:'';top:-12px;left:-12px;width:22px;height:22px;border:1px solid #fff8c2aa;box-shadow:0 0 6px #fec94370;border-radius:50%}
+@keyframes lift-pulse{0%,100%{transform:translateY(-6px)}50%{transform:translateY(2px)}}
+#cue{bottom:18px;left:50%;transform:translateX(-50%);padding:11px 23px;max-width:calc(100% - 26px);width:max-content;text-align:center;font-weight:700;line-height:1.5;font-size:16px;letter-spacing:.03em}
+#cue.go{background:#074b37f7;border-color:#98ffd3;color:#fff}
+#cue.miss{background:#813916f5;border-color:#ffdfac;color:white}
+#sight{display:flex;justify-content:center;align-items:center;margin:0 auto 6px;gap:14px;font-size:13px}
+#sight>div{width:min(158px,36vw);height:6px;background:#d9eafd55;border-radius:9px;position:relative}
+#sight em{font-style:normal;font-size:12px;color:#ecf0f1}
+#sight i{position:absolute;bottom:-2px;height:10px;left:45%;width:10%;background:#5cde9c;border-radius:2px}
+#sight b{position:absolute;height:16px;background:#fff;width:4px;border-radius:4px;bottom:-5px;transform:translateX(-50%);box-shadow:0 1px 4px #060f16aa}
+#sight strong{min-width:81px;letter-spacing:0;color:var(--lit)}
+#cue.go #sight strong{color:#a1fbd6}
+.port footer{height:58px;display:flex;color:#bdd0d7;gap:5px}
+.port #views{padding:0;gap:2px}
+.port #views button{color:#d9e4e7;font-size:14px;height:36px;padding:0 12px;border-radius:8px}
+.port #views [aria-pressed=true],.port .tool[aria-pressed=true]{background:#38505b;color:#fff}
+.port #views button[data-view=back]{margin-left:0}
+.port .lens{position:static;display:flex;gap:6px}
+.port .gestures{font-size:13px}
+.port #stage:has(#success:not([hidden])) #cue{display:none}
+.port #success{position:absolute;inset:0;display:grid;place-items:center;background:#09192799;overflow:auto;text-align:center;padding:15px}
+.port #success>section{border-radius:20px;padding:26px 34px 20px;color:white;background:var(--night);border:1px solid #7e939b;box-shadow:0 30px 90px #02161d66;width:min(358px,100%)}
+.port #success h2{font-size:25px}
+.port #success .seal{width:48px;height:48px;background:#21443c;color:#88e5b0;margin:0 auto 13px}
+.port #success p{color:#b4ced7;margin:7px auto 15px}
+.port #success ol{list-style:none;padding:0;margin:0 auto 16px}
+.port #success li{display:flex;justify-content:space-between;gap:12px;align-items:center;font-size:14px;padding:10px 0;border-top:1px solid #384b54}
+.port #success li strong{color:var(--lit)}
+.port .awards{display:flex;align-items:center;justify-content:space-between;gap:5px;margin:0 0 19px;font-size:12px;color:#a1b3bd;white-space:nowrap}
+.port .awards .earned{font-weight:700;color:var(--lit)}
+.port #success>section{padding-inline:clamp(16px,5vw,30px)}
+.port #success #again{background:var(--lit);color:var(--night);width:100%;font-weight:800;margin:0;min-height:44px}
+.port #success a{display:inline-block;padding-top:12px;font-size:14px}
+.cover.d3 .art img{object-fit:cover;width:100%;height:100%}
+@media(max-width:940px){
+ .port .gestures{display:none}
+ .port nav a{min-width:59px}
+}
+@media(max-width:700px),(max-height:560px){
+ .port header,.port footer{height:48px;padding:0 10px}
+ .port .tools,.port .lens{gap:3px}
+ .port .tool,.port #credit{width:32px;height:32px;border-radius:7px}
+ .port .tool svg,.port #credit svg{width:17px;height:17px}
+ .port .quay-name{gap:6px;font-size:15px;letter-spacing:0}
+ .quay-name i,.port nav a span,.port .gestures,.port #views button svg{display:none}
+ .port nav{padding:2px;margin:0}
+ .port nav a{font-size:12px;min-height:26px;min-width:34px;padding:0}
+ .port #views button{font-size:12px;padding:0 6px}
+ #cue{font-size:14px;bottom:14px;padding:9px 14px}
+ .telemetry,.manifest{font-size:12px;padding:8px;min-height:45px;top:12px;gap:8px;border-radius:9px}
+ .manifest>div{gap:5px}
+ .manifest strong{font-size:15px;width:28px;height:23px}
+ .manifest strong.sent{font-size:11px}
+ .manifest strong svg{width:10px}
+ #clock{font-size:14px;padding-left:8px}
+}
+@media(max-width:415px){
+ .port #views button{padding:0 4px}
+ .port nav a{min-width:30px}
+ .manifest>span{display:none}
+ .port .quay-name{font-size:14px}
+ .port header,.port footer{padding:0 7px}
+}
+@media(max-width:350px){.port .quay-name span{display:none}.port nav{left:42%}.port #views button{padding:0 2px}}
+@media(max-height:520px){
+ .port header,.port footer{height:41px}
+ .telemetry,.manifest{top:7px;min-height:31px;padding:6px}
+ #cue{bottom:5px;font-size:12px;padding:5px 10px}
+ #sight{font-size:11px;margin-bottom:2px}
+ .port #success>section{padding:12px 24px}
+ .port #success li{padding:4px 0}
+ .port #success .seal{display:none}
+ .port .awards{margin-bottom:8px}
+}
+@media(max-height:460px) and (min-width:530px){
+ .port #success{padding:8px}
+ .port #success>section{width:min(600px,100%);display:grid;grid-template-columns:2fr 3fr;column-gap:24px;align-items:center;padding:18px}
+ .port #success h2{font-size:21px}
+ .port #success p{margin:5px 0 12px;font-size:14px}
+ .port #success ol{grid-area:1/2/4/3;width:100%;margin:0}
+ .port #success li{padding:7px 0}
+ .port #success li:first-child{border-top:0}
+ .port .awards{grid-area:4/2;margin:0}
+ .port #success a{padding-top:8px}
+}
+@media(prefers-reduced-motion:reduce){#hook:after{animation:none}}

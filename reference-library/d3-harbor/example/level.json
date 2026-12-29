@@ -1,0 +1,275 @@
+{
+  "schemaVersion": 1,
+  "id": "d3-harbor",
+  "revision": 1,
+  "seed": 4413,
+  "scene": {
+    "template": "studio@1",
+    "art": "art@1",
+    "title": "港口转运台",
+    "task": "长按提起橙箱，横移到右侧辊台正中，停住再松手。箱体放稳后自动运走。",
+    "gravity": [0, -9.81, 0],
+    "camera": "perspective",
+    "framing": {
+      "profile": "mild@1",
+      "min": [-3.35, 0, -4.63],
+      "max": [3.35, 2.89, 1.84]
+    },
+    "orbit": {
+      "center": [0, 0.66, -0.9],
+      "yawLimit": 110,
+      "minPitch": 8,
+      "maxPitch": 88,
+      "minZoom": 0.72,
+      "maxZoom": 3,
+      "pan": {
+        "limit": 2.4
+      },
+      "views": [
+        {
+          "id": "whole",
+          "label": "全景",
+          "center": [0, 0.66, -0.9],
+          "yaw": 11,
+          "pitch": 35,
+          "zoom": 1.08
+        },
+        {
+          "id": "top",
+          "label": "俯看",
+          "center": [0, 0.45, 0],
+          "yaw": 0,
+          "pitch": 85,
+          "zoom": 1.14
+        },
+        {
+          "id": "dock",
+          "label": "辊台",
+          "center": [1.55, 0.72, 0],
+          "yaw": 0,
+          "pitch": 18,
+          "zoom": 1.9
+        }
+      ]
+    }
+  },
+  "objects": [
+    {
+      "id": "quay",
+      "prefab": "box@1",
+      "position": [0, -0.06, -1.4],
+      "size": [6.7, 0.12, 6.6],
+      "physics": {
+        "type": "fixed",
+        "material": "metal",
+        "friction": 0.78,
+        "restitution": 0
+      }
+    },
+    {
+      "id": "bed",
+      "prefab": "box@1",
+      "position": [2.24, 0.25, 0],
+      "size": [1.06, 0.5, 2.62],
+      "physics": {
+        "type": "fixed",
+        "material": "metal",
+        "friction": 0.78,
+        "restitution": 0
+      }
+    },
+    {
+      "id": "west",
+      "prefab": "box@1",
+      "position": [-2.4, 0.518, 0],
+      "size": [0.976, 1.036, 2.424],
+      "physics": {
+        "type": "fixed",
+        "material": "metal",
+        "friction": 0.78,
+        "restitution": 0
+      }
+    },
+    {
+      "id": "middle",
+      "prefab": "box@1",
+      "position": [-1, 0.518, 0],
+      "size": [0.976, 1.036, 2.424],
+      "physics": {
+        "type": "fixed",
+        "material": "metal",
+        "friction": 0.78,
+        "restitution": 0
+      }
+    },
+    {
+      "id": "cargo",
+      "prefab": "box@1",
+      "tags": ["load"],
+      "position": [0.4, 0.518, 0],
+      "size": [0.976, 1.036, 2.424],
+      "physics": {
+        "type": "dynamic",
+        "material": "metal",
+        "friction": 0.76,
+        "restitution": 0,
+        "mass": 3,
+        "damping": 1.5,
+        "angularDamping": 3,
+        "lockRotation": false,
+        "pushable": true,
+        "translations": [true, true, false]
+      },
+      "behaviors": [
+        {
+          "type": "drag",
+          "gesture": "pushLift",
+          "plane": "XZ",
+          "canPush": true,
+          "liftMode": "vertical",
+          "carryHeight": 2.278,
+          "maxPushForce": 9,
+          "releaseSpeed": 0.22
+        }
+      ]
+    }
+  ],
+  "zones": [],
+  "signals": [
+    {
+      "id": "loadX",
+      "kind": "input",
+      "object": "cargo",
+      "property": "x",
+      "unit": "m"
+    },
+    {
+      "id": "loadY",
+      "kind": "input",
+      "object": "cargo",
+      "property": "y",
+      "unit": "m"
+    },
+    {
+      "id": "loadZ",
+      "kind": "input",
+      "object": "cargo",
+      "property": "z",
+      "unit": "m"
+    },
+    {
+      "id": "held",
+      "kind": "input",
+      "object": "cargo",
+      "property": "dragging"
+    },
+    {
+      "id": "released",
+      "kind": "not",
+      "sources": ["held"]
+    },
+    {
+      "id": "across",
+      "kind": "between",
+      "sources": ["loadX"],
+      "range": [2.204, 2.276]
+    },
+    {
+      "id": "onDeck",
+      "kind": "between",
+      "sources": ["loadY"],
+      "range": [1.009, 1.022]
+    },
+    {
+      "id": "depth",
+      "kind": "between",
+      "sources": ["loadZ"],
+      "range": [-0.08, 0.08]
+    },
+    {
+      "id": "seated",
+      "kind": "and",
+      "sources": ["across", "onDeck", "depth", "released"]
+    }
+  ],
+  "outputs": [
+    {
+      "type": "indicator",
+      "source": "across",
+      "label": "左右对齐",
+      "mode": "text"
+    },
+    {
+      "type": "indicator",
+      "source": "onDeck",
+      "label": "台面高度",
+      "mode": "text"
+    },
+    {
+      "type": "indicator",
+      "source": "released",
+      "label": "已松手",
+      "mode": "text"
+    }
+  ],
+  "winCondition": {
+    "type": "hold",
+    "seconds": 0.35,
+    "child": {
+      "type": "all",
+      "children": [
+        {
+          "type": "state",
+          "source": "seated",
+          "op": "==",
+          "value": true
+        },
+        {
+          "type": "targetsValid",
+          "tag": "load",
+          "requirePresent": true
+        },
+        {
+          "type": "allReleased",
+          "tag": "load"
+        },
+        {
+          "type": "still",
+          "tag": "load",
+          "linear": 0.025,
+          "angular": 0.035
+        },
+        {
+          "type": "angle",
+          "target": "cargo",
+          "axis": "up",
+          "value": 0,
+          "tolerance": 0.16
+        },
+        {
+          "type": "angle",
+          "target": "cargo",
+          "axis": "y",
+          "value": 0,
+          "tolerance": 0.16
+        }
+      ]
+    }
+  },
+  "onWin": [
+    {
+      "type": "showSuccess",
+      "message": "货箱装稳，已送出转运线！",
+      "motion": {
+        "target": "cargo",
+        "to": [2.24, 1.018, -3.22],
+        "seconds": 1.62,
+        "finish": {
+          "axis": "z",
+          "direction": -1,
+          "line": -1.75
+        }
+      }
+    }
+  ]
+}

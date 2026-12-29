@@ -1,0 +1,20 @@
+{
+  "schemaVersion": 1,
+  "title": "早餐订单",
+  "task": "两片，平时 3 档，今天深一档。转动旋钮外缘，下拉压杆再松手。烤满 3 秒回顶出餐，按 CANCEL 或再压到底可取消。",
+  "credit": "NVIDIA SimReady · CC BY 4.0",
+  "palette": {"sky": "#FFF3DF", "base": "#E7C59B", "accent": "#C35A27"},
+  "navigation": [{"id": "d2-toaster", "revision": 1, "label": "早餐订单"}],
+  "placements": [
+    {
+      "asset": "nvidia-simready/appliance-toaster-a01@1",
+      "bind": "toaster",
+      "position": [0, 0, 0],
+      "pivot": "center",
+      "extent": 0.306569178,
+      "yaw": -90,
+      "partBindings": {"dial": "dial", "lever": "lever", "cancel": "cancel"},
+      "partRequirements": {"dial": "rotate@1", "lever": "slide@1", "cancel": "press@1"}
+    }
+  ]
+}

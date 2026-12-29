@@ -1,0 +1,20 @@
+{
+  "schemaVersion": 1,
+  "title": "静夜寻台",
+  "task": "老街电台 84.5 MHz，音量 15%–35%。调低天线，让本台至少 60%、串扰不超过 50%。调好后松手 1 秒。",
+  "credit": "NVIDIA SimReady · CC BY 4.0",
+  "palette": {"sky": "#D4E0EC", "base": "#B5C6D9", "accent": "#DB753A"},
+  "navigation": [{"id": "d1-radio", "revision": 1, "label": "静夜寻台"}],
+  "placements": [
+    {
+      "asset": "nvidia-simready/appliance-radio-old-a01@1",
+      "bind": "radio",
+      "position": [0, 0, 0],
+      "pivot": "center",
+      "extent": 0.53115,
+      "yaw": 0,
+      "partBindings": {"source": "switch2", "tuning": "knob6", "volume": "knob2", "antenna": "antenna"},
+      "partRequirements": {"source": "rotate@1", "tuning": "rotate@1", "volume": "rotate@1", "antenna": "rotate@1"}
+    }
+  ]
+}

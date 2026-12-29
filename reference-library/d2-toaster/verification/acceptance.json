@@ -1,0 +1,230 @@
+{
+  "schemaVersion": 1,
+  "levelId": "d2-toaster",
+  "revision": 1,
+  "seed": 4402,
+  "cases": [
+    {
+      "id": "short-pull",
+      "source": "author",
+      "initial": "reset",
+      "steps": [
+        {"type": "click", "view": "dial", "durationMs": 0, "timeoutMs": 6000},
+        {"type": "down", "target": "toaster", "part": "dial", "anchor": "rim", "durationMs": 50, "timeoutMs": 6000},
+        {"type": "move", "world": [-0.004703, 0.036593, 0.140602], "durationMs": 260, "timeoutMs": 6000},
+        {"type": "move", "world": [-0.008056, 0.038634, 0.140602], "durationMs": 260, "timeoutMs": 6000},
+        {"type": "up", "world": [-0.008056, 0.038634, 0.140602], "durationMs": 0, "timeoutMs": 6000},
+        {"type": "click", "view": "lever", "durationMs": 0, "timeoutMs": 6000},
+        {"type": "down", "target": "toaster", "part": "lever", "anchor": "face", "durationMs": 50, "timeoutMs": 6000},
+        {"type": "move", "world": [-0.010397, 0.116208, 0.153187924], "durationMs": 415, "timeoutMs": 6000},
+        {"type": "up", "world": [-0.010397, 0.116208, 0.153187924], "durationMs": 0, "timeoutMs": 6000}
+      ],
+      "observeMs": 720,
+      "expected": {
+        "settlements": 0,
+        "tolerance": 0.000001,
+        "raw": {
+          "controls/toaster/lever/q": -0.0004939734935760498,
+          "controls/toaster/lever/latched": false,
+          "controls/toaster/lever/returning": false,
+          "controls/toaster/dial/enabled": true,
+          "signals/grade": 4,
+          "controls/toaster/dial/index": 1,
+          "signals/correct": true,
+          "signals/cycles": 0,
+          "signals/arrivals": 0,
+          "signals/qualified": false,
+          "signals/served": false
+        }
+      }
+    },
+    {
+      "id": "back-before-release",
+      "source": "author",
+      "initial": "reset",
+      "steps": [
+        {"type": "click", "view": "dial", "durationMs": 0, "timeoutMs": 6000},
+        {"type": "down", "target": "toaster", "part": "dial", "anchor": "rim", "durationMs": 50, "timeoutMs": 6000},
+        {"type": "move", "world": [-0.004703, 0.036593, 0.140602], "durationMs": 260, "timeoutMs": 6000},
+        {"type": "move", "world": [-0.008056, 0.038634, 0.140602], "durationMs": 260, "timeoutMs": 6000},
+        {"type": "up", "world": [-0.008056, 0.038634, 0.140602], "durationMs": 0, "timeoutMs": 6000},
+        {"type": "click", "view": "lever", "durationMs": 0, "timeoutMs": 6000},
+        {"type": "down", "target": "toaster", "part": "lever", "anchor": "face", "durationMs": 50, "timeoutMs": 6000},
+        {"type": "move", "world": [-0.010397, 0.096148, 0.153187924], "durationMs": 415, "timeoutMs": 6000},
+        {"type": "move", "world": [-0.010397, 0.119748, 0.153187924], "durationMs": 415, "timeoutMs": 6000},
+        {"type": "up", "world": [-0.010397, 0.119748, 0.153187924], "durationMs": 0, "timeoutMs": 6000}
+      ],
+      "observeMs": 720,
+      "expected": {
+        "settlements": 0,
+        "tolerance": 0.000001,
+        "raw": {
+          "controls/toaster/lever/q": -0.0004939734935760498,
+          "controls/toaster/lever/latched": false,
+          "controls/toaster/lever/returning": false,
+          "controls/toaster/dial/enabled": true,
+          "signals/grade": 4,
+          "controls/toaster/dial/index": 1,
+          "signals/correct": true,
+          "signals/cycles": 0,
+          "signals/arrivals": 0,
+          "signals/qualified": false,
+          "signals/served": false
+        }
+      }
+    },
+    {
+      "id": "shallow-second-pull",
+      "source": "author",
+      "initial": "reset",
+      "steps": [
+        {"type": "click", "view": "dial", "durationMs": 0, "timeoutMs": 6000},
+        {"type": "down", "target": "toaster", "part": "dial", "anchor": "rim", "durationMs": 50, "timeoutMs": 6000},
+        {"type": "move", "world": [-0.004703, 0.036593, 0.140602], "durationMs": 260, "timeoutMs": 6000},
+        {"type": "move", "world": [-0.008056, 0.038634, 0.140602], "durationMs": 260, "timeoutMs": 6000},
+        {"type": "up", "world": [-0.008056, 0.038634, 0.140602], "durationMs": 0, "timeoutMs": 6000},
+        {"type": "click", "view": "lever", "durationMs": 0, "timeoutMs": 6000},
+        {"type": "down", "target": "toaster", "part": "lever", "anchor": "face", "durationMs": 50, "timeoutMs": 6000},
+        {"type": "move", "world": [-0.010397, 0.084938, 0.153187924], "durationMs": 415, "timeoutMs": 6000},
+        {"type": "up", "world": [-0.010397, 0.084938, 0.153187924], "durationMs": 0, "timeoutMs": 6000},
+        {"type": "click", "view": "lever", "durationMs": 0, "timeoutMs": 6000},
+        {"type": "down", "target": "toaster", "part": "lever", "anchor": "face", "durationMs": 50, "timeoutMs": 6000},
+        {"type": "move", "world": [-0.010397, 0.099098, 0.153187924], "durationMs": 415, "timeoutMs": 6000},
+        {"type": "up", "world": [-0.010397, 0.099098, 0.153187924], "durationMs": 0, "timeoutMs": 6000}
+      ],
+      "observeMs": 400,
+      "expected": {
+        "settlements": 0,
+        "tolerance": 0.000001,
+        "raw": {
+          "signals/latched": true,
+          "signals/returning": false,
+          "signals/busy": true,
+          "signals/cycles": 1,
+          "signals/arrivals": 0,
+          "controls/toaster/lever/q": -0.04179397374391555,
+          "controls/toaster/dial/enabled": false,
+          "signals/grade": 4,
+          "controls/toaster/dial/index": 1,
+          "signals/correct": true,
+          "signals/qualified": false,
+          "signals/served": false
+        }
+      }
+    },
+    {
+      "id": "cancel-before-done",
+      "source": "author",
+      "initial": "reset",
+      "steps": [
+        {"type": "click", "view": "dial", "durationMs": 0, "timeoutMs": 6000},
+        {"type": "down", "target": "toaster", "part": "dial", "anchor": "rim", "durationMs": 50, "timeoutMs": 6000},
+        {"type": "move", "world": [-0.004703, 0.036593, 0.140602], "durationMs": 260, "timeoutMs": 6000},
+        {"type": "move", "world": [-0.008056, 0.038634, 0.140602], "durationMs": 260, "timeoutMs": 6000},
+        {"type": "up", "world": [-0.008056, 0.038634, 0.140602], "durationMs": 0, "timeoutMs": 6000},
+        {"type": "click", "view": "lever", "durationMs": 0, "timeoutMs": 6000},
+        {"type": "down", "target": "toaster", "part": "lever", "anchor": "face", "durationMs": 50, "timeoutMs": 6000},
+        {"type": "move", "world": [-0.010397, 0.084938, 0.153187924], "durationMs": 415, "timeoutMs": 6000},
+        {"type": "up", "world": [-0.010397, 0.084938, 0.153187924], "durationMs": 0, "timeoutMs": 6000},
+        {"type": "click", "view": "cancel", "durationMs": 0, "timeoutMs": 6000},
+        {"type": "click", "target": "toaster", "part": "cancel", "anchor": "face", "durationMs": 65, "timeoutMs": 6000},
+        {"type": "click", "view": "back", "durationMs": 0, "timeoutMs": 6000}
+      ],
+      "observeMs": 950,
+      "expected": {
+        "settlements": 0,
+        "tolerance": 0.000001,
+        "raw": {
+          "controls/toaster/lever/q": -0.0004939734935760498,
+          "controls/toaster/lever/latched": false,
+          "controls/toaster/lever/returning": false,
+          "controls/toaster/dial/enabled": true,
+          "signals/grade": 4,
+          "controls/toaster/dial/index": 1,
+          "signals/correct": true,
+          "signals/cycles": 1,
+          "signals/arrivals": 1,
+          "controls/toaster/cancel/activations": 1,
+          "signals/qualified": false,
+          "signals/served": false
+        }
+      }
+    },
+    {
+      "id": "deep-second-pull",
+      "source": "author",
+      "initial": "reset",
+      "steps": [
+        {"type": "click", "view": "dial", "durationMs": 0, "timeoutMs": 6000},
+        {"type": "down", "target": "toaster", "part": "dial", "anchor": "rim", "durationMs": 50, "timeoutMs": 6000},
+        {"type": "move", "world": [-0.004703, 0.036593, 0.140602], "durationMs": 260, "timeoutMs": 6000},
+        {"type": "move", "world": [-0.008056, 0.038634, 0.140602], "durationMs": 260, "timeoutMs": 6000},
+        {"type": "up", "world": [-0.008056, 0.038634, 0.140602], "durationMs": 0, "timeoutMs": 6000},
+        {"type": "click", "view": "lever", "durationMs": 0, "timeoutMs": 6000},
+        {"type": "down", "target": "toaster", "part": "lever", "anchor": "face", "durationMs": 50, "timeoutMs": 6000},
+        {"type": "move", "world": [-0.010397, 0.084938, 0.153187924], "durationMs": 415, "timeoutMs": 6000},
+        {"type": "up", "world": [-0.010397, 0.084938, 0.153187924], "durationMs": 0, "timeoutMs": 6000},
+        {"type": "click", "view": "lever", "durationMs": 0, "timeoutMs": 6000},
+        {"type": "down", "target": "toaster", "part": "lever", "anchor": "face", "durationMs": 50, "timeoutMs": 6000},
+        {"type": "move", "world": [-0.010397, 0.095558, 0.153187924], "durationMs": 415, "timeoutMs": 6000},
+        {"type": "up", "world": [-0.010397, 0.086118, 0.153187924], "durationMs": 0, "timeoutMs": 6000}
+      ],
+      "observeMs": 950,
+      "expected": {
+        "settlements": 0,
+        "tolerance": 0.000001,
+        "raw": {
+          "controls/toaster/lever/q": -0.0004939734935760498,
+          "controls/toaster/lever/latched": false,
+          "controls/toaster/lever/returning": false,
+          "controls/toaster/dial/enabled": true,
+          "signals/grade": 4,
+          "controls/toaster/dial/index": 1,
+          "signals/correct": true,
+          "signals/cycles": 1,
+          "signals/arrivals": 1,
+          "controls/toaster/cancel/activations": 0,
+          "signals/qualified": false,
+          "signals/served": false
+        }
+      }
+    },
+    {
+      "id": "wrong-grade-then-adjust",
+      "source": "author",
+      "initial": "reset",
+      "steps": [
+        {"type": "click", "view": "lever", "durationMs": 0, "timeoutMs": 6000},
+        {"type": "down", "target": "toaster", "part": "lever", "anchor": "face", "durationMs": 50, "timeoutMs": 6000},
+        {"type": "move", "world": [-0.010397, 0.084938, 0.153187924], "durationMs": 415, "timeoutMs": 6000},
+        {"type": "up", "world": [-0.010397, 0.084938, 0.153187924], "durationMs": 0, "timeoutMs": 6000},
+        {"type": "click", "view": "whole", "durationMs": 0, "timeoutMs": 6000},
+        {"type": "wait", "durationMs": 3900, "timeoutMs": 6000},
+        {"type": "click", "view": "dial", "durationMs": 0, "timeoutMs": 6000},
+        {"type": "down", "target": "toaster", "part": "dial", "anchor": "rim", "durationMs": 50, "timeoutMs": 6000},
+        {"type": "move", "world": [-0.004703, 0.036593, 0.140602], "durationMs": 260, "timeoutMs": 6000},
+        {"type": "move", "world": [-0.008056, 0.038634, 0.140602], "durationMs": 260, "timeoutMs": 6000},
+        {"type": "up", "world": [-0.008056, 0.038634, 0.140602], "durationMs": 0, "timeoutMs": 6000}
+      ],
+      "observeMs": 700,
+      "expected": {
+        "settlements": 0,
+        "tolerance": 0.000001,
+        "raw": {
+          "controls/toaster/lever/q": -0.0004939734935760498,
+          "controls/toaster/lever/latched": false,
+          "controls/toaster/lever/returning": false,
+          "controls/toaster/dial/enabled": true,
+          "signals/grade": 4,
+          "controls/toaster/dial/index": 1,
+          "signals/correct": true,
+          "signals/cycles": 1,
+          "signals/arrivals": 1,
+          "controls/toaster/cancel/activations": 0,
+          "signals/qualified": false,
+          "signals/served": false
+        }
+      }
+    }
+  ]
+}

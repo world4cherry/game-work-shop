@@ -1,0 +1,28 @@
+{
+  "schemaVersion": 1,
+  "levelId": "d2-toaster",
+  "revision": 1,
+  "seed": 4402,
+  "timeoutMs": 30000,
+  "steps": [
+    {"type": "click", "view": "lever", "durationMs": 0, "timeoutMs": 6000},
+    {"type": "down", "target": "toaster", "part": "lever", "anchor": "face", "durationMs": 50, "timeoutMs": 6000},
+    {"type": "move", "world": [-0.010397, 0.084938, 0.153187924], "durationMs": 415, "timeoutMs": 6000},
+    {"type": "up", "world": [-0.010397, 0.084938, 0.153187924], "durationMs": 0, "timeoutMs": 6000},
+    {"type": "click", "view": "cancel", "durationMs": 0, "timeoutMs": 6000},
+    {"type": "click", "target": "toaster", "part": "cancel", "anchor": "face", "durationMs": 65, "timeoutMs": 6000},
+    {"type": "click", "view": "back", "durationMs": 0, "timeoutMs": 6000},
+    {"type": "wait", "durationMs": 700, "timeoutMs": 6000},
+    {"type": "click", "view": "dial", "durationMs": 0, "timeoutMs": 6000},
+    {"type": "down", "target": "toaster", "part": "dial", "anchor": "rim", "durationMs": 50, "timeoutMs": 6000},
+    {"type": "move", "world": [-0.004703, 0.036593, 0.140602], "durationMs": 260, "timeoutMs": 6000},
+    {"type": "move", "world": [-0.008056, 0.038634, 0.140602], "durationMs": 260, "timeoutMs": 6000},
+    {"type": "up", "world": [-0.008056, 0.038634, 0.140602], "durationMs": 0, "timeoutMs": 6000},
+    {"type": "click", "view": "lever", "durationMs": 0, "timeoutMs": 6000},
+    {"type": "down", "target": "toaster", "part": "lever", "anchor": "face", "durationMs": 50, "timeoutMs": 6000},
+    {"type": "move", "world": [-0.010397, 0.084938, 0.153187924], "durationMs": 415, "timeoutMs": 6000},
+    {"type": "up", "world": [-0.010397, 0.084938, 0.153187924], "durationMs": 0, "timeoutMs": 6000},
+    {"type": "click", "view": "whole", "durationMs": 0, "timeoutMs": 6000},
+    {"type": "wait", "durationMs": 4000, "timeoutMs": 6000}
+  ]
+}

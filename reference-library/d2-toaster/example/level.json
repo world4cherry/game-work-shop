@@ -1,0 +1,98 @@
+{
+  "schemaVersion": 1,
+  "id": "d2-toaster",
+  "revision": 1,
+  "seed": 4402,
+  "scene": {
+    "template": "studio@1",
+    "gravity": [0, -9.81, 0],
+    "art": "art@1",
+    "camera": "perspective",
+    "framing": {
+      "profile": "natural@1",
+      "min": [-0.078, -0.001, -0.154],
+      "max": [0.078, 0.181, 0.154]
+    },
+    "orbit": {
+      "center": [0, 0.09, 0],
+      "minPitch": 5,
+      "maxPitch": 32,
+      "minZoom": 0.75,
+      "maxZoom": 8,
+      "pan": {"limit": 0.15},
+      "views": [
+        {"id": "dial", "label": "旋钮", "focus": {"object": "toaster", "part": "dial"}, "yaw": 0, "pitch": 5, "zoom": 5.5},
+        {"id": "lever", "label": "压杆", "focus": {"object": "toaster", "part": "lever"}, "yaw": 0, "pitch": 22, "zoom": 2.65},
+        {"id": "cancel", "label": "取消键", "focus": {"object": "toaster", "part": "cancel"}, "yaw": 0, "pitch": 14, "zoom": 8},
+        {"id": "whole", "label": "全景", "center": [0, 0.118, 0], "yaw": 32, "pitch": 28, "zoom": 1.08}
+      ]
+    }
+  },
+  "objects": [
+    {
+      "id": "toaster",
+      "prefab": "box@1",
+      "position": [0, 0.089519564, 0],
+      "size": [0.154886439, 0.179039128, 0.306569178],
+      "physics": {"type": "fixed", "material": "metal"},
+      "controls": [
+        {
+          "id": "dial", "part": "dial", "type": "rotate", "partProfile": "toaster-dial@1",
+          "gesture": "arcDrag", "strict": true, "unit": "档",
+          "min": -165.2883, "max": -19.3291, "initial": -91.7846,
+          "stops": [
+            {"q": -165.2883, "value": 5},
+            {"q": -127.9124, "value": 4},
+            {"q": -91.7846, "value": 3},
+            {"q": -54.009, "value": 2},
+            {"q": -19.3291, "value": 1}
+          ]
+        },
+        {
+          "id": "lever", "part": "lever", "type": "slide", "partProfile": "toaster-lever@1",
+          "gesture": "axisDrag", "strict": true,
+          "min": -0.05949397385120392, "max": -0.0004939734935760498, "initial": -0.0004939734935760498,
+          "latch": {"catchAt": 0.7, "tripAt": 0.94, "returnSteps": 21, "cancelControl": "cancel", "completeSignal": "baked"}
+        },
+        {
+          "id": "cancel", "part": "cancel", "type": "press", "partProfile": "toaster-cancel@1",
+          "min": -0.003214240074157715, "max": -0.00021423399448394775,
+          "initial": -0.00021423399448394775, "pressed": -0.003214240074157715,
+          "returnSteps": 6, "requireReturn": true
+        }
+      ]
+    }
+  ],
+  "zones": [],
+  "signals": [
+    {"id": "grade", "kind": "input", "object": "toaster", "control": "dial", "property": "value", "unit": "档"},
+    {"id": "correct", "kind": "between", "sources": ["grade"], "range": [4, 4]},
+    {"id": "latched", "kind": "input", "object": "toaster", "control": "lever", "property": "latched"},
+    {"id": "returning", "kind": "input", "object": "toaster", "control": "lever", "property": "returning"},
+    {"id": "busy", "kind": "or", "sources": ["latched", "returning"]},
+    {"id": "idle", "kind": "not", "sources": ["busy"]},
+    {"id": "baked", "kind": "stable", "sources": ["busy"], "seconds": 3},
+    {"id": "ready", "kind": "and", "sources": ["baked", "correct"]},
+    {"id": "qualified", "kind": "flag", "initial": false},
+    {"id": "served", "kind": "flag", "initial": false},
+    {"id": "cycles", "kind": "counter", "unit": "count", "initial": 0, "min": 0, "max": 999},
+    {"id": "arrivals", "kind": "counter", "unit": "count", "initial": 0, "min": 0, "max": 999}
+  ],
+  "links": [
+    {"type": "link", "op": "enable", "source": "idle", "target": {"object": "toaster", "control": "dial"}},
+    {"type": "link", "op": "increment", "on": {"object": "toaster", "control": "lever", "event": "latched"}, "write": "cycles"},
+    {"type": "link", "op": "set", "on": {"object": "toaster", "control": "lever", "event": "unlatched"}, "when": "ready", "write": "qualified"},
+    {"type": "link", "op": "increment", "on": {"object": "toaster", "control": "lever", "event": "returned"}, "write": "arrivals"},
+    {"type": "link", "op": "set", "on": {"object": "toaster", "control": "lever", "event": "returned"}, "when": "qualified", "write": "served"}
+  ],
+  "outputs": [
+    {"type": "indicator", "mode": "text", "source": "grade", "label": "档位", "range": [1, 5]},
+    {"type": "indicator", "mode": "text", "source": "idle", "label": "可调档"},
+    {"type": "indicator", "mode": "text", "source": "latched", "label": "烘烤中"},
+    {"type": "indicator", "mode": "text", "source": "returning", "label": "回程中"},
+    {"type": "indicator", "mode": "lamp", "source": "latched", "object": "toaster", "control": "lever", "color": "#F08A28"},
+    {"type": "indicator", "mode": "lamp", "source": "qualified", "object": "toaster", "control": "dial", "color": "#48C497"}
+  ],
+  "winCondition": {"type": "state", "source": "served", "op": "==", "value": true},
+  "onWin": [{"type": "showSuccess", "message": "四档烤好，早餐出餐！"}]
+}

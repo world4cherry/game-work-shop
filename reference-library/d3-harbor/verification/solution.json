@@ -1,0 +1,14 @@
+{
+  "schemaVersion": 1,
+  "levelId": "d3-harbor",
+  "revision": 1,
+  "seed": 4413,
+  "timeoutMs": 19000,
+  "steps": [
+    {"type": "click", "view": "top", "durationMs": 0, "timeoutMs": 5000},
+    {"type": "down", "target": "cargo", "durationMs": 850, "timeoutMs": 5000},
+    {"type": "move", "world": [2.23, 1.026, 0], "durationMs": 560, "timeoutMs": 5000},
+    {"type": "wait", "durationMs": 260, "timeoutMs": 5000},
+    {"type": "up", "world": [2.23, 1.026, 0], "durationMs": 0, "timeoutMs": 5000}
+  ]
+}

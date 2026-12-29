@@ -1,0 +1,116 @@
+{
+  "schemaVersion": 1,
+  "id": "d1-radio",
+  "revision": 1,
+  "seed": 4401,
+  "scene": {
+    "template": "studio@1",
+    "gravity": [0, -9.81, 0],
+    "art": "art@1",
+    "camera": "perspective",
+    "framing": {
+      "profile": "mild@1",
+      "min": [-0.266, -0.001, -0.069],
+      "max": [0.266, 0.576, 0.069]
+    },
+    "orbit": {
+      "center": [0, 0.2875, 0],
+      "minPitch": 5,
+      "maxPitch": 88,
+      "minZoom": 0.7,
+      "maxZoom": 8,
+      "pan": {"limit": 0.3},
+      "views": [
+        {"id": "tuning", "label": "调频", "focus": {"object": "radio", "part": "tuning"}, "yaw": 0, "pitch": 80, "zoom": 7.6},
+        {"id": "volume", "label": "音量", "focus": {"object": "radio", "part": "volume"}, "yaw": 0, "pitch": 80, "zoom": 8},
+        {"id": "antenna", "label": "天线", "focus": {"object": "radio", "part": "antenna"}, "yaw": 180, "pitch": 17, "zoom": 2},
+        {"id": "mast", "label": "近握", "center": [0.134, 0.276, -0.0445], "yaw": 180, "pitch": 15, "zoom": 8},
+        {"id": "source", "label": "音源", "focus": {"object": "radio", "part": "source"}, "yaw": 0, "pitch": 75, "zoom": 8},
+        {"id": "whole", "label": "全景", "center": [0, 0.285, 0], "yaw": -12, "pitch": 16, "zoom": 1.06}
+      ]
+    }
+  },
+  "objects": [
+    {
+      "id": "radio",
+      "prefab": "box@1",
+      "position": [0, 0.13185505, 0],
+      "size": [0.53115, 0.2637101, 0.136201],
+      "physics": {"type": "fixed", "material": "plastic"},
+      "controls": [
+        {
+          "id": "source", "part": "source", "type": "rotate", "partProfile": "radio-function@1",
+          "gesture": "axisDrag", "strict": true,
+          "min": -24.5827, "max": 25.9492, "initial": 0,
+          "stops": [
+            {"q": -24.5827, "value": 0},
+            {"q": 0, "value": 1},
+            {"q": 25.9492, "value": 2}
+          ]
+        },
+        {
+          "id": "tuning", "part": "tuning", "type": "rotate", "partProfile": "radio-tuning@1",
+          "gesture": "arcDrag", "strict": true,
+          "min": -135, "max": 135, "initial": 19.285714285714278,
+          "map": [76, 90], "reverse": true, "unit": "MHz"
+        },
+        {
+          "id": "volume", "part": "volume", "type": "rotate", "partProfile": "radio-volume@1",
+          "gesture": "arcDrag", "strict": true,
+          "min": -100.301, "max": 200.3241, "initial": 19.94904,
+          "map": [0, 100], "reverse": true, "unit": "%"
+        },
+        {
+          "id": "antenna", "part": "antenna", "type": "rotate", "partProfile": "radio-antenna@1",
+          "gesture": "arcDrag", "strict": true,
+          "min": -90, "max": 0, "initial": -90
+        }
+      ]
+    }
+  ],
+  "zones": [],
+  "signals": [
+    {"id": "mode", "kind": "input", "object": "radio", "control": "source", "property": "value", "unit": "1"},
+    {"id": "frequency", "kind": "input", "object": "radio", "control": "tuning", "property": "value", "unit": "MHz"},
+    {"id": "volume", "kind": "input", "object": "radio", "control": "volume", "property": "value", "unit": "%"},
+    {"id": "q", "kind": "input", "object": "radio", "control": "antenna", "property": "q", "unit": "deg"},
+    {"id": "angle", "kind": "map", "sources": ["q"], "range": [-90, 0], "map": [90, 0], "unit": "deg"},
+    {"id": "station", "kind": "constant", "initial": 84.5, "unit": "MHz"},
+    {"id": "offset", "kind": "difference", "sources": ["frequency", "station"]},
+    {"id": "reception", "kind": "map", "sources": ["offset"], "range": [0, 2], "map": [1, 0], "unit": "1"},
+    {"id": "baseStrength", "kind": "map", "sources": ["angle"], "range": [0, 90], "map": [0.4, 1], "unit": "1"},
+    {"id": "strength", "kind": "product", "sources": ["baseStrength", "reception"]},
+    {"id": "noise", "kind": "map", "sources": ["angle"], "range": [30, 90], "map": [0, 1], "unit": "1"},
+    {"id": "radioOn", "kind": "between", "sources": ["mode"], "range": [1, 1]},
+    {"id": "inBand", "kind": "between", "sources": ["offset"], "range": [0, 0.2500000000001]},
+    {"id": "quiet", "kind": "between", "sources": ["volume"], "range": [14.9999999999999, 35.0000000000001]},
+    {"id": "strong", "kind": "between", "sources": ["strength"], "range": [0.5999999999999, 1]},
+    {"id": "clear", "kind": "between", "sources": ["noise"], "range": [0, 0.5000000000001]},
+    {"id": "matched", "kind": "and", "sources": ["radioOn", "inBand", "quiet", "strong", "clear"]},
+    {
+      "id": "ready", "kind": "stable", "sources": ["matched"], "seconds": 1,
+      "released": [
+        {"object": "radio", "control": "source"},
+        {"object": "radio", "control": "tuning"},
+        {"object": "radio", "control": "volume"},
+        {"object": "radio", "control": "antenna"}
+      ]
+    },
+    {"id": "volumeRatio", "kind": "map", "sources": ["volume"], "range": [0, 100], "map": [0, 1], "unit": "1"},
+    {"id": "capped", "kind": "clamp", "sources": ["volumeRatio"], "range": [0, 0.35]},
+    {"id": "silent", "kind": "constant", "initial": 0, "unit": "1"},
+    {"id": "gain", "kind": "select", "sources": ["radioOn", "capped", "silent"]}
+  ],
+  "outputs": [
+    {"type": "indicator", "mode": "text", "source": "frequency", "range": [76, 90], "label": "MHz"},
+    {"type": "indicator", "mode": "text", "source": "volume", "range": [0, 100], "label": "音量%"},
+    {"type": "indicator", "mode": "progress", "source": "strength", "range": [0, 1], "label": "本台", "color": "#087960"},
+    {"type": "indicator", "mode": "progress", "source": "noise", "range": [0, 1], "label": "串扰", "color": "#CA512F"},
+    {"type": "indicator", "mode": "text", "source": "radioOn", "label": "RADIO"},
+    {"type": "indicator", "mode": "text", "source": "matched", "label": "已调好"},
+    {"type": "signalAudio", "mode": "gain", "source": "gain", "range": [0, 1], "label": "增益"},
+    {"type": "signalAudio", "mode": "noise", "source": "noise", "range": [0, 1], "label": "杂音"}
+  ],
+  "winCondition": {"type": "state", "source": "ready", "op": "==", "value": true},
+  "onWin": [{"type": "showSuccess", "message": "老街电台调好了，晚安！"}]
+}

@@ -1,0 +1,246 @@
+{
+  "schemaVersion": 1,
+  "levelId": "d1-radio",
+  "revision": 1,
+  "seed": 4401,
+  "cases": [
+    {
+      "id": "upright-interference",
+      "source": "author",
+      "initial": "reset",
+      "steps": [
+        {"type": "click", "view": "tuning", "durationMs": 0, "timeoutMs": 7000},
+        {"type": "down", "target": "radio", "part": "tuning", "anchor": "rim", "durationMs": 45, "timeoutMs": 7000},
+        {"type": "move", "world": [0.21914661, 0.26371006, 0.00635958], "durationMs": 245, "timeoutMs": 7000},
+        {"type": "move", "world": [0.21216246, 0.26371006, 0.00591691], "durationMs": 245, "timeoutMs": 7000},
+        {"type": "up", "world": [0.21216246, 0.26371006, 0.00591691], "durationMs": 0, "timeoutMs": 7000},
+        {"type": "click", "view": "volume", "durationMs": 0, "timeoutMs": 7000},
+        {"type": "down", "target": "radio", "part": "volume", "anchor": "rim", "durationMs": 45, "timeoutMs": 7000},
+        {"type": "move", "world": [-0.12394696, 0.25669349, -0.02434372], "durationMs": 245, "timeoutMs": 7000},
+        {"type": "move", "world": [-0.12984948, 0.25669349, -0.02202284], "durationMs": 245, "timeoutMs": 7000},
+        {"type": "move", "world": [-0.13334662, 0.25669349, -0.01673169], "durationMs": 245, "timeoutMs": 7000},
+        {"type": "up", "world": [-0.13334662, 0.25669349, -0.01673169], "durationMs": 0, "timeoutMs": 7000},
+        {"type": "click", "view": "antenna", "durationMs": 0, "timeoutMs": 7000}
+      ],
+      "observeMs": 1350,
+      "expected": {
+        "settlements": 0,
+        "tolerance": 0.015,
+        "raw": {
+          "signals/radioOn": true,
+          "signals/inBand": true,
+          "signals/quiet": true,
+          "signals/strong": true,
+          "signals/clear": false,
+          "signals/matched": false,
+          "signals/ready": false,
+          "controls/radio/antenna/active": false,
+          "signals/angle": 90,
+          "signals/noise": 1,
+          "signals/strength": 1
+        }
+      }
+    },
+    {
+      "id": "low-reception",
+      "source": "author",
+      "initial": "reset",
+      "steps": [
+        {"type": "click", "view": "tuning", "durationMs": 0, "timeoutMs": 7000},
+        {"type": "down", "target": "radio", "part": "tuning", "anchor": "rim", "durationMs": 45, "timeoutMs": 7000},
+        {"type": "move", "world": [0.21914661, 0.26371006, 0.00635958], "durationMs": 245, "timeoutMs": 7000},
+        {"type": "move", "world": [0.21216246, 0.26371006, 0.00591691], "durationMs": 245, "timeoutMs": 7000},
+        {"type": "up", "world": [0.21216246, 0.26371006, 0.00591691], "durationMs": 0, "timeoutMs": 7000},
+        {"type": "click", "view": "volume", "durationMs": 0, "timeoutMs": 7000},
+        {"type": "down", "target": "radio", "part": "volume", "anchor": "rim", "durationMs": 45, "timeoutMs": 7000},
+        {"type": "move", "world": [-0.12394696, 0.25669349, -0.02434372], "durationMs": 245, "timeoutMs": 7000},
+        {"type": "move", "world": [-0.12984948, 0.25669349, -0.02202284], "durationMs": 245, "timeoutMs": 7000},
+        {"type": "move", "world": [-0.13334662, 0.25669349, -0.01673169], "durationMs": 245, "timeoutMs": 7000},
+        {"type": "up", "world": [-0.13334662, 0.25669349, -0.01673169], "durationMs": 0, "timeoutMs": 7000},
+        {"type": "click", "view": "antenna", "durationMs": 0, "timeoutMs": 7000},
+        {"type": "down", "target": "radio", "part": "antenna", "anchor": "center", "durationMs": 45, "timeoutMs": 7000},
+        {"type": "move", "world": [0.06241566, 0.38014013, -0.04733182], "durationMs": 245, "timeoutMs": 7000},
+        {"type": "move", "world": [0.00093795, 0.28977696, -0.04733182], "durationMs": 245, "timeoutMs": 7000},
+        {"type": "up", "world": [0.00093795, 0.28977696, -0.04733182], "durationMs": 0, "timeoutMs": 7000}
+      ],
+      "observeMs": 1350,
+      "expected": {
+        "settlements": 0,
+        "tolerance": 0.015,
+        "raw": {
+          "signals/radioOn": true,
+          "signals/inBand": true,
+          "signals/quiet": true,
+          "signals/strong": false,
+          "signals/clear": true,
+          "signals/matched": false,
+          "signals/ready": false,
+          "controls/radio/antenna/active": false,
+          "signals/noise": 0,
+          "signals/strength": 0.5
+        }
+      }
+    },
+    {
+      "id": "high-volume",
+      "source": "author",
+      "initial": "reset",
+      "steps": [
+        {"type": "click", "view": "tuning", "durationMs": 0, "timeoutMs": 7000},
+        {"type": "down", "target": "radio", "part": "tuning", "anchor": "rim", "durationMs": 45, "timeoutMs": 7000},
+        {"type": "move", "world": [0.21914661, 0.26371006, 0.00635958], "durationMs": 245, "timeoutMs": 7000},
+        {"type": "move", "world": [0.21216246, 0.26371006, 0.00591691], "durationMs": 245, "timeoutMs": 7000},
+        {"type": "up", "world": [0.21216246, 0.26371006, 0.00591691], "durationMs": 0, "timeoutMs": 7000},
+        {"type": "click", "view": "antenna", "durationMs": 0, "timeoutMs": 7000},
+        {"type": "down", "target": "radio", "part": "antenna", "anchor": "center", "durationMs": 45, "timeoutMs": 7000},
+        {"type": "move", "world": [0.10103444, 0.40200825, -0.04733182], "durationMs": 245, "timeoutMs": 7000},
+        {"type": "move", "world": [0.04557436, 0.365618, -0.04733182], "durationMs": 245, "timeoutMs": 7000},
+        {"type": "up", "world": [0.04557436, 0.365618, -0.04733182], "durationMs": 0, "timeoutMs": 7000}
+      ],
+      "observeMs": 1350,
+      "expected": {
+        "settlements": 0,
+        "tolerance": 0.015,
+        "raw": {
+          "signals/radioOn": true,
+          "signals/inBand": true,
+          "signals/quiet": false,
+          "signals/strong": true,
+          "signals/clear": true,
+          "signals/matched": false,
+          "signals/ready": false,
+          "controls/radio/antenna/active": false,
+          "signals/volume": 60,
+          "signals/gain": 0.35,
+          "signals/noise": 0.25,
+          "signals/strength": 0.7
+        }
+      }
+    },
+    {
+      "id": "nearby-frequency",
+      "source": "author",
+      "initial": "reset",
+      "steps": [
+        {"type": "click", "view": "tuning", "durationMs": 0, "timeoutMs": 7000},
+        {"type": "down", "target": "radio", "part": "tuning", "anchor": "rim", "durationMs": 45, "timeoutMs": 7000},
+        {"type": "move", "world": [0.22018712, 0.26371006, 0.00617171], "durationMs": 245, "timeoutMs": 7000},
+        {"type": "move", "world": [0.21422939, 0.26371006, 0.00635867], "durationMs": 245, "timeoutMs": 7000},
+        {"type": "up", "world": [0.21422939, 0.26371006, 0.00635867], "durationMs": 0, "timeoutMs": 7000},
+        {"type": "click", "view": "volume", "durationMs": 0, "timeoutMs": 7000},
+        {"type": "down", "target": "radio", "part": "volume", "anchor": "rim", "durationMs": 45, "timeoutMs": 7000},
+        {"type": "move", "world": [-0.12394696, 0.25669349, -0.02434372], "durationMs": 245, "timeoutMs": 7000},
+        {"type": "move", "world": [-0.12984948, 0.25669349, -0.02202284], "durationMs": 245, "timeoutMs": 7000},
+        {"type": "move", "world": [-0.13334662, 0.25669349, -0.01673169], "durationMs": 245, "timeoutMs": 7000},
+        {"type": "up", "world": [-0.13334662, 0.25669349, -0.01673169], "durationMs": 0, "timeoutMs": 7000},
+        {"type": "click", "view": "antenna", "durationMs": 0, "timeoutMs": 7000},
+        {"type": "down", "target": "radio", "part": "antenna", "anchor": "center", "durationMs": 45, "timeoutMs": 7000},
+        {"type": "move", "world": [0.11785768, 0.40780784, -0.04733182], "durationMs": 245, "timeoutMs": 7000},
+        {"type": "move", "world": [0.07338088, 0.38775292, -0.04733182], "durationMs": 245, "timeoutMs": 7000},
+        {"type": "up", "world": [0.07338088, 0.38775292, -0.04733182], "durationMs": 0, "timeoutMs": 7000}
+      ],
+      "observeMs": 1350,
+      "expected": {
+        "settlements": 0,
+        "tolerance": 0.015,
+        "raw": {
+          "signals/radioOn": true,
+          "signals/inBand": false,
+          "signals/quiet": true,
+          "signals/strong": true,
+          "signals/clear": true,
+          "signals/matched": false,
+          "signals/ready": false,
+          "controls/radio/antenna/active": false,
+          "signals/frequency": 84.125,
+          "signals/noise": 0.45,
+          "signals/strength": 0.63375
+        }
+      }
+    },
+    {
+      "id": "wrong-source",
+      "source": "author",
+      "initial": "reset",
+      "steps": [
+        {"type": "click", "view": "source", "durationMs": 0, "timeoutMs": 7000},
+        {"type": "down", "target": "radio", "part": "source", "anchor": "face", "durationMs": 45, "timeoutMs": 7000},
+        {"type": "move", "world": [0.04887497, 0.25416204, -0.00536603], "durationMs": 430, "timeoutMs": 7000},
+        {"type": "up", "world": [0.04887497, 0.25416204, -0.00536603], "durationMs": 0, "timeoutMs": 7000},
+        {"type": "click", "view": "tuning", "durationMs": 0, "timeoutMs": 7000},
+        {"type": "down", "target": "radio", "part": "tuning", "anchor": "rim", "durationMs": 45, "timeoutMs": 7000},
+        {"type": "move", "world": [0.21914661, 0.26371006, 0.00635958], "durationMs": 245, "timeoutMs": 7000},
+        {"type": "move", "world": [0.21216246, 0.26371006, 0.00591691], "durationMs": 245, "timeoutMs": 7000},
+        {"type": "up", "world": [0.21216246, 0.26371006, 0.00591691], "durationMs": 0, "timeoutMs": 7000},
+        {"type": "click", "view": "volume", "durationMs": 0, "timeoutMs": 7000},
+        {"type": "down", "target": "radio", "part": "volume", "anchor": "rim", "durationMs": 45, "timeoutMs": 7000},
+        {"type": "move", "world": [-0.12394696, 0.25669349, -0.02434372], "durationMs": 245, "timeoutMs": 7000},
+        {"type": "move", "world": [-0.12984948, 0.25669349, -0.02202284], "durationMs": 245, "timeoutMs": 7000},
+        {"type": "move", "world": [-0.13334662, 0.25669349, -0.01673169], "durationMs": 245, "timeoutMs": 7000},
+        {"type": "up", "world": [-0.13334662, 0.25669349, -0.01673169], "durationMs": 0, "timeoutMs": 7000},
+        {"type": "click", "view": "antenna", "durationMs": 0, "timeoutMs": 7000},
+        {"type": "down", "target": "radio", "part": "antenna", "anchor": "center", "durationMs": 45, "timeoutMs": 7000},
+        {"type": "move", "world": [0.10103444, 0.40200825, -0.04733182], "durationMs": 245, "timeoutMs": 7000},
+        {"type": "move", "world": [0.04557436, 0.365618, -0.04733182], "durationMs": 245, "timeoutMs": 7000},
+        {"type": "up", "world": [0.04557436, 0.365618, -0.04733182], "durationMs": 0, "timeoutMs": 7000}
+      ],
+      "observeMs": 1350,
+      "expected": {
+        "settlements": 0,
+        "tolerance": 0.015,
+        "raw": {
+          "signals/radioOn": false,
+          "signals/inBand": true,
+          "signals/quiet": true,
+          "signals/strong": true,
+          "signals/clear": true,
+          "signals/matched": false,
+          "signals/ready": false,
+          "controls/radio/antenna/active": false,
+          "signals/mode": 2,
+          "signals/gain": 0
+        }
+      }
+    },
+    {
+      "id": "held-on-target",
+      "source": "author",
+      "initial": "reset",
+      "steps": [
+        {"type": "click", "view": "tuning", "durationMs": 0, "timeoutMs": 7000},
+        {"type": "down", "target": "radio", "part": "tuning", "anchor": "rim", "durationMs": 45, "timeoutMs": 7000},
+        {"type": "move", "world": [0.21914661, 0.26371006, 0.00635958], "durationMs": 245, "timeoutMs": 7000},
+        {"type": "move", "world": [0.21216246, 0.26371006, 0.00591691], "durationMs": 245, "timeoutMs": 7000},
+        {"type": "up", "world": [0.21216246, 0.26371006, 0.00591691], "durationMs": 0, "timeoutMs": 7000},
+        {"type": "click", "view": "volume", "durationMs": 0, "timeoutMs": 7000},
+        {"type": "down", "target": "radio", "part": "volume", "anchor": "rim", "durationMs": 45, "timeoutMs": 7000},
+        {"type": "move", "world": [-0.12394696, 0.25669349, -0.02434372], "durationMs": 245, "timeoutMs": 7000},
+        {"type": "move", "world": [-0.12984948, 0.25669349, -0.02202284], "durationMs": 245, "timeoutMs": 7000},
+        {"type": "move", "world": [-0.13334662, 0.25669349, -0.01673169], "durationMs": 245, "timeoutMs": 7000},
+        {"type": "up", "world": [-0.13334662, 0.25669349, -0.01673169], "durationMs": 0, "timeoutMs": 7000},
+        {"type": "click", "view": "antenna", "durationMs": 0, "timeoutMs": 7000},
+        {"type": "down", "target": "radio", "part": "antenna", "anchor": "center", "durationMs": 45, "timeoutMs": 7000},
+        {"type": "move", "world": [0.10103444, 0.40200825, -0.04733182], "durationMs": 245, "timeoutMs": 7000},
+        {"type": "move", "world": [0.04557436, 0.365618, -0.04733182], "durationMs": 245, "timeoutMs": 7000}
+      ],
+      "observeMs": 1350,
+      "expected": {
+        "settlements": 0,
+        "tolerance": 0.015,
+        "raw": {
+          "signals/radioOn": true,
+          "signals/inBand": true,
+          "signals/quiet": true,
+          "signals/strong": true,
+          "signals/clear": true,
+          "signals/matched": true,
+          "signals/ready": false,
+          "controls/radio/antenna/active": true,
+          "controls/radio/antenna/committed": -90,
+          "signals/noise": 0.25,
+          "signals/strength": 0.7
+        }
+      }
+    }
+  ]
+}

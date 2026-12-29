@@ -1,0 +1,244 @@
+{
+  "schemaVersion": 1,
+  "levelId": "d3-harbor",
+  "revision": 1,
+  "seed": 4413,
+  "cases": [
+    {
+      "id": "idle",
+      "source": "author",
+      "initial": "reset",
+      "steps": [],
+      "observeMs": 1300,
+      "expected": {
+        "raw": {
+          "signals/loadX": 0.4,
+          "signals/loadY": 0.518,
+          "signals/loadZ": 0,
+          "signals/across": false,
+          "signals/onDeck": false,
+          "signals/depth": true,
+          "signals/released": true,
+          "signals/seated": false,
+          "objects/cargo/dragging": false,
+          "objects/cargo/alive": true,
+          "elapsed": 0
+        },
+        "tolerance": 0.005,
+        "settlements": 0
+      }
+    },
+    {
+      "id": "drop-on-quay",
+      "source": "author",
+      "initial": "reset",
+      "steps": [
+        {"type": "click", "view": "top", "durationMs": 0, "timeoutMs": 5000},
+        {"type": "down", "target": "cargo", "durationMs": 850, "timeoutMs": 5000},
+        {"type": "move", "world": [0.97, 1.026, 0], "durationMs": 560, "timeoutMs": 5000},
+        {"type": "wait", "durationMs": 260, "timeoutMs": 5000},
+        {"type": "up", "world": [0.97, 1.026, 0], "durationMs": 0, "timeoutMs": 5000}
+      ],
+      "observeMs": 1550,
+      "expected": {
+        "raw": {
+          "signals/loadX": 0.98,
+          "signals/loadY": 0.518,
+          "signals/loadZ": 0,
+          "signals/across": false,
+          "signals/onDeck": false,
+          "signals/depth": true,
+          "signals/released": true,
+          "signals/seated": false,
+          "objects/cargo/dragging": false,
+          "objects/cargo/alive": true,
+          "elapsed": 0
+        },
+        "tolerance": 0.021,
+        "settlements": 0
+      }
+    },
+    {
+      "id": "left-on-bed",
+      "source": "author",
+      "initial": "reset",
+      "steps": [
+        {"type": "click", "view": "top", "durationMs": 0, "timeoutMs": 5000},
+        {"type": "down", "target": "cargo", "durationMs": 850, "timeoutMs": 5000},
+        {"type": "move", "world": [2.07, 1.026, 0], "durationMs": 560, "timeoutMs": 5000},
+        {"type": "wait", "durationMs": 260, "timeoutMs": 5000},
+        {"type": "up", "world": [2.07, 1.026, 0], "durationMs": 0, "timeoutMs": 5000}
+      ],
+      "observeMs": 1500,
+      "expected": {
+        "raw": {
+          "signals/loadX": 2.08,
+          "signals/loadY": 1.018,
+          "signals/loadZ": 0,
+          "signals/across": false,
+          "signals/onDeck": true,
+          "signals/depth": true,
+          "signals/released": true,
+          "signals/seated": false,
+          "objects/cargo/dragging": false,
+          "objects/cargo/alive": true,
+          "elapsed": 0
+        },
+        "tolerance": 0.021,
+        "settlements": 0
+      }
+    },
+    {
+      "id": "right-on-bed",
+      "source": "author",
+      "initial": "reset",
+      "steps": [
+        {"type": "click", "view": "top", "durationMs": 0, "timeoutMs": 5000},
+        {"type": "down", "target": "cargo", "durationMs": 850, "timeoutMs": 5000},
+        {"type": "move", "world": [2.39, 1.026, 0], "durationMs": 560, "timeoutMs": 5000},
+        {"type": "wait", "durationMs": 260, "timeoutMs": 5000},
+        {"type": "up", "world": [2.39, 1.026, 0], "durationMs": 0, "timeoutMs": 5000}
+      ],
+      "observeMs": 1500,
+      "expected": {
+        "raw": {
+          "signals/loadX": 2.4,
+          "signals/loadY": 1.018,
+          "signals/loadZ": 0,
+          "signals/across": false,
+          "signals/onDeck": true,
+          "signals/depth": true,
+          "signals/released": true,
+          "signals/seated": false,
+          "objects/cargo/dragging": false,
+          "objects/cargo/alive": true,
+          "elapsed": 0
+        },
+        "tolerance": 0.021,
+        "settlements": 0
+      }
+    },
+    {
+      "id": "still-held",
+      "source": "author",
+      "initial": "reset",
+      "steps": [
+        {"type": "click", "view": "top", "durationMs": 0, "timeoutMs": 5000},
+        {"type": "down", "target": "cargo", "durationMs": 850, "timeoutMs": 5000},
+        {"type": "move", "world": [2.23, 1.026, 0], "durationMs": 560, "timeoutMs": 5000}
+      ],
+      "observeMs": 900,
+      "expected": {
+        "raw": {
+          "signals/loadX": 2.24,
+          "signals/loadY": 2.278,
+          "signals/loadZ": 0,
+          "signals/across": true,
+          "signals/onDeck": false,
+          "signals/depth": true,
+          "signals/released": false,
+          "signals/seated": false,
+          "objects/cargo/dragging": true,
+          "objects/cargo/alive": true,
+          "elapsed": 0
+        },
+        "tolerance": 0.021,
+        "settlements": 0
+      }
+    },
+    {
+      "id": "just-landed",
+      "source": "author",
+      "initial": "reset",
+      "steps": [
+        {"type": "click", "view": "top", "durationMs": 0, "timeoutMs": 5000},
+        {"type": "down", "target": "cargo", "durationMs": 850, "timeoutMs": 5000},
+        {"type": "move", "world": [2.23, 1.026, 0], "durationMs": 560, "timeoutMs": 5000},
+        {"type": "wait", "durationMs": 260, "timeoutMs": 5000},
+        {"type": "up", "world": [2.23, 1.026, 0], "durationMs": 0, "timeoutMs": 5000}
+      ],
+      "observeMs": 720,
+      "expected": {
+        "raw": {
+          "signals/loadX": 2.24,
+          "signals/loadY": 1.018,
+          "signals/loadZ": 0,
+          "signals/across": true,
+          "signals/onDeck": true,
+          "signals/depth": true,
+          "signals/released": true,
+          "signals/seated": true,
+          "objects/cargo/dragging": false,
+          "objects/cargo/alive": true
+        },
+        "tolerance": 0.021,
+        "settlements": 0
+      }
+    },
+    {
+      "id": "moving-release",
+      "source": "author",
+      "initial": "reset",
+      "steps": [
+        {"type": "click", "view": "top", "durationMs": 0, "timeoutMs": 5000},
+        {"type": "down", "target": "cargo", "durationMs": 850, "timeoutMs": 5000},
+        {"type": "move", "world": [2.15, 1.026, 0], "durationMs": 360, "timeoutMs": 5000},
+        {"type": "up", "world": [2.23, 1.026, 0], "durationMs": 0, "timeoutMs": 5000}
+      ],
+      "observeMs": 1500,
+      "expected": {
+        "raw": {
+          "signals/loadX": 2.325,
+          "signals/loadY": 1.018,
+          "signals/loadZ": 0,
+          "signals/across": false,
+          "signals/onDeck": true,
+          "signals/depth": true,
+          "signals/released": true,
+          "signals/seated": false,
+          "objects/cargo/dragging": false,
+          "objects/cargo/alive": true,
+          "elapsed": 0
+        },
+        "tolerance": 0.025,
+        "settlements": 0
+      }
+    },
+    {
+      "id": "lift-again",
+      "source": "author",
+      "initial": "reset",
+      "steps": [
+        {"type": "click", "view": "top", "durationMs": 0, "timeoutMs": 5000},
+        {"type": "down", "target": "cargo", "durationMs": 850, "timeoutMs": 5000},
+        {"type": "move", "world": [2.07, 1.026, 0], "durationMs": 560, "timeoutMs": 5000},
+        {"type": "wait", "durationMs": 260, "timeoutMs": 5000},
+        {"type": "up", "world": [2.07, 1.026, 0], "durationMs": 0, "timeoutMs": 5000},
+        {"type": "wait", "durationMs": 1450, "timeoutMs": 5000},
+        {"type": "down", "target": "cargo", "durationMs": 850, "timeoutMs": 5000},
+        {"type": "move", "world": [1.62, 1.526, 0], "durationMs": 400, "timeoutMs": 5000},
+        {"type": "move", "world": [2.19, 1.526, 0], "durationMs": 420, "timeoutMs": 5000},
+        {"type": "wait", "durationMs": 260, "timeoutMs": 5000},
+        {"type": "up", "world": [2.19, 1.526, 0], "durationMs": 0, "timeoutMs": 5000}
+      ],
+      "observeMs": 3120,
+      "expected": {
+        "raw": {
+          "signals/loadX": 2.24,
+          "signals/loadY": 1.018,
+          "signals/loadZ": 0,
+          "signals/across": true,
+          "signals/onDeck": true,
+          "signals/depth": true,
+          "signals/released": true,
+          "signals/seated": true,
+          "objects/cargo/dragging": false,
+          "objects/cargo/alive": true,
+          "elapsed": 21
+        },
+        "tolerance": 0.021,
+        "settlements": 1
+      }
+    }
+  ]
+}

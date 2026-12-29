@@ -1,0 +1,686 @@
+{
+  "schemaVersion": 1,
+  "id": "c3-radio",
+  "revision": 1,
+  "seed": 4303,
+  "scene": {
+    "title": "录放键试机",
+    "task": "近看按键。按红圈，再按 STOP 试停。最后让录音、播放和暂停一起保持按下。",
+    "template": "studio@1",
+    "gravity": [
+      0,
+      -9.81,
+      0
+    ],
+    "art": "art@1",
+    "camera": "perspective",
+    "framing": {
+      "profile": "mild@1",
+      "min": [
+        -2.8,
+        -0.09,
+        -0.86
+      ],
+      "max": [
+        2.8,
+        2.83,
+        0.99
+      ]
+    },
+    "orbit": {
+      "center": [
+        0,
+        1.3,
+        0
+      ],
+      "yawLimit": 180,
+      "minPitch": 8,
+      "maxPitch": 87,
+      "minZoom": 0.45,
+      "maxZoom": 8,
+      "views": [
+        {
+          "id": "keys",
+          "label": "按键",
+          "center": [
+            0,
+            1.91,
+            0.405
+          ],
+          "yaw": 0,
+          "pitch": 67,
+          "zoom": 6.12
+        },
+        {
+          "id": "source",
+          "label": "音源",
+          "center": [
+            0.505,
+            2.52,
+            -0.13
+          ],
+          "yaw": 0,
+          "pitch": 73,
+          "zoom": 6
+        },
+        {
+          "id": "dial",
+          "label": "调频",
+          "center": [
+            2.167,
+            2.57,
+            -0.102
+          ],
+          "yaw": 0,
+          "pitch": 77,
+          "zoom": 6.5
+        },
+        {
+          "id": "audio",
+          "label": "音量与麦克风",
+          "center": [
+            -1.67,
+            2.53,
+            -0.13
+          ],
+          "yaw": 0,
+          "pitch": 76,
+          "zoom": 4.55
+        },
+        {
+          "id": "door",
+          "label": "磁带仓",
+          "center": [
+            0,
+            1.04,
+            0.57
+          ],
+          "yaw": 0,
+          "pitch": 37,
+          "zoom": 2.8
+        },
+        {
+          "id": "antenna",
+          "label": "天线",
+          "center": [
+            0,
+            3.31,
+            -0.416
+          ],
+          "yaw": 180,
+          "pitch": 38,
+          "zoom": 1.66
+        },
+        {
+          "id": "mast",
+          "label": "天线近看",
+          "center": [
+            1.14,
+            2.76,
+            -0.416
+          ],
+          "yaw": 180,
+          "pitch": 39,
+          "zoom": 4.3
+        }
+      ]
+    }
+  },
+  "objects": [
+    {
+      "id": "radio",
+      "prefab": "box@1",
+      "position": [
+        0,
+        1.31855,
+        0
+      ],
+      "size": [
+        5.3115,
+        2.6371,
+        1.362
+      ],
+      "physics": {
+        "type": "fixed"
+      },
+      "behaviors": [],
+      "controls": [
+        {
+          "id": "pause",
+          "part": "pause",
+          "type": "press",
+          "partProfile": "radio-button1@1",
+          "min": -0.008771002292633057,
+          "max": 0,
+          "initial": 0,
+          "pressed": -0.008771002292633057
+        },
+        {
+          "id": "rec",
+          "part": "rec",
+          "type": "press",
+          "partProfile": "radio-button2@1",
+          "min": -0.008925050497055054,
+          "max": -0.00015404820442199707,
+          "initial": -0.00015404820442199707,
+          "pressed": -0.008925050497055054
+        },
+        {
+          "id": "rew",
+          "part": "rew",
+          "type": "press",
+          "partProfile": "radio-button3@1",
+          "min": -0.008694365620613098,
+          "max": 0.0000766366720199585,
+          "initial": 0.0000766366720199585,
+          "pressed": -0.008694365620613098
+        },
+        {
+          "id": "play",
+          "part": "play",
+          "type": "press",
+          "partProfile": "radio-button4@1",
+          "min": -0.008315280079841614,
+          "max": 0.00045572221279144287,
+          "initial": 0.00045572221279144287,
+          "pressed": -0.008315280079841614
+        },
+        {
+          "id": "stop",
+          "part": "stop",
+          "type": "press",
+          "partProfile": "radio-button5@1",
+          "min": -0.008919134736061096,
+          "max": -0.00014813244342803955,
+          "initial": -0.00014813244342803955,
+          "pressed": -0.008919134736061096
+        },
+        {
+          "id": "ff",
+          "part": "ff",
+          "type": "press",
+          "partProfile": "radio-button6@1",
+          "min": -0.008810818195343018,
+          "max": -0.00003981590270996094,
+          "initial": -0.00003981590270996094,
+          "pressed": -0.008810818195343018
+        },
+        {
+          "id": "source",
+          "part": "source",
+          "type": "rotate",
+          "partProfile": "radio-function@1",
+          "min": -24.5827,
+          "max": 25.9492,
+          "initial": 25.9492,
+          "strict": true,
+          "gesture": "axisDrag",
+          "stops": [
+            {
+              "q": -24.5827,
+              "value": 0
+            },
+            {
+              "q": 0,
+              "value": 1
+            },
+            {
+              "q": 25.9492,
+              "value": 2
+            }
+          ]
+        },
+        {
+          "id": "tuning",
+          "part": "tuning",
+          "type": "rotate",
+          "partProfile": "radio-tuning@1",
+          "min": -135,
+          "max": 135,
+          "initial": 19.285714285714278,
+          "strict": true,
+          "gesture": "arcDrag",
+          "reverse": true,
+          "map": [
+            76,
+            90
+          ],
+          "unit": "MHz"
+        },
+        {
+          "id": "volume",
+          "part": "volume",
+          "type": "rotate",
+          "partProfile": "radio-volume@1",
+          "min": -100.301,
+          "max": 200.3241,
+          "initial": 25.96154199999998,
+          "strict": true,
+          "gesture": "arcDrag",
+          "reverse": true,
+          "map": [
+            0,
+            100
+          ],
+          "unit": "%"
+        },
+        {
+          "id": "mic",
+          "part": "mic",
+          "type": "rotate",
+          "min": -140,
+          "max": 140,
+          "initial": -42,
+          "strict": true,
+          "gesture": "arcDrag",
+          "reverse": true,
+          "map": [
+            0,
+            100
+          ],
+          "unit": "%"
+        },
+        {
+          "id": "antenna",
+          "part": "antenna",
+          "type": "rotate",
+          "partProfile": "radio-antenna@1",
+          "min": -200,
+          "max": 0,
+          "initial": 0,
+          "strict": true,
+          "gesture": "arcDrag"
+        },
+        {
+          "id": "door",
+          "part": "door",
+          "type": "slide",
+          "min": 0,
+          "max": 0.018670998513698578,
+          "initial": 0,
+          "strict": true,
+          "gesture": "axisDrag"
+        }
+      ],
+      "pressGroups": [
+        {
+          "id": "transport",
+          "release": "stop",
+          "modes": [
+            {
+              "key": "play",
+              "from": [
+                null
+              ]
+            },
+            {
+              "key": "rec",
+              "from": [
+                null,
+                "play"
+              ],
+              "also": [
+                "play"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "brake",
+          "modes": [
+            {
+              "key": "pause",
+              "repeat": "release"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "zones": [],
+  "signals": [
+    {
+      "id": "unchecked",
+      "kind": "flag",
+      "initial": true
+    },
+    {
+      "id": "tested",
+      "kind": "not",
+      "sources": [
+        "unchecked"
+      ]
+    },
+    {
+      "id": "playing",
+      "kind": "input",
+      "object": "radio",
+      "control": "play",
+      "property": "latched"
+    },
+    {
+      "id": "recording",
+      "kind": "input",
+      "object": "radio",
+      "control": "rec",
+      "property": "latched"
+    },
+    {
+      "id": "paused",
+      "kind": "input",
+      "object": "radio",
+      "control": "pause",
+      "property": "latched"
+    },
+    {
+      "id": "mode",
+      "kind": "input",
+      "object": "radio",
+      "control": "source",
+      "property": "value",
+      "unit": "1"
+    },
+    {
+      "id": "changing",
+      "kind": "input",
+      "object": "radio",
+      "control": "source",
+      "property": "active"
+    },
+    {
+      "id": "settled",
+      "kind": "not",
+      "sources": [
+        "changing"
+      ]
+    },
+    {
+      "id": "tape",
+      "kind": "between",
+      "sources": [
+        "mode"
+      ],
+      "range": [
+        2,
+        2
+      ]
+    },
+    {
+      "id": "broadcast",
+      "kind": "between",
+      "sources": [
+        "mode"
+      ],
+      "range": [
+        1,
+        1
+      ]
+    },
+    {
+      "id": "panel",
+      "kind": "input",
+      "object": "radio",
+      "control": "door",
+      "property": "ratio",
+      "unit": "1"
+    },
+    {
+      "id": "closed",
+      "kind": "between",
+      "sources": [
+        "panel"
+      ],
+      "range": [
+        0,
+        0.03
+      ]
+    },
+    {
+      "id": "sliding",
+      "kind": "input",
+      "object": "radio",
+      "control": "door",
+      "property": "active"
+    },
+    {
+      "id": "shut",
+      "kind": "not",
+      "sources": [
+        "sliding"
+      ]
+    },
+    {
+      "id": "level",
+      "kind": "input",
+      "object": "radio",
+      "control": "volume",
+      "property": "value",
+      "unit": "%"
+    },
+    {
+      "id": "volumeRatio",
+      "kind": "map",
+      "sources": [
+        "level"
+      ],
+      "range": [
+        0,
+        100
+      ],
+      "map": [
+        0,
+        1
+      ],
+      "unit": "1"
+    },
+    {
+      "id": "frequency",
+      "kind": "input",
+      "object": "radio",
+      "control": "tuning",
+      "property": "value",
+      "unit": "MHz"
+    },
+    {
+      "id": "channel",
+      "kind": "constant",
+      "initial": 87.6,
+      "unit": "MHz"
+    },
+    {
+      "id": "mistune",
+      "kind": "difference",
+      "sources": [
+        "frequency",
+        "channel"
+      ]
+    },
+    {
+      "id": "quality",
+      "kind": "map",
+      "sources": [
+        "mistune"
+      ],
+      "range": [
+        0.1,
+        1.3
+      ],
+      "map": [
+        1,
+        0
+      ],
+      "unit": "1"
+    },
+    {
+      "id": "angle",
+      "kind": "input",
+      "object": "radio",
+      "control": "antenna",
+      "property": "q",
+      "unit": "deg"
+    },
+    {
+      "id": "upright",
+      "kind": "constant",
+      "initial": -90,
+      "unit": "deg"
+    },
+    {
+      "id": "tilt",
+      "kind": "difference",
+      "sources": [
+        "angle",
+        "upright"
+      ]
+    },
+    {
+      "id": "reception",
+      "kind": "map",
+      "sources": [
+        "tilt"
+      ],
+      "range": [
+        10,
+        90
+      ],
+      "map": [
+        1,
+        0.35
+      ],
+      "unit": "1"
+    },
+    {
+      "id": "clarity",
+      "kind": "product",
+      "sources": [
+        "quality",
+        "reception"
+      ]
+    },
+    {
+      "id": "hiss",
+      "kind": "map",
+      "sources": [
+        "clarity"
+      ],
+      "range": [
+        0,
+        1
+      ],
+      "map": [
+        1,
+        0
+      ],
+      "unit": "1"
+    },
+    {
+      "id": "quiet",
+      "kind": "constant",
+      "initial": 0,
+      "unit": "1"
+    },
+    {
+      "id": "radioNoise",
+      "kind": "select",
+      "sources": [
+        "broadcast",
+        "hiss",
+        "quiet"
+      ]
+    },
+    {
+      "id": "ready",
+      "kind": "and",
+      "sources": [
+        "tested",
+        "playing",
+        "recording",
+        "paused",
+        "tape",
+        "settled",
+        "closed",
+        "shut"
+      ]
+    }
+  ],
+  "links": [
+    {
+      "type": "link",
+      "on": {
+        "object": "radio",
+        "control": "rec",
+        "event": "unlatched"
+      },
+      "op": "clear",
+      "write": "unchecked"
+    }
+  ],
+  "outputs": [
+    {
+      "type": "indicator",
+      "mode": "text",
+      "source": "tested",
+      "label": "试停通过"
+    },
+    {
+      "type": "indicator",
+      "mode": "text",
+      "source": "recording",
+      "label": "录音"
+    },
+    {
+      "type": "indicator",
+      "mode": "text",
+      "source": "playing",
+      "label": "播放"
+    },
+    {
+      "type": "indicator",
+      "mode": "text",
+      "source": "paused",
+      "label": "暂停"
+    },
+    {
+      "type": "indicator",
+      "mode": "text",
+      "source": "frequency",
+      "label": "调频 MHz",
+      "range": [
+        76,
+        90
+      ]
+    },
+    {
+      "type": "signalAudio",
+      "source": "volumeRatio",
+      "mode": "gain",
+      "range": [
+        0,
+        1
+      ],
+      "label": "音量"
+    },
+    {
+      "type": "signalAudio",
+      "source": "radioNoise",
+      "mode": "noise",
+      "range": [
+        0,
+        1
+      ],
+      "label": "杂音"
+    }
+  ],
+  "winCondition": {
+    "type": "state",
+    "source": "ready",
+    "op": "==",
+    "value": true
+  },
+  "onWin": [
+    {
+      "type": "showSuccess",
+      "message": "试停通过，三键保持，录放机构已就绪。"
+    }
+  ]
+}

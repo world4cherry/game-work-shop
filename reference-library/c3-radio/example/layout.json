@@ -1,0 +1,70 @@
+{
+  "schemaVersion": 1,
+  "title": "录放键试机",
+  "task": "近看按键。按红圈，再按 STOP 试停。最后让录音、播放和暂停一起保持按下。",
+  "credit": "C3 · 旧物电台",
+  "palette": {
+    "sky": "#E6EADC",
+    "base": "#F1E2C4",
+    "accent": "#B25A37"
+  },
+  "navigation": [
+    {
+      "label": "录放键试机",
+      "revision": 1
+    }
+  ],
+  "placements": [
+    {
+      "asset": "cozy-parts/tabletop@1",
+      "extent": 8,
+      "position": [
+        0,
+        0,
+        0
+      ],
+      "yaw": 0,
+      "pivot": "top"
+    },
+    {
+      "asset": "nvidia-simready/appliance-radio-old-a01@1",
+      "bind": "radio",
+      "extent": 5.3115,
+      "position": [
+        0,
+        0,
+        0
+      ],
+      "yaw": 0,
+      "pivot": "center",
+      "partBindings": {
+        "pause": "button1",
+        "rec": "button2",
+        "rew": "button3",
+        "play": "button4",
+        "stop": "button5",
+        "ff": "button6",
+        "source": "switch2",
+        "tuning": "knob6",
+        "volume": "knob2",
+        "mic": "knob1",
+        "antenna": "antenna",
+        "door": "door"
+      },
+      "partRequirements": {
+        "pause": "press@1",
+        "rec": "press@1",
+        "rew": "press@1",
+        "play": "press@1",
+        "stop": "press@1",
+        "ff": "press@1",
+        "source": "rotate@1",
+        "tuning": "rotate@1",
+        "volume": "rotate@1",
+        "mic": "rotate@1",
+        "antenna": "rotate@1",
+        "door": "slide@1"
+      }
+    }
+  ]
+}

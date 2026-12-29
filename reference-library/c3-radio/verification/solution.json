@@ -1,0 +1,72 @@
+{
+  "schemaVersion": 1,
+  "levelId": "c3-radio",
+  "revision": 1,
+  "seed": 4303,
+  "timeoutMs": 17000,
+  "steps": [
+    {
+      "type": "wait",
+      "durationMs": 450,
+      "timeoutMs": 6000
+    },
+    {
+      "type": "click",
+      "view": "keys",
+      "durationMs": 0,
+      "timeoutMs": 7000
+    },
+    {
+      "type": "wait",
+      "durationMs": 300,
+      "timeoutMs": 6000
+    },
+    {
+      "type": "click",
+      "target": "radio",
+      "part": "rec",
+      "anchor": "face",
+      "durationMs": 130,
+      "timeoutMs": 6000
+    },
+    {
+      "type": "wait",
+      "durationMs": 220,
+      "timeoutMs": 6000
+    },
+    {
+      "type": "click",
+      "target": "radio",
+      "part": "stop",
+      "anchor": "face",
+      "durationMs": 130,
+      "timeoutMs": 6000
+    },
+    {
+      "type": "wait",
+      "durationMs": 220,
+      "timeoutMs": 6000
+    },
+    {
+      "type": "click",
+      "target": "radio",
+      "part": "pause",
+      "anchor": "face",
+      "durationMs": 130,
+      "timeoutMs": 6000
+    },
+    {
+      "type": "wait",
+      "durationMs": 220,
+      "timeoutMs": 6000
+    },
+    {
+      "type": "click",
+      "target": "radio",
+      "part": "rec",
+      "anchor": "face",
+      "durationMs": 130,
+      "timeoutMs": 6000
+    }
+  ]
+}

@@ -1,0 +1,732 @@
+{
+  "schemaVersion": 1,
+  "levelId": "c3-radio",
+  "revision": 1,
+  "seed": 4303,
+  "cases": [
+    {
+      "id": "idle",
+      "source": "author",
+      "initial": "reset",
+      "steps": [],
+      "observeMs": 910,
+      "expected": {
+        "raw": {
+          "signals/tested": false,
+          "signals/playing": false,
+          "signals/recording": false,
+          "signals/paused": false,
+          "signals/ready": false
+        },
+        "tolerance": 0.000001,
+        "settlements": 0
+      }
+    },
+    {
+      "id": "three-without-test",
+      "source": "author",
+      "initial": "reset",
+      "steps": [
+        {
+          "type": "wait",
+          "durationMs": 450,
+          "timeoutMs": 6000
+        },
+        {
+          "type": "click",
+          "view": "keys",
+          "durationMs": 0,
+          "timeoutMs": 7000
+        },
+        {
+          "type": "wait",
+          "durationMs": 300,
+          "timeoutMs": 6000
+        },
+        {
+          "type": "click",
+          "target": "radio",
+          "part": "rec",
+          "anchor": "face",
+          "durationMs": 130,
+          "timeoutMs": 6000
+        },
+        {
+          "type": "wait",
+          "durationMs": 220,
+          "timeoutMs": 6000
+        },
+        {
+          "type": "click",
+          "target": "radio",
+          "part": "pause",
+          "anchor": "face",
+          "durationMs": 130,
+          "timeoutMs": 6000
+        }
+      ],
+      "observeMs": 910,
+      "expected": {
+        "raw": {
+          "signals/tested": false,
+          "signals/playing": true,
+          "signals/recording": true,
+          "signals/paused": true,
+          "signals/ready": false,
+          "controls/radio/play/activations": 0,
+          "controls/radio/rec/activations": 1
+        },
+        "tolerance": 0.000001,
+        "settlements": 0
+      }
+    },
+    {
+      "id": "play-stop",
+      "source": "author",
+      "initial": "reset",
+      "steps": [
+        {
+          "type": "wait",
+          "durationMs": 450,
+          "timeoutMs": 6000
+        },
+        {
+          "type": "click",
+          "view": "keys",
+          "durationMs": 0,
+          "timeoutMs": 7000
+        },
+        {
+          "type": "wait",
+          "durationMs": 300,
+          "timeoutMs": 6000
+        },
+        {
+          "type": "click",
+          "target": "radio",
+          "part": "pause",
+          "anchor": "face",
+          "durationMs": 130,
+          "timeoutMs": 6000
+        },
+        {
+          "type": "wait",
+          "durationMs": 220,
+          "timeoutMs": 6000
+        },
+        {
+          "type": "click",
+          "target": "radio",
+          "part": "play",
+          "anchor": "face",
+          "durationMs": 130,
+          "timeoutMs": 6000
+        },
+        {
+          "type": "wait",
+          "durationMs": 220,
+          "timeoutMs": 6000
+        },
+        {
+          "type": "click",
+          "target": "radio",
+          "part": "stop",
+          "anchor": "face",
+          "durationMs": 130,
+          "timeoutMs": 6000
+        }
+      ],
+      "observeMs": 910,
+      "expected": {
+        "raw": {
+          "signals/tested": false,
+          "signals/playing": false,
+          "signals/recording": false,
+          "signals/paused": true,
+          "signals/ready": false,
+          "controls/radio/play/activations": 1
+        },
+        "tolerance": 0.000001,
+        "settlements": 0
+      }
+    },
+    {
+      "id": "trial-only",
+      "source": "author",
+      "initial": "reset",
+      "steps": [
+        {
+          "type": "wait",
+          "durationMs": 450,
+          "timeoutMs": 6000
+        },
+        {
+          "type": "click",
+          "view": "keys",
+          "durationMs": 0,
+          "timeoutMs": 7000
+        },
+        {
+          "type": "wait",
+          "durationMs": 300,
+          "timeoutMs": 6000
+        },
+        {
+          "type": "click",
+          "target": "radio",
+          "part": "rec",
+          "anchor": "face",
+          "durationMs": 130,
+          "timeoutMs": 6000
+        },
+        {
+          "type": "wait",
+          "durationMs": 220,
+          "timeoutMs": 6000
+        },
+        {
+          "type": "click",
+          "target": "radio",
+          "part": "pause",
+          "anchor": "face",
+          "durationMs": 130,
+          "timeoutMs": 6000
+        },
+        {
+          "type": "wait",
+          "durationMs": 220,
+          "timeoutMs": 6000
+        },
+        {
+          "type": "click",
+          "target": "radio",
+          "part": "stop",
+          "anchor": "face",
+          "durationMs": 130,
+          "timeoutMs": 6000
+        }
+      ],
+      "observeMs": 910,
+      "expected": {
+        "raw": {
+          "signals/tested": true,
+          "signals/playing": false,
+          "signals/recording": false,
+          "signals/paused": true,
+          "signals/ready": false
+        },
+        "tolerance": 0.000001,
+        "settlements": 0
+      }
+    },
+    {
+      "id": "still-pressed",
+      "source": "author",
+      "initial": "reset",
+      "steps": [
+        {
+          "type": "wait",
+          "durationMs": 450,
+          "timeoutMs": 6000
+        },
+        {
+          "type": "click",
+          "view": "keys",
+          "durationMs": 0,
+          "timeoutMs": 7000
+        },
+        {
+          "type": "wait",
+          "durationMs": 300,
+          "timeoutMs": 6000
+        },
+        {
+          "type": "click",
+          "target": "radio",
+          "part": "rec",
+          "anchor": "face",
+          "durationMs": 130,
+          "timeoutMs": 6000
+        },
+        {
+          "type": "wait",
+          "durationMs": 220,
+          "timeoutMs": 6000
+        },
+        {
+          "type": "click",
+          "target": "radio",
+          "part": "stop",
+          "anchor": "face",
+          "durationMs": 130,
+          "timeoutMs": 6000
+        },
+        {
+          "type": "wait",
+          "durationMs": 220,
+          "timeoutMs": 6000
+        },
+        {
+          "type": "click",
+          "target": "radio",
+          "part": "pause",
+          "anchor": "face",
+          "durationMs": 130,
+          "timeoutMs": 6000
+        },
+        {
+          "type": "wait",
+          "durationMs": 270,
+          "timeoutMs": 6000
+        },
+        {
+          "type": "down",
+          "target": "radio",
+          "part": "rec",
+          "anchor": "face",
+          "durationMs": 0,
+          "timeoutMs": 6000
+        }
+      ],
+      "observeMs": 910,
+      "expected": {
+        "raw": {
+          "signals/tested": true,
+          "signals/playing": false,
+          "signals/recording": false,
+          "signals/paused": true,
+          "signals/ready": false,
+          "controls/radio/rec/active": true
+        },
+        "tolerance": 0.000001,
+        "settlements": 0
+      }
+    },
+    {
+      "id": "transport-only",
+      "source": "author",
+      "initial": "reset",
+      "steps": [
+        {
+          "type": "wait",
+          "durationMs": 450,
+          "timeoutMs": 6000
+        },
+        {
+          "type": "click",
+          "view": "keys",
+          "durationMs": 0,
+          "timeoutMs": 7000
+        },
+        {
+          "type": "wait",
+          "durationMs": 300,
+          "timeoutMs": 6000
+        },
+        {
+          "type": "click",
+          "target": "radio",
+          "part": "rew",
+          "anchor": "face",
+          "durationMs": 130,
+          "timeoutMs": 6000
+        },
+        {
+          "type": "wait",
+          "durationMs": 220,
+          "timeoutMs": 6000
+        },
+        {
+          "type": "click",
+          "target": "radio",
+          "part": "ff",
+          "anchor": "face",
+          "durationMs": 130,
+          "timeoutMs": 6000
+        }
+      ],
+      "observeMs": 910,
+      "expected": {
+        "raw": {
+          "signals/tested": false,
+          "signals/playing": false,
+          "signals/recording": false,
+          "signals/paused": false,
+          "signals/ready": false,
+          "controls/radio/rew/activations": 1,
+          "controls/radio/ff/activations": 1
+        },
+        "tolerance": 0.000001,
+        "settlements": 0
+      }
+    },
+    {
+      "id": "mode-ignored",
+      "source": "author",
+      "initial": "reset",
+      "steps": [
+        {
+          "type": "wait",
+          "durationMs": 450,
+          "timeoutMs": 6000
+        },
+        {
+          "type": "click",
+          "view": "keys",
+          "durationMs": 0,
+          "timeoutMs": 7000
+        },
+        {
+          "type": "wait",
+          "durationMs": 300,
+          "timeoutMs": 6000
+        },
+        {
+          "type": "click",
+          "target": "radio",
+          "part": "rec",
+          "anchor": "face",
+          "durationMs": 130,
+          "timeoutMs": 6000
+        },
+        {
+          "type": "wait",
+          "durationMs": 220,
+          "timeoutMs": 6000
+        },
+        {
+          "type": "click",
+          "target": "radio",
+          "part": "rec",
+          "anchor": "face",
+          "durationMs": 130,
+          "timeoutMs": 6000
+        },
+        {
+          "type": "wait",
+          "durationMs": 220,
+          "timeoutMs": 6000
+        },
+        {
+          "type": "click",
+          "target": "radio",
+          "part": "play",
+          "anchor": "face",
+          "durationMs": 130,
+          "timeoutMs": 6000
+        },
+        {
+          "type": "wait",
+          "durationMs": 220,
+          "timeoutMs": 6000
+        },
+        {
+          "type": "click",
+          "target": "radio",
+          "part": "pause",
+          "anchor": "face",
+          "durationMs": 130,
+          "timeoutMs": 6000
+        },
+        {
+          "type": "wait",
+          "durationMs": 220,
+          "timeoutMs": 6000
+        },
+        {
+          "type": "click",
+          "target": "radio",
+          "part": "pause",
+          "anchor": "face",
+          "durationMs": 130,
+          "timeoutMs": 6000
+        }
+      ],
+      "observeMs": 910,
+      "expected": {
+        "raw": {
+          "signals/tested": false,
+          "signals/playing": true,
+          "signals/recording": true,
+          "signals/paused": false,
+          "signals/ready": false,
+          "controls/radio/rec/activations": 1,
+          "controls/radio/play/activations": 0,
+          "controls/radio/pause/activations": 2
+        },
+        "tolerance": 0.000001,
+        "settlements": 0
+      }
+    },
+    {
+      "id": "tape-not-selected",
+      "source": "author",
+      "initial": "reset",
+      "steps": [
+        {
+          "type": "wait",
+          "durationMs": 360,
+          "timeoutMs": 6000
+        },
+        {
+          "type": "click",
+          "view": "source",
+          "durationMs": 0,
+          "timeoutMs": 7000
+        },
+        {
+          "type": "wait",
+          "durationMs": 300,
+          "timeoutMs": 6000
+        },
+        {
+          "type": "down",
+          "target": "radio",
+          "part": "source",
+          "anchor": "face",
+          "durationMs": 0,
+          "timeoutMs": 6000
+        },
+        {
+          "type": "move",
+          "target": "radio",
+          "part": "source",
+          "deltaView": [
+            0,
+            -0.14
+          ],
+          "timeoutMs": 6000,
+          "durationMs": 320
+        },
+        {
+          "type": "up",
+          "target": "radio",
+          "part": "source",
+          "deltaView": [
+            0,
+            -0.14
+          ],
+          "timeoutMs": 6000,
+          "durationMs": 0
+        },
+        {
+          "type": "wait",
+          "durationMs": 300,
+          "timeoutMs": 6000
+        },
+        {
+          "type": "wait",
+          "durationMs": 450,
+          "timeoutMs": 6000
+        },
+        {
+          "type": "click",
+          "view": "keys",
+          "durationMs": 0,
+          "timeoutMs": 7000
+        },
+        {
+          "type": "wait",
+          "durationMs": 300,
+          "timeoutMs": 6000
+        },
+        {
+          "type": "click",
+          "target": "radio",
+          "part": "rec",
+          "anchor": "face",
+          "durationMs": 130,
+          "timeoutMs": 6000
+        },
+        {
+          "type": "wait",
+          "durationMs": 220,
+          "timeoutMs": 6000
+        },
+        {
+          "type": "click",
+          "target": "radio",
+          "part": "stop",
+          "anchor": "face",
+          "durationMs": 130,
+          "timeoutMs": 6000
+        },
+        {
+          "type": "wait",
+          "durationMs": 220,
+          "timeoutMs": 6000
+        },
+        {
+          "type": "click",
+          "target": "radio",
+          "part": "pause",
+          "anchor": "face",
+          "durationMs": 130,
+          "timeoutMs": 6000
+        },
+        {
+          "type": "wait",
+          "durationMs": 220,
+          "timeoutMs": 6000
+        },
+        {
+          "type": "click",
+          "target": "radio",
+          "part": "rec",
+          "anchor": "face",
+          "durationMs": 130,
+          "timeoutMs": 6000
+        }
+      ],
+      "observeMs": 910,
+      "expected": {
+        "raw": {
+          "signals/tested": true,
+          "signals/playing": true,
+          "signals/recording": true,
+          "signals/paused": true,
+          "signals/ready": false,
+          "signals/tape": false,
+          "signals/mode": 0,
+          "controls/radio/source/index": 0
+        },
+        "tolerance": 0.000001,
+        "settlements": 0
+      }
+    },
+    {
+      "id": "door-open",
+      "source": "author",
+      "initial": "reset",
+      "steps": [
+        {
+          "type": "wait",
+          "durationMs": 360,
+          "timeoutMs": 6000
+        },
+        {
+          "type": "click",
+          "view": "door",
+          "durationMs": 0,
+          "timeoutMs": 7000
+        },
+        {
+          "type": "wait",
+          "durationMs": 300,
+          "timeoutMs": 6000
+        },
+        {
+          "type": "down",
+          "target": "radio",
+          "part": "door",
+          "durationMs": 0,
+          "timeoutMs": 6000
+        },
+        {
+          "type": "move",
+          "target": "radio",
+          "part": "door",
+          "deltaView": [
+            0,
+            0.14
+          ],
+          "timeoutMs": 6000,
+          "durationMs": 320
+        },
+        {
+          "type": "up",
+          "target": "radio",
+          "part": "door",
+          "deltaView": [
+            0,
+            0.14
+          ],
+          "timeoutMs": 6000,
+          "durationMs": 0
+        },
+        {
+          "type": "wait",
+          "durationMs": 300,
+          "timeoutMs": 6000
+        },
+        {
+          "type": "wait",
+          "durationMs": 450,
+          "timeoutMs": 6000
+        },
+        {
+          "type": "click",
+          "view": "keys",
+          "durationMs": 0,
+          "timeoutMs": 7000
+        },
+        {
+          "type": "wait",
+          "durationMs": 300,
+          "timeoutMs": 6000
+        },
+        {
+          "type": "click",
+          "target": "radio",
+          "part": "rec",
+          "anchor": "face",
+          "durationMs": 130,
+          "timeoutMs": 6000
+        },
+        {
+          "type": "wait",
+          "durationMs": 220,
+          "timeoutMs": 6000
+        },
+        {
+          "type": "click",
+          "target": "radio",
+          "part": "stop",
+          "anchor": "face",
+          "durationMs": 130,
+          "timeoutMs": 6000
+        },
+        {
+          "type": "wait",
+          "durationMs": 220,
+          "timeoutMs": 6000
+        },
+        {
+          "type": "click",
+          "target": "radio",
+          "part": "pause",
+          "anchor": "face",
+          "durationMs": 130,
+          "timeoutMs": 6000
+        },
+        {
+          "type": "wait",
+          "durationMs": 220,
+          "timeoutMs": 6000
+        },
+        {
+          "type": "click",
+          "target": "radio",
+          "part": "rec",
+          "anchor": "face",
+          "durationMs": 130,
+          "timeoutMs": 6000
+        }
+      ],
+      "observeMs": 910,
+      "expected": {
+        "raw": {
+          "signals/tested": true,
+          "signals/playing": true,
+          "signals/recording": true,
+          "signals/paused": true,
+          "signals/ready": false,
+          "signals/closed": false,
+          "controls/radio/door/ratio": 1
+        },
+        "tolerance": 0.000001,
+        "settlements": 0
+      }
+    }
+  ]
+}

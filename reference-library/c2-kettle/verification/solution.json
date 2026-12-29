@@ -1,0 +1,100 @@
+{
+  "schemaVersion": 1,
+  "levelId": "c2-kettle",
+  "revision": 1,
+  "seed": 4302,
+  "timeoutMs": 26000,
+  "steps": [
+    {
+      "type": "wait",
+      "durationMs": 300,
+      "timeoutMs": 6000
+    },
+    {
+      "type": "click",
+      "durationMs": 0,
+      "timeoutMs": 6000,
+      "view": "lid"
+    },
+    {
+      "type": "wait",
+      "durationMs": 120,
+      "timeoutMs": 6000
+    },
+    {
+      "type": "down",
+      "durationMs": 0,
+      "timeoutMs": 6000,
+      "target": "kettle",
+      "part": "lid"
+    },
+    {
+      "type": "move",
+      "durationMs": 120,
+      "timeoutMs": 6000,
+      "world": [
+        -0.01213,
+        3.78152,
+        -0.00348
+      ]
+    },
+    {
+      "type": "move",
+      "durationMs": 120,
+      "timeoutMs": 6000,
+      "world": [
+        -0.25274,
+        3.57422,
+        -0.07247
+      ]
+    },
+    {
+      "type": "move",
+      "durationMs": 120,
+      "timeoutMs": 6000,
+      "world": [
+        -0.41438,
+        3.12138,
+        -0.11882
+      ]
+    },
+    {
+      "type": "up",
+      "durationMs": 0,
+      "timeoutMs": 6000,
+      "world": [
+        -0.41438,
+        3.12138,
+        -0.11882
+      ]
+    },
+    {
+      "type": "wait",
+      "durationMs": 240,
+      "timeoutMs": 6000
+    },
+    {
+      "type": "click",
+      "durationMs": 0,
+      "timeoutMs": 6000,
+      "view": "power"
+    },
+    {
+      "type": "wait",
+      "durationMs": 120,
+      "timeoutMs": 6000
+    },
+    {
+      "type": "click",
+      "durationMs": 95,
+      "timeoutMs": 6000,
+      "target": "kettle",
+      "part": "power"
+    },
+    {
+      "type": "wait",
+      "durationMs": 1250,
+      "timeoutMs": 6000
+    }
+  ]
+}

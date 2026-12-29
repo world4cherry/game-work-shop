@@ -1,0 +1,427 @@
+{
+  "schemaVersion": 1,
+  "levelId": "c1-pumps",
+  "revision": 1,
+  "seed": 4301,
+  "cases": [
+    {
+      "id": "idle",
+      "source": "author",
+      "initial": "reset",
+      "steps": [],
+      "observeMs": 640,
+      "expected": {
+        "raw": {
+          "signals/tallCount": 0,
+          "signals/shortCount": 0,
+          "controls/tall/pump/activations": 0,
+          "controls/short/pump/activations": 0,
+          "controls/tall/pump/enabled": true,
+          "controls/short/pump/enabled": true,
+          "controls/tall/pump/q": -0.0004359930753707886,
+          "controls/short/pump/q": -0.0009868890047073364
+        },
+        "tolerance": 1e-8,
+        "settlements": 0
+      }
+    },
+    {
+      "id": "holding",
+      "source": "author",
+      "initial": "reset",
+      "steps": [
+        {
+          "type": "down",
+          "durationMs": 0,
+          "timeoutMs": 6000,
+          "target": "tall",
+          "part": "pump"
+        },
+        {
+          "type": "wait",
+          "durationMs": 650,
+          "timeoutMs": 6000
+        }
+      ],
+      "observeMs": 640,
+      "expected": {
+        "raw": {
+          "signals/tallCount": 0,
+          "controls/tall/pump/active": true,
+          "controls/tall/pump/activations": 0,
+          "controls/tall/pump/q": -0.011435985565185547
+        },
+        "tolerance": 1e-8,
+        "settlements": 0
+      }
+    },
+    {
+      "id": "slide-out",
+      "source": "author",
+      "initial": "reset",
+      "steps": [
+        {
+          "type": "down",
+          "durationMs": 120,
+          "timeoutMs": 6000,
+          "target": "tall",
+          "part": "pump"
+        },
+        {
+          "type": "move",
+          "durationMs": 395,
+          "timeoutMs": 6000,
+          "world": [
+            0,
+            2.59,
+            0
+          ]
+        },
+        {
+          "type": "up",
+          "durationMs": 0,
+          "timeoutMs": 6000,
+          "world": [
+            0,
+            2.59,
+            0
+          ]
+        }
+      ],
+      "observeMs": 640,
+      "expected": {
+        "raw": {
+          "signals/tallCount": 0,
+          "signals/shortCount": 0,
+          "controls/tall/pump/activations": 0,
+          "controls/short/pump/activations": 0,
+          "controls/tall/pump/enabled": true,
+          "controls/short/pump/enabled": true,
+          "controls/tall/pump/q": -0.0004359930753707886,
+          "controls/short/pump/q": -0.0009868890047073364
+        },
+        "tolerance": 1e-8,
+        "settlements": 0
+      }
+    },
+    {
+      "id": "long-once",
+      "source": "author",
+      "initial": "reset",
+      "steps": [
+        {
+          "type": "click",
+          "durationMs": 760,
+          "timeoutMs": 6000,
+          "target": "tall",
+          "part": "pump"
+        }
+      ],
+      "observeMs": 640,
+      "expected": {
+        "raw": {
+          "signals/tallCount": 1,
+          "signals/shortCount": 0,
+          "controls/tall/pump/activations": 1,
+          "controls/short/pump/activations": 0,
+          "controls/tall/pump/enabled": true,
+          "controls/short/pump/enabled": true,
+          "controls/tall/pump/q": -0.0004359930753707886,
+          "controls/short/pump/q": -0.0009868890047073364
+        },
+        "tolerance": 1e-8,
+        "settlements": 0
+      }
+    },
+    {
+      "id": "tall-full",
+      "source": "author",
+      "initial": "reset",
+      "steps": [
+        {
+          "type": "click",
+          "durationMs": 95,
+          "timeoutMs": 6000,
+          "target": "tall",
+          "part": "pump"
+        },
+        {
+          "type": "wait",
+          "durationMs": 330,
+          "timeoutMs": 6000
+        },
+        {
+          "type": "click",
+          "durationMs": 95,
+          "timeoutMs": 6000,
+          "target": "tall",
+          "part": "pump"
+        },
+        {
+          "type": "wait",
+          "durationMs": 330,
+          "timeoutMs": 6000
+        }
+      ],
+      "observeMs": 640,
+      "expected": {
+        "raw": {
+          "signals/tallCount": 2,
+          "signals/shortCount": 0,
+          "controls/tall/pump/activations": 2,
+          "controls/short/pump/activations": 0,
+          "controls/tall/pump/enabled": false,
+          "controls/short/pump/enabled": true,
+          "controls/tall/pump/q": -0.0004359930753707886,
+          "controls/short/pump/q": -0.0009868890047073364
+        },
+        "tolerance": 1e-8,
+        "settlements": 0
+      }
+    },
+    {
+      "id": "missing-last",
+      "source": "author",
+      "initial": "reset",
+      "steps": [
+        {
+          "type": "click",
+          "durationMs": 95,
+          "timeoutMs": 6000,
+          "target": "short",
+          "part": "pump"
+        },
+        {
+          "type": "wait",
+          "durationMs": 330,
+          "timeoutMs": 6000
+        },
+        {
+          "type": "click",
+          "durationMs": 95,
+          "timeoutMs": 6000,
+          "target": "tall",
+          "part": "pump"
+        },
+        {
+          "type": "wait",
+          "durationMs": 330,
+          "timeoutMs": 6000
+        }
+      ],
+      "observeMs": 640,
+      "expected": {
+        "raw": {
+          "signals/tallCount": 1,
+          "signals/shortCount": 1,
+          "controls/tall/pump/activations": 1,
+          "controls/short/pump/activations": 1,
+          "controls/tall/pump/enabled": true,
+          "controls/short/pump/enabled": false,
+          "controls/tall/pump/q": -0.0004359930753707886,
+          "controls/short/pump/q": -0.0009868890047073364
+        },
+        "tolerance": 1e-8,
+        "settlements": 0
+      }
+    },
+    {
+      "id": "tall-first",
+      "source": "author",
+      "initial": "reset",
+      "steps": [
+        {
+          "type": "click",
+          "durationMs": 95,
+          "timeoutMs": 6000,
+          "target": "tall",
+          "part": "pump"
+        },
+        {
+          "type": "wait",
+          "durationMs": 330,
+          "timeoutMs": 6000
+        },
+        {
+          "type": "click",
+          "durationMs": 95,
+          "timeoutMs": 6000,
+          "target": "tall",
+          "part": "pump"
+        },
+        {
+          "type": "wait",
+          "durationMs": 330,
+          "timeoutMs": 6000
+        },
+        {
+          "type": "click",
+          "durationMs": 95,
+          "timeoutMs": 6000,
+          "target": "short",
+          "part": "pump"
+        },
+        {
+          "type": "wait",
+          "durationMs": 330,
+          "timeoutMs": 6000
+        }
+      ],
+      "observeMs": 950,
+      "expected": {
+        "raw": {
+          "signals/tallCount": 2,
+          "signals/shortCount": 1,
+          "controls/tall/pump/activations": 2,
+          "controls/short/pump/activations": 1,
+          "controls/tall/pump/enabled": false,
+          "controls/short/pump/enabled": false,
+          "controls/tall/pump/q": -0.0004359930753707886,
+          "controls/short/pump/q": -0.0009868890047073364
+        },
+        "tolerance": 1e-8,
+        "settlements": 1
+      }
+    },
+    {
+      "id": "short-first",
+      "source": "author",
+      "initial": "reset",
+      "steps": [
+        {
+          "type": "click",
+          "durationMs": 0,
+          "timeoutMs": 6000,
+          "view": "short"
+        },
+        {
+          "type": "click",
+          "durationMs": 95,
+          "timeoutMs": 6000,
+          "target": "short",
+          "part": "pump"
+        },
+        {
+          "type": "wait",
+          "durationMs": 330,
+          "timeoutMs": 6000
+        },
+        {
+          "type": "click",
+          "durationMs": 0,
+          "timeoutMs": 6000,
+          "view": "tall"
+        },
+        {
+          "type": "click",
+          "durationMs": 95,
+          "timeoutMs": 6000,
+          "target": "tall",
+          "part": "pump"
+        },
+        {
+          "type": "wait",
+          "durationMs": 330,
+          "timeoutMs": 6000
+        },
+        {
+          "type": "click",
+          "durationMs": 95,
+          "timeoutMs": 6000,
+          "target": "tall",
+          "part": "pump"
+        },
+        {
+          "type": "wait",
+          "durationMs": 330,
+          "timeoutMs": 6000
+        }
+      ],
+      "observeMs": 950,
+      "expected": {
+        "raw": {
+          "signals/tallCount": 2,
+          "signals/shortCount": 1,
+          "controls/tall/pump/activations": 2,
+          "controls/short/pump/activations": 1,
+          "controls/tall/pump/enabled": false,
+          "controls/short/pump/enabled": false,
+          "controls/tall/pump/q": -0.0004359930753707886,
+          "controls/short/pump/q": -0.0009868890047073364
+        },
+        "tolerance": 1e-8,
+        "settlements": 1
+      }
+    },
+    {
+      "id": "switch-between",
+      "source": "author",
+      "initial": "reset",
+      "steps": [
+        {
+          "type": "click",
+          "durationMs": 95,
+          "timeoutMs": 6000,
+          "target": "tall",
+          "part": "pump"
+        },
+        {
+          "type": "wait",
+          "durationMs": 330,
+          "timeoutMs": 6000
+        },
+        {
+          "type": "click",
+          "durationMs": 0,
+          "timeoutMs": 6000,
+          "view": "near"
+        },
+        {
+          "type": "click",
+          "durationMs": 95,
+          "timeoutMs": 6000,
+          "target": "short",
+          "part": "pump"
+        },
+        {
+          "type": "wait",
+          "durationMs": 330,
+          "timeoutMs": 6000
+        },
+        {
+          "type": "click",
+          "durationMs": 0,
+          "timeoutMs": 6000,
+          "view": "reset"
+        },
+        {
+          "type": "click",
+          "durationMs": 95,
+          "timeoutMs": 6000,
+          "target": "tall",
+          "part": "pump"
+        },
+        {
+          "type": "wait",
+          "durationMs": 330,
+          "timeoutMs": 6000
+        }
+      ],
+      "observeMs": 950,
+      "expected": {
+        "raw": {
+          "signals/tallCount": 2,
+          "signals/shortCount": 1,
+          "controls/tall/pump/activations": 2,
+          "controls/short/pump/activations": 1,
+          "controls/tall/pump/enabled": false,
+          "controls/short/pump/enabled": false,
+          "controls/tall/pump/q": -0.0004359930753707886,
+          "controls/short/pump/q": -0.0009868890047073364
+        },
+        "tolerance": 1e-8,
+        "settlements": 1
+      }
+    }
+  ]
+}

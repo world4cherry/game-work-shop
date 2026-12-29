@@ -1,0 +1,254 @@
+{
+  "schemaVersion": 1,
+  "id": "c2-kettle",
+  "revision": 1,
+  "seed": 4302,
+  "scene": {
+    "title": "合盖再通电",
+    "task": "拖住壶盖边缘合严，松手后点手柄顶端的开关，保持通电。",
+    "template": "studio@1",
+    "gravity": [
+      0,
+      0,
+      0
+    ],
+    "camera": "perspective",
+    "art": "art@1",
+    "framing": {
+      "profile": "mild@1",
+      "min": [
+        -1.65,
+        -0.18,
+        -1.18
+      ],
+      "max": [
+        1.65,
+        4.62,
+        1.18
+      ]
+    },
+    "orbit": {
+      "center": [
+        0,
+        2.21,
+        0
+      ],
+      "yawLimit": 180,
+      "minPitch": 12,
+      "maxPitch": 36,
+      "minZoom": 0.8,
+      "maxZoom": 5,
+      "views": [
+        {
+          "id": "lid",
+          "label": "壶盖侧面",
+          "center": [
+            -0.22,
+            3.53,
+            -0.08
+          ],
+          "yaw": -16,
+          "pitch": 19,
+          "zoom": 1.75
+        },
+        {
+          "id": "power",
+          "label": "手柄开关",
+          "center": [
+            0.855,
+            3.01,
+            0.24
+          ],
+          "yaw": 40,
+          "pitch": 36,
+          "zoom": 3.5
+        },
+        {
+          "id": "lamp",
+          "label": "底座",
+          "center": [
+            -0.65,
+            0.39,
+            0.87
+          ],
+          "yaw": -15,
+          "pitch": 14,
+          "zoom": 2.65
+        }
+      ]
+    }
+  },
+  "objects": [
+    {
+      "id": "kettle",
+      "prefab": "box@1",
+      "position": [
+        0,
+        1.65,
+        0
+      ],
+      "size": [
+        3.08,
+        3.3,
+        2.18
+      ],
+      "physics": {
+        "type": "fixed"
+      },
+      "behaviors": [],
+      "controls": [
+        {
+          "id": "lid",
+          "part": "lid",
+          "type": "hinge",
+          "min": -70,
+          "max": 0,
+          "initial": -70,
+          "gesture": "arcDrag",
+          "strict": true,
+          "snap": 0.1
+        },
+        {
+          "id": "power",
+          "part": "power",
+          "type": "toggle",
+          "min": -21,
+          "max": 0,
+          "initial": -21
+        }
+      ]
+    }
+  ],
+  "zones": [],
+  "signals": [
+    {
+      "id": "lidAngle",
+      "kind": "input",
+      "object": "kettle",
+      "control": "lid",
+      "property": "committed",
+      "unit": "deg"
+    },
+    {
+      "id": "lidActive",
+      "kind": "input",
+      "object": "kettle",
+      "control": "lid",
+      "property": "active"
+    },
+    {
+      "id": "closed",
+      "kind": "between",
+      "sources": [
+        "lidAngle"
+      ],
+      "range": [
+        0,
+        0
+      ]
+    },
+    {
+      "id": "lidFree",
+      "kind": "not",
+      "sources": [
+        "lidActive"
+      ]
+    },
+    {
+      "id": "ready",
+      "kind": "and",
+      "sources": [
+        "closed",
+        "lidFree"
+      ]
+    },
+    {
+      "id": "powerOn",
+      "kind": "input",
+      "object": "kettle",
+      "control": "power",
+      "property": "on"
+    },
+    {
+      "id": "powerOff",
+      "kind": "not",
+      "sources": [
+        "powerOn"
+      ]
+    },
+    {
+      "id": "powerActive",
+      "kind": "input",
+      "object": "kettle",
+      "control": "power",
+      "property": "active"
+    }
+  ],
+  "links": [
+    {
+      "type": "link",
+      "op": "enable",
+      "source": "ready",
+      "target": {
+        "object": "kettle",
+        "control": "power"
+      }
+    },
+    {
+      "type": "link",
+      "op": "enable",
+      "source": "powerOff",
+      "target": {
+        "object": "kettle",
+        "control": "lid"
+      }
+    }
+  ],
+  "outputs": [
+    {
+      "type": "indicator",
+      "source": "ready",
+      "mode": "text",
+      "label": "盖已合严"
+    },
+    {
+      "type": "indicator",
+      "source": "powerOn",
+      "mode": "text",
+      "label": "已通电"
+    }
+  ],
+  "winCondition": {
+    "type": "hold",
+    "seconds": 0.6,
+    "child": {
+      "type": "all",
+      "children": [
+        {
+          "type": "state",
+          "source": "ready",
+          "op": "==",
+          "value": true
+        },
+        {
+          "type": "state",
+          "source": "powerOn",
+          "op": "==",
+          "value": true
+        },
+        {
+          "type": "state",
+          "source": "powerActive",
+          "op": "==",
+          "value": false
+        }
+      ]
+    }
+  },
+  "onWin": [
+    {
+      "type": "showSuccess",
+      "message": "壶盖已合严，水壶通电。"
+    }
+  ]
+}

@@ -1,0 +1,66 @@
+{
+  "schemaVersion": 1,
+  "levelId": "c1-pumps",
+  "revision": 1,
+  "seed": 4301,
+  "timeoutMs": 26000,
+  "steps": [
+    {
+      "type": "wait",
+      "durationMs": 220,
+      "timeoutMs": 6000
+    },
+    {
+      "type": "click",
+      "durationMs": 0,
+      "timeoutMs": 6000,
+      "view": "near"
+    },
+    {
+      "type": "wait",
+      "durationMs": 120,
+      "timeoutMs": 6000
+    },
+    {
+      "type": "click",
+      "durationMs": 95,
+      "timeoutMs": 6000,
+      "target": "tall",
+      "part": "pump"
+    },
+    {
+      "type": "wait",
+      "durationMs": 330,
+      "timeoutMs": 6000
+    },
+    {
+      "type": "click",
+      "durationMs": 95,
+      "timeoutMs": 6000,
+      "target": "short",
+      "part": "pump"
+    },
+    {
+      "type": "wait",
+      "durationMs": 330,
+      "timeoutMs": 6000
+    },
+    {
+      "type": "click",
+      "durationMs": 95,
+      "timeoutMs": 6000,
+      "target": "tall",
+      "part": "pump"
+    },
+    {
+      "type": "wait",
+      "durationMs": 330,
+      "timeoutMs": 6000
+    },
+    {
+      "type": "wait",
+      "durationMs": 650,
+      "timeoutMs": 6000
+    }
+  ]
+}

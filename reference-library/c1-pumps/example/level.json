@@ -1,0 +1,303 @@
+{
+  "schemaVersion": 1,
+  "id": "c1-pumps",
+  "revision": 1,
+  "seed": 4301,
+  "scene": {
+    "title": "双泵配方",
+    "task": "按泵头取样。高粉瓶两次，矮青瓶一次，等泵头弹回再按。",
+    "template": "studio@1",
+    "gravity": [
+      0,
+      0,
+      0
+    ],
+    "camera": "perspective",
+    "art": "art@1",
+    "framing": {
+      "profile": "mild@1",
+      "min": [
+        -2.22,
+        -0.18,
+        -1.06
+      ],
+      "max": [
+        2.22,
+        3.16,
+        1.06
+      ]
+    },
+    "orbit": {
+      "center": [
+        0,
+        1.56,
+        0
+      ],
+      "yawLimit": 180,
+      "minPitch": 12,
+      "maxPitch": 79,
+      "minZoom": 0.8,
+      "maxZoom": 5,
+      "views": [
+        {
+          "id": "near",
+          "label": "双泵近看",
+          "center": [
+            0,
+            2.54,
+            0
+          ],
+          "yaw": 0,
+          "pitch": 49,
+          "zoom": 1.35
+        },
+        {
+          "id": "tall",
+          "label": "高瓶泵头",
+          "center": [
+            -1.17,
+            2.96,
+            -0.08
+          ],
+          "yaw": -10,
+          "pitch": 50,
+          "zoom": 3.05
+        },
+        {
+          "id": "short",
+          "label": "矮瓶泵头",
+          "center": [
+            1.17,
+            2.27,
+            0
+          ],
+          "yaw": 13,
+          "pitch": 47,
+          "zoom": 3.45
+        }
+      ]
+    }
+  },
+  "objects": [
+    {
+      "id": "tall",
+      "prefab": "box@1",
+      "position": [
+        -1.17,
+        1.555,
+        0
+      ],
+      "size": [
+        1.79,
+        3.11,
+        1.79
+      ],
+      "physics": {
+        "type": "fixed"
+      },
+      "behaviors": [],
+      "controls": [
+        {
+          "id": "pump",
+          "part": "pump",
+          "type": "press",
+          "min": -0.011435985565185547,
+          "max": -0.0004359930753707886,
+          "initial": -0.0004359930753707886,
+          "pressed": -0.011435985565185547,
+          "returnSteps": 12,
+          "requireReturn": true
+        }
+      ]
+    },
+    {
+      "id": "short",
+      "prefab": "box@1",
+      "position": [
+        1.17,
+        1.19,
+        0
+      ],
+      "size": [
+        1.24,
+        2.38,
+        1.24
+      ],
+      "physics": {
+        "type": "fixed"
+      },
+      "behaviors": [],
+      "controls": [
+        {
+          "id": "pump",
+          "part": "pump",
+          "type": "press",
+          "min": -0.004986882209777832,
+          "max": -0.0009868890047073364,
+          "initial": -0.0009868890047073364,
+          "pressed": -0.004986882209777832,
+          "returnSteps": 12,
+          "requireReturn": true
+        }
+      ]
+    }
+  ],
+  "zones": [],
+  "signals": [
+    {
+      "id": "tallCount",
+      "kind": "counter",
+      "min": 0,
+      "max": 2,
+      "initial": 0,
+      "unit": "count"
+    },
+    {
+      "id": "tallAvailable",
+      "kind": "between",
+      "sources": [
+        "tallCount"
+      ],
+      "range": [
+        0,
+        1
+      ]
+    },
+    {
+      "id": "tallPosition",
+      "kind": "input",
+      "object": "tall",
+      "control": "pump",
+      "property": "q",
+      "unit": "m"
+    },
+    {
+      "id": "shortCount",
+      "kind": "counter",
+      "min": 0,
+      "max": 1,
+      "initial": 0,
+      "unit": "count"
+    },
+    {
+      "id": "shortAvailable",
+      "kind": "between",
+      "sources": [
+        "shortCount"
+      ],
+      "range": [
+        0,
+        0
+      ]
+    },
+    {
+      "id": "shortPosition",
+      "kind": "input",
+      "object": "short",
+      "control": "pump",
+      "property": "q",
+      "unit": "m"
+    }
+  ],
+  "links": [
+    {
+      "type": "link",
+      "on": {
+        "object": "tall",
+        "control": "pump",
+        "event": "activate"
+      },
+      "op": "increment",
+      "write": "tallCount"
+    },
+    {
+      "type": "link",
+      "op": "enable",
+      "source": "tallAvailable",
+      "target": {
+        "object": "tall",
+        "control": "pump"
+      }
+    },
+    {
+      "type": "link",
+      "on": {
+        "object": "short",
+        "control": "pump",
+        "event": "activate"
+      },
+      "op": "increment",
+      "write": "shortCount"
+    },
+    {
+      "type": "link",
+      "op": "enable",
+      "source": "shortAvailable",
+      "target": {
+        "object": "short",
+        "control": "pump"
+      }
+    }
+  ],
+  "outputs": [
+    {
+      "type": "indicator",
+      "source": "tallCount",
+      "mode": "text",
+      "label": "高瓶 · 目标 2",
+      "range": [
+        0,
+        2
+      ]
+    },
+    {
+      "type": "indicator",
+      "source": "shortCount",
+      "mode": "text",
+      "label": "矮瓶 · 目标 1",
+      "range": [
+        0,
+        1
+      ]
+    }
+  ],
+  "winCondition": {
+    "type": "all",
+    "children": [
+      {
+        "type": "state",
+        "source": "tallCount",
+        "op": "==",
+        "value": 2,
+        "unit": "count"
+      },
+      {
+        "type": "state",
+        "source": "tallPosition",
+        "op": "==",
+        "value": -0.0004359930753707886,
+        "unit": "m"
+      },
+      {
+        "type": "state",
+        "source": "shortCount",
+        "op": "==",
+        "value": 1,
+        "unit": "count"
+      },
+      {
+        "type": "state",
+        "source": "shortPosition",
+        "op": "==",
+        "value": -0.0009868890047073364,
+        "unit": "m"
+      }
+    ]
+  },
+  "onWin": [
+    {
+      "type": "showSuccess",
+      "message": "配方完成！高瓶两次，矮瓶一次，两只泵都已回位。"
+    }
+  ]
+}

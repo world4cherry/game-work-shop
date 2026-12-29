@@ -36,13 +36,15 @@ npm run workbench -- --local
 | 玩法 | 可以配置什么 | 设计时要验证什么 |
 | --- | --- | --- |
 | 搬运、整理与堆叠 | 重力、碰撞、拖动、吸附、推动与提起、区域计数、姿态和堆叠 | 用 `pushLift` 偏心推动可转动的刚体，检查落下、滑动和支撑。仍被拿着或尚未稳定时不能过关 |
-| 观察与寻找 | 正交或透视取景，`scene.orbit` 限制转镜角度与缩放范围 | 换视角后目标仍能被选中。双指缩放改变镜头，整物转动由刚体约束和受力决定 |
-| 机械操作 | `press` 按压、`toggle` 切换、`rotate` 旋转、`slide` 滑动、`hinge` 开合 | 对照模型的轴、支点、端点和刻度，检查手势方向、松手状态和取消操作 |
+| 观察与寻找 | 正交或透视取景，在 `scene.orbit` 选用转镜、缩放、[平移与命名视图](workshop/author/docs/LEVEL-FORMAT.md#平移与命名视图) | 先移动部件再聚焦，切换视角后返回原构图。重置镜头保留操作进度，重新开始则恢复整局 |
+| 机械操作 | `press` 按压、`toggle` 切换、`rotate` 旋转、`slide` 滑动、`hinge` 开合。可配真实手势、刻度表、保持键组和两段锁扣 | 对照模型的轴、支点、端点和刻度，检查方向、限位、松手状态、联动和中断恢复 |
 | 多步骤机关 | 用信号与 `link` 联动控件、指示器和声音，用 `state`、`all`、`hold` 等组合条件 | 测试顺序错误、短暂经过目标和缺少最后一步，确认玩家能看懂反馈并重试 |
 
 [模型库](art-review/catalog/README.md)有 **515 件 GLB**，包括 499 件 Grab3D 模型和 16 件 [NVIDIA SimReady 模型](art-review/simready/README.md)。两组分别使用 CC0 和 CC BY 4.0，使用时保留[所需署名](workshop/author/licenses/ASSETS.md)。
 
 其中 **11 件模型**有[部件记录](workshop/contracts/parts/records.ts)，共 37 个部件，其中 **32 个**已验证且可驱动。选材时分别核对外观、物理碰撞体和可动部件。
+
+**换一台设备怎样复用**　先查模型允许的动作，再为实例分配角色和控件。[保持键组](workshop/author/docs/PARTS.md#保持键组)通过 `pressGroups` 引用同一机身的按键，可配置互斥、联动或再按释放。[两段压杆](workshop/author/docs/PARTS.md#两段压杆)用 `slide.latch` 表达卡位、再次压入脱扣和回程。换模型时保留规则，重查新部件的端点、方向与操作面。详见[跨设备复用](workshop/author/docs/PARTS.md#把机构用到其他设备)。这些选项按需启用，已有场景不会自动获得锁扣或改用新手势。
 
 从仓库根目录查询对象和控件，或启动模型浏览器（默认端口 4196，查看后用 Ctrl+C 退出）。
 
@@ -78,6 +80,9 @@ node tools/level.mjs doctor --static
 node tools/level.mjs list
 node tools/level.mjs capabilities
 node tools/level.mjs author search control 旋钮
+node tools/level.mjs author search control 互锁
+node tools/level.mjs author search control 再压一次弹起
+node tools/level.mjs author inspect press@1 slide@1 orbit@1
 node tools/level.mjs author parts nvidia-simready/appliance-radio-old-a01@1
 ```
 

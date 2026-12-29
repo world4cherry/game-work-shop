@@ -1,8 +1,8 @@
 {
   "schemaVersion": 1,
-  "series": "A+B+C",
-  "baseline": "3064948b3273ddfebfc9f48ea985f9888ee2a79b",
-  "scope": "独立参考教材，不登记生产。播放器与作者包另行提供。",
+  "series": "A+B+C+D",
+  "baseline": "bb9d1b4a36da9df5e214d1ea41b4e9e86dc2047d",
+  "scope": "十二份独立关卡教材，不登记生产。原生规则见 examples，回放取点见 byReplayUsage，试玩扩展见 applications。",
   "capabilityGuide": "CAPABILITIES.md",
   "examples": [
     {
@@ -838,6 +838,447 @@
           ]
         }
       ]
+    },
+    {
+      "code": "D1",
+      "id": "d1-radio",
+      "revision": 1,
+      "seed": 4401,
+      "title": "静夜寻台",
+      "task": "老街电台 84.5 MHz，音量 15%–35%。调低天线，让本台至少 60%、串扰不超过 50%。调好后松手 1 秒。",
+      "topic": "双表取舍、原始读数与试听限幅、指名松手判稳",
+      "keywords": [
+        "收音机",
+        "调频",
+        "音量",
+        "天线",
+        "串扰",
+        "双进度表",
+        "连续稳定",
+        "近握",
+        "平移",
+        "部件聚焦",
+        "增益限幅",
+        "静音通关"
+      ],
+      "geometry": "一个固定收录机，四个操作部件。机背有随当前天线定位的特写与固定的近握视图。",
+      "guide": "d1-radio/README.md",
+      "level": "d1-radio/example/level.json",
+      "layout": "d1-radio/example/layout.json",
+      "verification": {
+        "solution": "d1-radio/verification/solution.json",
+        "cases": "d1-radio/verification/acceptance.json",
+        "expectedSettlements": {
+          "upright-interference": 0,
+          "low-reception": 0,
+          "high-volume": 0,
+          "nearby-frequency": 0,
+          "wrong-source": 0,
+          "held-on-target": 0
+        },
+        "manual": [
+          {
+            "goal": "特写重选与近握",
+            "paths": [
+              "/scene/orbit/views/2",
+              "/scene/orbit/views/3"
+            ],
+            "check": "在机背将天线放低，重选天线按当前部件位置聚焦。用近握放大根部，再次弧拖。"
+          },
+          {
+            "goal": "平移与试听",
+            "paths": [
+              "/scene/orbit/pan",
+              "/outputs/6",
+              "/outputs/7"
+            ],
+            "check": "在电台档打开声音，核对抬角变化时的杂音，再关声音读表。进入平移模式拖空白处，切换特写再返回，核对原构图与读数。"
+          }
+        ]
+      },
+      "capabilities": [
+        "studio@1",
+        "orbit@1",
+        "pointer@1",
+        "box@1",
+        "solid@1",
+        "impact@1",
+        "rotate@1",
+        "indicator@1",
+        "signalAudio@1",
+        "state@1",
+        "showSuccess@1"
+      ],
+      "dependencyOnly": [
+        "pointer@1",
+        "solid@1"
+      ],
+      "models": [
+        "nvidia-simready/appliance-radio-old-a01@1"
+      ],
+      "teaching": [
+        {
+          "goal": "在同一频率对比两条响应曲线，读表合格后还要检查频偏和音源",
+          "paths": [
+            "/objects/0/controls/0",
+            "/objects/0/controls/1",
+            "/objects/0/controls/3",
+            "/signals/0",
+            "/signals/1",
+            "/signals/3",
+            "/signals/4",
+            "/signals/5",
+            "/signals/6",
+            "/signals/7",
+            "/signals/8",
+            "/signals/9",
+            "/signals/10",
+            "/signals/11",
+            "/signals/12",
+            "/signals/14",
+            "/signals/15",
+            "/outputs/2",
+            "/outputs/3"
+          ],
+          "cases": [
+            "upright-interference",
+            "low-reception",
+            "nearby-frequency",
+            "wrong-source"
+          ]
+        },
+        {
+          "goal": "独立判断音量范围并限制试听增益，离开电台时静音",
+          "paths": [
+            "/objects/0/controls/2",
+            "/signals/2",
+            "/signals/11",
+            "/signals/13",
+            "/signals/18",
+            "/signals/19",
+            "/signals/20",
+            "/signals/21",
+            "/outputs/6",
+            "/outputs/7"
+          ],
+          "cases": [
+            "high-volume",
+            "wrong-source"
+          ]
+        },
+        {
+          "goal": "重新聚焦活动部件，区别握持预览与四控件全松手后一秒",
+          "paths": [
+            "/scene/orbit/pan",
+            "/scene/orbit/views/2/focus",
+            "/scene/orbit/views/3/center",
+            "/signals/16",
+            "/signals/17",
+            "/signals/17/released",
+            "/outputs/5",
+            "/winCondition"
+          ],
+          "cases": [
+            "low-reception",
+            "held-on-target"
+          ]
+        }
+      ],
+      "engineering": [
+        {
+          "source": "d-series/checks/rules.mjs",
+          "goal": "从两边靠近阈值，分别在第 59 步重抓四个控件，检查计时清零。"
+        },
+        {
+          "source": "d-series/checks/views.mjs",
+          "goal": "移动天线后重选特写，平移和返回只改变镜头。"
+        }
+      ]
+    },
+    {
+      "code": "D2",
+      "id": "d2-toaster",
+      "revision": 1,
+      "seed": 4402,
+      "title": "早餐订单",
+      "task": "两片，平时 3 档，今天深一档。转动旋钮外缘，下拉压杆再松手。烤满 3 秒回顶出餐，按 CANCEL 或再压到底可取消。",
+      "topic": "五档反向刻度、两段锁扣、到时脱扣与回顶交单",
+      "keywords": [
+        "烤面包机",
+        "吐司",
+        "烤色",
+        "旋钮",
+        "反向档表",
+        "压杆",
+        "滑杆锁扣",
+        "二次深压",
+        "取消",
+        "定时",
+        "回顶",
+        "实物亮灯"
+      ],
+      "geometry": "一个固定烤面包机绑定旋钮、压杆和取消键。两片吐司由应用生成，无独立碰撞体。",
+      "guide": "d2-toaster/README.md",
+      "level": "d2-toaster/example/level.json",
+      "layout": "d2-toaster/example/layout.json",
+      "verification": {
+        "solution": "d2-toaster/verification/solution.json",
+        "cases": "d2-toaster/verification/acceptance.json",
+        "expectedSettlements": {
+          "short-pull": 0,
+          "back-before-release": 0,
+          "shallow-second-pull": 0,
+          "cancel-before-done": 0,
+          "deep-second-pull": 0,
+          "wrong-grade-then-adjust": 0
+        },
+        "manual": [
+          {
+            "goal": "核实锁住后的重新定位和全局松手",
+            "paths": [
+              "/scene/orbit/views/1",
+              "/objects/0/controls/2",
+              "/links/4",
+              "/winCondition"
+            ],
+            "check": "压杆卡住后再点压杆，检查当前压杆的拾取面。四档将 CANCEL 一直按到自然完成，回顶后仍须松手。"
+          }
+        ]
+      },
+      "capabilities": [
+        "studio@1",
+        "orbit@1",
+        "pointer@1",
+        "box@1",
+        "solid@1",
+        "impact@1",
+        "rotate@1",
+        "slide@1",
+        "press@1",
+        "link@1",
+        "indicator@1",
+        "state@1",
+        "showSuccess@1"
+      ],
+      "dependencyOnly": [
+        "pointer@1",
+        "solid@1"
+      ],
+      "models": [
+        "nvidia-simready/appliance-toaster-a01@1"
+      ],
+      "teaching": [
+        {
+          "goal": "从反向档表读真实档值，区分松手锁住与越线后退回",
+          "paths": [
+            "/objects/0/controls/0/stops",
+            "/objects/0/controls/1/latch",
+            "/signals/0",
+            "/signals/1",
+            "/links/1",
+            "/signals/10"
+          ],
+          "cases": [
+            "short-pull",
+            "back-before-release"
+          ]
+        },
+        {
+          "goal": "检查二次浅压、深压、取消与定时脱扣，回程仍锁档",
+          "paths": [
+            "/objects/0/controls/1/latch/tripAt",
+            "/objects/0/controls/1/latch/cancelControl",
+            "/objects/0/controls/2",
+            "/signals/2",
+            "/signals/3",
+            "/signals/4",
+            "/signals/5",
+            "/links/0",
+            "/outputs/4"
+          ],
+          "cases": [
+            "shallow-second-pull",
+            "cancel-before-done",
+            "deep-second-pull"
+          ]
+        },
+        {
+          "goal": "脱扣取当轮资格，回顶才交单，改档不能补发上次结果",
+          "paths": [
+            "/objects/0/controls/1/latch/completeSignal",
+            "/signals/6",
+            "/signals/7",
+            "/signals/8",
+            "/signals/9",
+            "/links/2",
+            "/links/3",
+            "/links/4",
+            "/signals/11",
+            "/outputs/5",
+            "/winCondition"
+          ],
+          "cases": [
+            "cancel-before-done",
+            "deep-second-pull",
+            "wrong-grade-then-adjust"
+          ]
+        }
+      ],
+      "engineering": [
+        {
+          "source": "d-series/checks/rules.mjs",
+          "goal": "比较第 179、180 步和同一步多个脱扣原因，核对回顶延迟与本轮资格。"
+        },
+        {
+          "source": "d-series/checks/browser.mjs",
+          "goal": "比较二次浅握压杆与持续按住 CANCEL，观察自动脱扣后抓持是否仍有效。"
+        }
+      ]
+    },
+    {
+      "code": "D3",
+      "id": "d3-harbor",
+      "revision": 1,
+      "seed": 4413,
+      "title": "港口转运台",
+      "task": "长按提起橙箱，横移到右侧辊台正中，停住再松手。箱体放稳后自动运走。",
+      "topic": "限轴提箱、惯性落位、姿态和高度共同判稳、负 Z 箱尾过线",
+      "keywords": [
+        "港口吊装",
+        "辊台",
+        "集装箱",
+        "装车",
+        "货物",
+        "提举",
+        "长按",
+        "轴约束",
+        "余速",
+        "偏载",
+        "姿态",
+        "重吊",
+        "竖提",
+        "落稳",
+        "箱尾",
+        "出线",
+        "起重机",
+        "侧风",
+        "控摆"
+      ],
+      "geometry": "原生竖提橙箱，箱体能横移和升降，锁住深度。辊台有独立承托盒。三车与风摆由关卡应用实现。",
+      "guide": "d3-harbor/README.md",
+      "level": "d3-harbor/example/level.json",
+      "layout": "d3-harbor/example/layout.json",
+      "verification": {
+        "solution": "d3-harbor/verification/solution.json",
+        "cases": "d3-harbor/verification/acceptance.json",
+        "expectedSettlements": {
+          "idle": 0,
+          "drop-on-quay": 0,
+          "left-on-bed": 0,
+          "right-on-bed": 0,
+          "still-held": 0,
+          "just-landed": 0,
+          "moving-release": 0,
+          "lift-again": 1
+        },
+        "manual": [
+          {
+            "goal": "俯看重抓与整箱出线",
+            "paths": [
+              "/scene/orbit/views/1",
+              "/objects/4/behaviors/0",
+              "/onWin/0/motion/finish"
+            ],
+            "check": "小屏先放大再长按，第一次偏左落台后从新高度重抓，向左退开再回正。核实送出动画终点的箱尾穿过负 Z 出库线。"
+          }
+        ]
+      },
+      "capabilities": [
+        "studio@1",
+        "orbit@1",
+        "pointer@1",
+        "box@1",
+        "solid@1",
+        "impact@1",
+        "drag@1",
+        "indicator@1",
+        "hold@1",
+        "all@1",
+        "state@1",
+        "targetsValid@1",
+        "allReleased@1",
+        "still@1",
+        "angle@1",
+        "showSuccess@1"
+      ],
+      "dependencyOnly": [
+        "pointer@1",
+        "solid@1"
+      ],
+      "models": [],
+      "teaching": [
+        {
+          "goal": "受限轴竖提、松手余速与落板后的同局重吊",
+          "paths": [
+            "/objects/4/physics/translations",
+            "/objects/4/behaviors/0",
+            "/signals/3",
+            "/signals/4"
+          ],
+          "cases": [
+            "idle",
+            "moving-release",
+            "lift-again"
+          ]
+        },
+        {
+          "goal": "按辊台和箱体的净尺寸设置三轴入座范围，保留旋转余量",
+          "paths": [
+            "/objects/1/size",
+            "/objects/4/size",
+            "/signals/0",
+            "/signals/1",
+            "/signals/2",
+            "/signals/5",
+            "/signals/6",
+            "/signals/7",
+            "/signals/8",
+            "/winCondition/child/children/4",
+            "/winCondition/child/children/5"
+          ],
+          "cases": [
+            "drop-on-quay",
+            "left-on-bed",
+            "right-on-bed"
+          ]
+        },
+        {
+          "goal": "箱心对齐不能替代释放与连续判稳，胜利演出沿负 Z 核查可见箱尾",
+          "paths": [
+            "/signals/8",
+            "/winCondition/seconds",
+            "/winCondition/child/children/3",
+            "/winCondition",
+            "/onWin/0/motion",
+            "/onWin/0/motion/finish"
+          ],
+          "cases": [
+            "still-held",
+            "just-landed",
+            "lift-again"
+          ]
+        }
+      ],
+      "engineering": [
+        {
+          "source": "d-series/checks/port-physics.mjs",
+          "goal": "构造倾角、偏航、失效和速度边界，实吊至第 20 步重抓。另测应用下放、侧风与三车发运。"
+        },
+        {
+          "source": "d-series/checks/browser.mjs",
+          "goal": "在港口应用中试错箱、偏载、重吊、触摸中断及三车结算。"
+        }
+      ]
     }
   ],
   "byCapability": {
@@ -850,7 +1291,10 @@
       "B3",
       "C1",
       "C2",
-      "C3"
+      "C3",
+      "D1",
+      "D2",
+      "D3"
     ],
     "orbit@1": [
       "A1",
@@ -861,7 +1305,10 @@
       "B3",
       "C1",
       "C2",
-      "C3"
+      "C3",
+      "D1",
+      "D2",
+      "D3"
     ],
     "pointer@1": [
       "A1",
@@ -872,7 +1319,10 @@
       "B3",
       "C1",
       "C2",
-      "C3"
+      "C3",
+      "D1",
+      "D2",
+      "D3"
     ],
     "box@1": [
       "A1",
@@ -883,7 +1333,10 @@
       "B3",
       "C1",
       "C2",
-      "C3"
+      "C3",
+      "D1",
+      "D2",
+      "D3"
     ],
     "solid@1": [
       "A1",
@@ -894,12 +1347,18 @@
       "B3",
       "C1",
       "C2",
-      "C3"
+      "C3",
+      "D1",
+      "D2",
+      "D3"
     ],
     "impact@1": [
       "A1",
       "B2",
-      "B3"
+      "B3",
+      "D1",
+      "D2",
+      "D3"
     ],
     "ball@1": [
       "A1"
@@ -909,7 +1368,8 @@
       "A2",
       "B1",
       "B2",
-      "B3"
+      "B3",
+      "D3"
     ],
     "rock@1": [
       "A1"
@@ -919,7 +1379,8 @@
       "B1",
       "B2",
       "B3",
-      "C2"
+      "C2",
+      "D3"
     ],
     "all@1": [
       "A1",
@@ -929,26 +1390,30 @@
       "B2",
       "B3",
       "C1",
-      "C2"
+      "C2",
+      "D3"
     ],
     "targetsValid@1": [
       "A1",
       "B1",
       "B2",
-      "B3"
+      "B3",
+      "D3"
     ],
     "allReleased@1": [
       "A1",
       "A2",
       "B1",
       "B2",
-      "B3"
+      "B3",
+      "D3"
     ],
     "still@1": [
       "A1",
       "B1",
       "B2",
-      "B3"
+      "B3",
+      "D3"
     ],
     "countInZone@1": [
       "A1",
@@ -970,7 +1435,10 @@
       "B3",
       "C1",
       "C2",
-      "C3"
+      "C3",
+      "D1",
+      "D2",
+      "D3"
     ],
     "railway@1": [
       "A2"
@@ -984,7 +1452,10 @@
       "A3",
       "C1",
       "C2",
-      "C3"
+      "C3",
+      "D1",
+      "D2",
+      "D3"
     ],
     "any@1": [
       "A2"
@@ -1013,24 +1484,30 @@
       "B2"
     ],
     "angle@1": [
-      "B2"
+      "B2",
+      "D3"
     ],
     "stack@1": [
       "B3"
     ],
     "press@1": [
       "C1",
-      "C3"
+      "C3",
+      "D2"
     ],
     "link@1": [
       "C1",
       "C2",
-      "C3"
+      "C3",
+      "D2"
     ],
     "state@1": [
       "C1",
       "C2",
-      "C3"
+      "C3",
+      "D1",
+      "D2",
+      "D3"
     ],
     "hinge@1": [
       "C2"
@@ -1039,13 +1516,17 @@
       "C2"
     ],
     "rotate@1": [
-      "C3"
+      "C3",
+      "D1",
+      "D2"
     ],
     "slide@1": [
-      "C3"
+      "C3",
+      "D2"
     ],
     "signalAudio@1": [
-      "C3"
+      "C3",
+      "D1"
     ]
   },
   "byAsset": {
@@ -1148,7 +1629,15 @@
       "source": "https://huggingface.co/datasets/nvidia/simready-assets/tree/c87614185fef57102b9c9dc1d44b5fa7a2a5d844/appliance_radio_old_a01",
       "license": "CC-BY-4.0",
       "examples": [
-        "C3"
+        "C3",
+        "D1"
+      ]
+    },
+    "nvidia-simready/appliance-toaster-a01@1": {
+      "source": "https://huggingface.co/datasets/nvidia/simready-assets/tree/c87614185fef57102b9c9dc1d44b5fa7a2a5d844/appliance_toaster_a01",
+      "license": "CC-BY-4.0",
+      "examples": [
+        "D2"
       ]
     }
   },
@@ -1268,6 +1757,14 @@
           "control": "source",
           "capability": "rotate@1",
           "path": "/objects/0/controls/6"
+        },
+        {
+          "code": "D1",
+          "object": "radio",
+          "role": "source",
+          "control": "source",
+          "capability": "rotate@1",
+          "path": "/objects/0/controls/0"
         }
       ],
       "knob6": [
@@ -1278,6 +1775,14 @@
           "control": "tuning",
           "capability": "rotate@1",
           "path": "/objects/0/controls/7"
+        },
+        {
+          "code": "D1",
+          "object": "radio",
+          "role": "tuning",
+          "control": "tuning",
+          "capability": "rotate@1",
+          "path": "/objects/0/controls/1"
         }
       ],
       "knob2": [
@@ -1288,6 +1793,14 @@
           "control": "volume",
           "capability": "rotate@1",
           "path": "/objects/0/controls/8"
+        },
+        {
+          "code": "D1",
+          "object": "radio",
+          "role": "volume",
+          "control": "volume",
+          "capability": "rotate@1",
+          "path": "/objects/0/controls/2"
         }
       ],
       "knob1": [
@@ -1308,6 +1821,14 @@
           "control": "antenna",
           "capability": "rotate@1",
           "path": "/objects/0/controls/10"
+        },
+        {
+          "code": "D1",
+          "object": "radio",
+          "role": "antenna",
+          "control": "antenna",
+          "capability": "rotate@1",
+          "path": "/objects/0/controls/3"
         }
       ],
       "door": [
@@ -1320,12 +1841,45 @@
           "path": "/objects/0/controls/11"
         }
       ]
+    },
+    "nvidia-simready/appliance-toaster-a01@1": {
+      "dial": [
+        {
+          "code": "D2",
+          "object": "toaster",
+          "role": "dial",
+          "control": "dial",
+          "capability": "rotate@1",
+          "path": "/objects/0/controls/0"
+        }
+      ],
+      "lever": [
+        {
+          "code": "D2",
+          "object": "toaster",
+          "role": "lever",
+          "control": "lever",
+          "capability": "slide@1",
+          "path": "/objects/0/controls/1"
+        }
+      ],
+      "cancel": [
+        {
+          "code": "D2",
+          "object": "toaster",
+          "role": "cancel",
+          "control": "cancel",
+          "capability": "press@1",
+          "path": "/objects/0/controls/2"
+        }
+      ]
     }
   },
   "baselines": {
     "A": "da6cc175f54620f98f007301215e332aabc1304f",
     "B": "f0630d85cb83017fb49bf7808b8e655c9b3f7ebb",
-    "C": "3064948b3273ddfebfc9f48ea985f9888ee2a79b"
+    "C": "3064948b3273ddfebfc9f48ea985f9888ee2a79b",
+    "D": "bb9d1b4a36da9df5e214d1ea41b4e9e86dc2047d"
   },
   "variantGuide": "VARIANTS.md",
   "variants": [
@@ -1555,6 +2109,291 @@
         "title": "给电台的声音来信",
         "scope": "复用收录机的机械控件，应用按已生效档位切换音源，负责换带、节目与杂音、录音或示例、倒带回听和任务结算。",
         "guide": "c3-radio/app/README.md"
+      },
+      {
+        "code": "D1",
+        "title": "静夜寻台",
+        "scope": "应用绘制阈值刻线、稳定进度和精调面板，滑杆与按键操纵原生控件。双表读数、合成杂音参数和判胜由原生规则提供。",
+        "source": "d-series/radio.ts",
+        "guide": "d-series/README.md",
+        "checks": "d-series/TESTING.md"
+      },
+      {
+        "code": "D2",
+        "title": "早餐订单",
+        "scope": "应用读取压杆行程、锁住与回程状态、本轮档位、计时、循环标识和回程来源，绘制吐司、托架、烤色与回弹。原生规则负责脱扣、控件灯、回顶和交单。",
+        "source": "d2-toaster/app/toast.ts",
+        "guide": "d-series/README.md",
+        "checks": "d-series/TESTING.md",
+        "sources": {
+          "sample": "d-series/scene.ts",
+          "panel": "d-series/panel.ts"
+        }
+      },
+      {
+        "code": "D3",
+        "title": "港口吊装",
+        "scope": "应用把拖动和松手转换成小车目标与下放请求，自行实现吊具、摆动、风力、缓降、预测落点、三车调度和成绩。临近车板才释放箱体，工坊负责扫掠、重力、接触、姿态和每车判稳。",
+        "source": "d-series/dispatch.ts",
+        "guide": "d-series/README.md",
+        "checks": "d-series/TESTING.md",
+        "sources": {
+          "input": "d-series/port/pilot.ts",
+          "simulation": "d-series/port/shift.ts",
+          "camera": "d-series/port/view.ts",
+          "result": "d-series/port/hud.ts"
+        }
+      }
+    ],
+    "bySeries": {
+      "C": {
+        "guide": "c-series/README.md",
+        "checks": "c-series/TESTING.md"
+      },
+      "D": {
+        "guide": "d-series/README.md",
+        "checks": "d-series/TESTING.md"
+      }
+    }
+  },
+  "byUsage": {
+    "drag.canPush": [
+      "B1",
+      "B2",
+      "B3",
+      "D3"
+    ],
+    "physics.pushable": [
+      "B1",
+      "B2",
+      "B3",
+      "D3"
+    ],
+    "orbit.pan": [
+      "D1",
+      "D2",
+      "D3"
+    ],
+    "views.focus.part": [
+      "D1",
+      "D2"
+    ],
+    "stable.released": [
+      "D1"
+    ],
+    "stable": [
+      "D1",
+      "D2"
+    ],
+    "clamp": [
+      "D1"
+    ],
+    "indicator.mode=progress": [
+      "D1"
+    ],
+    "slide.latch": [
+      "D2"
+    ],
+    "latch.completeSignal": [
+      "D2"
+    ],
+    "input.returning": [
+      "D2"
+    ],
+    "indicator.mode=lamp": [
+      "D2"
+    ],
+    "link.on.returned": [
+      "D2"
+    ],
+    "input.x": [
+      "D3"
+    ],
+    "input.z": [
+      "D3"
+    ],
+    "input.dragging": [
+      "D3"
+    ],
+    "showSuccess.motion.finish": [
+      "D3"
+    ],
+    "pushLift.lockZ": [
+      "D3"
+    ],
+    "input.y": [
+      "D3"
+    ],
+    "motion.finish.-z": [
+      "D3"
+    ],
+    "drag.liftMode=vertical": [
+      "B1",
+      "B2",
+      "B3",
+      "D3"
+    ],
+    "drag.releaseSpeed>0": [
+      "B3",
+      "D3"
+    ],
+    "angle.axis=up": [
+      "B2",
+      "D3"
+    ],
+    "angle.axis=y": [
+      "D3"
+    ],
+    "input.latched": [
+      "C3",
+      "D2"
+    ],
+    "link.on.unlatched": [
+      "C3",
+      "D2"
+    ],
+    "rotate.stops.descending": [
+      "D2"
+    ],
+    "latch.cancelControl": [
+      "D2"
+    ],
+    "link.on.latched": [
+      "D2"
+    ],
+    "link.set.when": [
+      "D2"
+    ],
+    "or": [
+      "D2"
+    ]
+  },
+  "byReplayUsage": {
+    "click.anchor=face": [
+      {
+        "code": "C3",
+        "solutionSteps": [
+          3,
+          5,
+          7,
+          9
+        ],
+        "cases": [
+          "three-without-test",
+          "play-stop",
+          "trial-only",
+          "still-pressed",
+          "transport-only",
+          "mode-ignored",
+          "tape-not-selected",
+          "door-open"
+        ]
+      },
+      {
+        "code": "D2",
+        "solutionSteps": [
+          5
+        ],
+        "cases": [
+          "cancel-before-done"
+        ]
+      }
+    ],
+    "down.anchor=face": [
+      {
+        "code": "C3",
+        "solutionSteps": [],
+        "cases": [
+          "still-pressed",
+          "tape-not-selected"
+        ]
+      },
+      {
+        "code": "D1",
+        "solutionSteps": [],
+        "cases": [
+          "wrong-source"
+        ]
+      },
+      {
+        "code": "D2",
+        "solutionSteps": [
+          1,
+          14
+        ],
+        "cases": [
+          "short-pull",
+          "back-before-release",
+          "shallow-second-pull",
+          "cancel-before-done",
+          "deep-second-pull",
+          "wrong-grade-then-adjust"
+        ]
+      }
+    ],
+    "down.anchor=rim": [
+      {
+        "code": "D1",
+        "solutionSteps": [
+          1,
+          6
+        ],
+        "cases": [
+          "upright-interference",
+          "low-reception",
+          "high-volume",
+          "nearby-frequency",
+          "wrong-source",
+          "held-on-target"
+        ]
+      },
+      {
+        "code": "D2",
+        "solutionSteps": [
+          9
+        ],
+        "cases": [
+          "short-pull",
+          "back-before-release",
+          "shallow-second-pull",
+          "cancel-before-done",
+          "deep-second-pull",
+          "wrong-grade-then-adjust"
+        ]
+      }
+    ],
+    "click.view=back": [
+      {
+        "code": "D1",
+        "solutionSteps": [
+          11
+        ],
+        "cases": []
+      },
+      {
+        "code": "D2",
+        "solutionSteps": [
+          6
+        ],
+        "cases": [
+          "cancel-before-done"
+        ]
+      }
+    ],
+    "down.anchor=center": [
+      {
+        "code": "D1",
+        "solutionSteps": [
+          13,
+          19
+        ],
+        "cases": [
+          "low-reception",
+          "high-volume",
+          "nearby-frequency",
+          "wrong-source",
+          "held-on-target"
+        ]
       }
     ]
   }

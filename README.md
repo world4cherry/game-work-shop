@@ -60,9 +60,11 @@ npm --prefix art-review/catalog run view
 
 作者包提供模型、命令行工具、配置规范和播放器。你使用的 AI 负责理解需求、设计玩法和编写配置。包内不含大语言模型服务或账号。
 
-需要可复用的示例时，把 [A、B、C 系列参考库](reference-library/README.md) 与作者包分开放置，告诉 AI 两者的路径。按[能力对照表](reference-library/CAPABILITIES.md)查 A 系列的清场、选站、追蝶，B 系列的上架、收纳、堆叠，以及 C 系列的定量按压、合盖互锁和收录机多部件联动。参考库独立提供，作者包仍从空项目开始。
+需要可复用的示例时，把 [A、B、C、D 系列参考库](reference-library/README.md) 与作者包分开放置，告诉 AI 两者的路径。按[能力对照表](reference-library/CAPABILITIES.md)查 A 系列的清场、选站、追蝶，B 系列的上架、收纳、堆叠，C 系列的定量按压、合盖互锁和收录机多部件联动，D 系列的双表调谐、压杆锁扣和货箱放稳出线。参考库独立提供，作者包仍从空项目开始。
 
 在研发工程根目录运行 `node reference-library/c-series/play.mjs` 可以[试玩 C 系列](reference-library/c-series/README.md)。泵头下拖松手的判定、水壶底部红灯和收录机的换带、节目、录音及回听属于关卡应用。标准作者包复现的是对应的原生机械关卡。
+
+运行 `node reference-library/d-series/play.mjs` 可以[试玩 D 系列](reference-library/d-series/README.md)。静夜寻台、早餐订单和港口吊装的单箱落稳由工坊判定。D2 的吐司与烤色、D3 的吊机控摆、风力、平板车和三单调度在应用中实现。标准作者包导出 D3 时可复现[单箱转运练习](reference-library/d3-harbor/README.md)。
 
 ### 从源码装配空白作者包
 

@@ -1,9 +1,10 @@
 import {MathUtils} from 'three'
 import type {Control} from '../engine/types'
+import {beginStrictDrag,type StrictFrame} from './strict-drag'
 
 type Pixel=[number,number]
 export type DragProjection={
-  pivot:Pixel|null,axisDirection:Pixel|null,facing:number,shortSide:number
+  pivot:Pixel|null,axisDirection:Pixel|null,facing:number,shortSide:number,frame?:StrictFrame
 }
 const radius=4
 function angle([x,y]:Pixel,pivot:Pixel|null){
@@ -16,6 +17,7 @@ function angle([x,y]:Pixel,pivot:Pixel|null){
 // never needs to repay motion beyond the stop.
 export function beginPartDrag(spec:Control,point:Pixel,basis:DragProjection){
   if(spec.type==='press'||spec.type==='toggle')return
+  if(spec.strict)return beginStrictDrag(spec,point,basis.frame)
   const {pivot,axisDirection,facing,shortSide}=basis
   const distance=(spec.travel??.5)*shortSide
   const span=spec.max-spec.min
@@ -41,5 +43,5 @@ export function beginPartDrag(spec:Control,point:Pixel,basis:DragProjection){
     }
     return (gesture==='axisDrag'?dx*axisDirection![0]+dy*axisDirection![1]:dx)/distance
   }
-  return {gesture,move,get degraded(){return degraded},fallback:gesture!==requested}
+  return {gesture,move,get degraded(){return degraded},issue:undefined,fallback:gesture!==requested}
 }

@@ -27,7 +27,7 @@ export function signalLevels(rows:Reading[]){
 // presentation time only, without stepping a control or emitting new events.
 export function displayedPosition(state:ControlState,presentationSeconds:number){
   const {q,spec}=state
-  if(spec.type!=='press'||presentationSeconds<=0||q===spec.initial)return q
+  if(spec.type!=='press'||state.latched||presentationSeconds<=0||q===spec.initial)return q
   const full=Math.abs(spec.pressed!-spec.initial)
   const distance=Math.abs(q-spec.initial)
   const travel=full*60*presentationSeconds/(spec.returnSteps??6)

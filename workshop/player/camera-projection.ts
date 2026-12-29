@@ -1,6 +1,6 @@
 import * as T from 'three'
 import type {Level} from '../engine/types'
-import {orbitCamera,orbitLimits} from './orbit'
+import {orbitCamera,orbitLimits,type ResolveFocus,type CheckCenter} from './orbit'
 import {EmptyFramingViewport,fitFraming,lensCenter,lensNear,lensFar,lensRadius,type FitOptions,type FittedLens,type LensProfile} from './camera-framing'
 
 // Keep the frame-zero preview and the live canvas on the same lens and
@@ -58,6 +58,7 @@ export function createCamera(level:Level){
 export function viewCamera(level:Level){
   let current=createCamera(level),width=0,height=0,collection=false,scale=0,revision=0
   let options:FitOptions={}
+  let checkCenter:CheckCenter|undefined
   function fit(w:number,h:number,group:boolean){
     // Only a live resize can wait for space. Preview and explicit lens
     // selection still reject an impossible viewport at the call site.
@@ -79,6 +80,7 @@ export function viewCamera(level:Level){
       const next=createCamera({...level,scene:{...level.scene,
         camera:profile==='parallel@1'?'orthographic':'perspective',framing:{...original,profile}}})
       if(pose)next.orbit!.pose(pose)
+      if(checkCenter)next.orbit?.guard(checkCenter)
       // Failed validation/fit leaves the last usable camera untouched.
       if(width&&height)scale=next.fit(width,height,collection,nextOptions)
       options=nextOptions
@@ -93,6 +95,12 @@ export function viewCamera(level:Level){
   }:undefined
   const orbit=framing&&current.orbit?{
     read:()=>current.orbit!.read(),
+    get advanced(){return current.orbit!.advanced},
+    get canPan(){return current.orbit!.canPan},
+    get revision(){return current.orbit!.revision},
+    guard:(check:CheckCenter)=>{checkCenter=check;current.orbit!.guard(check)},
+    select:(id:string,resolve:ResolveFocus)=>current.orbit!.select(id,resolve),
+    plane:(w:number,h:number)=>current.orbit!.plane(w,h),
     rotate:(dx:number,dy:number)=>current.orbit!.rotate(dx,dy),
     scale:(factor:number)=>current.orbit!.scale(factor),
     pose:(value:ReturnType<NonNullable<typeof current.orbit>['read']>)=>current.orbit!.pose(value)

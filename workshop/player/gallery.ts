@@ -100,7 +100,7 @@ export async function gallery(sim:Sim,level:Level,canvas:HTMLCanvasElement,signa
    }
   })
   if(p.bind&&p.partBindings)targets.push(...bindParts(model,routes.get(p.asset)!,partRecord(p.asset)!,p.bind,p.partBindings,
-    sim.items.find(o=>o.s.id===p.bind)?.s.controls?.map(c=>c.part)))
+    sim.items.find(o=>o.s.id===p.bind)?.s.controls))
   const parent=p.bind?bodies[sim.items.findIndex(o=>o.s.id===p.bind)]:scene;parent.add(holder);visuals.push(holder)
  }
  // Keep the movement direction in the collider frame. The arrows follow

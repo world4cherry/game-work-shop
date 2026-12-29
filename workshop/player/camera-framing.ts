@@ -41,6 +41,10 @@ export function defaultInsets(width:number,height:number,collection:boolean):Ins
 // distinct from malformed insets, invalid profiles and clipping failures.
 export class EmptyFramingViewport extends Error {}
 
+// Only clipping and blocked retreat depend on the chosen presentation pose.
+// Invalid geometry, a bad scene and a failed finish check must still surface.
+export class UnsafePresentation extends Error {}
+
 function viewport(w:number,h:number,collection:boolean,options:FitOptions){
   const reserved=options.insets
   const insets=typeof reserved==='function'?reserved(w,h):reserved??defaultInsets(w,h,collection)

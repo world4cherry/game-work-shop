@@ -1,26 +1,34 @@
 import {Mesh,MeshStandardMaterial,Vector3,type Object3D} from 'three'
-import type {Part,PartsRecord} from '../contracts/parts'
+import {partProfile,type Part,type PartsRecord} from '../contracts/parts'
+import type {Control} from '../engine/types'
 import type {ClipProjector} from './clip'
 import type {Sim} from '../engine/world'
 import {jointMotion} from './joint-motion'
+import {preparePartPicking} from './part-picking'
 
 type State=NonNullable<ReturnType<Sim['controls']['get']>>
 type PoseInfo={
   controlId:string,q:number,committed:number,ratio:number,value:number,index:number,on:boolean,
-  activations:number,active:boolean,enabled:boolean,limit:'min'|'max'|null,
+  activations:number,active:boolean,enabled:boolean,limit:'min'|'max'|null,pressGroup?:string,latched?:boolean,
+  cancelFor?:string,cycle?:number,returning?:boolean,returnSource?:State['returnSource'],
   localMatrix:number[],restMatrix:number[],pivotWorld:number[],descendants:Record<string,{matrix:number[]}>
 }
 
 export type PartTarget={
   objectId:string,part:string,partId:string,node:Object3D,descriptor:Part,lamps:Set<MeshStandardMaterial>
   motion?:ReturnType<typeof jointMotion>,descendants:Map<string,Object3D>
+  profile?:ReturnType<typeof partProfile>
+  pressGroup?:string,cancelFor?:string,paintedQ?:number,paintedLatched?:boolean,paintedReturning?:boolean,
   visualQ?:number,lamp?:{color:string,ratio:number}
 }
 export type Surface={target?:PartTarget,mesh:string,faceIndex:number|null,background:boolean,distance:number}
 type Pixel=[number,number]
+type NamedSurface='rim'|'face'
+type SurfacePoint={point:Pixel,world:number[],visible:boolean,reason:'occluded'|'stale'|'outside'|null}
 export type PartProjection=Partial<PoseInfo>&{
-  partId:string,nodePath:string,center:Pixel,visible:boolean,anchors:{center?:Pixel},
-  reason:'occluded'|'stale'|'outside'|null,locked:boolean,highlighted:boolean,
+  partId:string,nodePath:string,center:Pixel,visible:boolean,anchors:Partial<Record<'center'|NamedSurface,Pixel>>,
+  partProfile?:string,surfaces?:Partial<Record<NamedSurface,SurfacePoint>>,
+  reason:SurfacePoint['reason'],locked:boolean,highlighted:boolean,
   world:number[],matrix:number[],pivot:Pixel|null,axisWorld:number[],axisDirection:Pixel|null,
   axisDegraded:boolean,touch44:boolean,perimeter:boolean[]
   visualQ?:number,emissive:number[],lamp?:{color:string,ratio:number,emissive:number[]}
@@ -45,7 +53,7 @@ export function partRoutes(scene:Object3D,associations:{get:(node:Object3D)=>{no
   return routes
 }
 export function bindParts(model:Object3D,routes:Map<string,number[]>,record:PartsRecord,
-                          objectId:string,bindings:Record<string,string>,driven:string[]=[]){
+                          objectId:string,bindings:Record<string,string>,driven:(string|Pick<Control,'part'|'partProfile'|'strict'>)[]=[]){
   const result:PartTarget[]=[],owners=new Map<Object3D,PartTarget>()
   // Resolve routes before reparenting: glTF siblings can be logical children
   // of a joint even when the exported render graph is flat.
@@ -69,7 +77,13 @@ export function bindParts(model:Object3D,routes:Map<string,number[]>,record:Part
       follow(p.partId,child,target)
     }
   }
-  for(const target of result)if(driven.includes(target.part)){
+  for(const target of result){
+    const control=driven.find(c=>(typeof c==='string'?c:c.part)===target.part)
+    if(control===undefined)continue
+    if(typeof control!=='string'&&control.partProfile){
+      target.profile=partProfile(record.id,target.partId,control.partProfile)
+      if(!target.profile)throw Error('E_PART_PROFILE '+objectId+'/'+target.part)
+    }
     follow(target.partId,target.node,target)
     target.motion=jointMotion(target.node,target.descriptor.joint!)
   }
@@ -80,6 +94,7 @@ export function bindParts(model:Object3D,routes:Map<string,number[]>,record:Part
     for(const child of node.children)assign(child,owner)
   }
   assign(model)
+  if(driven.some(c=>typeof c!=='string'&&(c.strict||c.partProfile)))preparePartPicking(model)
   return result
 }
 
@@ -105,7 +120,7 @@ export function partDirection(target:PartTarget,project:ClipProjector,contact?:V
 }
 
 export function partProjection(target:PartTarget,project:ClipProjector,ready:boolean,
-    hit:(x:number,y:number)=>PartTarget|undefined,locked:boolean,highlighted:boolean,state?:State):PartProjection{
+    hit:(x:number,y:number,expected?:Vector3)=>PartTarget|undefined,locked:boolean,highlighted:boolean,state?:State):PartProjection{
   const {node,descriptor,partId}=target,matrix=node.matrixWorld
   const {point,pivot,center,axis,axisDirection:direction}=partDirection(target,project)
   const axisDirection=ready?direction:null
@@ -114,15 +129,35 @@ export function partProjection(target:PartTarget,project:ClipProjector,ready:boo
   const reason=!ready?'stale':!center?'outside':!visible?'occluded':null
   const perimeter=visible?[[22,0],[0,22],[-22,0],[0,-22]].map(([x,y])=>onTarget(center![0]+x,center![1]+y)):[]
   const pixel:Pixel=center??[-1,-1]
+  const anchors:PartProjection['anchors']=visible?{center:pixel}:{}
+  const surfaces:NonNullable<PartProjection['surfaces']>={}
+  if(target.profile)for(const name of ['rim','face'] as const){
+    const local=target.profile.anchors[name]
+    if(!local)continue
+    // A projected back face can hit another triangle of this very same
+    // node. Ask for the first intersection at the calibrated depth too.
+    const world=new Vector3().fromArray(local).applyMatrix4(matrix)
+    const xy=project.point(world)
+    const shown=!!(ready&&xy&&hit(...xy,world)===target)
+    if(shown)anchors[name]=xy!
+    surfaces[name]={point:xy??[-1,-1],world:world.toArray(),visible:shown,
+      reason:!ready?'stale':!xy?'outside':!shown?'occluded':null}
+  }
   const pose:PoseInfo|undefined=state&&target.motion?{
     controlId:state.spec.id,q:state.q,committed:state.committed,ratio:state.ratio,value:state.value,
+    ...(target.pressGroup?{pressGroup:target.pressGroup}:{}),
+    ...(target.cancelFor?{cancelFor:target.cancelFor}:{}),
+    ...(state.latched!==undefined?{latched:state.latched}:{}),
+    ...(state.returning!==undefined?{cycle:state.cycle,returning:state.returning}:{}),
+    ...(state.returnSource?{returnSource:state.returnSource}:{}),
     index:state.index,on:state.on,activations:state.activations,active:state.active,enabled:state.enabled,
     limit:state.q===state.spec.min?'min':state.q===state.spec.max?'max':null,
     pivotWorld:pivot.toArray(),localMatrix:node.matrix.toArray(),restMatrix:target.motion.rest,
     descendants:Object.fromEntries([...target.descendants].map(([id,child])=>[id,{matrix:child.matrixWorld.toArray()}]))
   }:undefined
   const emissive=[...target.lamps].map(m=>m.emissive.getHex())
-  return {...pose,partId,nodePath:descriptor.path,center:pixel,visible,reason,anchors:visible?{center:pixel}:{},
+  return {...pose,partId,nodePath:descriptor.path,center:pixel,visible,reason,anchors,
+    ...(target.profile?{partProfile:target.profile.id,surfaces}:{}),
     visualQ:target.visualQ,emissive,...(target.lamp?{lamp:{...target.lamp,emissive}}:{}),
     world:point.toArray(),matrix:matrix.toArray(),pivot:project.point(pivot),axisWorld:axis.toArray(),
     axisDirection,axisDegraded:axisDirection===null,locked,highlighted,touch44:visible&&perimeter.every(Boolean),perimeter}

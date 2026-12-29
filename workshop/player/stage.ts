@@ -2,14 +2,16 @@ import * as T from 'three'
 import {QueryFilterFlags,Ray} from '@dimforge/rapier3d-compat'
 import {viewCamera} from './camera-projection'
 import {eyeClearance} from './camera-clearance'
+import {UnsafePresentation} from './camera-framing'
 import {presentationLens} from './camera-presentation'
+import type {OrbitReading} from './orbit'
 import {paintedCamera} from './camera-frame'
 import {clipProjector} from './clip'
 import {partDirection,partProjection,type PartProjections,type PartTarget,type Surface} from './part-targets'
 import {displayedPosition,type Reading} from './signal-outputs'
 import {landingOverlay,predictLanding,type CarryGuide} from './landing'
 import type {Level, Sim} from '../engine/world'
-import type {Motion} from '../engine/types'
+import type {CameraView,Motion} from '../engine/types'
 
 /** A single level owns its GPU allocations, including bitmaps decoded by GLTFLoader. */
 export function disposeTrees(roots:T.Object3D[]) {
@@ -173,9 +175,30 @@ export function bindView(stage:Stage,sim:Sim,bodies:T.Object3D[],visuals:T.Objec
   const roots=new Map<T.Object3D,Item>(bodies.map((b,i)=>[b,sim.items[i]]))
   const parts=new Map(targets.map(p=>[p.node,p]))
   const partOwners=new Map(sim.items.map(item=>[item.s.id,item]))
+  const strictParts=new Set(targets.filter(t=>sim.controls.get(t.objectId,t.part)?.spec.strict))
+  const guarded=new Set(strictParts)
+  const latches:PartTarget[]=[]
+  for(const t of targets){
+    const owner=partOwners.get(t.objectId)?.s,spec=sim.controls.get(t.objectId,t.part)?.spec
+    if(!spec)continue
+    if(spec.latch)latches.push(t)
+    if(spec.type!=='press')continue
+    t.pressGroup=owner?.pressGroups?.find(g=>g.release===spec.id||g.modes.some(mode=>mode.key===spec.id))?.id
+    t.cancelFor=owner?.controls?.find(c=>c.latch?.cancelControl===spec.id)?.id
+    if(t.pressGroup||t.cancelFor)guarded.add(t)
+  }
+  const advanced=!!stage.orbit?.advanced
+  const mechanical=targets.filter(t=>t.profile||guarded.has(t)||advanced&&t.motion)
+  // Between a commit/cancellation and the next render the mesh can still
+  // show the previous q. Keep an existing drag alive, block new grips.
+  const partsReady=()=>mechanical.every(t=>{
+    const state=sim.controls.get(t.objectId,t.part)
+    return state?.q===t.paintedQ&&state?.latched===t.paintedLatched&&state?.returning===t.paintedReturning
+  })
   // Legacy art without a framing profile still needs the last painted
   // projection for part input. Orbit updates can precede the next render.
-  const partBasis=targets.length&&!stage.framing?new T.Matrix4():undefined
+  const partBasis=(targets.length||advanced)&&!stage.framing?new T.Matrix4():undefined
+  let paintedRevision:number|undefined
   let paintedRect:number[]|undefined,highlighted:PartTarget|undefined,projected:PartProjections|undefined
   // Observe builds sample the center and four edges per control. Reuse
   // immutable samples only while the complete painted pick scene is stable.
@@ -204,7 +227,8 @@ export function bindView(stage:Stage,sim:Sim,bodies:T.Object3D[],visuals:T.Objec
       targets.map(t=>{
         const state=sim.controls.get(t.objectId,t.part)
         return [t===highlighted,partOwners.get(t.objectId)?.locked,state?.q,state?.committed,
-          state?.enabled,state?.active,state?.activations,t.visualQ,t.lamp?.ratio,
+          state?.enabled,state?.active,state?.activations,state?.latched,state?.cycle,state?.returning,
+          state?.returnSource,t.visualQ,t.lamp?.ratio,
           [...t.lamps].map(m=>m.emissive.getHex())]
       })])
     if(changed||key!==previous)projected=undefined
@@ -222,22 +246,43 @@ export function bindView(stage:Stage,sim:Sim,bodies:T.Object3D[],visuals:T.Objec
   const viewport=()=>gl?.domElement?.getBoundingClientRect()??{left:0,top:0,width:innerWidth,height:innerHeight}
   const painted=stage.framing?(stage.painted??paintedCamera()):undefined
   function drawable(){
-    if(!painted||stage.refresh?.()!==false)return true
-    painted.invalidate()
+    if(!painted&&!advanced||stage.refresh?.()!==false)return true
+    painted?.invalidate()
     return false
   }
-  const checkEye=stage.framing?eyeClearance(sim,stage.framing.sweep,visuals.filter(root=>{
+  const solids=stage.framing?visuals.filter(root=>{
     for(let node:T.Object3D|null=root;node;node=node.parent){
       const owner=roots.get(node)
       if(owner)return owner.s.physics?.type==='fixed'
     }
     return true
-  })):undefined
+  }):[]
+  let checkEye=stage.framing?eyeClearance(sim,stage.framing.sweep,solids):undefined
+  if(advanced&&stage.framing?.sweep){
+    const framing=stage.framing
+    // The old angular sweep was only valid about its original centre.
+    // Preflight each candidate before moving the real camera. A pan also
+    // traverses a continuous segment from the previous eye to the new eye.
+    stage.orbit!.guard((point,eye,translation)=>{
+      const probe=stage.camera.clone()
+      probe.position.copy(eye)
+      const distance=translation?eye.distanceTo(stage.camera.position):0
+      if(distance)probe.lookAt(eye.clone().multiplyScalar(2).sub(stage.camera.position))
+      try{
+        eyeClearance(sim,{...framing.sweep!,center:point},solids)(probe,framing.read().radius,distance)
+        return true
+      }catch(error){
+        if(error instanceof Error&&error.message.startsWith('E_FRAMING '))return false
+        throw error
+      }
+    })
+  }
   function pixels(){
     const {left,top,width,height}=viewport()
     return [left,top,width,height,globalThis.devicePixelRatio??1]
   }
   function viewReady(){
+    if(advanced&&paintedRevision!==stage.orbit!.revision)return false
     if(painted)return painted.ready(stage.camera,viewport(),stage.framing?.revision)
     if(!partBasis)return true
     const rect=pixels()
@@ -248,6 +293,17 @@ export function bindView(stage:Stage,sim:Sim,bodies:T.Object3D[],visuals:T.Objec
     return partBasis.equals(new T.Matrix4().multiplyMatrices(stage.camera.projectionMatrix,stage.camera.matrixWorldInverse))
   }
   const hasFrame=()=>painted?.hasFrame()??true
+  function resolveFocus({object,part}:NonNullable<CameraView['focus']>){
+    const owner=partOwners.get(object)
+    if(!owner?.alive||!viewReady()||!partsReady())return
+    const body=bodies[sim.items.indexOf(owner)]
+    if(!body?.visible)return
+    if(part===undefined)return new T.Vector3().setFromMatrixPosition(body.matrixWorld)
+    const target=targets.find(t=>t.objectId===object&&t.part===part)
+    if(!target?.descriptor.anchor)return
+    for(let node:T.Object3D|null=target.node;node;node=node.parent)if(!node.visible)return
+    return new T.Vector3().fromArray(target.descriptor.anchor.point).applyMatrix4(target.node.matrixWorld)
+  }
   const projector=()=>clipProjector(new T.Matrix4().multiplyMatrices(
     stage.camera.projectionMatrix,stage.camera.matrixWorldInverse),viewport())
   function aim(point:{clientX:number,clientY:number}){
@@ -267,9 +323,13 @@ export function bindView(stage:Stage,sim:Sim,bodies:T.Object3D[],visuals:T.Objec
   }
   function partBasisAt(target:PartTarget,contact:T.Vector3){
     const project=projector(),{axis,axisDirection,pivot}=partDirection(target,project,contact)
-    const {width,height}=viewport(),center=project.point(pivot)
+    const {left,top,width,height}=viewport(),center=project.point(pivot)
     const facing=center?-axis.dot(aim({clientX:center[0],clientY:center[1]}).direction):0
-    return {pivot:center,axisDirection,facing,shortSide:Math.min(width,height)}
+    const frame=strictParts.has(target)?{contact:contact.clone(),axis,pivot,q:target.visualQ!,latched:target.paintedLatched,
+      scale:new T.Vector3().setFromMatrixScale(target.node.matrixWorld).x,
+      projection:new T.Matrix4().multiplyMatrices(stage.camera.projectionMatrix,stage.camera.matrixWorldInverse),
+      rect:{left,top,width,height}}:undefined
+    return {pivot:center,axisDirection,facing,shortSide:Math.min(width,height),frame}
   }
   function drawn(hit:T.Intersection){
     const {camera}=stage
@@ -285,9 +345,9 @@ export function bindView(stage:Stage,sim:Sim,bodies:T.Object3D[],visuals:T.Objec
     return true
   }
   function pick(point:{clientX:number,clientY:number},out?:T.Vector3,record?:(ray:PickEvidence)=>void,
-                surface?:(value:Surface)=>void){
+                surface?:(value:Surface)=>void,occluded?:()=>void){
     const {camera}=stage
-    if((stage.framing||parts.size)&&(!viewReady()||!inView(point.clientX,point.clientY)))return
+    if((stage.framing||parts.size||advanced)&&(!viewReady()||!inView(point.clientX,point.clientY)))return
     aim(point)
     // Observe the very same sorted intersections used by the player. Keep
     // the first visible surface per owner, including unbound scenery (null).
@@ -299,7 +359,8 @@ export function bindView(stage:Stage,sim:Sim,bodies:T.Object3D[],visuals:T.Objec
       inspect({origin:ray.ray.origin.toArray(),direction:ray.ray.direction.toArray(),
         projection:{matrix,left,top,width,height},hits})
     }
-    let first:Item|undefined
+    let first:Item|undefined,found=false
+    let checkBehind=!!occluded&&guarded.size>0
     // A visible foreground decoration blocks selection. Hidden/dead items do not.
     for(const hit of ray.intersectObjects(visuals,true)){
       if(!drawn(hit))continue
@@ -311,12 +372,21 @@ export function bindView(stage:Stage,sim:Sim,bodies:T.Object3D[],visuals:T.Objec
         node=node.parent
       }
       if(!node){
-        if(!hits?.length){
+        if(!found){
+          found=true
           surface?.({target,mesh:hit.object.name,faceIndex:hit.faceIndex??null,distance:hit.distance,
             background:!selected&&hit.object.parent===scene&&hit.object.userData.background===true})
           if(selected&&out)out.copy(hit.point)
-          if(!hits)return selected
           first=selected
+          if(target)checkBehind=false
+        }else if(checkBehind&&target&&guarded.has(target)){
+          // A hidden mesh can explain a missed press, never receive it.
+          occluded!()
+          checkBehind=false
+        }
+        if(!hits){
+          if(!checkBehind)return first
+          continue
         }
         const id=selected?.s.id??null
         if(!hits.some(h=>h.id===id&&h.part===(target?.part??(parts.size?null:undefined))))
@@ -328,19 +398,26 @@ export function bindView(stage:Stage,sim:Sim,bodies:T.Object3D[],visuals:T.Objec
     return first
   }
   // A small key can descend clear of a stationary fingertip. Only a key
-  // acquired on down may use its exact rest surface to qualify a release.
+  // acquired on down may use its exact starting surface to qualify a release.
   // Never change the live scene or override a nearer first intersection.
-  function releaseAtRest(target:PartTarget,point:{clientX:number,clientY:number},initial:number,nearest:number){
+  function releaseAtRest(target:PartTarget,point:{clientX:number,clientY:number},initial:number,nearest:number,pose?:number[]){
     if(!target.motion||!viewReady()||!inView(point.clientX,point.clientY))return false
-    const center=partDirection(target,projector()).center
-    if(!center)return false
-    let visible=false
-    pick({clientX:center[0],clientY:center[1]},undefined,undefined,s=>{visible=s.target===target})
-    if(!visible)return false
+    if(!pose){
+      const center=partDirection(target,projector()).center
+      if(!center)return false
+      let visible=false
+      pick({clientX:center[0],clientY:center[1]},undefined,undefined,s=>{visible=s.target===target})
+      if(!visible)return false
+    }else{
+      // A real group key may sink entirely behind its surround. Do not
+      // substitute the unpressed height for an already latched key.
+      for(let node:T.Object3D|null=target.node;node;node=node.parent)if(!node.visible)return false
+    }
     const rest=target.node.clone(true)
     rest.matrixAutoUpdate=false
     rest.matrix.copy(target.motion.at(initial))
     if(target.node.parent)rest.matrix.premultiply(target.node.parent.matrixWorld)
+    if(pose&&rest.matrix.elements.some((v,i)=>Math.abs(v-pose[i])>1e-8))return false
     rest.updateMatrixWorld(true)
     aim(point)
     const hit=ray.intersectObject(rest,true).find(drawn)
@@ -351,6 +428,19 @@ export function bindView(stage:Stage,sim:Sim,bodies:T.Object3D[],visuals:T.Objec
   let offsets:T.Box3|undefined
   let framing:{width:number,height:number,apply:(time:number)=>void}|undefined
   let presentation:{camera:Stage['camera'],revision:number,motion:Motion,plan:ReturnType<typeof presentationLens>}|undefined
+  let playerView:OrbitReading|undefined
+  function setPresentationView(pose?:OrbitReading){
+    const orbit=stage.orbit!,sweep=stage.framing!.sweep!
+    if(pose)orbit.pose(pose)
+    else orbit.select('reset',()=>undefined)
+    // The eye cache belongs to the previous centre, even on the same camera.
+    sweep.center.fromArray(orbit.read().center!)
+    checkEye=eyeClearance(sim,sweep,solids)
+  }
+  function restorePlayerView(){
+    if(playerView)setPresentationView(playerView)
+    playerView=undefined
+  }
   let guide:CarryGuide|null=null
   let anchor:{item:Item,local:T.Vector3}|undefined
   function setAnchor(item?:Item,point?:T.Vector3){
@@ -428,6 +518,10 @@ export function bindView(stage:Stage,sim:Sim,bodies:T.Object3D[],visuals:T.Objec
     for(const target of targets)if(target.motion){
       const state=sim.controls.get(target.objectId,target.part)
       if(!state)continue
+      // A post-win spring can finish visually while the simulation is frozen.
+      target.paintedQ=state.q
+      target.paintedLatched=state.latched
+      target.paintedReturning=state.returning
       target.visualQ=displayedPosition(state,elapsed)
       target.motion.apply(target.visualQ)
       const lamp=outputs?.find(row=>row.type==='indicator'&&row.mode==='lamp'&&
@@ -441,18 +535,34 @@ export function bindView(stage:Stage,sim:Sim,bodies:T.Object3D[],visuals:T.Objec
     }
     const lens=stage.framing?.read()
     if(lens){
+      if(advanced)stage.framing?.sweep?.center.fromArray(stage.orbit!.read().center!)
       let previous=0
       if(presentation&&(presentation.revision!==lens.revision||presentation.motion!==motion)){
         if(presentation.motion===motion&&presentation.camera===camera)previous=presentation.plan.extra
         presentation.plan.restore(presentation.revision!==lens.revision)
+        if(presentation.motion!==motion)restorePlayerView()
         presentation=undefined
       }
       if(motion){
         if(!presentation){
           const body=bodies[sim.items.findIndex(o=>o.s.id===motion.target)]
-          const plan=presentationLens(camera,lens,body,motion,elapsed,previous)
-          checkEye!(camera,lens.radius,plan.retreat)
-          presentation={camera,revision:lens.revision,motion,plan}
+          const prepare=(minimum:number)=>{
+            const plan=presentationLens(camera,lens,body,motion,elapsed,minimum)
+            checkEye!(camera,lens.radius,plan.retreat)
+            return {camera,revision:lens.revision,motion,plan}
+          }
+          try{
+            presentation=prepare(previous)
+          }catch(error){
+            if(!advanced||playerView||!(error instanceof UnsafePresentation))throw error
+            // Preflight the rest of the translation from the original orbit.
+            // A retreat distance from the displaced eye has no meaning here.
+            playerView=stage.orbit!.read()
+            setPresentationView()
+            presentation=prepare(0)
+          }finally{
+            if(!presentation)restorePlayerView()
+          }
         }
         presentation.plan.apply(elapsed)
       }else checkEye!(camera,lens.radius)
@@ -465,6 +575,7 @@ export function bindView(stage:Stage,sim:Sim,bodies:T.Object3D[],visuals:T.Objec
       framing.apply(elapsed)
     }
     gl.render(scene,camera)
+    if(advanced)paintedRevision=stage.orbit!.revision
     highlighted=activePart
     if(import.meta.env.MODE==='observe'&&targets.length)refreshPoints()
     if(partBasis){
@@ -497,20 +608,25 @@ export function bindView(stage:Stage,sim:Sim,bodies:T.Object3D[],visuals:T.Objec
     return x>=left&&y>=top&&x<left+width&&y<top+height&&x>=0&&y>=0&&x<innerWidth&&y<innerHeight
   }
   const project=(body:T.Object3D)=>toScreen(body.position)
-  function partPoints():PartProjections{
-    const ready=viewReady()
+  function partPoints(paintedOnly=false):PartProjections{
+    const ready=viewReady()&&(paintedOnly||partsReady())
     if(ready&&projected)return projected
     const rows:PartProjections=Object.create(null),project=projector()
-    function hit(clientX:number,clientY:number){
+    function hit(clientX:number,clientY:number,expected?:T.Vector3){
       let found:PartTarget|undefined
-      pick({clientX,clientY},undefined,undefined,surface=>{found=surface.target})
+      const point=expected?new T.Vector3():undefined
+      pick({clientX,clientY},point,undefined,surface=>{found=surface.target})
+      if(expected&&found){
+        const scale=new T.Vector3().setFromMatrixScale(found.node.matrixWorld).x
+        if(point!.distanceTo(expected)>scale*1e-6)return
+      }
       return found
     }
     for(const p of targets){
       const object=rows[p.objectId]??=Object.create(null)
       const state=sim.controls.get(p.objectId,p.part)
       object[p.part]=partProjection(p,project,ready,hit,!!partOwners.get(p.objectId)?.locked||
-        state?.enabled===false||state?.spec.driver==='link',p===highlighted,state)
+        state?.enabled===false||!!state?.returning||state?.spec.driver==='link',p===highlighted,state)
     }
     if(ready)projected=rows
     return rows
@@ -535,7 +651,8 @@ export function bindView(stage:Stage,sim:Sim,bodies:T.Object3D[],visuals:T.Objec
     const {left,top,width,height}=viewport()
     return {frames:sim.frames,width:stage.scale()*(presentation?.plan.factor??1),screen,visible,visuals:rendered,guide,
       ...(parts.size?{parts:partPoints()}:{}),
-      ...(painted?{framing:painted.sample(),viewReady:viewReady()}:{}),
+      ...(painted?{framing:painted.sample()}:{}),
+      ...(painted||advanced?{viewReady:viewReady()}:{}),
       orbit:stage.orbit?.read()??null,grab,supports,
       projection:{matrix,left,top,width,height},
       resources:{...gl.info.memory,bodies:sim.world.bodies.len(),colliders:sim.world.colliders.len()}}
@@ -545,7 +662,7 @@ export function bindView(stage:Stage,sim:Sim,bodies:T.Object3D[],visuals:T.Objec
     return {center:[x,y],visible:inView(x,y)&&pick({clientX:x,clientY:y})===item}
   }
   return {aim,railDirection,pick,render,orbit:stage.orbit,framing:stage.framing,viewReady,drawable,hasFrame,setAnchor,get guide(){return guide},
-    hasParts:parts.size>0,partBasisAt,releaseAtRest,
+    hasParts:parts.size>0,hasGuardedParts:guarded.size>0,partsReady,partBasisAt,releaseAtRest,latches,resolveFocus,
     ...(import.meta.env.MODE==='observe'&&parts.size?{partPoints}:{}),
     ...(import.meta.env.MODE==='observe'?{observe,center,visualSource:()=>({stage,bodies,visuals})}:{})}
 }

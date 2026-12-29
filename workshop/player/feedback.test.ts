@@ -29,6 +29,10 @@ it('teaches available orbit controls on an idle device without hiding release an
   expect(read().read({...no,ok:true}).pending).toBe('等待确认')
   level.scene.orbit={minZoom:1,maxZoom:1}
   expect(read().read(no).pending).toBe('拖动空白处转视角')
+  level.scene.orbit.pan={limit:2}
+  expect(read().read(no,[],true).pending).toBe('拖动空白处平移镜头')
+  expect(read().read({...no,type:'release',children:[no]},[],true).pending).toBe('请松手')
+  expect(read().read(no,[],false).pending).toBe('拖动空白处转视角')
   delete level.objects[0].controls
   expect(read().read(no).pending).toBe('请调整目标状态')
 })

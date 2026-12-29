@@ -10,23 +10,51 @@ export function isCloseView(initial:View,current:View){
 }
 
 export function controlFeedback(gauge:NonNullable<ReturnType<typeof controls>['gauge']>){
-  const {state,label,unit,gesture,degraded}=gauge
+  const {state,label,unit,gesture,degraded,dragIssue}=gauge
   const {spec,q,on,value,active}=state
-  const ticks=Math.min(20,spec.steps??10)
-  const progress=(q-spec.min)/(spec.max-spec.min)
   const number=(v:number)=>String(Number(v.toFixed(2)))
-  const text=spec.type==='toggle'?(on?'开':'关'):spec.map||spec.reverse?number(value)+(spec.unit??''):
+  if(spec.latch){
+    const distance=Math.abs(q-spec.initial),progress=distance/(spec.max-spec.min)
+    const {catchAt,tripAt}=spec.latch
+    const source=state.returnSource&&({manual:'二次下压',cancel:'实体取消',complete:'完成信号'} as const)[state.returnSource]
+    const action=state.returning?(source?source+'，回程中':'回程中'):
+      source?source+(gauge.detached&&gauge.held?'，已复位，请松手':'，已复位'):gauge.detached?'已脱扣':
+      dragIssue?'请调整视角，沿轴重试':
+      state.latched?(active?'再压至 '+number(tripAt*100)+'% 脱扣':'已卡住，再压可释放'):
+      !active?'已复位':progress+2*Number.EPSILON>=catchAt?'松手即可卡住':'压至 '+number(catchAt*100)+'% 再松手'
+    return {hint:[label,number(distance*1000)+' mm',action].join('　'),progress,ticks:10}
+  }
+  if(gauge.key){
+    const depth=Math.abs(q-spec.initial)
+    const progress=depth/Math.abs(spec.pressed!-spec.initial)
+    const action=active?(gauge.key.wasLatched?'已保持，正在按住':'按住预览'):
+      !gauge.inside?'未提交':!gauge.activated?(state.latched?'仍保持':'当前组合不能切换'):
+      state.latched?'已保持':gauge.key.wasLatched?'已释放':q===spec.initial?'已复位':'回弹中'
+    const travel=unit==='m'?number(depth*1000)+' mm':number(depth)+'°'
+    return {hint:[label,travel,action].join('　'),progress,ticks:1}
+  }
+  const stops=spec.stops
+  const ticks=Math.min(20,stops?stops.length-1:spec.steps??10)
+  // The meter shows panel order, not the raw mechanical angle. In particular
+  // a decreasing scale reaches its highest reading at the low end of q.
+  const descending=stops?stops[0].value>stops[1].value:spec.strict&&spec.reverse
+  const ratio=stops?state.index/(stops.length-1):(q-spec.min)/(spec.max-spec.min)
+  const progress=descending?1-ratio:ratio
+  const text=spec.type==='toggle'?(on?'开':'关'):stops?String(value)+(spec.unit??''):
+    spec.map||spec.reverse?number(value)+(spec.unit??''):
     unit==='m'?number(q*1000)+' mm':number(q)+'°'
-  const atEnd=q===spec.min?'已到下限':q===spec.max?'已到上限':''
+  const atEnd=progress===0?'已到下限':progress===1?'已到上限':''
   const action=spec.type==='press'?(active?'按下':q===spec.initial?'已复位':'回弹中'):
     spec.type==='toggle'?(active?'松手切换':''):atEnd||(!active?'已设定':
     gesture==='arcDrag'?'绕中心转动':gesture==='axisDrag'?'沿轴拖动':'左右拖动')
-  const hint=degraded?'请避开轴心，调整视角后重试':[label,text,action].filter(Boolean).join('　')
+  const hint=dragIssue==='projection'?'请调整视角，沿可见方向重试':
+    dragIssue?'请沿外缘继续转动':degraded?'请避开轴心，调整视角后重试':[label,text,action].filter(Boolean).join('　')
   return {hint,progress,ticks}
 }
 
 type Input={
   gesture:string
+  panMode?:boolean
   missed:boolean
   guide:Pick<CarryGuide,'state'|'unstable'>|null
   rail:boolean
@@ -50,7 +78,7 @@ function instruction({guide,gesture}:Input){
 
 export function playerFeedback(goals:ReturnType<typeof placementGoals>,sim:Sim,input:Input){
   const {objects,detail}=sim.readFeedback()
-  const {count,held,holding,pending,invalid}=goals.read(detail,objects)
+  const {count,held,holding,pending,invalid}=goals.read(detail,objects,input.panMode)
   const {kind,total,clearance}=goals
   const {rail,collection}=input
   const tally=labels[kind]+(rail?' ':'　')+count+' / '+total

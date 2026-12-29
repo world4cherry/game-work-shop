@@ -17,6 +17,8 @@ import {selectLevel,showGroup} from './navigation'
 import {debugView} from './debug-view'
 import {visualSession} from './visual-session'
 import {diagnostics,drawSample} from './diagnostics'
+import {connectViewButtons,type ViewButton} from './view-buttons'
+import type {OrbitReading} from './orbit'
 
 const $=(selector:string)=>document.querySelector<HTMLElement>(selector)!
 const canvas=document.querySelector('canvas')!
@@ -116,10 +118,22 @@ function run(level:Level,goals:ReturnType<typeof placementGoals>,sim:Sim,ui:Retu
     ? debugView(sim,ui,signal) : undefined
   let raf=0
   let rendered=0
+  const viewTools=ui.orbit?.advanced&&level.scene.orbit?connectViewButtons(level.scene.orbit,signal,input,
+    ui.orbit,()=>rendered,()=>ui.viewReady()&&ui.partsReady()):undefined
+  const focusObjects=import.meta.env.MODE==='observe'?new Set(level.scene.orbit?.views?.flatMap(v=>v.focus?[v.focus.object]:[])):undefined
+  function focusOrigins(){
+    const result:Record<string,number[]>=Object.create(null)
+    for(const object of focusObjects??[]){
+      const origin=ui.resolveFocus({object})
+      if(origin)result[object]=origin.toArray()
+    }
+    return result
+  }
   let ready=false
   let readyAt:number|undefined
   const draws:(ReturnType<typeof drawSample>&ReturnType<typeof outputEvidence>&{
-    startedAt:number,units?:number,capture?:typeof input.capture})[]=[]
+    startedAt:number,units?:number,capture?:typeof input.capture,orbit?:OrbitReading,
+    viewButtons?:Record<string,ViewButton>,focusOrigins?:Record<string,number[]>})[]=[]
   const switches=import.meta.env.MODE==='observe'?sim.items.filter(o=>o.click?.action==='toggle'):[]
   const history:{tick:number,time:number,elapsed:number,pageShown:boolean,units?:number}[]=[]
   const pauses:{tick:number,time:number,paused:boolean}[]=[]
@@ -143,18 +157,19 @@ function run(level:Level,goals:ReturnType<typeof placementGoals>,sim:Sim,ui:Retu
     return true
   }
   function frameHeading(view:typeof initialView){
-    if((pushLift||rail||sim.hasControls)&&initialView&&view){
-      document.body.classList.toggle('close-view',isCloseView(initialView,view))
+    if((pushLift||rail||sim.hasControls||viewTools)&&initialView&&view){
+      document.body.classList.toggle('close-view',!!view.view||isCloseView(initialView,view))
     }
   }
   function render(){
     // A controlled barrier or a high-refresh frame can paint without a step.
     input.cancelStale()
-    frameHeading(ui.orbit?.read())
+    const activeView=ui.orbit?.read()
+    frameHeading(activeView)
     const startedAt=import.meta.env.MODE==='observe'?performance.now():0
     const readings=panel?readOutputs(outputSpecs,sim.signals.values):undefined
     const pose=ui.render(clock.presenting?win.motion:undefined,clock.elapsed,input.pressed,input.carryPointer,input.activePart,readings)
-    if(ui.framing&&!ui.viewReady())return false
+    if((ui.framing||viewTools)&&!ui.viewReady())return false
     if(panel&&readings){
       outputs=readings
       panel(outputs)
@@ -166,8 +181,9 @@ function run(level:Level,goals:ReturnType<typeof placementGoals>,sim:Sim,ui:Retu
       history.push({tick:sim.tick,time:performance.now(),elapsed:clock.elapsed,pageShown:false,...pose,...(time?{units:time.units}:{})})
     }
     rendered++
+    viewTools?.update()
     if(undo)undo.disabled=!sim.moves||!!input.pressed||clock.presenting
-    const feedback=playerFeedback(goals,sim,{collection,rail,railNotice:input.railNotice,
+    const feedback=playerFeedback(goals,sim,{collection,rail,railNotice:input.railNotice,panMode:activeView?.panMode,
       guide:ui.guide,gesture:input.gesture,missed:input.missed})
     const gauge=sim.hasControls&&!sim.hold.events?input.gauge:undefined
     const reading=gauge&&controlFeedback(gauge)
@@ -183,6 +199,7 @@ function run(level:Level,goals:ReturnType<typeof placementGoals>,sim:Sim,ui:Retu
       const eliminated=sim.items.filter(o=>o.click?.action==='eliminate'&&!o.alive).length
       const draw={...drawSample(ui,switches,input.pressed,rendered,sim.tick,input.received),
         ...outputEvidence(),
+        ...(viewTools?{orbit:ui.orbit!.read(),viewButtons:viewTools.sample(),focusOrigins:focusOrigins()}:{}),
         ...(ui.hasParts?{capture:input.capture}:{}),
         startedAt,...(time?{units:time.units}:{}),
         eliminated,status:hint,
@@ -291,19 +308,24 @@ function run(level:Level,goals:ReturnType<typeof placementGoals>,sim:Sim,ui:Retu
     const drawWindow=(after:number)=>{
       // Preserve the raw history, but do not offer hidden/stale points to
       // a live reader before the replacement frame has been drawn.
-      const last=(ui.framing||ui.hasParts)&&!ui.viewReady()?undefined:draws.at(-1),frame=sim.frames.at(-1)!
+      const stale=(ui.framing||ui.hasParts||viewTools)&&!ui.viewReady()||ui.hasParts&&!ui.partsReady()
+      const last=stale?undefined:draws.at(-1),frame=sim.frames.at(-1)!
       let i=input.samples.length-1
       while(i>=0&&input.samples[i].type!=='pointerdown')i--
       const down=input.samples[i]
       const recent=last?draws.slice(-24):[]
       const rows=after<0?recent.slice(after):recent.filter(d=>d.seq>after)
       return structuredClone({tick:sim.tick,rendered,screen:last?.screen??{},visible:last?.visible??{},
+        ...(viewTools?{orbit:last?.orbit,viewButtons:last?.viewButtons??{},focusOrigins:last?.focusOrigins??{}}:{}),
         ...(ui.hasParts?{parts:last?.parts??{},capture:input.capture}:{}),
         frames:[{tick:frame.tick,time:frame.time}],input:down?[{type:down.type,time:down.time}]:[],
-        draws:rows.map(({seq,tick,time,startedAt,screen,visible,parts,capture,received})=>
-          ({seq,tick,time,startedAt,screen,visible,...(parts?{parts,capture,received}:{})}))})
+        draws:rows.map(({seq,tick,time,startedAt,screen,visible,parts,capture,received,orbit,viewButtons,focusOrigins})=>
+          ({seq,tick,time,startedAt,screen,visible,...(parts?{parts,capture,received}:{}),
+            ...(viewTools?{orbit,viewButtons,focusOrigins,received}:{})}))})
     }
     const observe=(since=0,afterDraw=0,afterInput=0)=>since===-3?drawWindow(afterDraw):structuredClone({...ui.observe!(),
+      ...(viewTools?{viewButtons:ui.viewReady()?draws.at(-1)?.viewButtons??{}:{},
+        focusOrigins:ui.viewReady()?draws.at(-1)?.focusOrigins??{}:{}}:{}),
       ...outputEvidence(),
       ...(sim.hasControls?{controls:sim.controls.snapshot()}:{}),
       ...(ui.hasParts?{capture:input.capture,lastPartEnd:input.lastPartEnd,previousPartEnd}:{}),

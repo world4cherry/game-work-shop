@@ -3,6 +3,7 @@ import {Box3,InstancedMesh,MathUtils,Matrix4,Mesh,Ray as Sight,Triangle,Vector3,
   type Camera,type Object3D} from 'three'
 import type {Sim} from '../engine/world'
 import type {viewCamera} from './camera-projection'
+import {UnsafePresentation} from './camera-framing'
 
 type Sweep=NonNullable<ReturnType<typeof viewCamera>['framing']>['sweep']
 const {degToRad}=MathUtils
@@ -51,7 +52,7 @@ export function eyeClearance(sim:Sim,sweep:Sweep,scenery:Object3D[]=[]){
             return !hit||hit.isInside?0:p.distanceTo(hit.point)
           }))
           throw Error(`E_FRAMING /scene/orbit 镜头旋转路径穿过实体 ${o.s.id}，请调整镜头范围或旋转限角`)
-        if(ray&&c.castRay(ray,retreat,true)>=0)throw Error(`E_FRAMING /onWin/0/motion 镜头后移路径被实体 ${o.s.id} 阻挡`)
+        if(ray&&c.castRay(ray,retreat,true)>=0)throw new UnsafePresentation(`E_FRAMING /onWin/0/motion 镜头后移路径被实体 ${o.s.id} 阻挡`)
       }
     }
     checkScenery(scenery,camera,radius,camera===checked?undefined:sweep,retreat)
@@ -82,7 +83,9 @@ function checkScenery(roots:Object3D[],camera:Camera,radius:number,sweep:Sweep,r
     const {a,b,c}=triangle
     const vertex=(v:Vector3,i:number)=>mesh.getVertexPosition(index?index.getX(i):i,v).applyMatrix4(transform)
     const distance=(p:Vector3)=>triangle.closestPointToPoint(p,closest).distanceTo(p)
-    const blocked=(path:string)=>{throw Error('E_FRAMING '+path+' 与可见静态网格 '+label+' 相交，请调整场景或限角')}
+    const blocked=(path:string,Failure:ErrorConstructor|typeof UnsafePresentation=Error)=>{
+      throw new Failure('E_FRAMING '+path+' 与可见静态网格 '+label+' 相交，请调整场景或限角')
+    }
     // For a fixed eye already inside a closed solid, no surface need touch
     // the eye. Weld coincident seam vertices only for this parity check.
     const enclosed=bounds.containsPoint(eye)
@@ -114,7 +117,7 @@ function checkScenery(roots:Object3D[],camera:Camera,radius:number,sweep:Sweep,r
             eye.distanceTo(scratch)<=retreat+margin
           if(distance(end)<=margin||segment.intersectTriangle(a,b,c,false,scratch)&&
             eye.distanceTo(scratch)<=retreat+margin||onEdge(a,b)||onEdge(b,c)||onEdge(c,a))
-            blocked('/onWin/0/motion 后移路径')
+            blocked('/onWin/0/motion 后移路径',UnsafePresentation)
         }
       }
     }

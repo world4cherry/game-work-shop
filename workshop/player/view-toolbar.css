@@ -1,0 +1,111 @@
+/* The camera controls belong to the active scene. Keep the middle of the canvas clear. */
+body.view-enabled header {
+  z-index:3;
+  gap:16px;
+  top:max(14px,env(safe-area-inset-top));
+}
+body.view-enabled header > :is(.brand,.bar){flex:none}
+body.view-enabled.view-panning canvas{cursor:grab}
+body.view-enabled.view-panning canvas:active{cursor:grabbing}
+#view-toolbar {
+  --view-ink:var(--ink,#173d40);
+  display:flex;
+  align-items:center;
+  gap:9px;
+  min-width:0;
+  color:var(--view-ink);
+  text-align:center;
+}
+#view-toolbar .view-tools,#view-toolbar [data-view-strip] {
+  display:flex;
+  gap:2px;
+  padding:3px;
+  border-radius:18px;
+  background:#fffffff0;
+  box-shadow:0 2px 10px #132a3010,inset 0 0 0 1px #14363820;
+  pointer-events:auto;
+}
+#view-toolbar .view-tools{flex:none}
+#view-toolbar [data-view-strip] {
+  min-width:0;
+  overflow-x:auto;
+  overscroll-behavior-x:contain;
+  scrollbar-width:thin;
+  scrollbar-color:#45606355 transparent;
+  touch-action:pan-x;
+  scroll-padding-inline:4px;
+}
+#view-toolbar button {
+  display:flex;align-items:center;justify-content:center;
+  flex:0 0 auto;
+  width:auto;
+  min-width:44px;
+  min-height:44px;
+  height:44px;
+  padding:0 13px;
+  margin:0;
+  border:0;
+  border-radius:14px;
+  color:inherit;
+  font-family:inherit;font-size:14px;font-weight:600;line-height:1.1;
+  background:transparent;
+  box-shadow:none;
+  white-space:nowrap;
+  transform:none;
+}
+#view-toolbar button > *{pointer-events:none}
+#view-toolbar button > span{display:block;max-width:11em;overflow:hidden;text-overflow:ellipsis}
+#view-toolbar .view-tools button{flex-direction:column;gap:2px;padding:0 4px;font-size:11px}
+#view-toolbar [data-view-strip] button{touch-action:pan-x}
+#view-toolbar svg{height:19px;width:19px;fill:none;stroke:currentColor;stroke-width:1.85;stroke-linecap:round;stroke-linejoin:round}
+#view-toolbar button:disabled{opacity:1;cursor:default}
+#view-toolbar button[data-view=back]:disabled{opacity:.4}
+@media(hover:hover){
+  #view-toolbar button:enabled:hover{background:#30575b15}
+}
+#view-toolbar button:enabled:active{background:#30575b22}
+#view-toolbar button[aria-pressed=true]{background:var(--view-ink);color:white}
+#view-toolbar button[aria-pressed=true]:enabled:is(:active,:hover){background:#295b5c}
+#view-toolbar button:focus-visible{outline:2px solid #b85a24;outline-offset:-3px}
+body.view-enabled main,
+body.view-enabled.gallery main,
+body.view-enabled.collection main {
+  top:max(80px,calc(60px + env(safe-area-inset-top)));
+}
+body.view-enabled.close-view.gallery:not(.collection) main{
+  top:max(78px,calc(58px + env(safe-area-inset-top)));
+  width:min(92%,720px)
+}
+@media(max-width:980px) {
+  body.view-enabled header{gap:6px;width:94%}
+  body.view-enabled header>.brand{display:none}
+  #view-toolbar{gap:6px}
+}
+@media(max-width:760px) and (min-height:551px) {
+  #view-toolbar [data-view-strip] {
+    position:absolute;
+    width:max-content;max-width:100%;
+    left:0;right:0;top:calc(100% + 8px);
+    margin:auto;
+  }
+  #view-toolbar [data-view-strip] button{padding-inline:10px;font-size:13px}
+  body.view-enabled:has([data-view-strip]) main,
+  body.view-enabled:has([data-view-strip]).gallery:not(.collection) main {
+    top:max(138px,calc(124px + env(safe-area-inset-top)));
+    width:93%;
+  }
+}
+@media(max-height:550px) {
+  body.view-enabled header{top:max(5px,env(safe-area-inset-top));width:96%;gap:6px}
+  body.view-enabled header>.brand{display:none}
+  body.view-enabled.gallery:not(.collection) main,body.view-enabled.gallery.close-view:not(.collection) main,body.view-enabled main{
+    top:max(64px,calc(57px + env(safe-area-inset-top)));
+    width:84%;max-width:700px
+  }
+  body.view-enabled main :is(h1,small){display:none}
+  #view-toolbar [data-view-strip] button{padding-inline:7px;font-size:12px}
+}
+@media(max-width:580px) and (max-height:550px) {
+  body.view-enabled header:has([data-view-strip]) .bar{gap:1px}
+  body.view-enabled header:has([data-view-strip]) #view-toolbar .view-tools button{min-width:36px}
+}

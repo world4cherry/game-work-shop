@@ -53,9 +53,14 @@ export function placementGoals(level:Level){
   // Small, real controls can be easier to see after a zoom. Only advertise
   // gestures that are enabled, and leave object/hold instructions intact.
   const limits=level.scene.orbit&&orbitLimits(level.scene.orbit)
-  const orbitHint=limits&&level.objects.some(o=>o.controls?.length)?[
+  const controls=level.objects.some(o=>o.controls?.length)
+  const orbitHint=limits&&controls?[
     limits.minZoom<limits.maxZoom?'双指或滚轮缩放':'',
     limits.yawLimit>0||limits.minPitch<limits.maxPitch?'拖动空白处转视角':''
+  ].filter(Boolean).join('　·　'):''
+  const panHint=limits&&controls&&level.scene.orbit?.pan?[
+    limits.minZoom<limits.maxZoom?'双指或滚轮缩放':'',
+    '拖动空白处平移镜头'
   ].filter(Boolean).join('　·　'):''
   const rules=leaves(root.type==='hold'?root.child:root).map(node=>{
     const ids='tag' in node ? level.objects.filter(o=>o.tags?.includes(node.tag)).map(o=>o.id)
@@ -69,7 +74,8 @@ export function placementGoals(level:Level){
   const kind:Exclude<Contribution,'gate'>|'mixed'=!total?'stage':kinds.size===1?[...kinds][0]:'mixed'
   const clearance=kind==='clear'&&primary.length===1&&!level.scene.task&&!level.scene.title
 
-  function read(detail:Detail|null,objects:readonly RuleObject[]=[]){
+  function read(detail:Detail|null,objects:readonly RuleObject[]=[],panning=false){
+    const viewHint=panning&&panHint||orbitHint
     const held=detail?.type==='release'
     const tree=held?detail.children![0]:detail
     if(!tree||tree.type==='invalid')return {count:0,held,pending:'目标无效或复位中',invalid:true}
@@ -85,7 +91,7 @@ export function placementGoals(level:Level){
         if(!result.ok)gate ||= todo(result)
         continue
       }
-      if(!result.ok)task ||= node.type==='state'&&orbitHint?orbitHint:todo(result)
+      if(!result.ok)task ||= node.type==='state'&&viewHint?viewHint:todo(result)
       if(!total)continue
       for(const id of ids){
         const o=byId.get(id)

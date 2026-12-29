@@ -115,13 +115,25 @@ export function withCredits(html, rows, byText) {
     '#model-credits section{border-top:1px solid #c9dddb;padding:10px 0}'+
     '#model-credits a{padding:0;text-decoration:underline;display:inline;font:inherit;white-space:normal;overflow-wrap:anywhere}'+
     '#model-credits pre{white-space:pre-wrap}'+
+    // A transformed footer would make the expanded disclosure relative to the
+    // footer instead of the viewport. Keep the same centering without it.
+    'footer:has(>#model-credits){transform:none;left:0;right:0;margin-inline:auto}'+
+    'footer>#model-credits{pointer-events:auto;text-align:left}'+
     '@media(max-width:860px){#model-credits:not([open]){bottom:calc(max(5dvh,env(safe-area-inset-bottom)) + 64px)}'+
     'body.gallery:not(.collection):has(nav.external a:only-child) #model-credits:not([open]){'+
     'bottom:max(22px,env(safe-area-inset-bottom));left:5px;font-size:12px}'+
-    'body.gallery:not(.collection) #model-credits summary{padding:12px 6px}}'+
+    'body.gallery:not(.collection) #model-credits summary{padding:12px 6px}'+
+    // Share the last row with restart. Status, progress and undo keep their
+    // own full rows even when a hint wraps or the progress bar is hidden.
+    'body.collection footer:has(nav.external>a:only-child):has(>#model-credits:not([open])){'+
+    'display:grid;grid-template-columns:auto minmax(0,1fr);column-gap:8px;justify-items:center}'+
+    'body.collection footer>:not(nav,#model-credits){grid-column:1/-1}'+
+    'body.collection footer nav.external:has(>a:only-child){order:1;width:100%}'+
+    'body.collection footer:has(nav.external>a:only-child) #model-credits:not([open]){position:static;font-size:12px}}'+
     '</style>'
   if(!html.includes('</body>')||!html.includes('</head>'))throw Error('E_PLAYER missing credit anchors')
-  return html.replace('</head>',()=>css+'</head>').replace('</body>',()=>markup+'</body>')
+  const anchor=html.includes('</footer>')?'</footer>':'</body>'
+  return html.replace('</head>',()=>css+'</head>').replace(anchor,()=>markup+anchor)
 }
 
 // Include only runtime resources referenced by this one revision.

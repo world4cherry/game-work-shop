@@ -1,0 +1,576 @@
+{
+  "schemaVersion": 1,
+  "id": "b2-crayons",
+  "revision": 2,
+  "seed": 4202,
+  "scene": {
+    "template": "studio@1",
+    "gravity": [
+      0,
+      -9.81,
+      0
+    ],
+    "title": "蜡笔归筒",
+    "task": "长按半秒提笔，拖到筒口松手。两支都要插好。",
+    "camera": "perspective",
+    "art": "art@1",
+    "framing": {
+      "profile": "natural@1",
+      "min": [
+        -2.68,
+        -0.16,
+        -1.78
+      ],
+      "max": [
+        2.68,
+        4.46,
+        1.78
+      ]
+    },
+    "orbit": {
+      "center": [
+        0,
+        1.78,
+        0
+      ],
+      "yawLimit": 180,
+      "minPitch": 28,
+      "maxPitch": 87,
+      "minZoom": 0.8,
+      "maxZoom": 2,
+      "views": [
+        {
+          "id": "near",
+          "label": "近看",
+          "center": [
+            0,
+            1.26,
+            0
+          ],
+          "yaw": 0,
+          "pitch": 51,
+          "zoom": 1.36
+        },
+        {
+          "id": "above",
+          "label": "俯看筒口",
+          "center": [
+            0,
+            0.81,
+            -0.1
+          ],
+          "yaw": 0,
+          "pitch": 79,
+          "zoom": 1.35
+        },
+        {
+          "id": "side",
+          "label": "斜看笔尖",
+          "center": [
+            0,
+            1.03,
+            -0.15
+          ],
+          "yaw": 27,
+          "pitch": 32,
+          "zoom": 1.15
+        }
+      ]
+    }
+  },
+  "objects": [
+    {
+      "id": "desk",
+      "prefab": "box@1",
+      "size": [
+        6.48,
+        0.26,
+        4.32
+      ],
+      "position": [
+        0,
+        -0.13,
+        0
+      ],
+      "physics": {
+        "type": "fixed",
+        "friction": 0.75,
+        "restitution": 0,
+        "material": "wood"
+      }
+    },
+    {
+      "id": "pot",
+      "prefab": "box@1",
+      "size": [
+        2,
+        2,
+        2
+      ],
+      "position": [
+        0,
+        1,
+        -0.48
+      ],
+      "physics": {
+        "type": "fixed",
+        "friction": 0.75,
+        "restitution": 0,
+        "parts": [
+          {
+            "shape": "cylinder",
+            "size": [
+              1.84,
+              0.32,
+              1.84
+            ],
+            "offset": [
+              0,
+              -0.84,
+              0
+            ]
+          },
+          {
+            "shape": "box",
+            "offset": [
+              0,
+              0.1,
+              -0.9
+            ],
+            "size": [
+              0.88,
+              1.8,
+              0.21
+            ]
+          },
+          {
+            "shape": "box",
+            "offset": [
+              -0.9,
+              0.1,
+              0
+            ],
+            "size": [
+              0.21,
+              1.8,
+              0.88
+            ]
+          },
+          {
+            "shape": "box",
+            "offset": [
+              -0.56,
+              0.1,
+              -0.74
+            ],
+            "size": [
+              0.24,
+              1.8,
+              0.26
+            ]
+          },
+          {
+            "shape": "box",
+            "offset": [
+              -0.756,
+              0.1,
+              -0.544
+            ],
+            "size": [
+              0.156,
+              1.8,
+              0.236
+            ]
+          },
+          {
+            "shape": "box",
+            "offset": [
+              -0.56,
+              0.1,
+              0.74
+            ],
+            "size": [
+              0.24,
+              1.8,
+              0.26
+            ]
+          },
+          {
+            "shape": "box",
+            "offset": [
+              -0.756,
+              0.1,
+              0.544
+            ],
+            "size": [
+              0.156,
+              1.8,
+              0.236
+            ]
+          },
+          {
+            "shape": "box",
+            "offset": [
+              0,
+              0.1,
+              0.9
+            ],
+            "size": [
+              0.88,
+              1.8,
+              0.21
+            ]
+          },
+          {
+            "shape": "box",
+            "offset": [
+              0.9,
+              0.1,
+              0
+            ],
+            "size": [
+              0.21,
+              1.8,
+              0.88
+            ]
+          },
+          {
+            "shape": "box",
+            "offset": [
+              0.56,
+              0.1,
+              -0.74
+            ],
+            "size": [
+              0.24,
+              1.8,
+              0.26
+            ]
+          },
+          {
+            "shape": "box",
+            "offset": [
+              0.756,
+              0.1,
+              -0.544
+            ],
+            "size": [
+              0.156,
+              1.8,
+              0.236
+            ]
+          },
+          {
+            "shape": "box",
+            "offset": [
+              0.56,
+              0.1,
+              0.74
+            ],
+            "size": [
+              0.24,
+              1.8,
+              0.26
+            ]
+          },
+          {
+            "shape": "box",
+            "offset": [
+              0.756,
+              0.1,
+              0.544
+            ],
+            "size": [
+              0.156,
+              1.8,
+              0.236
+            ]
+          }
+        ],
+        "material": "ceramic"
+      }
+    },
+    {
+      "id": "a",
+      "prefab": "box@1",
+      "size": [
+        0.66,
+        2.42,
+        0.66
+      ],
+      "position": [
+        -1.97,
+        0.331,
+        0.18
+      ],
+      "rotation": [
+        -90,
+        0,
+        0
+      ],
+      "tags": [
+        "crayons"
+      ],
+      "physics": {
+        "type": "dynamic",
+        "mass": 0.5,
+        "material": "plastic",
+        "collider": {
+          "shape": "cylinder",
+          "size": [
+            0.66,
+            2.42,
+            0.66
+          ]
+        },
+        "friction": 0.82,
+        "restitution": 0,
+        "damping": 2.6,
+        "angularDamping": 4.3,
+        "lockRotation": false,
+        "pushable": true
+      },
+      "behaviors": [
+        {
+          "type": "drag",
+          "plane": "XZ",
+          "gesture": "pushLift",
+          "canPush": true,
+          "carryHeight": 4.1,
+          "maxPushForce": 2.35,
+          "releaseSpeed": 0,
+          "liftMode": "vertical"
+        },
+        {
+          "type": "snap",
+          "position": [
+            -0.38,
+            1.534,
+            -0.48
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ],
+          "radius": 0.68,
+          "heightTolerance": 2.76,
+          "viaTop": true,
+          "aimHeight": 2,
+          "lock": true
+        }
+      ]
+    },
+    {
+      "id": "b",
+      "prefab": "box@1",
+      "size": [
+        0.66,
+        2.42,
+        0.66
+      ],
+      "position": [
+        1.97,
+        0.331,
+        0.18
+      ],
+      "rotation": [
+        -90,
+        0,
+        0
+      ],
+      "tags": [
+        "crayons"
+      ],
+      "physics": {
+        "type": "dynamic",
+        "mass": 0.5,
+        "material": "plastic",
+        "collider": {
+          "shape": "cylinder",
+          "size": [
+            0.66,
+            2.42,
+            0.66
+          ]
+        },
+        "friction": 0.82,
+        "restitution": 0,
+        "damping": 2.6,
+        "angularDamping": 4.3,
+        "lockRotation": false,
+        "pushable": true
+      },
+      "behaviors": [
+        {
+          "type": "drag",
+          "plane": "XZ",
+          "gesture": "pushLift",
+          "canPush": true,
+          "carryHeight": 4.1,
+          "maxPushForce": 2.35,
+          "releaseSpeed": 0,
+          "liftMode": "vertical"
+        },
+        {
+          "type": "snap",
+          "position": [
+            0.38,
+            1.534,
+            -0.48
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ],
+          "radius": 0.68,
+          "heightTolerance": 2.76,
+          "viaTop": true,
+          "aimHeight": 2,
+          "lock": true
+        }
+      ]
+    },
+    {
+      "id": "west",
+      "prefab": "box@1",
+      "size": [
+        0.14,
+        0.22,
+        4.35
+      ],
+      "position": [
+        -3.17,
+        0.11,
+        0
+      ],
+      "physics": {
+        "type": "fixed",
+        "friction": 0.75,
+        "restitution": 0
+      }
+    },
+    {
+      "id": "north",
+      "prefab": "box@1",
+      "size": [
+        6.2,
+        0.22,
+        0.13
+      ],
+      "position": [
+        0,
+        0.11,
+        -2.095
+      ],
+      "physics": {
+        "type": "fixed",
+        "friction": 0.75,
+        "restitution": 0
+      }
+    },
+    {
+      "id": "east",
+      "prefab": "box@1",
+      "size": [
+        0.14,
+        0.22,
+        4.35
+      ],
+      "position": [
+        3.17,
+        0.11,
+        0
+      ],
+      "physics": {
+        "type": "fixed",
+        "friction": 0.75,
+        "restitution": 0
+      }
+    },
+    {
+      "id": "south",
+      "prefab": "box@1",
+      "size": [
+        6.2,
+        0.22,
+        0.13
+      ],
+      "position": [
+        0,
+        0.11,
+        2.095
+      ],
+      "physics": {
+        "type": "fixed",
+        "friction": 0.75,
+        "restitution": 0
+      }
+    }
+  ],
+  "zones": [],
+  "winCondition": {
+    "type": "all",
+    "children": [
+      {
+        "type": "allReleased",
+        "tag": "crayons"
+      },
+      {
+        "type": "at",
+        "target": "a",
+        "position": [
+          -0.38,
+          1.534,
+          -0.48
+        ],
+        "tolerance": 0.035
+      },
+      {
+        "type": "angle",
+        "target": "a",
+        "axis": "up",
+        "value": 0,
+        "tolerance": 4
+      },
+      {
+        "type": "compare",
+        "target": "a",
+        "property": "locked",
+        "op": "==",
+        "value": true
+      },
+      {
+        "type": "at",
+        "target": "b",
+        "position": [
+          0.38,
+          1.534,
+          -0.48
+        ],
+        "tolerance": 0.035
+      },
+      {
+        "type": "angle",
+        "target": "b",
+        "axis": "up",
+        "value": 0,
+        "tolerance": 4
+      },
+      {
+        "type": "compare",
+        "target": "b",
+        "property": "locked",
+        "op": "==",
+        "value": true
+      }
+    ]
+  },
+  "onWin": [
+    {
+      "type": "showSuccess",
+      "message": "两支蜡笔都插好了，小猫可以收工啦！"
+    }
+  ]
+}

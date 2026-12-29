@@ -1,0 +1,91 @@
+{
+  "schemaVersion": 1,
+  "levelId": "b3-tower",
+  "revision": 1,
+  "seed": 4203,
+  "timeoutMs": 19500,
+  "steps": [
+    {
+      "type": "wait",
+      "durationMs": 440,
+      "timeoutMs": 5500
+    },
+    {
+      "type": "down",
+      "target": "red",
+      "durationMs": 830,
+      "timeoutMs": 5500
+    },
+    {
+      "type": "move",
+      "world": [
+        0,
+        0.64,
+        0.24
+      ],
+      "durationMs": 640,
+      "timeoutMs": 5500
+    },
+    {
+      "type": "wait",
+      "durationMs": 220,
+      "timeoutMs": 5500
+    },
+    {
+      "type": "up",
+      "world": [
+        0,
+        0.64,
+        0.24
+      ],
+      "durationMs": 0,
+      "timeoutMs": 5500
+    },
+    {
+      "type": "wait",
+      "durationMs": 1270,
+      "timeoutMs": 5500
+    },
+    {
+      "type": "down",
+      "target": "green",
+      "durationMs": 830,
+      "timeoutMs": 5500
+    },
+    {
+      "type": "move",
+      "world": [
+        0,
+        0.64,
+        0.24
+      ],
+      "durationMs": 640,
+      "timeoutMs": 5500
+    },
+    {
+      "type": "wait",
+      "durationMs": 220,
+      "timeoutMs": 5500
+    },
+    {
+      "type": "up",
+      "world": [
+        0,
+        0.64,
+        0.24
+      ],
+      "durationMs": 0,
+      "timeoutMs": 5500
+    },
+    {
+      "type": "wait",
+      "durationMs": 1270,
+      "timeoutMs": 5500
+    },
+    {
+      "type": "wait",
+      "durationMs": 1300,
+      "timeoutMs": 5500
+    }
+  ]
+}

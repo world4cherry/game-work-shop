@@ -1,0 +1,869 @@
+{
+  "schemaVersion": 1,
+  "levelId": "b1-books",
+  "revision": 1,
+  "seed": 4201,
+  "cases": [
+    {
+      "id": "idle",
+      "source": "author",
+      "initial": "reset",
+      "steps": [],
+      "observeMs": 900,
+      "expected": {
+        "raw": {
+          "objects/red/position/0": -2.27,
+          "objects/red/position/2": 0.94,
+          "objects/blue/position/0": 0,
+          "objects/blue/position/2": -0.73,
+          "objects/green/position/0": 2.25,
+          "objects/green/position/2": 0.51
+        },
+        "settlements": 0,
+        "tolerance": 0.1
+      }
+    },
+    {
+      "id": "tap-only",
+      "source": "author",
+      "initial": "reset",
+      "steps": [
+        {
+          "type": "click",
+          "target": "blue",
+          "durationMs": 80,
+          "timeoutMs": 4200
+        }
+      ],
+      "observeMs": 900,
+      "expected": {
+        "raw": {
+          "objects/blue/position/0": 0,
+          "objects/blue/position/2": -0.73,
+          "objects/blue/dragging": false
+        },
+        "settlements": 0,
+        "tolerance": 0.1
+      }
+    },
+    {
+      "id": "two-only",
+      "source": "author",
+      "initial": "reset",
+      "steps": [
+        {
+          "type": "down",
+          "target": "red",
+          "durationMs": 90,
+          "timeoutMs": 4200
+        },
+        {
+          "type": "move",
+          "world": [
+            -1.69,
+            0.15805,
+            0.12
+          ],
+          "durationMs": 470,
+          "timeoutMs": 4200
+        },
+        {
+          "type": "up",
+          "world": [
+            -1.69,
+            0.15805,
+            0.12
+          ],
+          "durationMs": 0,
+          "timeoutMs": 4200
+        },
+        {
+          "type": "wait",
+          "durationMs": 270,
+          "timeoutMs": 4200
+        },
+        {
+          "type": "down",
+          "target": "blue",
+          "durationMs": 90,
+          "timeoutMs": 4200
+        },
+        {
+          "type": "move",
+          "world": [
+            0,
+            0.15805,
+            0.12
+          ],
+          "durationMs": 470,
+          "timeoutMs": 4200
+        },
+        {
+          "type": "up",
+          "world": [
+            0,
+            0.15805,
+            0.12
+          ],
+          "durationMs": 0,
+          "timeoutMs": 4200
+        },
+        {
+          "type": "wait",
+          "durationMs": 270,
+          "timeoutMs": 4200
+        }
+      ],
+      "observeMs": 900,
+      "expected": {
+        "raw": {
+          "objects/red/position/0": -1.69,
+          "objects/red/position/2": 0.12,
+          "objects/blue/position/0": 0,
+          "objects/blue/position/2": 0.12,
+          "objects/green/position/0": 2.25,
+          "objects/green/position/2": 0.51
+        },
+        "settlements": 0,
+        "tolerance": 0.1
+      }
+    },
+    {
+      "id": "offset-depth",
+      "source": "author",
+      "initial": "reset",
+      "steps": [
+        {
+          "type": "down",
+          "target": "red",
+          "durationMs": 90,
+          "timeoutMs": 4200
+        },
+        {
+          "type": "move",
+          "world": [
+            -1.69,
+            0.15805,
+            0.12
+          ],
+          "durationMs": 470,
+          "timeoutMs": 4200
+        },
+        {
+          "type": "up",
+          "world": [
+            -1.69,
+            0.15805,
+            0.12
+          ],
+          "durationMs": 0,
+          "timeoutMs": 4200
+        },
+        {
+          "type": "wait",
+          "durationMs": 270,
+          "timeoutMs": 4200
+        },
+        {
+          "type": "down",
+          "target": "blue",
+          "durationMs": 90,
+          "timeoutMs": 4200
+        },
+        {
+          "type": "move",
+          "world": [
+            0,
+            0.15805,
+            0.12
+          ],
+          "durationMs": 470,
+          "timeoutMs": 4200
+        },
+        {
+          "type": "up",
+          "world": [
+            0,
+            0.15805,
+            0.12
+          ],
+          "durationMs": 0,
+          "timeoutMs": 4200
+        },
+        {
+          "type": "wait",
+          "durationMs": 270,
+          "timeoutMs": 4200
+        },
+        {
+          "type": "down",
+          "target": "green",
+          "durationMs": 90,
+          "timeoutMs": 4200
+        },
+        {
+          "type": "move",
+          "world": [
+            1.69,
+            0.15805,
+            -0.65
+          ],
+          "durationMs": 470,
+          "timeoutMs": 4200
+        },
+        {
+          "type": "up",
+          "world": [
+            1.69,
+            0.15805,
+            -0.65
+          ],
+          "durationMs": 0,
+          "timeoutMs": 4200
+        },
+        {
+          "type": "wait",
+          "durationMs": 270,
+          "timeoutMs": 4200
+        }
+      ],
+      "observeMs": 900,
+      "expected": {
+        "raw": {
+          "objects/red/position/0": -1.69,
+          "objects/red/position/2": 0.12,
+          "objects/blue/position/0": 0,
+          "objects/blue/position/2": 0.12,
+          "objects/green/position/0": 1.69,
+          "objects/green/position/2": -0.65,
+          "objects/green/dragging": false
+        },
+        "settlements": 0,
+        "tolerance": 0.1
+      }
+    },
+    {
+      "id": "staircase",
+      "source": "author",
+      "initial": "reset",
+      "steps": [
+        {
+          "type": "click",
+          "view": "above",
+          "durationMs": 80,
+          "timeoutMs": 4200
+        },
+        {
+          "type": "down",
+          "target": "red",
+          "durationMs": 90,
+          "timeoutMs": 4200
+        },
+        {
+          "type": "move",
+          "world": [
+            -1.69,
+            0.15805,
+            0.245
+          ],
+          "durationMs": 470,
+          "timeoutMs": 4200
+        },
+        {
+          "type": "up",
+          "world": [
+            -1.69,
+            0.15805,
+            0.245
+          ],
+          "durationMs": 0,
+          "timeoutMs": 4200
+        },
+        {
+          "type": "wait",
+          "durationMs": 270,
+          "timeoutMs": 4200
+        },
+        {
+          "type": "down",
+          "target": "blue",
+          "durationMs": 90,
+          "timeoutMs": 4200
+        },
+        {
+          "type": "move",
+          "world": [
+            0,
+            0.15805,
+            0
+          ],
+          "durationMs": 470,
+          "timeoutMs": 4200
+        },
+        {
+          "type": "up",
+          "world": [
+            0,
+            0.15805,
+            0
+          ],
+          "durationMs": 0,
+          "timeoutMs": 4200
+        },
+        {
+          "type": "wait",
+          "durationMs": 270,
+          "timeoutMs": 4200
+        },
+        {
+          "type": "down",
+          "target": "green",
+          "durationMs": 90,
+          "timeoutMs": 4200
+        },
+        {
+          "type": "move",
+          "world": [
+            1.69,
+            0.15805,
+            -0.245
+          ],
+          "durationMs": 470,
+          "timeoutMs": 4200
+        },
+        {
+          "type": "up",
+          "world": [
+            1.69,
+            0.15805,
+            -0.245
+          ],
+          "durationMs": 0,
+          "timeoutMs": 4200
+        },
+        {
+          "type": "wait",
+          "durationMs": 270,
+          "timeoutMs": 4200
+        }
+      ],
+      "observeMs": 900,
+      "expected": {
+        "raw": {
+          "objects/red/position/0": -1.69,
+          "objects/red/position/2": 0.245,
+          "objects/blue/position/0": 0,
+          "objects/blue/position/2": 0,
+          "objects/green/position/0": 1.69,
+          "objects/green/position/2": -0.245,
+          "objects/green/dragging": false
+        },
+        "settlements": 0,
+        "tolerance": 0.03
+      }
+    },
+    {
+      "id": "wide-gap",
+      "source": "author",
+      "initial": "reset",
+      "steps": [
+        {
+          "type": "down",
+          "target": "red",
+          "durationMs": 90,
+          "timeoutMs": 4200
+        },
+        {
+          "type": "move",
+          "world": [
+            -1.69,
+            0.15805,
+            0.12
+          ],
+          "durationMs": 470,
+          "timeoutMs": 4200
+        },
+        {
+          "type": "up",
+          "world": [
+            -1.69,
+            0.15805,
+            0.12
+          ],
+          "durationMs": 0,
+          "timeoutMs": 4200
+        },
+        {
+          "type": "wait",
+          "durationMs": 270,
+          "timeoutMs": 4200
+        },
+        {
+          "type": "down",
+          "target": "blue",
+          "durationMs": 90,
+          "timeoutMs": 4200
+        },
+        {
+          "type": "move",
+          "world": [
+            0,
+            0.15805,
+            0.12
+          ],
+          "durationMs": 470,
+          "timeoutMs": 4200
+        },
+        {
+          "type": "up",
+          "world": [
+            0,
+            0.15805,
+            0.12
+          ],
+          "durationMs": 0,
+          "timeoutMs": 4200
+        },
+        {
+          "type": "wait",
+          "durationMs": 270,
+          "timeoutMs": 4200
+        },
+        {
+          "type": "down",
+          "target": "green",
+          "durationMs": 90,
+          "timeoutMs": 4200
+        },
+        {
+          "type": "move",
+          "world": [
+            2.42,
+            0.15805,
+            0.12
+          ],
+          "durationMs": 470,
+          "timeoutMs": 4200
+        },
+        {
+          "type": "up",
+          "world": [
+            2.42,
+            0.15805,
+            0.12
+          ],
+          "durationMs": 0,
+          "timeoutMs": 4200
+        },
+        {
+          "type": "wait",
+          "durationMs": 270,
+          "timeoutMs": 4200
+        }
+      ],
+      "observeMs": 900,
+      "expected": {
+        "raw": {
+          "objects/red/position/0": -1.69,
+          "objects/red/position/2": 0.12,
+          "objects/blue/position/0": 0,
+          "objects/blue/position/2": 0.12,
+          "objects/green/position/0": 2.42,
+          "objects/green/position/2": 0.12,
+          "objects/green/dragging": false
+        },
+        "settlements": 0,
+        "tolerance": 0.1
+      }
+    },
+    {
+      "id": "last-held",
+      "source": "author",
+      "initial": "reset",
+      "steps": [
+        {
+          "type": "down",
+          "target": "red",
+          "durationMs": 90,
+          "timeoutMs": 4200
+        },
+        {
+          "type": "move",
+          "world": [
+            -1.69,
+            0.15805,
+            0.12
+          ],
+          "durationMs": 470,
+          "timeoutMs": 4200
+        },
+        {
+          "type": "up",
+          "world": [
+            -1.69,
+            0.15805,
+            0.12
+          ],
+          "durationMs": 0,
+          "timeoutMs": 4200
+        },
+        {
+          "type": "wait",
+          "durationMs": 270,
+          "timeoutMs": 4200
+        },
+        {
+          "type": "down",
+          "target": "blue",
+          "durationMs": 90,
+          "timeoutMs": 4200
+        },
+        {
+          "type": "move",
+          "world": [
+            0,
+            0.15805,
+            0.12
+          ],
+          "durationMs": 470,
+          "timeoutMs": 4200
+        },
+        {
+          "type": "up",
+          "world": [
+            0,
+            0.15805,
+            0.12
+          ],
+          "durationMs": 0,
+          "timeoutMs": 4200
+        },
+        {
+          "type": "wait",
+          "durationMs": 270,
+          "timeoutMs": 4200
+        },
+        {
+          "type": "down",
+          "target": "green",
+          "durationMs": 90,
+          "timeoutMs": 4200
+        },
+        {
+          "type": "move",
+          "world": [
+            1.69,
+            0.15805,
+            0.12
+          ],
+          "durationMs": 470,
+          "timeoutMs": 4200
+        }
+      ],
+      "observeMs": 900,
+      "expected": {
+        "raw": {
+          "objects/red/position/0": -1.69,
+          "objects/red/position/2": 0.12,
+          "objects/blue/position/0": 0,
+          "objects/blue/position/2": 0.12,
+          "objects/green/position/0": 1.69,
+          "objects/green/position/2": 0.12,
+          "objects/green/dragging": true
+        },
+        "settlements": 0,
+        "tolerance": 0.1
+      }
+    },
+    {
+      "id": "view-retains-row",
+      "source": "author",
+      "initial": "reset",
+      "steps": [
+        {
+          "type": "click",
+          "view": "near",
+          "durationMs": 80,
+          "timeoutMs": 4200
+        },
+        {
+          "type": "click",
+          "view": "side",
+          "durationMs": 80,
+          "timeoutMs": 4200
+        },
+        {
+          "type": "click",
+          "view": "above",
+          "durationMs": 80,
+          "timeoutMs": 4200
+        },
+        {
+          "type": "down",
+          "target": "blue",
+          "durationMs": 90,
+          "timeoutMs": 4200
+        },
+        {
+          "type": "move",
+          "world": [
+            0,
+            0.15805,
+            0.12
+          ],
+          "durationMs": 470,
+          "timeoutMs": 4200
+        },
+        {
+          "type": "up",
+          "world": [
+            0,
+            0.15805,
+            0.12
+          ],
+          "durationMs": 0,
+          "timeoutMs": 4200
+        },
+        {
+          "type": "wait",
+          "durationMs": 270,
+          "timeoutMs": 4200
+        },
+        {
+          "type": "click",
+          "view": "reset",
+          "durationMs": 80,
+          "timeoutMs": 4200
+        }
+      ],
+      "observeMs": 900,
+      "expected": {
+        "raw": {
+          "objects/blue/position/0": 0,
+          "objects/blue/position/2": 0.12,
+          "objects/blue/dragging": false
+        },
+        "settlements": 0,
+        "tolerance": 0.1
+      }
+    },
+    {
+      "id": "swap-and-shift",
+      "source": "author",
+      "initial": "reset",
+      "steps": [
+        {
+          "type": "click",
+          "view": "above",
+          "durationMs": 80,
+          "timeoutMs": 4200
+        },
+        {
+          "type": "down",
+          "target": "blue",
+          "durationMs": 90,
+          "timeoutMs": 4200
+        },
+        {
+          "type": "move",
+          "world": [
+            0,
+            0.15805,
+            -1.16
+          ],
+          "durationMs": 470,
+          "timeoutMs": 4200
+        },
+        {
+          "type": "up",
+          "world": [
+            0,
+            0.15805,
+            -1.16
+          ],
+          "durationMs": 0,
+          "timeoutMs": 4200
+        },
+        {
+          "type": "wait",
+          "durationMs": 270,
+          "timeoutMs": 4200
+        },
+        {
+          "type": "down",
+          "target": "red",
+          "durationMs": 90,
+          "timeoutMs": 4200
+        },
+        {
+          "type": "move",
+          "world": [
+            0.04,
+            0.15805,
+            1.14
+          ],
+          "durationMs": 720,
+          "timeoutMs": 4200
+        },
+        {
+          "type": "up",
+          "world": [
+            0.04,
+            0.15805,
+            1.14
+          ],
+          "durationMs": 0,
+          "timeoutMs": 4200
+        },
+        {
+          "type": "wait",
+          "durationMs": 270,
+          "timeoutMs": 4200
+        },
+        {
+          "type": "down",
+          "target": "blue",
+          "durationMs": 90,
+          "timeoutMs": 4200
+        },
+        {
+          "type": "move",
+          "world": [
+            -1.65,
+            0.15805,
+            -1.16
+          ],
+          "durationMs": 640,
+          "timeoutMs": 4200
+        },
+        {
+          "type": "up",
+          "world": [
+            -1.65,
+            0.15805,
+            -1.16
+          ],
+          "durationMs": 0,
+          "timeoutMs": 4200
+        },
+        {
+          "type": "wait",
+          "durationMs": 270,
+          "timeoutMs": 4200
+        },
+        {
+          "type": "down",
+          "target": "red",
+          "durationMs": 90,
+          "timeoutMs": 4200
+        },
+        {
+          "type": "move",
+          "world": [
+            0.04,
+            0.15805,
+            -0.49
+          ],
+          "durationMs": 470,
+          "timeoutMs": 4200
+        },
+        {
+          "type": "up",
+          "world": [
+            0.04,
+            0.15805,
+            -0.49
+          ],
+          "durationMs": 0,
+          "timeoutMs": 4200
+        },
+        {
+          "type": "wait",
+          "durationMs": 270,
+          "timeoutMs": 4200
+        },
+        {
+          "type": "down",
+          "target": "blue",
+          "durationMs": 90,
+          "timeoutMs": 4200
+        },
+        {
+          "type": "move",
+          "world": [
+            -1.65,
+            0.15805,
+            -0.49
+          ],
+          "durationMs": 470,
+          "timeoutMs": 4200
+        },
+        {
+          "type": "up",
+          "world": [
+            -1.65,
+            0.15805,
+            -0.49
+          ],
+          "durationMs": 0,
+          "timeoutMs": 4200
+        },
+        {
+          "type": "wait",
+          "durationMs": 270,
+          "timeoutMs": 4200
+        },
+        {
+          "type": "down",
+          "target": "green",
+          "durationMs": 90,
+          "timeoutMs": 4200
+        },
+        {
+          "type": "move",
+          "world": [
+            1.73,
+            0.15805,
+            -0.49
+          ],
+          "durationMs": 470,
+          "timeoutMs": 4200
+        },
+        {
+          "type": "up",
+          "world": [
+            1.73,
+            0.15805,
+            -0.49
+          ],
+          "durationMs": 0,
+          "timeoutMs": 4200
+        },
+        {
+          "type": "wait",
+          "durationMs": 270,
+          "timeoutMs": 4200
+        },
+        {
+          "type": "wait",
+          "durationMs": 920,
+          "timeoutMs": 4200
+        }
+      ],
+      "observeMs": 900,
+      "expected": {
+        "raw": {
+          "objects/red/position/0": 0.04,
+          "objects/red/position/2": -0.49,
+          "objects/blue/position/0": -1.65,
+          "objects/blue/position/2": -0.49,
+          "objects/green/position/0": 1.73,
+          "objects/green/position/2": -0.49,
+          "objects/green/dragging": false
+        },
+        "settlements": 1,
+        "tolerance": 0.1
+      }
+    }
+  ]
+}

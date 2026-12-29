@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
-  "series": "A",
-  "baseline": "da6cc175f54620f98f007301215e332aabc1304f",
+  "series": "A+B",
+  "baseline": "f0630d85cb83017fb49bf7808b8e655c9b3f7ebb",
   "scope": "独立参考教材，不登记生产。播放器与作者包另行提供。",
   "capabilityGuide": "CAPABILITIES.md",
   "examples": [
@@ -60,7 +60,10 @@
         "compare@1",
         "showSuccess@1"
       ],
-      "dependencyOnly": ["pointer@1", "solid@1"],
+      "dependencyOnly": [
+        "pointer@1",
+        "solid@1"
+      ],
       "models": [
         "cozy-parts/tabletop@1",
         "cozy-parts/marble@1"
@@ -124,7 +127,11 @@
         "at@1",
         "showSuccess@1"
       ],
-      "dependencyOnly": ["studio@1", "pointer@1", "solid@1"],
+      "dependencyOnly": [
+        "studio@1",
+        "pointer@1",
+        "solid@1"
+      ],
       "models": [
         "cozy-parts/locomotive@1",
         "cozy-parts/railway@1"
@@ -183,83 +190,428 @@
         "compare@1",
         "showSuccess@1"
       ],
-      "dependencyOnly": ["pointer@1", "solid@1"],
+      "dependencyOnly": [
+        "pointer@1",
+        "solid@1"
+      ],
       "models": [
         "cozy-animals/cute-bee@1"
       ],
       "parentRevision": 1,
       "parentDirectory": "a3-garden/revisions/1/"
+    },
+    {
+      "code": "B1",
+      "id": "b1-books",
+      "revision": 3,
+      "seed": 4201,
+      "title": "彩书上架",
+      "task": "长按半秒提书，在木架上松手。把三本书竖着排齐，顺序不限。",
+      "topic": "横书竖放、上架与整组排列",
+      "keywords": [
+        "书架",
+        "彩书上架",
+        "偏心推动",
+        "旋转",
+        "提起",
+        "自动扶正",
+        "背板",
+        "净距",
+        "不限顺序",
+        "阶梯形",
+        "架内范围",
+        "弱透视",
+        "转镜",
+        "缩放",
+        "俯看"
+      ],
+      "geometry": "三本精装书各用组合几何绑定，书脊朝前为零姿态。固定底板、背板和两侧挡板构成书架。",
+      "guide": "b1-books/README.md",
+      "level": "b1-books/example/level.json",
+      "layout": "b1-books/example/layout.json",
+      "verification": {
+        "solution": "b1-books/verification/solution.json",
+        "cases": "b1-books/verification/acceptance.json",
+        "expectedSettlements": {
+          "idle": 0,
+          "tap-only": 0,
+          "corner-push": 0,
+          "two-only": 0,
+          "desk-row": 0,
+          "staircase": 0,
+          "wide-gap": 0,
+          "last-held": 0,
+          "swap-and-shift": 1,
+          "retry-on-shelf": 1
+        }
+      },
+      "capabilities": [
+        "studio@1",
+        "orbit@1",
+        "pointer@1",
+        "box@1",
+        "solid@1",
+        "book@1",
+        "drag@1",
+        "hold@1",
+        "all@1",
+        "targetsValid@1",
+        "allReleased@1",
+        "still@1",
+        "row@1",
+        "compare@1",
+        "showSuccess@1"
+      ],
+      "dependencyOnly": [
+        "pointer@1",
+        "solid@1"
+      ],
+      "models": [
+        "cozy-parts/tabletop@1"
+      ],
+      "parentRevision": 2,
+      "parentDirectory": "b1-books/revisions/2/",
+      "teaching": [
+        {
+          "goal": "触点推书角和提起扶正",
+          "paths": [
+            "/objects/5/behaviors/0",
+            "/winCondition/child/children/3/assist"
+          ],
+          "cases": [
+            "corner-push",
+            "retry-on-shelf"
+          ]
+        },
+        {
+          "goal": "区分整排落点和书架范围",
+          "paths": [
+            "/winCondition/child/children/3",
+            "/winCondition/child/children/4",
+            "/winCondition/child/children/5"
+          ],
+          "cases": [
+            "desk-row",
+            "staircase",
+            "wide-gap",
+            "swap-and-shift",
+            "last-held"
+          ]
+        }
+      ]
+    },
+    {
+      "code": "B2",
+      "id": "b2-crayons",
+      "revision": 3,
+      "seed": 4202,
+      "title": "八色蜡笔收纳",
+      "task": "长按半秒提笔，把 8 支蜡笔平放进盒。对色可辅助，不限顺序。",
+      "topic": "八支散笔入盒，辅助归位与物理摆放共同计入",
+      "keywords": [
+        "八色蜡笔",
+        "笔盒",
+        "平放",
+        "盒壁",
+        "复合碰撞体",
+        "分段路径",
+        "可选吸附",
+        "不锁定",
+        "交换位置",
+        "取回",
+        "检测区",
+        "倾角",
+        "弱透视",
+        "转镜",
+        "缩放",
+        "俯看"
+      ],
+      "geometry": "两支目录模型和六支组合几何笔，各自绑定动态体。盒底与四壁共同构成开口盒。",
+      "guide": "b2-crayons/README.md",
+      "level": "b2-crayons/example/level.json",
+      "layout": "b2-crayons/example/layout.json",
+      "verification": {
+        "solution": "b2-crayons/verification/solution.json",
+        "cases": "b2-crayons/verification/acceptance.json",
+        "expectedSettlements": {
+          "idle": 0,
+          "side-push": 0,
+          "outside-wall": 0,
+          "one-in": 0,
+          "take-back": 0,
+          "seven-in": 0,
+          "last-held": 0,
+          "free-swap": 1
+        }
+      },
+      "capabilities": [
+        "studio@1",
+        "orbit@1",
+        "pointer@1",
+        "box@1",
+        "solid@1",
+        "impact@1",
+        "drag@1",
+        "snap@1",
+        "hold@1",
+        "all@1",
+        "targetsValid@1",
+        "allReleased@1",
+        "still@1",
+        "countInZone@1",
+        "at@1",
+        "angle@1",
+        "compare@1",
+        "showSuccess@1"
+      ],
+      "dependencyOnly": [
+        "pointer@1",
+        "solid@1"
+      ],
+      "models": [
+        "cozy-parts/tabletop@1",
+        "cozy-parts/crayon-a@1",
+        "cozy-parts/crayon-b@1"
+      ],
+      "parentRevision": 2,
+      "parentDirectory": "b2-crayons/revisions/2/",
+      "teaching": [
+        {
+          "goal": "开口构造与可选吸附",
+          "paths": [
+            "/objects/1/physics/parts",
+            "/objects/2/behaviors/1",
+            "/zones/0"
+          ],
+          "cases": [
+            "outside-wall",
+            "one-in",
+            "take-back",
+            "free-swap"
+          ]
+        },
+        {
+          "goal": "实际入盒、平放和稳定",
+          "paths": [
+            "/winCondition/child/children/3",
+            "/winCondition/child/children/4",
+            "/winCondition/child/children/5",
+            "/winCondition/child/children/6",
+            "/winCondition/seconds"
+          ],
+          "cases": [
+            "seven-in",
+            "last-held",
+            "free-swap"
+          ]
+        }
+      ]
+    },
+    {
+      "code": "B3",
+      "id": "b3-tower",
+      "revision": 1,
+      "seed": 4203,
+      "title": "三层积木塔",
+      "task": "按住半秒提起，叠三层，松手站稳一秒。轻拖可推。",
+      "topic": "推提手势、层间支撑与组合重心",
+      "keywords": [
+        "长按提起",
+        "短推",
+        "堆叠",
+        "掉落",
+        "支撑链",
+        "组合重心",
+        "自由旋转",
+        "自然透视",
+        "转镜",
+        "缩放",
+        "俯看"
+      ],
+      "geometry": "三色积木各绑一个动态单箱，桌面为固定支撑，长颈鹿、箭头和小塔是提示。",
+      "guide": "b3-tower/README.md",
+      "level": "b3-tower/example/level.json",
+      "layout": "b3-tower/example/layout.json",
+      "verification": {
+        "solution": "b3-tower/verification/solution.json",
+        "cases": "b3-tower/verification/acceptance.json",
+        "expectedSettlements": {
+          "waiting": 0,
+          "push-only": 0,
+          "two-layers": 0,
+          "unreleased-top": 0,
+          "third-beside": 0,
+          "other-order": 1,
+          "rebuild": 1
+        }
+      },
+      "capabilities": [
+        "studio@1",
+        "orbit@1",
+        "pointer@1",
+        "box@1",
+        "solid@1",
+        "impact@1",
+        "drag@1",
+        "hold@1",
+        "all@1",
+        "stack@1",
+        "targetsValid@1",
+        "allReleased@1",
+        "still@1",
+        "showSuccess@1"
+      ],
+      "dependencyOnly": [
+        "pointer@1",
+        "solid@1"
+      ],
+      "models": [
+        "cozy-parts/tabletop@1",
+        "cozy-parts/block-red@1",
+        "cozy-parts/block-blue@1",
+        "cozy-parts/block-green@1"
+      ],
+      "teaching": [
+        {
+          "goal": "区分触点短推和竖直提起，检查搬运净空",
+          "paths": [
+            "/objects/5/behaviors/0",
+            "/scene/framing/max"
+          ],
+          "cases": [
+            "push-only",
+            "two-layers",
+            "unreleased-top"
+          ]
+        },
+        {
+          "goal": "检查逐层支撑、松手和连续稳定",
+          "paths": [
+            "/winCondition/child/children/0",
+            "/winCondition/child/children/1",
+            "/winCondition/child/children/2",
+            "/winCondition/child/children/3",
+            "/winCondition/seconds"
+          ],
+          "cases": [
+            "third-beside",
+            "other-order",
+            "rebuild"
+          ]
+        }
+      ]
     }
   ],
   "byCapability": {
     "studio@1": [
       "A1",
       "A2",
-      "A3"
+      "A3",
+      "B1",
+      "B2",
+      "B3"
     ],
     "orbit@1": [
       "A1",
       "A2",
-      "A3"
+      "A3",
+      "B1",
+      "B2",
+      "B3"
     ],
     "pointer@1": [
       "A1",
       "A2",
-      "A3"
+      "A3",
+      "B1",
+      "B2",
+      "B3"
     ],
     "box@1": [
       "A1",
       "A2",
-      "A3"
+      "A3",
+      "B1",
+      "B2",
+      "B3"
     ],
     "solid@1": [
       "A1",
       "A2",
-      "A3"
+      "A3",
+      "B1",
+      "B2",
+      "B3"
     ],
     "impact@1": [
-      "A1"
+      "A1",
+      "B2",
+      "B3"
     ],
     "ball@1": [
       "A1"
     ],
     "drag@1": [
       "A1",
-      "A2"
+      "A2",
+      "B1",
+      "B2",
+      "B3"
     ],
     "rock@1": [
       "A1"
     ],
     "hold@1": [
-      "A1"
+      "A1",
+      "B1",
+      "B2",
+      "B3"
     ],
     "all@1": [
       "A1",
       "A2",
-      "A3"
+      "A3",
+      "B1",
+      "B2",
+      "B3"
     ],
     "targetsValid@1": [
-      "A1"
+      "A1",
+      "B1",
+      "B2",
+      "B3"
     ],
     "allReleased@1": [
       "A1",
-      "A2"
+      "A2",
+      "B1",
+      "B2",
+      "B3"
     ],
     "still@1": [
-      "A1"
+      "A1",
+      "B1",
+      "B2",
+      "B3"
     ],
     "countInZone@1": [
-      "A1"
+      "A1",
+      "B2"
     ],
     "compare@1": [
       "A1",
       "A2",
-      "A3"
+      "A3",
+      "B1",
+      "B2"
     ],
     "showSuccess@1": [
       "A1",
       "A2",
-      "A3"
+      "A3",
+      "B1",
+      "B2",
+      "B3"
     ],
     "railway@1": [
       "A2"
@@ -280,13 +632,29 @@
       "A3"
     ],
     "at@1": [
-      "A2"
+      "A2",
+      "B2"
     ],
     "wander@1": [
       "A3"
     ],
     "eliminated@1": [
       "A3"
+    ],
+    "book@1": [
+      "B1"
+    ],
+    "row@1": [
+      "B1"
+    ],
+    "snap@1": [
+      "B2"
+    ],
+    "angle@1": [
+      "B2"
+    ],
+    "stack@1": [
+      "B3"
     ]
   },
   "byAsset": {
@@ -294,7 +662,10 @@
       "source": "https://grab3d.com/models/furniture/kids-desk-and-chair/",
       "license": "CC0-1.0",
       "examples": [
-        "A1"
+        "A1",
+        "B1",
+        "B2",
+        "B3"
       ]
     },
     "cozy-parts/marble@1": {
@@ -323,6 +694,252 @@
       "license": "CC0-1.0",
       "examples": [
         "A3"
+      ]
+    },
+    "cozy-parts/crayon-a@1": {
+      "source": "https://grab3d.com/models/toys/crayon-set/",
+      "license": "CC0-1.0",
+      "examples": [
+        "B2"
+      ]
+    },
+    "cozy-parts/crayon-b@1": {
+      "source": "https://grab3d.com/models/toys/crayon-set/",
+      "license": "CC0-1.0",
+      "examples": [
+        "B2"
+      ]
+    },
+    "cozy-parts/block-red@1": {
+      "source": "https://grab3d.com/models/toys/toy-blocks/",
+      "license": "CC0-1.0",
+      "examples": [
+        "B3"
+      ]
+    },
+    "cozy-parts/block-blue@1": {
+      "source": "https://grab3d.com/models/toys/toy-blocks/",
+      "license": "CC0-1.0",
+      "examples": [
+        "B3"
+      ]
+    },
+    "cozy-parts/block-green@1": {
+      "source": "https://grab3d.com/models/toys/toy-blocks/",
+      "license": "CC0-1.0",
+      "examples": [
+        "B3"
+      ]
+    }
+  },
+  "baselines": {
+    "A": "da6cc175f54620f98f007301215e332aabc1304f",
+    "B": "f0630d85cb83017fb49bf7808b8e655c9b3f7ebb"
+  },
+  "variantGuide": "VARIANTS.md",
+  "variants": [
+    {
+      "code": "B1",
+      "id": "b1-books",
+      "seed": 4201,
+      "revision": 1,
+      "title": "彩书排成行",
+      "topic": "锁转平移和自适应抬升",
+      "level": "b1-books/revisions/1/example/level.json",
+      "layout": "b1-books/revisions/1/example/layout.json",
+      "verification": {
+        "solution": "b1-books/revisions/1/verification/solution.json",
+        "cases": "b1-books/revisions/1/verification/acceptance.json"
+      },
+      "capabilities": [
+        "studio@1",
+        "orbit@1",
+        "pointer@1",
+        "box@1",
+        "solid@1",
+        "book@1",
+        "drag@1",
+        "hold@1",
+        "all@1",
+        "targetsValid@1",
+        "allReleased@1",
+        "still@1",
+        "row@1",
+        "showSuccess@1"
+      ],
+      "models": [
+        "cozy-parts/tabletop@1",
+        "cozy-parts/book-red@1",
+        "cozy-parts/book-blue@1",
+        "cozy-parts/book-green@1"
+      ]
+    },
+    {
+      "code": "B1",
+      "id": "b1-books",
+      "seed": 4201,
+      "revision": 2,
+      "title": "彩书排成行",
+      "topic": "自由推转和桌面成行",
+      "level": "b1-books/revisions/2/example/level.json",
+      "layout": "b1-books/revisions/2/example/layout.json",
+      "verification": {
+        "solution": "b1-books/revisions/2/verification/solution.json",
+        "cases": "b1-books/revisions/2/verification/acceptance.json"
+      },
+      "capabilities": [
+        "studio@1",
+        "orbit@1",
+        "pointer@1",
+        "box@1",
+        "solid@1",
+        "book@1",
+        "drag@1",
+        "hold@1",
+        "all@1",
+        "targetsValid@1",
+        "allReleased@1",
+        "still@1",
+        "row@1",
+        "showSuccess@1"
+      ],
+      "models": [
+        "cozy-parts/tabletop@1",
+        "cozy-parts/book-red@1",
+        "cozy-parts/book-blue@1",
+        "cozy-parts/book-green@1"
+      ]
+    },
+    {
+      "code": "B2",
+      "id": "b2-crayons",
+      "seed": 4202,
+      "revision": 1,
+      "title": "蜡笔归筒",
+      "topic": "复合筒壁与竖直插入",
+      "level": "b2-crayons/revisions/1/example/level.json",
+      "layout": "b2-crayons/revisions/1/example/layout.json",
+      "verification": {
+        "solution": "b2-crayons/revisions/1/verification/solution.json",
+        "cases": "b2-crayons/revisions/1/verification/acceptance.json"
+      },
+      "capabilities": [
+        "studio@1",
+        "orbit@1",
+        "pointer@1",
+        "box@1",
+        "solid@1",
+        "impact@1",
+        "drag@1",
+        "snap@1",
+        "all@1",
+        "allReleased@1",
+        "at@1",
+        "angle@1",
+        "compare@1",
+        "showSuccess@1"
+      ],
+      "models": [
+        "cozy-parts/tabletop@1",
+        "cozy-parts/pencil-pot@1",
+        "cozy-parts/crayon-a@1",
+        "cozy-parts/crayon-b@1"
+      ]
+    },
+    {
+      "code": "B2",
+      "id": "b2-crayons",
+      "seed": 4202,
+      "revision": 2,
+      "title": "蜡笔归筒",
+      "topic": "双色笔位、竖插并锁定",
+      "level": "b2-crayons/revisions/2/example/level.json",
+      "layout": "b2-crayons/revisions/2/example/layout.json",
+      "verification": {
+        "solution": "b2-crayons/revisions/2/verification/solution.json",
+        "cases": "b2-crayons/revisions/2/verification/acceptance.json"
+      },
+      "capabilities": [
+        "studio@1",
+        "orbit@1",
+        "pointer@1",
+        "box@1",
+        "solid@1",
+        "impact@1",
+        "drag@1",
+        "snap@1",
+        "all@1",
+        "allReleased@1",
+        "at@1",
+        "angle@1",
+        "compare@1",
+        "showSuccess@1"
+      ],
+      "models": [
+        "cozy-parts/tabletop@1",
+        "cozy-parts/pencil-pot@1",
+        "cozy-parts/crayon-a@1",
+        "cozy-parts/crayon-b@1"
+      ]
+    }
+  ],
+  "byVariantAsset": {
+    "cozy-parts/tabletop@1": {
+      "source": "https://grab3d.com/models/furniture/kids-desk-and-chair/",
+      "license": "CC0-1.0",
+      "examples": [
+        "B1@1",
+        "B1@2",
+        "B2@1",
+        "B2@2"
+      ]
+    },
+    "cozy-parts/book-red@1": {
+      "source": "https://grab3d.com/models/props/book-stack/",
+      "license": "CC0-1.0",
+      "examples": [
+        "B1@1",
+        "B1@2"
+      ]
+    },
+    "cozy-parts/book-blue@1": {
+      "source": "https://grab3d.com/models/props/book-stack/",
+      "license": "CC0-1.0",
+      "examples": [
+        "B1@1",
+        "B1@2"
+      ]
+    },
+    "cozy-parts/book-green@1": {
+      "source": "https://grab3d.com/models/props/book-stack/",
+      "license": "CC0-1.0",
+      "examples": [
+        "B1@1",
+        "B1@2"
+      ]
+    },
+    "cozy-parts/pencil-pot@1": {
+      "source": "https://grab3d.com/models/props/toothbrush-holder/",
+      "license": "CC0-1.0",
+      "examples": [
+        "B2@1",
+        "B2@2"
+      ]
+    },
+    "cozy-parts/crayon-a@1": {
+      "source": "https://grab3d.com/models/toys/crayon-set/",
+      "license": "CC0-1.0",
+      "examples": [
+        "B2@1",
+        "B2@2"
+      ]
+    },
+    "cozy-parts/crayon-b@1": {
+      "source": "https://grab3d.com/models/toys/crayon-set/",
+      "license": "CC0-1.0",
+      "examples": [
+        "B2@1",
+        "B2@2"
       ]
     }
   }

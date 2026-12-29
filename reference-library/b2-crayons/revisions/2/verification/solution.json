@@ -1,0 +1,81 @@
+{
+  "schemaVersion": 1,
+  "levelId": "b2-crayons",
+  "revision": 2,
+  "seed": 4202,
+  "timeoutMs": 23000,
+  "steps": [
+    {
+      "type": "wait",
+      "durationMs": 480,
+      "timeoutMs": 5000
+    },
+    {
+      "type": "down",
+      "durationMs": 810,
+      "timeoutMs": 5000,
+      "target": "a"
+    },
+    {
+      "type": "move",
+      "durationMs": 620,
+      "timeoutMs": 5000,
+      "world": [
+        -0.38,
+        2,
+        -0.48
+      ]
+    },
+    {
+      "type": "up",
+      "durationMs": 0,
+      "timeoutMs": 5000,
+      "world": [
+        -0.38,
+        2,
+        -0.48
+      ]
+    },
+    {
+      "type": "wait",
+      "durationMs": 450,
+      "timeoutMs": 5000
+    },
+    {
+      "type": "down",
+      "durationMs": 810,
+      "timeoutMs": 5000,
+      "target": "b"
+    },
+    {
+      "type": "move",
+      "durationMs": 620,
+      "timeoutMs": 5000,
+      "world": [
+        0.38,
+        2,
+        -0.48
+      ]
+    },
+    {
+      "type": "up",
+      "durationMs": 0,
+      "timeoutMs": 5000,
+      "world": [
+        0.38,
+        2,
+        -0.48
+      ]
+    },
+    {
+      "type": "wait",
+      "durationMs": 450,
+      "timeoutMs": 5000
+    },
+    {
+      "type": "wait",
+      "durationMs": 680,
+      "timeoutMs": 5000
+    }
+  ]
+}

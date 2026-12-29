@@ -1,0 +1,112 @@
+{
+  "schemaVersion": 1,
+  "levelId": "b1-books",
+  "revision": 2,
+  "seed": 4201,
+  "timeoutMs": 18000,
+  "steps": [
+    {
+      "type": "wait",
+      "durationMs": 420,
+      "timeoutMs": 4200
+    },
+    {
+      "type": "down",
+      "target": "red",
+      "durationMs": 740,
+      "timeoutMs": 4200
+    },
+    {
+      "type": "move",
+      "world": [
+        -1.69,
+        0.15805,
+        0.12
+      ],
+      "durationMs": 470,
+      "timeoutMs": 4200
+    },
+    {
+      "type": "up",
+      "world": [
+        -1.69,
+        0.15805,
+        0.12
+      ],
+      "durationMs": 0,
+      "timeoutMs": 4200
+    },
+    {
+      "type": "wait",
+      "durationMs": 270,
+      "timeoutMs": 4200
+    },
+    {
+      "type": "down",
+      "target": "blue",
+      "durationMs": 740,
+      "timeoutMs": 4200
+    },
+    {
+      "type": "move",
+      "world": [
+        0,
+        0.15805,
+        0.12
+      ],
+      "durationMs": 470,
+      "timeoutMs": 4200
+    },
+    {
+      "type": "up",
+      "world": [
+        0,
+        0.15805,
+        0.12
+      ],
+      "durationMs": 0,
+      "timeoutMs": 4200
+    },
+    {
+      "type": "wait",
+      "durationMs": 270,
+      "timeoutMs": 4200
+    },
+    {
+      "type": "down",
+      "target": "green",
+      "durationMs": 740,
+      "timeoutMs": 4200
+    },
+    {
+      "type": "move",
+      "world": [
+        1.69,
+        0.15805,
+        0.12
+      ],
+      "durationMs": 470,
+      "timeoutMs": 4200
+    },
+    {
+      "type": "up",
+      "world": [
+        1.69,
+        0.15805,
+        0.12
+      ],
+      "durationMs": 0,
+      "timeoutMs": 4200
+    },
+    {
+      "type": "wait",
+      "durationMs": 270,
+      "timeoutMs": 4200
+    },
+    {
+      "type": "wait",
+      "durationMs": 980,
+      "timeoutMs": 4200
+    }
+  ]
+}

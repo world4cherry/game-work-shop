@@ -60,7 +60,7 @@ npm --prefix art-review/catalog run view
 
 作者包提供模型、命令行工具、配置规范和播放器。你使用的 AI 负责理解需求、设计玩法和编写配置。包内不含大语言模型服务或账号。
 
-需要可复用的示例时，把 [A 系列参考库](reference-library/README.md) 与作者包分开放置，告诉 AI 两者的路径。按[能力对照表](reference-library/CAPABILITIES.md)查弹珠清场、火车选站和温室送蝶的配置与验证方法。参考库独立提供，作者包仍从空项目开始。
+需要可复用的示例时，把 [A、B 系列参考库](reference-library/README.md) 与作者包分开放置，告诉 AI 两者的路径。按[能力对照表](reference-library/CAPABILITIES.md)查 A 系列的清场、选站、追蝶和 B 系列的彩书上架、八色蜡笔收纳、三层积木塔。参考库独立提供，作者包仍从空项目开始。
 
 ### 从源码装配空白作者包
 

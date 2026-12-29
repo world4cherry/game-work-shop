@@ -1,0 +1,339 @@
+{
+  "schemaVersion": 1,
+  "id": "b3-tower",
+  "revision": 1,
+  "seed": 4203,
+  "scene": {
+    "title": "三层积木塔",
+    "task": "按住半秒提起，叠三层，松手站稳一秒。轻拖可推。",
+    "template": "studio@1",
+    "art": "art@1",
+    "gravity": [
+      0,
+      -9.81,
+      0
+    ],
+    "camera": "perspective",
+    "framing": {
+      "profile": "natural@1",
+      "min": [
+        -3.62,
+        -0.61,
+        -2.66
+      ],
+      "max": [
+        3.62,
+        4.12,
+        2.5
+      ]
+    },
+    "orbit": {
+      "center": [
+        0,
+        1.32,
+        0.07
+      ],
+      "yawLimit": 180,
+      "minPitch": 26,
+      "maxPitch": 87,
+      "minZoom": 0.8,
+      "maxZoom": 1.9,
+      "views": [
+        {
+          "id": "near",
+          "label": "近看",
+          "center": [
+            0,
+            1.32,
+            0.07
+          ],
+          "yaw": 0,
+          "pitch": 51,
+          "zoom": 1.31
+        },
+        {
+          "id": "above",
+          "label": "俯看对齐",
+          "center": [
+            0,
+            1.32,
+            0.07
+          ],
+          "yaw": 0,
+          "pitch": 85,
+          "zoom": 1.28
+        },
+        {
+          "id": "side",
+          "label": "侧看塔身",
+          "center": [
+            0,
+            1.32,
+            0.07
+          ],
+          "yaw": 26,
+          "pitch": 28,
+          "zoom": 1.13
+        }
+      ]
+    }
+  },
+  "objects": [
+    {
+      "id": "desk",
+      "prefab": "box@1",
+      "position": [
+        0,
+        -0.135,
+        0
+      ],
+      "size": [
+        6.9,
+        0.27,
+        4.6
+      ],
+      "physics": {
+        "type": "fixed",
+        "material": "wood",
+        "friction": 0.72,
+        "restitution": 0.055
+      }
+    },
+    {
+      "id": "left",
+      "prefab": "box@1",
+      "position": [
+        -3.36,
+        0.115,
+        0
+      ],
+      "size": [
+        0.18,
+        0.23,
+        4.64
+      ],
+      "physics": {
+        "type": "fixed",
+        "material": "wood",
+        "friction": 0.72,
+        "restitution": 0.055
+      }
+    },
+    {
+      "id": "right",
+      "prefab": "box@1",
+      "position": [
+        3.36,
+        0.115,
+        0
+      ],
+      "size": [
+        0.18,
+        0.23,
+        4.64
+      ],
+      "physics": {
+        "type": "fixed",
+        "material": "wood",
+        "friction": 0.72,
+        "restitution": 0.055
+      }
+    },
+    {
+      "id": "rear",
+      "prefab": "box@1",
+      "position": [
+        0,
+        0.115,
+        -2.21
+      ],
+      "size": [
+        6.54,
+        0.23,
+        0.18
+      ],
+      "physics": {
+        "type": "fixed",
+        "material": "wood",
+        "friction": 0.72,
+        "restitution": 0.055
+      }
+    },
+    {
+      "id": "front",
+      "prefab": "box@1",
+      "position": [
+        0,
+        0.115,
+        2.21
+      ],
+      "size": [
+        6.54,
+        0.23,
+        0.18
+      ],
+      "physics": {
+        "type": "fixed",
+        "material": "wood",
+        "friction": 0.72,
+        "restitution": 0.055
+      }
+    },
+    {
+      "id": "red",
+      "tags": [
+        "blocks"
+      ],
+      "prefab": "box@1",
+      "size": [
+        1.28,
+        1.28,
+        1.28
+      ],
+      "position": [
+        -2.05,
+        0.64,
+        0.24
+      ],
+      "physics": {
+        "type": "dynamic",
+        "mass": 0.53,
+        "material": "wood",
+        "friction": 0.78,
+        "restitution": 0.055,
+        "damping": 1.7,
+        "angularDamping": 2.1,
+        "lockRotation": false,
+        "pushable": true
+      },
+      "behaviors": [
+        {
+          "type": "drag",
+          "gesture": "pushLift",
+          "plane": "XZ",
+          "canPush": true,
+          "liftMode": "vertical",
+          "carryHeight": 3.4,
+          "maxPushForce": 10,
+          "releaseSpeed": 0.08
+        }
+      ]
+    },
+    {
+      "id": "blue",
+      "tags": [
+        "blocks"
+      ],
+      "prefab": "box@1",
+      "size": [
+        1.28,
+        1.28,
+        1.28
+      ],
+      "position": [
+        0,
+        0.64,
+        0.24
+      ],
+      "physics": {
+        "type": "dynamic",
+        "mass": 0.53,
+        "material": "wood",
+        "friction": 0.78,
+        "restitution": 0.055,
+        "damping": 1.7,
+        "angularDamping": 2.1,
+        "lockRotation": false,
+        "pushable": true
+      },
+      "behaviors": [
+        {
+          "type": "drag",
+          "gesture": "pushLift",
+          "plane": "XZ",
+          "canPush": true,
+          "liftMode": "vertical",
+          "carryHeight": 3.4,
+          "maxPushForce": 10,
+          "releaseSpeed": 0.08
+        }
+      ]
+    },
+    {
+      "id": "green",
+      "tags": [
+        "blocks"
+      ],
+      "prefab": "box@1",
+      "size": [
+        1.28,
+        1.28,
+        1.28
+      ],
+      "position": [
+        2.05,
+        0.64,
+        0.24
+      ],
+      "physics": {
+        "type": "dynamic",
+        "mass": 0.53,
+        "material": "wood",
+        "friction": 0.78,
+        "restitution": 0.055,
+        "damping": 1.7,
+        "angularDamping": 2.1,
+        "lockRotation": false,
+        "pushable": true
+      },
+      "behaviors": [
+        {
+          "type": "drag",
+          "gesture": "pushLift",
+          "plane": "XZ",
+          "canPush": true,
+          "liftMode": "vertical",
+          "carryHeight": 3.4,
+          "maxPushForce": 10,
+          "releaseSpeed": 0.08
+        }
+      ]
+    }
+  ],
+  "zones": [],
+  "winCondition": {
+    "type": "hold",
+    "seconds": 1,
+    "child": {
+      "type": "all",
+      "children": [
+        {
+          "type": "stack",
+          "tag": "blocks",
+          "floor": "desk"
+        },
+        {
+          "type": "targetsValid",
+          "tag": "blocks",
+          "requirePresent": true
+        },
+        {
+          "type": "allReleased",
+          "tag": "blocks"
+        },
+        {
+          "type": "still",
+          "tag": "blocks",
+          "linear": 0.052,
+          "angular": 0.068
+        }
+      ]
+    }
+  },
+  "onWin": [
+    {
+      "type": "showSuccess",
+      "message": "三层稳稳站住了！小鹿也想和你比身高。"
+    }
+  ]
+}

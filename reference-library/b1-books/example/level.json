@@ -1,0 +1,486 @@
+{
+  "schemaVersion": 1,
+  "id": "b1-books",
+  "revision": 3,
+  "seed": 4201,
+  "scene": {
+    "title": "彩书上架",
+    "task": "长按半秒提书，在木架上松手。把三本书竖着排齐，顺序不限。",
+    "template": "studio@1",
+    "gravity": [
+      0,
+      -9.81,
+      0
+    ],
+    "camera": "perspective",
+    "art": "art@1",
+    "framing": {
+      "profile": "mild@1",
+      "min": [
+        -3.78,
+        -0.73,
+        -3.04
+      ],
+      "max": [
+        3.78,
+        3.91,
+        2.53
+      ]
+    },
+    "orbit": {
+      "center": [
+        0,
+        1.15,
+        -0.16
+      ],
+      "yawLimit": 180,
+      "minPitch": 28,
+      "maxPitch": 86,
+      "minZoom": 0.8,
+      "maxZoom": 1.9,
+      "views": [
+        {
+          "id": "near",
+          "label": "近看",
+          "center": [
+            0,
+            0.95,
+            -0.2
+          ],
+          "yaw": 0,
+          "pitch": 57,
+          "zoom": 1.31
+        },
+        {
+          "id": "above",
+          "label": "俯看书架",
+          "center": [
+            0,
+            0.74,
+            -0.17
+          ],
+          "yaw": 0,
+          "pitch": 85,
+          "zoom": 1.28
+        },
+        {
+          "id": "side",
+          "label": "看书脊",
+          "center": [
+            0,
+            0.86,
+            -0.15
+          ],
+          "yaw": 23,
+          "pitch": 30,
+          "zoom": 1.2
+        }
+      ]
+    }
+  },
+  "objects": [
+    {
+      "id": "desk",
+      "prefab": "box@1",
+      "size": [
+        7.2,
+        0.28,
+        4.8
+      ],
+      "position": [
+        0,
+        -0.14,
+        0
+      ],
+      "physics": {
+        "type": "fixed",
+        "friction": 0.72,
+        "restitution": 0
+      }
+    },
+    {
+      "id": "back",
+      "prefab": "box@1",
+      "size": [
+        7.16,
+        0.18,
+        0.12
+      ],
+      "position": [
+        0,
+        0.09,
+        -2.34
+      ],
+      "physics": {
+        "type": "fixed",
+        "friction": 0.72,
+        "restitution": 0
+      }
+    },
+    {
+      "id": "front",
+      "prefab": "box@1",
+      "size": [
+        7.16,
+        0.18,
+        0.12
+      ],
+      "position": [
+        0,
+        0.09,
+        2.34
+      ],
+      "physics": {
+        "type": "fixed",
+        "friction": 0.72,
+        "restitution": 0
+      }
+    },
+    {
+      "id": "left",
+      "prefab": "box@1",
+      "size": [
+        0.14,
+        0.18,
+        4.56
+      ],
+      "position": [
+        -3.53,
+        0.09,
+        0
+      ],
+      "physics": {
+        "type": "fixed",
+        "friction": 0.72,
+        "restitution": 0
+      }
+    },
+    {
+      "id": "right",
+      "prefab": "box@1",
+      "size": [
+        0.14,
+        0.18,
+        4.56
+      ],
+      "position": [
+        3.53,
+        0.09,
+        0
+      ],
+      "physics": {
+        "type": "fixed",
+        "friction": 0.72,
+        "restitution": 0
+      }
+    },
+    {
+      "id": "red",
+      "tags": [
+        "books"
+      ],
+      "prefab": "book@1",
+      "size": [
+        0.45,
+        1.67,
+        1.14
+      ],
+      "position": [
+        -2.22,
+        0.2253,
+        0.83
+      ],
+      "physics": {
+        "type": "dynamic",
+        "lockRotation": false,
+        "friction": 0.48,
+        "damping": 2,
+        "restitution": 0,
+        "mass": 0.43,
+        "pushable": true,
+        "angularDamping": 2.2
+      },
+      "behaviors": [
+        {
+          "type": "drag",
+          "plane": "XZ",
+          "gesture": "pushLift",
+          "canPush": true,
+          "liftMode": "vertical",
+          "carryHeight": 3,
+          "maxPushForce": 10,
+          "releaseSpeed": 0
+        }
+      ],
+      "rotation": [
+        0,
+        -13,
+        -90
+      ]
+    },
+    {
+      "id": "blue",
+      "tags": [
+        "books"
+      ],
+      "prefab": "book@1",
+      "size": [
+        0.45,
+        1.67,
+        1.14
+      ],
+      "position": [
+        0,
+        0.2253,
+        1.29
+      ],
+      "physics": {
+        "type": "dynamic",
+        "lockRotation": false,
+        "friction": 0.48,
+        "damping": 2,
+        "restitution": 0,
+        "mass": 0.43,
+        "pushable": true,
+        "angularDamping": 2.2
+      },
+      "behaviors": [
+        {
+          "type": "drag",
+          "plane": "XZ",
+          "gesture": "pushLift",
+          "canPush": true,
+          "liftMode": "vertical",
+          "carryHeight": 3,
+          "maxPushForce": 10,
+          "releaseSpeed": 0
+        }
+      ],
+      "rotation": [
+        0,
+        0,
+        -90
+      ]
+    },
+    {
+      "id": "green",
+      "tags": [
+        "books"
+      ],
+      "prefab": "book@1",
+      "size": [
+        0.45,
+        1.67,
+        1.14
+      ],
+      "position": [
+        2.21,
+        0.2253,
+        0.68
+      ],
+      "physics": {
+        "type": "dynamic",
+        "lockRotation": false,
+        "friction": 0.48,
+        "damping": 2,
+        "restitution": 0,
+        "mass": 0.43,
+        "pushable": true,
+        "angularDamping": 2.2
+      },
+      "behaviors": [
+        {
+          "type": "drag",
+          "plane": "XZ",
+          "gesture": "pushLift",
+          "canPush": true,
+          "liftMode": "vertical",
+          "carryHeight": 3,
+          "maxPushForce": 10,
+          "releaseSpeed": 0
+        }
+      ],
+      "rotation": [
+        0,
+        14,
+        -90
+      ]
+    },
+    {
+      "id": "shelf",
+      "prefab": "box@1",
+      "size": [
+        3.38,
+        0.32,
+        2.06
+      ],
+      "position": [
+        0,
+        0.16,
+        -1.21
+      ],
+      "physics": {
+        "type": "fixed",
+        "friction": 0.72,
+        "restitution": 0
+      }
+    },
+    {
+      "id": "shelf-back",
+      "prefab": "box@1",
+      "size": [
+        3.38,
+        1.42,
+        0.14
+      ],
+      "position": [
+        0,
+        1.03,
+        -2.17
+      ],
+      "physics": {
+        "type": "fixed",
+        "friction": 0.72,
+        "restitution": 0
+      }
+    },
+    {
+      "id": "shelf-left",
+      "prefab": "box@1",
+      "size": [
+        0.2,
+        1.2,
+        1.92
+      ],
+      "position": [
+        -1.59,
+        0.92,
+        -1.14
+      ],
+      "physics": {
+        "type": "fixed",
+        "friction": 0.72,
+        "restitution": 0
+      }
+    },
+    {
+      "id": "shelf-right",
+      "prefab": "box@1",
+      "size": [
+        0.2,
+        1.2,
+        1.92
+      ],
+      "position": [
+        1.59,
+        0.92,
+        -1.14
+      ],
+      "physics": {
+        "type": "fixed",
+        "friction": 0.72,
+        "restitution": 0
+      }
+    }
+  ],
+  "zones": [],
+  "winCondition": {
+    "type": "hold",
+    "seconds": 0.6,
+    "child": {
+      "type": "all",
+      "children": [
+        {
+          "type": "targetsValid",
+          "tag": "books",
+          "requirePresent": true
+        },
+        {
+          "type": "allReleased",
+          "tag": "books"
+        },
+        {
+          "type": "still",
+          "tag": "books",
+          "linear": 0.07,
+          "angular": 0.08
+        },
+        {
+          "type": "row",
+          "tag": "books",
+          "centerY": 1.155,
+          "tolerance": 0.39,
+          "angle": 7,
+          "maxGap": 0.6,
+          "assist": 0.26
+        },
+        {
+          "type": "compare",
+          "target": "red",
+          "property": "x",
+          "op": "between",
+          "value": [
+            -1.28,
+            1.28
+          ]
+        },
+        {
+          "type": "compare",
+          "target": "red",
+          "property": "z",
+          "op": "between",
+          "value": [
+            -1.55,
+            -0.58
+          ]
+        },
+        {
+          "type": "compare",
+          "target": "blue",
+          "property": "x",
+          "op": "between",
+          "value": [
+            -1.28,
+            1.28
+          ]
+        },
+        {
+          "type": "compare",
+          "target": "blue",
+          "property": "z",
+          "op": "between",
+          "value": [
+            -1.55,
+            -0.58
+          ]
+        },
+        {
+          "type": "compare",
+          "target": "green",
+          "property": "x",
+          "op": "between",
+          "value": [
+            -1.28,
+            1.28
+          ]
+        },
+        {
+          "type": "compare",
+          "target": "green",
+          "property": "z",
+          "op": "between",
+          "value": [
+            -1.55,
+            -0.58
+          ]
+        }
+      ]
+    }
+  },
+  "onWin": [
+    {
+      "type": "showSuccess",
+      "message": "三本彩书都上架啦！"
+    }
+  ]
+}

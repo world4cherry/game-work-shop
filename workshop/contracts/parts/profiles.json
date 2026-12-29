@@ -1,0 +1,318 @@
+[
+  {
+    "id": "toaster-dial@1",
+    "asset": "nvidia-simready/appliance-toaster-a01@1",
+    "modelHash": "34a9c63cd93e7694c952c828c19696796ad42fce10c91bac0b0e8503c854c9c2",
+    "partsHash": "6be5fc1cf4e6873ea94496342caa6b327b62b14b93d2e909201a2a0f11bdd605",
+    "partId": "dial",
+    "label": "烘烤深浅 1 至 5 档",
+    "anchors": {
+      "rim": [
+        0.0159000884,
+        -0.000535,
+        -0.01249
+      ]
+    },
+    "range": [
+      -165.2883,
+      -19.3291
+    ],
+    "stops": [
+      {
+        "q": -165.2883,
+        "value": 5
+      },
+      {
+        "q": -127.9124,
+        "value": 4
+      },
+      {
+        "q": -91.7846,
+        "value": 3
+      },
+      {
+        "q": -54.009,
+        "value": 2
+      },
+      {
+        "q": -19.3291,
+        "value": 1
+      }
+    ],
+    "note": "原轴绕 +X 无界。红点零位在 1 档外。按数字中心实测，q 增大时从 5 档降至 1 档，3 档为 −91.7846°。使用本表 stops，在档起步，勿均分或另加映射。"
+  },
+  {
+    "id": "toaster-lever@1",
+    "asset": "nvidia-simready/appliance-toaster-a01@1",
+    "modelHash": "34a9c63cd93e7694c952c828c19696796ad42fce10c91bac0b0e8503c854c9c2",
+    "partsHash": "6be5fc1cf4e6873ea94496342caa6b327b62b14b93d2e909201a2a0f11bdd605",
+    "partId": "lever",
+    "label": "压杆",
+    "anchors": {
+      "face": [
+        0.0175965608,
+        0.0014893122,
+        0.01043
+      ]
+    },
+    "range": [
+      -0.05949397385120392,
+      -0.0004939734935760498
+    ],
+    "note": "沿 −Y 下压，q 从上端降至下端，实测行程约 59 mm。卡位、二次下压脱扣和自动回程由交互规则设定。"
+  },
+  {
+    "id": "toaster-cancel@1",
+    "asset": "nvidia-simready/appliance-toaster-a01@1",
+    "modelHash": "34a9c63cd93e7694c952c828c19696796ad42fce10c91bac0b0e8503c854c9c2",
+    "partsHash": "6be5fc1cf4e6873ea94496342caa6b327b62b14b93d2e909201a2a0f11bdd605",
+    "partId": "cancel",
+    "label": "CANCEL 取消键",
+    "anchors": {
+      "face": [
+        0.0061300535,
+        0.0007374188,
+        -0.0025192232
+      ]
+    },
+    "range": [
+      -0.003214240074157715,
+      -0.00021423399448394775
+    ],
+    "note": "沿 −X 向机内按入，q 从静止高端降至按下低端，行程约 3 mm。独立实体键。"
+  },
+  {
+    "id": "radio-volume@1",
+    "asset": "nvidia-simready/appliance-radio-old-a01@1",
+    "modelHash": "32dc75e40b9ff90eff0e482da1fdd2c4c32ac9e9bdababed066b300195bcaa89",
+    "partsHash": "ed5b7ba9c97daf64fbde66a318d1c2b7ff6ef256e84110616e9312f8fc0951f9",
+    "partId": "knob2",
+    "label": "VOLUME 音量",
+    "anchors": {
+      "rim": [
+        0.00819,
+        0.0072859364,
+        -0.00661
+      ]
+    },
+    "range": [
+      -100.301,
+      200.3241
+    ],
+    "note": "原轴绕 +Y 无界。按指示线与印字实测，q 低端对应 MAX，高端对应 MIN。连续调节可用 map=[0,100] 和 reverse=true，百分比为模拟值。"
+  },
+  {
+    "id": "radio-tuning@1",
+    "asset": "nvidia-simready/appliance-radio-old-a01@1",
+    "modelHash": "32dc75e40b9ff90eff0e482da1fdd2c4c32ac9e9bdababed066b300195bcaa89",
+    "partsHash": "ed5b7ba9c97daf64fbde66a318d1c2b7ff6ef256e84110616e9312f8fc0951f9",
+    "partId": "knob6",
+    "label": "TUNING 调谐",
+    "anchors": {
+      "rim": [
+        0.00384,
+        0.00715,
+        0.01631
+      ]
+    },
+    "range": [
+      -135,
+      135
+    ],
+    "note": "原轴绕 +Y 无界，面板 FM 主标可读 76 至 90。连续调节可用 map=[76,90] 和 reverse=true，模拟 q 低端 −135° 对应 90 MHz，高端 +135° 对应 76 MHz。原件未标定旋钮与频率指针的传动关系。"
+  },
+  {
+    "id": "radio-function@1",
+    "asset": "nvidia-simready/appliance-radio-old-a01@1",
+    "modelHash": "32dc75e40b9ff90eff0e482da1fdd2c4c32ac9e9bdababed066b300195bcaa89",
+    "partsHash": "ed5b7ba9c97daf64fbde66a318d1c2b7ff6ef256e84110616e9312f8fc0951f9",
+    "partId": "switch2",
+    "label": "FUNCTION 输入源",
+    "anchors": {
+      "face": [
+        -0.00179,
+        0.0183329992,
+        0.00037
+      ]
+    },
+    "range": [
+      -24.5827,
+      25.9492
+    ],
+    "stops": [
+      {
+        "q": -24.5827,
+        "value": 0
+      },
+      {
+        "q": 0,
+        "value": 1
+      },
+      {
+        "q": 25.9492,
+        "value": 2
+      }
+    ],
+    "note": "绕 +X，物理极限 ±38°。按三条印字标线定位，两端对齐标线中心，中位保留静止 0°，距 RADIO 中心约 0.59°。q 递增依次为 LINE IN、RADIO、TAPE，值 0、1、2 为约定编号。"
+  },
+  {
+    "id": "radio-antenna@1",
+    "asset": "nvidia-simready/appliance-radio-old-a01@1",
+    "modelHash": "32dc75e40b9ff90eff0e482da1fdd2c4c32ac9e9bdababed066b300195bcaa89",
+    "partsHash": "ed5b7ba9c97daf64fbde66a318d1c2b7ff6ef256e84110616e9312f8fc0951f9",
+    "partId": "antenna",
+    "label": "后置天线",
+    "anchors": {
+      "face": [
+        -0.23425,
+        0.00099854,
+        0.0030258787
+      ]
+    },
+    "range": [
+      -200,
+      0
+    ],
+    "note": "绕 +Z，实测机械范围 −200° 至 0°。从收拢的 0° 减小 q 可抬起，−90° 附近竖直，继续减小会转向另一侧。仅作手动转动，无伸缩轴。"
+  },
+  {
+    "id": "radio-button1@1",
+    "asset": "nvidia-simready/appliance-radio-old-a01@1",
+    "modelHash": "32dc75e40b9ff90eff0e482da1fdd2c4c32ac9e9bdababed066b300195bcaa89",
+    "partsHash": "ed5b7ba9c97daf64fbde66a318d1c2b7ff6ef256e84110616e9312f8fc0951f9",
+    "partId": "button1",
+    "label": "PAUSE 暂停键",
+    "anchors": {
+      "face": [
+        0.00121,
+        0.0015519999,
+        0.00554
+      ]
+    },
+    "range": [
+      -0.008771002292633057,
+      0
+    ],
+    "note": "PAUSE 为机身印字。模拟独立保持，再按恢复。沿 −Y 按下，按本键的高、低端分别取静止和压下位置。"
+  },
+  {
+    "id": "radio-button2@1",
+    "asset": "nvidia-simready/appliance-radio-old-a01@1",
+    "modelHash": "32dc75e40b9ff90eff0e482da1fdd2c4c32ac9e9bdababed066b300195bcaa89",
+    "partsHash": "ed5b7ba9c97daf64fbde66a318d1c2b7ff6ef256e84110616e9312f8fc0951f9",
+    "partId": "button2",
+    "label": "红圈键",
+    "anchors": {
+      "face": [
+        0.00121,
+        0.0012158002,
+        0.0044
+      ]
+    },
+    "range": [
+      -0.008925050497055054,
+      -0.00015404820442199707
+    ],
+    "note": "红圈在第二枚键帽上，无 REC 印字。按录音键使用属约定，获准时与播放一同保持。沿 −Y 按下，按本键的高、低端分别取静止和压下位置。"
+  },
+  {
+    "id": "radio-button3@1",
+    "asset": "nvidia-simready/appliance-radio-old-a01@1",
+    "modelHash": "32dc75e40b9ff90eff0e482da1fdd2c4c32ac9e9bdababed066b300195bcaa89",
+    "partsHash": "ed5b7ba9c97daf64fbde66a318d1c2b7ff6ef256e84110616e9312f8fc0951f9",
+    "partId": "button3",
+    "label": "◀◀ 双左箭头键",
+    "anchors": {
+      "face": [
+        0.00121,
+        0.0015510001,
+        0.00554
+      ]
+    },
+    "range": [
+      -0.008694365620613098,
+      7.66366720199585e-05
+    ],
+    "note": "双箭头与播放同向，约定为快进。沿 −Y 按下，按本键的高、低端分别取静止和压下位置。"
+  },
+  {
+    "id": "radio-button4@1",
+    "asset": "nvidia-simready/appliance-radio-old-a01@1",
+    "modelHash": "32dc75e40b9ff90eff0e482da1fdd2c4c32ac9e9bdababed066b300195bcaa89",
+    "partsHash": "ed5b7ba9c97daf64fbde66a318d1c2b7ff6ef256e84110616e9312f8fc0951f9",
+    "partId": "button4",
+    "label": "◀ 播放键",
+    "anchors": {
+      "face": [
+        0.00121,
+        0.0013329972,
+        0.00554
+      ]
+    },
+    "range": [
+      -0.008315280079841614,
+      0.00045572221279144287
+    ],
+    "note": "单左箭头指向播放方向，约定按下后保持。沿 −Y 按下，按本键的高、低端分别取静止和压下位置。"
+  },
+  {
+    "id": "radio-button5@1",
+    "asset": "nvidia-simready/appliance-radio-old-a01@1",
+    "modelHash": "32dc75e40b9ff90eff0e482da1fdd2c4c32ac9e9bdababed066b300195bcaa89",
+    "partsHash": "ed5b7ba9c97daf64fbde66a318d1c2b7ff6ef256e84110616e9312f8fc0951f9",
+    "partId": "button5",
+    "label": "STOP/EJECT 停止键",
+    "anchors": {
+      "face": [
+        0.0011600891,
+        0.0008951561,
+        0.0057156912
+      ]
+    },
+    "range": [
+      -0.008919134736061096,
+      -0.00014813244342803955
+    ],
+    "note": "STOP/EJECT 为机身印字。模拟停止后弹起，解除走带与录音，暂停独立保留，不驱动开仓。沿 −Y 按下，按本键的高、低端分别取静止和压下位置。"
+  },
+  {
+    "id": "radio-button6@1",
+    "asset": "nvidia-simready/appliance-radio-old-a01@1",
+    "modelHash": "32dc75e40b9ff90eff0e482da1fdd2c4c32ac9e9bdababed066b300195bcaa89",
+    "partsHash": "ed5b7ba9c97daf64fbde66a318d1c2b7ff6ef256e84110616e9312f8fc0951f9",
+    "partId": "button6",
+    "label": "▶▶ 双右箭头键",
+    "anchors": {
+      "face": [
+        0.00121,
+        0.001511,
+        0.00554
+      ]
+    },
+    "range": [
+      -0.008810818195343018,
+      -3.981590270996094e-05
+    ],
+    "note": "双箭头与播放反向，约定为倒带。沿 −Y 按下，按本键的高、低端分别取静止和压下位置。"
+  },
+  {
+    "id": "thermostat-dial@1",
+    "asset": "cozy-home/thermostat@1",
+    "modelHash": "c9e2f0683e226993b5d353e01aae0b3de9abb0a2a70e872be7fe394240cabba8",
+    "partsHash": "d886c6841a67b81d7b6efa4066d953bf528e97cc7995b216caf4ac2d1f84cc2c",
+    "partId": "dial",
+    "label": "温控旋钮",
+    "anchors": {
+      "rim": [
+        0.03281,
+        0.00488,
+        0.0259999987
+      ]
+    },
+    "range": [
+      -90,
+      90
+    ],
+    "note": "绕 +Z，工坊采用 −90° 至 90° 展示范围，原厂限位未核定。白色标记随旋钮转动，未标定温度读数。"
+  }
+]

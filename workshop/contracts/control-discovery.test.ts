@@ -25,7 +25,9 @@ it.each(controls)('discovers %s by language, exact major and installed dependenc
 it('keeps the level schema in sync with the installed control parameters and events',()=>{
   const names=schema.definitions.control.properties.type.enum
   expect(installedControls).toEqual(names.map(type=>type+'@1'))
-  const keys=new Set(['type','version'])
+  // The extension fields are opt-in. Their syntax exists before the author
+  // tools may advertise each installed version. Keep the base list exact.
+  const keys=new Set(['type','version','strict','partProfile','stops','latch'])
   for(const row of findCapabilities('control')){
     const drag=['rotate','slide','hinge'].includes(row.id)
     const expected=['id','part','min','max','initial','map','reverse','unit']

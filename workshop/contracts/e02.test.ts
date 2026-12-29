@@ -44,11 +44,11 @@ it('E02 checks each exposed parameter name and all explicit schema defaults agai
   const {scene,objects,onWin}=schema.properties
   const {behavior,condition}=schema.definitions
   const object=objects.items.properties
-  function fields(id:string,properties:object,omit:string[]=[]){
+  function fields(id:string,properties:object,omit:string[]=[],extensions:string[]=[]){
     const [entry]=findCapabilities('*',id+'@1')
     const documented=new Map(Object.entries(entry.parameters))
     const expected=Object.entries(properties).filter(([field])=>!omit.includes(field))
-    expect([...documented.keys()].sort(),id).toEqual(expected.map(([name])=>name).sort())
+    expect([...documented.keys(),...extensions].sort(),id).toEqual(expected.map(([name])=>name).sort())
     for(const [name,def] of expected){
       if('default' in def)expect(documented.get(name)?.default,id+'.'+name).toEqual(def.default)
     }
@@ -60,12 +60,12 @@ it('E02 checks each exposed parameter name and all explicit schema defaults agai
   for(const entry of registry){
     if(entry.category==='scene')fields(entry.id,scene.properties,['template'])
     if(entry.category==='object'){
-      fields(entry.id,{...object,...object.physics.properties},['id','prefab','tags','behaviors','controls','color','physics','type'])
+      fields(entry.id,{...object,...object.physics.properties},['id','prefab','tags','behaviors','controls','color','physics','type'],['pressGroups'])
       expect(entry.parameters.size?.default).toEqual(entry.geometry?.size)
     }
   }
   fields('solid',{color:object.color})
-  fields('orbit',scene.properties.orbit.properties)
+  fields('orbit',scene.properties.orbit.properties,[],['pan','views'])
   fields('pointer',{})
   fields('impact',{material:object.physics.properties.material})
   fields('showSuccess',onWin.items.properties,['type','version'])

@@ -1,4 +1,6 @@
 import {compileSignals} from './signals'
+import {checkControlOptions,checkPressGroups} from './mechanics'
+import {checkCameraViews,viewSequence} from './camera-views'
 import Ajv from 'ajv'
 import Level from './Level.schema.json'
 import Capability from './Capability.schema.json'
@@ -232,11 +234,13 @@ function levelRefs(data: LevelData,references?:Map<string,Reference>) {
       if(!c.gesture||c.gesture==='horizontalDrag')forbidden.push('fallback')
       if(c.type==='slide'&&c.gesture==='arcDrag')forbidden.push('gesture')
       for(const key of forbidden)if(Object.hasOwn(c,key))fail('Level',at+'/'+key,'E_CONFLICT',c.type+' / '+key)
+      checkControlOptions(c,at)
       if(steps){
         const index=(initial-min)/(max-min)*steps
         if(Math.abs(index-Math.round(index))>1e-8)fail('Level',at+'/initial','E_RANGE','初值须对齐档位')
       }
     })
+    checkPressGroups(o,path)
     const drag = o.behaviors?.some(b=>b.type==='drag')
     o.behaviors?.forEach((b,j) => {
       const at = path+'/behaviors/'+j
@@ -296,6 +300,7 @@ function levelRefs(data: LevelData,references?:Map<string,Reference>) {
   })
   data.zones.forEach((z,i)=>register(z.id,'/zones/'+i))
   const objects = new Map(data.objects.map(o=>[o.id,o]))
+  checkCameraViews(data.scene,objects)
   const tags = new Set(data.objects.flatMap(o=>o.tags??[]))
   const zones = new Set(data.zones.map(z=>z.id))
   const assisted=new Set<string>()
@@ -428,6 +433,7 @@ export function validate(name: string, data: any, level?: any): void {
   }
   const objects = new Set(level.objects.map((o: any) => o.id))
   function steps(items: any[], base: string) {
+    const selectView=viewSequence(name,level.scene.orbit)
     let pressed = false
     let previousPoint=false
     let capture:{target?:string,part?:string}|undefined
@@ -435,11 +441,22 @@ export function validate(name: string, data: any, level?: any): void {
       const path = `${base}/${i}`
       if (step.target != null && !objects.has(step.target)) fail(name, path + '/target', 'E_REF', step.target)
       if (step.type === 'wait') return
+      if(step.view){
+        if(pressed)fail(name,path+'/view','E_SEQUENCE','请在松开后切换镜头')
+        selectView(step.view,path+'/view')
+        previousPoint=false
+        return
+      }
       if(step.repeat && !previousPoint) fail(name,path+'/repeat','E_SEQUENCE','missing earlier press')
       if(step.type==='click'||step.type==='down')previousPoint=true
       if (pressed !== ['move', 'up'].includes(step.type)) fail(name, path + '/type', 'E_SEQUENCE', step.type)
       if(step.part){
         if(level.scene.art!=='art@1')fail(name,path+'/part','E_PART_OWNER','部件步骤需要带 partBindings 的 art@1 物体。')
+        if(step.anchor&&step.anchor!=='center'){
+          const owner=(level as LevelData).objects.find(o=>o.id===step.target)
+          if(!owner?.controls?.some(c=>c.part===step.part&&c.partProfile))
+            fail(name,path+'/anchor','E_PART_ANCHOR','请先给对应机身和角色的控件配置 partProfile')
+        }
         if(pressed&&(step.target!==capture?.target||step.part!==capture?.part))
           fail(name,path+'/part','E_CAPTURE','move/up 必须沿用 down 的机身与部件角色。跨件拖动可用 deltaView 或世界点。')
       }

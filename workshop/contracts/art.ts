@@ -1,6 +1,6 @@
-import type {Control,Signal} from '../engine/types'
+import type {CameraView,Spec,Signal} from '../engine/types'
 import Ajv from 'ajv'
-import {checkPartBindings,checkControlBindings} from './parts'
+import {checkPartBindings,checkControlBindings,checkViewBindings} from './parts'
 const key={type:'string',pattern:'^[a-z0-9-]+/[a-z0-9-]+@[1-9][0-9]*$'},text={type:'string',minLength:1,maxLength:80,pattern:'^[^<>\\u0000-\\u001F]+$'},color={type:'string',pattern:'^#[a-fA-F0-9]{6}$'}
 const vec={type:'array',minItems:3,maxItems:3,items:{type:'number',minimum:-30,maximum:30}}
 const record=(properties:Record<string,unknown>,required=Object.keys(properties))=>({type:'object',additionalProperties:false,properties,required})
@@ -25,7 +25,7 @@ export const schema=record({schemaVersion:{const:1},title:text,task:text,credit:
  models:array(record({bind:id,parts:array(part,600)},['parts']),100)
 },['schemaVersion','title','task','credit','palette','navigation','assets','placements'])
 const check=new Ajv({ownProperties:true}).compile(schema)
-export function validateArt(data:any,level:{signals?:Signal[],objects:{id:string,behaviors?:unknown[],controls?:Control[]}[],onWin?:{motion?:{target:string}}[]}){
+export function validateArt(data:any,level:{scene?:{orbit?:{views?:CameraView[]}},signals?:Signal[],objects:(Pick<Spec,'id'|'controls'|'pressGroups'>&{behaviors?:unknown[]})[],onWin?:{motion?:{target:string}}[]}){
  if(!check(data))throw Error('Art '+check.errors?.[0].instancePath+' E_SCHEMA '+check.errors?.[0].message)
  const a:any=data, assets=new Set(a.assets.map((r:any)=>r.id)),used=new Set(),bound=new Set()
  if(!a.models && (!a.assets.length||!a.navigation.length||!a.placements.length))throw Error('Art /placements E_MISSING')
@@ -40,9 +40,14 @@ export function validateArt(data:any,level:{signals?:Signal[],objects:{id:string
  if(assets.size!==a.assets.length)throw Error('Art /assets E_DUPLICATE')
  checkPartBindings(a.placements,a.assets)
  checkControlBindings(a.placements,level.objects,level.signals)
+ checkViewBindings(a.placements,level.scene?.orbit?.views)
  a.placements.forEach((p:any,i:number)=>{
   if(!assets.has(p.asset)||p.bind&&(!level.objects.some(o=>o.id===p.bind)||bound.has(p.bind)))throw Error(`Art /placements/${i} E_REF`)
   if(p.bind)bound.add(p.bind);used.add(p.asset)
+ })
+ level.scene?.orbit?.views?.forEach(({focus},i)=>{
+  if(focus&&!bound.has(focus.object))
+   throw Error(`Level /scene/orbit/views/${i}/focus/object E_REF ${focus.object} 请在 placements 或 models 绑定要聚焦的物体。`)
  })
  if(assets.size!==used.size||level.objects.some(o=>o.behaviors?.length&&!bound.has(o.id)))throw Error('Art /placements E_MISSING')
  const target=level.onWin?.[0]?.motion?.target

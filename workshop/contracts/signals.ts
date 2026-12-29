@@ -1,4 +1,4 @@
-import type {Condition,Control,Level,Port,Signal} from '../engine/types'
+import type {Condition,Control,Level,Link,Port,Signal} from '../engine/types'
 import {ContractError} from './errors'
 
 function fail(path:string,code:string,detail:string):never{
@@ -13,12 +13,53 @@ type Info={unit:string|null,lo:number,hi:number,preview:Set<Control>}
 const bool=()=>({unit:null,lo:0,hi:1,preview:new Set<Control>()})
 const number=(unit:string,lo=-1e6,hi=1e6):Info=>({unit,lo,hi,preview:new Set()})
 const arity={map:1,clamp:1,difference:2,product:2,between:1,select:3,not:1,stable:1}
+
+type LatchEdges={all:Set<string>,direct:Set<string>}
+function latchLayers(graph:Map<string,LatchEdges>,paths:Map<string,string>){
+  const visited=new Map<string,number>(),pending:string[]=[],depths=new Map<string,number>()
+  // Tarjan emits each feedback group after its external dependencies. A
+  // stable window delays qualification, but losing it propagates immediately
+  // outside the group. Inside, only the direct edges order its members.
+  function visit(key:string):number{
+    const index=visited.size
+    visited.set(key,index)
+    pending.push(key)
+    let low=index
+    for(const dep of graph.get(key)!.all){
+      if(!visited.has(dep))low=Math.min(low,visit(dep))
+      else if(!depths.has(dep))low=Math.min(low,visited.get(dep)!)
+    }
+    if(low!==index)return low
+    const group=pending.splice(pending.lastIndexOf(key))
+    let start=0
+    for(const member of group)for(const dep of graph.get(member)!.all){
+      if(depths.has(dep))start=Math.max(start,depths.get(dep)!+1)
+    }
+    // All members start together even if only one reads an external input.
+    const active=new Set<string>()
+    function depth(id:string):number{
+      if(depths.has(id))return depths.get(id)!
+      if(active.has(id))fail(paths.get(id)!,'E_CYCLE','锁扣同步反馈 '+[...active,id].join(' → '))
+      active.add(id)
+      let value=start
+      for(const dep of graph.get(id)!.direct)value=Math.max(value,depth(dep)+1)
+      active.delete(id)
+      depths.set(id,value)
+      return value
+    }
+    for(const member of group)depth(member)
+    return low
+  }
+  for(const key of graph.keys())if(!visited.has(key))visit(key)
+  return depths
+}
+
 export function compileSignals(level:Level){
   const rows=level.signals??[],links=level.links??[],outputs=level.outputs??[]
   const table=new Map<string,{s:Signal,path:string}>(),info=new Map<string,Info>()
   const objects=new Map(level.objects.map(o=>[o.id,o]))
   const drives=new Map<Control,string>(),enables=new Map<Control,string>()
-  const writers=new Set<string>(),ports=new Set<Control>()
+  const writers=new Map<string,Extract<Link,{on:Port}>>(),ports=new Set<Control>()
   const visiting=new Set<string>(),order:Signal[]=[]
   function port(ref:Port,path:string){
     const body=objects.get(ref.object)
@@ -32,6 +73,7 @@ export function compileSignals(level:Level){
     if(!row)fail(path,'E_REF','未知信号 '+id)
     return row
   }
+  const holds=(p:Port,c:Control)=>!!c.latch||!!objects.get(p.object)?.pressGroups?.some(g=>g.modes.some(m=>m.key===c.id))
   for(const [i,s] of rows.entries()){
     const path='/signals/'+i
     if(table.has(s.id))fail(path+'/id','E_DUPLICATE',s.id)
@@ -51,10 +93,13 @@ export function compileSignals(level:Level){
       fields(l,p,'type op on write','version when'+(add?' by':''))
       if(!('on' in l))fail(p+'/on','E_REQUIRED','需要事件')
       const c=port(l.on,p+'/on')
-      if(c.driver==='link'||l.on.event==='activate'&&!['press','toggle'].includes(c.type)||
-         l.on.event==='changed'&&c.type==='press')fail(p+'/on/event','E_DEPENDENCY','控件不产生该事件')
+      const event=l.on.event
+      if(c.driver==='link'||event==='activate'&&!['press','toggle'].includes(c.type)||
+         event==='changed'&&c.type==='press'||event==='returned'&&!c.latch||
+         (event==='latched'||event==='unlatched')&&!holds(l.on,c))
+        fail(p+'/on/event','E_DEPENDENCY','控件不产生该事件 '+event)
       if(writers.has(l.write))fail(p+'/write','E_CONFLICT','同一状态只能有一个写入者')
-      writers.add(l.write)
+      writers.set(l.write,l)
       if(ref(l.write,p+'/write').s.kind!==(add?'counter':'flag'))fail(p+'/write','E_TYPE','检查计数器和布尔记忆操作')
     }
   }
@@ -91,17 +136,21 @@ export function compileSignals(level:Level){
         const c=port(s as Port,p)
         const drive=drives.get(c)
         if(drive)visit(drive,p+'/control')
-        if(key==='active'||key==='on'&&c.type==='toggle')meta=bool()
+        if(key==='active'||key==='on'&&c.type==='toggle'||key==='latched'&&holds(s as Port,c)||
+           key==='returning'&&c.latch)meta=bool()
         else if(key==='ratio')meta=number('1',0,1)
-        else if(key==='index'&&c.steps)meta=number('1',0,c.steps)
+        else if(key==='index'&&(c.steps||c.stops))meta=number('1',0,c.stops?c.stops.length-1:c.steps)
         else if(key==='activations'&&(c.type==='press'||c.type==='toggle'))meta=number('count',0,Number.MAX_SAFE_INTEGER)
-        else if(key==='value')meta=number(c.unit??'1',Math.min(...(c.map??[c.min,c.max])),Math.max(...(c.map??[c.min,c.max])))
+        else if(key==='value'){
+          const [first,last]=c.stops?[c.stops[0].value,c.stops.at(-1)!.value]:c.map??[c.min,c.max]
+          meta=number(c.unit??'1',Math.min(first,last),Math.max(first,last))
+        }
         else if(key==='q'||key==='committed'){
           const u=c.type==='slide'?'m':['rotate','hinge'].includes(c.type)?'deg':s.unit
           if(u!=='m'&&u!=='deg')fail(p+'/unit','E_UNIT','请按模型关节填写 m 或 deg')
           meta=number(u,c.min,c.max)
         }else return fail(p+'/property','E_REF','控件没有该状态')
-        if(!['committed','on','activations'].includes(key))meta.preview.add(c)
+        if(!['committed','on','activations','latched','returning'].includes(key))meta.preview.add(c)
         if(drive)for(const src of info.get(drive)!.preview)meta.preview.add(src)
       }else if(['x','y','z'].includes(key))meta=number('m')
       else if(key==='alive'||key==='dragging'||key==='on'&&body.behaviors?.some(b=>b.type==='click'&&b.action==='toggle'))meta=bool()
@@ -166,6 +215,19 @@ export function compileSignals(level:Level){
       }
     }else if(l.when)expect(visit(l.when,p+'/when'),null,p+'/when')
   })
+  // A preview can be interrupted by the primary or any direct companion
+  // losing enable. Holding a companion does not select its own mode.
+  const modeGates=new Map<Control,Control[]>()
+  for(const body of level.objects){
+    if(!body.pressGroups)continue
+    const byId=new Map(body.controls?.map(c=>[c.id,c]))
+    for(const group of body.pressGroups)for(const mode of group.modes){
+      if(!mode.also?.length)continue
+      const primary=byId.get(mode.key)!
+      modeGates.set(primary,[primary,...mode.also.map(id=>byId.get(id)!)])
+    }
+  }
+  const previewGates=(c:Control)=>modeGates.get(c)??[c]
   const resolved=new Set<Control>(),stack=new Set<Control>()
   function enableOrder(c:Control,path:string){
     if(resolved.has(c))return
@@ -173,10 +235,80 @@ export function compileSignals(level:Level){
     const source=enables.get(c)
     if(!source)return
     stack.add(c)
-    for(const dep of info.get(source)!.preview)enableOrder(dep,path)
+    for(const dep of info.get(source)!.preview)for(const gate of previewGates(dep))enableOrder(gate,path)
     stack.delete(c);resolved.add(c)
   }
   links.forEach((l,i)=>{if(l.op==='enable')enableOrder(port(l.target,'/links/'+i),'/links/'+i+'/source')})
+  function traceLatches(source:string,path:string,record:(p:Port,delayed:boolean,write:boolean)=>void,owner?:string){
+    const seen=new Set<string>()
+    function local(object:string){
+      if(owner!==undefined&&object!==owner)fail(path,'E_CONFLICT','完成信号不能引用另一机身 '+object)
+    }
+    function traceGates(input:Control,delayed:boolean){
+      for(const gate of previewGates(input)){
+        const enable=enables.get(gate)
+        if(enable)trace(enable,delayed)
+      }
+    }
+    function trace(id:string,delayed:boolean){
+      const key=(delayed?'delayed/':'direct/')+id
+      if(seen.has(key))return
+      seen.add(key)
+      const {s}=ref(id,path)
+      if(s.kind==='input'){
+        local(s.object!)
+        if(s.control){
+          const input=port(s as Port,path)
+          if(input.latch)record(s as Port,delayed,false)
+          const drive=drives.get(input)
+          if(drive)trace(drive,delayed)
+          if(info.get(id)!.preview.has(input))traceGates(input,delayed)
+        }
+      }
+      const writer=writers.get(id)
+      if(writer){
+        local(writer.on.object)
+        if(port(writer.on,path).latch)record(writer.on,delayed,writer.on.event==='unlatched')
+        if(writer.when)trace(writer.when,delayed)
+      }
+      for(const p of s.released??[]){
+        local(p.object)
+        const input=port(p,path)
+        if(input.latch)record(p,true,false)
+        traceGates(input,true)
+      }
+      for(const dep of s.sources??[])trace(dep,delayed||s.kind==='stable')
+    }
+    trace(source,false)
+  }
+  const latchDepths=new Map<string,Map<string,number>>()
+  level.objects.forEach((body,i)=>{
+    const paths=new Map<string,string>(),dependencies=new Map<string,LatchEdges>()
+    body.controls?.forEach((c,j)=>{
+      if(!c.latch)return
+      const edges:LatchEdges={all:new Set(),direct:new Set()}
+      dependencies.set(c.id,edges)
+      const source=c.latch.completeSignal
+      if(!source)return
+      const path='/objects/'+i+'/controls/'+j+'/latch/completeSignal'
+      if(visit(source,path).unit!==null)fail(path,'E_TYPE','完成输入须为布尔信号 '+source)
+      paths.set(c.id,path)
+      traceLatches(source,path,({control},delayed)=>{
+        edges.all.add(control)
+        if(!delayed)edges.direct.add(control)
+      },body.id)
+    })
+    if(dependencies.size)latchDepths.set(body.id,latchLayers(dependencies,paths))
+  })
+  // A window is stateful. A partial snapshot must not reset its clock or
+  // revoke a capture before the last upstream layer and its writes settle.
+  const windowLayers=new Map<Signal,{depth:number,afterWrites:boolean}>()
+  if(latchDepths.size)for(const s of order)if(s.kind==='stable'){
+    traceLatches(s.id,table.get(s.id)!.path,({object,control},_,write)=>{
+      const depth=latchDepths.get(object)!.get(control)!,last=windowLayers.get(s)
+      if(!last||depth>last.depth||depth===last.depth&&write)windowLayers.set(s,{depth,afterWrites:write})
+    })
+  }
   const sounds=new Set<string>()
   outputs.forEach((o,i)=>{
     const p='/outputs/'+i,m=visit(o.source,p+'/source')
@@ -204,5 +336,5 @@ export function compileSignals(level:Level){
       fail(path+'/value','E_TYPE','比较类型、容差或区间不匹配')
   }
   condition(level.winCondition,'/winCondition')
-  return {order,info,drives,enables}
+  return {order,info,drives,enables,latchDepths,windowLayers}
 }

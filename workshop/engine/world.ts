@@ -6,6 +6,7 @@ import {createControls} from './controls'
 import {RuleEngine,type Detail} from '../capabilities/rules'
 import {upright} from '../capabilities/row'
 import registry from '../contracts/registry.json'
+import {checkMechanicalSupport} from '../contracts/mechanical-support'
 import {carryWithinBounds,liftWithinBounds,outside,recoveryPoint} from './bounds'
 import type {Level, RuleObject, Spec, XYZ} from './types'
 export type {Level, Spec, XYZ, Zone} from './types'
@@ -243,6 +244,7 @@ function contactReader(world:R.World, items:Item[]) {
 }
 
 export function simulate(level:Level) {
+  checkMechanicalSupport(level)
   const world = new R.World(vector(level.scene.gravity))
   try { return session(world,level) }
   catch(e) { world.free(); throw e }
@@ -795,8 +797,8 @@ function session(world:R.World,level:Level) {
     inZone = count(objects)
     const pairs=contacts()
     interaction.finish(pairs)
-    if(hasControls)controlEvents=controls.step()
-    if(hasSignals)signals.advance(objects)
+    if(hasSignals)controlEvents=signals.advance(objects,controls.step)
+    else if(hasControls)controlEvents=controls.step()
     const event = hold.step(objects,pairs)
     feedback={objects,detail:hold.detail!}
     if(observe) {

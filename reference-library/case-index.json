@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
-  "series": "A+B",
-  "baseline": "f0630d85cb83017fb49bf7808b8e655c9b3f7ebb",
+  "series": "A+B+C",
+  "baseline": "3064948b3273ddfebfc9f48ea985f9888ee2a79b",
   "scope": "独立参考教材，不登记生产。播放器与作者包另行提供。",
   "capabilityGuide": "CAPABILITIES.md",
   "examples": [
@@ -500,6 +500,344 @@
           ]
         }
       ]
+    },
+    {
+      "code": "C1",
+      "id": "c1-pumps",
+      "revision": 1,
+      "seed": 4301,
+      "title": "双泵配方",
+      "task": "按泵头取样。高粉瓶两次，矮青瓶一次，等泵头弹回再按。",
+      "topic": "独立计量、回程限制与满额停用",
+      "keywords": [
+        "泵头",
+        "按压",
+        "原处松手",
+        "移出取消",
+        "回弹",
+        "计数",
+        "限额",
+        "多种顺序",
+        "局部角色",
+        "弱透视",
+        "转镜",
+        "特写"
+      ],
+      "geometry": "两瓶各绑一个固定机身。同名泵头使用各自的关节端点，托盘和色点只提示用量。",
+      "guide": "c1-pumps/README.md",
+      "level": "c1-pumps/example/level.json",
+      "layout": "c1-pumps/example/layout.json",
+      "verification": {
+        "solution": "c1-pumps/verification/solution.json",
+        "cases": "c1-pumps/verification/acceptance.json",
+        "expectedSettlements": {
+          "idle": 0,
+          "holding": 0,
+          "slide-out": 0,
+          "long-once": 0,
+          "tall-full": 0,
+          "missing-last": 0,
+          "tall-first": 1,
+          "short-first": 1,
+          "switch-between": 1
+        }
+      },
+      "capabilities": [
+        "studio@1",
+        "orbit@1",
+        "pointer@1",
+        "box@1",
+        "solid@1",
+        "press@1",
+        "link@1",
+        "indicator@1",
+        "all@1",
+        "state@1",
+        "showSuccess@1"
+      ],
+      "dependencyOnly": [
+        "pointer@1",
+        "solid@1"
+      ],
+      "models": [
+        "nvidia-simready/cleaning-soapdispenser-d01@1",
+        "nvidia-simready/cleaning-soapdispenser-e01@1"
+      ],
+      "teaching": [
+        {
+          "goal": "区分按住、移出和有效激活，按机身分别计数",
+          "paths": [
+            "/objects/0/controls/0",
+            "/objects/1/controls/0",
+            "/links/0",
+            "/links/2",
+            "/signals/0",
+            "/signals/3",
+            "/outputs/0",
+            "/outputs/1"
+          ],
+          "cases": [
+            "idle",
+            "holding",
+            "slide-out",
+            "long-once"
+          ]
+        },
+        {
+          "goal": "限制用量，等两泵实际弹回，允许交换取样次序",
+          "paths": [
+            "/signals/1",
+            "/signals/2",
+            "/signals/4",
+            "/signals/5",
+            "/links/1",
+            "/links/3",
+            "/winCondition"
+          ],
+          "cases": [
+            "tall-full",
+            "missing-last",
+            "tall-first",
+            "short-first",
+            "switch-between"
+          ]
+        }
+      ]
+    },
+    {
+      "code": "C2",
+      "id": "c2-kettle",
+      "revision": 1,
+      "seed": 4302,
+      "title": "合盖再通电",
+      "task": "拖住壶盖边缘合严，松手后点手柄顶端的开关，保持通电。",
+      "topic": "沿弧合盖、松手提交与双向互锁",
+      "keywords": [
+        "壶盖",
+        "铰链",
+        "端点吸合",
+        "开关",
+        "点按切换",
+        "实时位置",
+        "提交值",
+        "输入许可",
+        "互锁",
+        "持续通电",
+        "弱透视",
+        "转镜",
+        "特写"
+      ],
+      "geometry": "壶盖和手柄开关是同一固定壶身上的两个可动部件。底座红窗不接收输入。",
+      "guide": "c2-kettle/README.md",
+      "level": "c2-kettle/example/level.json",
+      "layout": "c2-kettle/example/layout.json",
+      "verification": {
+        "solution": "c2-kettle/verification/solution.json",
+        "cases": "c2-kettle/verification/acceptance.json",
+        "expectedSettlements": {
+          "idle": 0,
+          "partly-closed": 0,
+          "preview-at-end": 0,
+          "closed-only": 0,
+          "switch-held": 0,
+          "switch-outside": 0,
+          "switch-off": 0,
+          "switch-on": 1
+        }
+      },
+      "capabilities": [
+        "studio@1",
+        "orbit@1",
+        "pointer@1",
+        "box@1",
+        "solid@1",
+        "hinge@1",
+        "toggle@1",
+        "link@1",
+        "indicator@1",
+        "hold@1",
+        "all@1",
+        "state@1",
+        "showSuccess@1"
+      ],
+      "dependencyOnly": [
+        "pointer@1",
+        "solid@1"
+      ],
+      "models": [
+        "nvidia-simready/kitchenware-kettle-x01@1"
+      ],
+      "teaching": [
+        {
+          "goal": "合盖时区分预览和提交，松手合严才开放电源",
+          "paths": [
+            "/objects/0/controls/0",
+            "/signals/0",
+            "/signals/1",
+            "/signals/2",
+            "/signals/3",
+            "/signals/4",
+            "/links/0",
+            "/outputs/0"
+          ],
+          "cases": [
+            "idle",
+            "partly-closed",
+            "preview-at-end",
+            "closed-only"
+          ]
+        },
+        {
+          "goal": "通电锁盖，断电解锁，点按结束后才累计保持时间",
+          "paths": [
+            "/objects/0/controls/1",
+            "/signals/5",
+            "/signals/6",
+            "/signals/7",
+            "/links/1",
+            "/outputs/1",
+            "/winCondition"
+          ],
+          "cases": [
+            "switch-held",
+            "switch-outside",
+            "switch-off",
+            "switch-on"
+          ]
+        }
+      ]
+    },
+    {
+      "code": "C3",
+      "id": "c3-radio",
+      "revision": 1,
+      "seed": 4303,
+      "title": "录放键试机",
+      "task": "近看按键。按红圈，再按 STOP 试停。最后让录音、播放和暂停一起保持按下。",
+      "topic": "录放联动、独立暂停、试停记录与调谐反馈",
+      "keywords": [
+        "收音机",
+        "收录机",
+        "保持键组",
+        "联动按键",
+        "瞬时键",
+        "机械事件",
+        "旋钮",
+        "音源拨杆",
+        "非等距档位",
+        "调频",
+        "天线",
+        "磁带仓",
+        "沿轴滑动",
+        "程序噪声",
+        "弱透视",
+        "转镜",
+        "特写"
+      ],
+      "geometry": "固定收录机绑定六键、音源拨杆、三个旋钮、天线和仓门。桌面是布景，试机不含磁带。",
+      "guide": "c3-radio/README.md",
+      "level": "c3-radio/example/level.json",
+      "layout": "c3-radio/example/layout.json",
+      "verification": {
+        "solution": "c3-radio/verification/solution.json",
+        "cases": "c3-radio/verification/acceptance.json",
+        "expectedSettlements": {
+          "idle": 0,
+          "three-without-test": 0,
+          "play-stop": 0,
+          "trial-only": 0,
+          "still-pressed": 0,
+          "transport-only": 0,
+          "mode-ignored": 0,
+          "tape-not-selected": 0,
+          "door-open": 0
+        },
+        "manual": [
+          {
+            "goal": "调频、抬天线与调节合成底噪",
+            "paths": [
+              "/objects/0/controls/6",
+              "/objects/0/controls/7",
+              "/objects/0/controls/8",
+              "/objects/0/controls/10",
+              "/signals/24",
+              "/signals/27",
+              "/outputs/5",
+              "/outputs/6"
+            ],
+            "check": "开启声音，切到 RADIO，转到 87.6 MHz。天线从平放抬到约 −90°，杂音条从 65% 降到 0%。移开频点再转动音量旋钮，核对同一条噪声的响度。"
+          },
+          {
+            "goal": "区分麦克风旋钮的机械读数与收音行为",
+            "paths": [
+              "/objects/0/controls/9"
+            ],
+            "check": "在原生试机页选“音量与麦克风”，沿 MIC FADER 外缘转动。观察读数变化，不应弹出麦克风授权。"
+          }
+        ]
+      },
+      "capabilities": [
+        "studio@1",
+        "orbit@1",
+        "pointer@1",
+        "box@1",
+        "solid@1",
+        "press@1",
+        "rotate@1",
+        "slide@1",
+        "link@1",
+        "indicator@1",
+        "signalAudio@1",
+        "state@1",
+        "showSuccess@1"
+      ],
+      "dependencyOnly": [
+        "pointer@1",
+        "solid@1"
+      ],
+      "models": [
+        "cozy-parts/tabletop@1",
+        "nvidia-simready/appliance-radio-old-a01@1"
+      ],
+      "teaching": [
+        {
+          "goal": "区分主动激活、联动保持和试停记录，检查暂停的独立性",
+          "paths": [
+            "/objects/0/pressGroups/0",
+            "/objects/0/pressGroups/1",
+            "/links/0",
+            "/signals/0",
+            "/signals/1",
+            "/signals/28",
+            "/winCondition"
+          ],
+          "cases": [
+            "idle",
+            "three-without-test",
+            "play-stop",
+            "trial-only",
+            "still-pressed",
+            "transport-only",
+            "mode-ignored"
+          ]
+        },
+        {
+          "goal": "切换音源或打开仓门，核对三键保持后仍缺的条件",
+          "paths": [
+            "/objects/0/controls/6",
+            "/objects/0/controls/11",
+            "/signals/7",
+            "/signals/8",
+            "/signals/11",
+            "/signals/13",
+            "/signals/28"
+          ],
+          "cases": [
+            "tape-not-selected",
+            "door-open"
+          ]
+        }
+      ]
     }
   ],
   "byCapability": {
@@ -509,7 +847,10 @@
       "A3",
       "B1",
       "B2",
-      "B3"
+      "B3",
+      "C1",
+      "C2",
+      "C3"
     ],
     "orbit@1": [
       "A1",
@@ -517,7 +858,10 @@
       "A3",
       "B1",
       "B2",
-      "B3"
+      "B3",
+      "C1",
+      "C2",
+      "C3"
     ],
     "pointer@1": [
       "A1",
@@ -525,7 +869,10 @@
       "A3",
       "B1",
       "B2",
-      "B3"
+      "B3",
+      "C1",
+      "C2",
+      "C3"
     ],
     "box@1": [
       "A1",
@@ -533,7 +880,10 @@
       "A3",
       "B1",
       "B2",
-      "B3"
+      "B3",
+      "C1",
+      "C2",
+      "C3"
     ],
     "solid@1": [
       "A1",
@@ -541,7 +891,10 @@
       "A3",
       "B1",
       "B2",
-      "B3"
+      "B3",
+      "C1",
+      "C2",
+      "C3"
     ],
     "impact@1": [
       "A1",
@@ -565,7 +918,8 @@
       "A1",
       "B1",
       "B2",
-      "B3"
+      "B3",
+      "C2"
     ],
     "all@1": [
       "A1",
@@ -573,7 +927,9 @@
       "A3",
       "B1",
       "B2",
-      "B3"
+      "B3",
+      "C1",
+      "C2"
     ],
     "targetsValid@1": [
       "A1",
@@ -611,7 +967,10 @@
       "A3",
       "B1",
       "B2",
-      "B3"
+      "B3",
+      "C1",
+      "C2",
+      "C3"
     ],
     "railway@1": [
       "A2"
@@ -622,7 +981,10 @@
     ],
     "indicator@1": [
       "A2",
-      "A3"
+      "A3",
+      "C1",
+      "C2",
+      "C3"
     ],
     "any@1": [
       "A2"
@@ -655,6 +1017,35 @@
     ],
     "stack@1": [
       "B3"
+    ],
+    "press@1": [
+      "C1",
+      "C3"
+    ],
+    "link@1": [
+      "C1",
+      "C2",
+      "C3"
+    ],
+    "state@1": [
+      "C1",
+      "C2",
+      "C3"
+    ],
+    "hinge@1": [
+      "C2"
+    ],
+    "toggle@1": [
+      "C2"
+    ],
+    "rotate@1": [
+      "C3"
+    ],
+    "slide@1": [
+      "C3"
+    ],
+    "signalAudio@1": [
+      "C3"
     ]
   },
   "byAsset": {
@@ -665,7 +1056,8 @@
         "A1",
         "B1",
         "B2",
-        "B3"
+        "B3",
+        "C3"
       ]
     },
     "cozy-parts/marble@1": {
@@ -730,11 +1122,210 @@
       "examples": [
         "B3"
       ]
+    },
+    "nvidia-simready/cleaning-soapdispenser-d01@1": {
+      "source": "https://huggingface.co/datasets/nvidia/simready-assets/tree/c87614185fef57102b9c9dc1d44b5fa7a2a5d844/cleaning_soapDispenser_d01",
+      "license": "CC-BY-4.0",
+      "examples": [
+        "C1"
+      ]
+    },
+    "nvidia-simready/cleaning-soapdispenser-e01@1": {
+      "source": "https://huggingface.co/datasets/nvidia/simready-assets/tree/c87614185fef57102b9c9dc1d44b5fa7a2a5d844/cleaning_soapDispenser_e01",
+      "license": "CC-BY-4.0",
+      "examples": [
+        "C1"
+      ]
+    },
+    "nvidia-simready/kitchenware-kettle-x01@1": {
+      "source": "https://huggingface.co/datasets/nvidia/simready-assets/tree/c87614185fef57102b9c9dc1d44b5fa7a2a5d844/kitchenware_kettle_x01",
+      "license": "CC-BY-4.0",
+      "examples": [
+        "C2"
+      ]
+    },
+    "nvidia-simready/appliance-radio-old-a01@1": {
+      "source": "https://huggingface.co/datasets/nvidia/simready-assets/tree/c87614185fef57102b9c9dc1d44b5fa7a2a5d844/appliance_radio_old_a01",
+      "license": "CC-BY-4.0",
+      "examples": [
+        "C3"
+      ]
+    }
+  },
+  "byPart": {
+    "nvidia-simready/cleaning-soapdispenser-d01@1": {
+      "pump": [
+        {
+          "code": "C1",
+          "object": "tall",
+          "role": "pump",
+          "control": "pump",
+          "capability": "press@1",
+          "path": "/objects/0/controls/0"
+        }
+      ]
+    },
+    "nvidia-simready/cleaning-soapdispenser-e01@1": {
+      "pump": [
+        {
+          "code": "C1",
+          "object": "short",
+          "role": "pump",
+          "control": "pump",
+          "capability": "press@1",
+          "path": "/objects/1/controls/0"
+        }
+      ]
+    },
+    "nvidia-simready/kitchenware-kettle-x01@1": {
+      "lid": [
+        {
+          "code": "C2",
+          "object": "kettle",
+          "role": "lid",
+          "control": "lid",
+          "capability": "hinge@1",
+          "path": "/objects/0/controls/0"
+        }
+      ],
+      "power": [
+        {
+          "code": "C2",
+          "object": "kettle",
+          "role": "power",
+          "control": "power",
+          "capability": "toggle@1",
+          "path": "/objects/0/controls/1"
+        }
+      ]
+    },
+    "nvidia-simready/appliance-radio-old-a01@1": {
+      "button1": [
+        {
+          "code": "C3",
+          "object": "radio",
+          "role": "pause",
+          "control": "pause",
+          "capability": "press@1",
+          "path": "/objects/0/controls/0"
+        }
+      ],
+      "button2": [
+        {
+          "code": "C3",
+          "object": "radio",
+          "role": "rec",
+          "control": "rec",
+          "capability": "press@1",
+          "path": "/objects/0/controls/1"
+        }
+      ],
+      "button3": [
+        {
+          "code": "C3",
+          "object": "radio",
+          "role": "rew",
+          "control": "rew",
+          "capability": "press@1",
+          "path": "/objects/0/controls/2"
+        }
+      ],
+      "button4": [
+        {
+          "code": "C3",
+          "object": "radio",
+          "role": "play",
+          "control": "play",
+          "capability": "press@1",
+          "path": "/objects/0/controls/3"
+        }
+      ],
+      "button5": [
+        {
+          "code": "C3",
+          "object": "radio",
+          "role": "stop",
+          "control": "stop",
+          "capability": "press@1",
+          "path": "/objects/0/controls/4"
+        }
+      ],
+      "button6": [
+        {
+          "code": "C3",
+          "object": "radio",
+          "role": "ff",
+          "control": "ff",
+          "capability": "press@1",
+          "path": "/objects/0/controls/5"
+        }
+      ],
+      "switch2": [
+        {
+          "code": "C3",
+          "object": "radio",
+          "role": "source",
+          "control": "source",
+          "capability": "rotate@1",
+          "path": "/objects/0/controls/6"
+        }
+      ],
+      "knob6": [
+        {
+          "code": "C3",
+          "object": "radio",
+          "role": "tuning",
+          "control": "tuning",
+          "capability": "rotate@1",
+          "path": "/objects/0/controls/7"
+        }
+      ],
+      "knob2": [
+        {
+          "code": "C3",
+          "object": "radio",
+          "role": "volume",
+          "control": "volume",
+          "capability": "rotate@1",
+          "path": "/objects/0/controls/8"
+        }
+      ],
+      "knob1": [
+        {
+          "code": "C3",
+          "object": "radio",
+          "role": "mic",
+          "control": "mic",
+          "capability": "rotate@1",
+          "path": "/objects/0/controls/9"
+        }
+      ],
+      "antenna": [
+        {
+          "code": "C3",
+          "object": "radio",
+          "role": "antenna",
+          "control": "antenna",
+          "capability": "rotate@1",
+          "path": "/objects/0/controls/10"
+        }
+      ],
+      "door": [
+        {
+          "code": "C3",
+          "object": "radio",
+          "role": "door",
+          "control": "door",
+          "capability": "slide@1",
+          "path": "/objects/0/controls/11"
+        }
+      ]
     }
   },
   "baselines": {
     "A": "da6cc175f54620f98f007301215e332aabc1304f",
-    "B": "f0630d85cb83017fb49bf7808b8e655c9b3f7ebb"
+    "B": "f0630d85cb83017fb49bf7808b8e655c9b3f7ebb",
+    "C": "3064948b3273ddfebfc9f48ea985f9888ee2a79b"
   },
   "variantGuide": "VARIANTS.md",
   "variants": [
@@ -942,5 +1533,29 @@
         "B2@2"
       ]
     }
+  },
+  "applications": {
+    "guide": "c-series/README.md",
+    "checks": "c-series/TESTING.md",
+    "examples": [
+      {
+        "code": "C1",
+        "title": "双泵配方",
+        "scope": "应用识别泵头下拖松手，复用工坊的计数、回程和胜利条件。",
+        "source": "c1-pumps/app/press.ts"
+      },
+      {
+        "code": "C2",
+        "title": "合盖再通电",
+        "scope": "读取 powerOn，单独点亮壶底红窗。互锁和判胜仍由工坊完成。",
+        "source": "c2-kettle/app/lamp.ts"
+      },
+      {
+        "code": "C3",
+        "title": "给电台的声音来信",
+        "scope": "复用收录机的机械控件，应用按已生效档位切换音源，负责换带、节目与杂音、录音或示例、倒带回听和任务结算。",
+        "guide": "c3-radio/app/README.md"
+      }
+    ]
   }
 }

@@ -1,6 +1,8 @@
 # 从能力找到配置和验证方法
 
-基础交互看 [A1 弹珠清场](a1-marble/README.md)、[A2 小火车选站](a2-train/README.md)、[A3 温室送蝶](a3-garden/README.md)。空间摆放看 [B1 彩书上架](b1-books/README.md)、[B2 八色蜡笔收纳](b2-crayons/README.md)、[B3 三层积木塔](b3-tower/README.md)。六关共引用 30 个注册 ID。其中 28 个由示例直接选择或通过字段启用，另有 2 个只作为依赖出现。一个注册 ID 可以有多种用法，也可能是兼容别名。
+基础交互看 [A1 弹珠清场](a1-marble/README.md)、[A2 小火车选站](a2-train/README.md)、[A3 温室送蝶](a3-garden/README.md)。空间摆放看 [B1 彩书上架](b1-books/README.md)、[B2 八色蜡笔收纳](b2-crayons/README.md)、[B3 三层积木塔](b3-tower/README.md)。机械操作看 [C1 双泵配方](c1-pumps/README.md)、[C2 合盖再通电](c2-kettle/README.md)、[C3 录放键试机](c3-radio/README.md)。
+
+九关共引用本版全部 **38 个注册 ID**。36 个由示例直接选择或通过字段启用，`pointer@1` 和 `solid@1` 仅作为依赖出现。这个统计按 ID 去重，一个 ID 可以有多种手势、选项或兼容用法。C1 沿泵头行程下拖后松手的判定、C2 的壶底红灯和 C3 的磁带、收音节目与录制功能属于[关卡应用](c-series/README.md)，不计入工坊能力。
 
 ## 先查一种操作，再看整关
 
@@ -13,6 +15,10 @@ node tools/level.mjs assets cozy-parts/locomotive@1
 node tools/level.mjs author refs ../reference-library/a2-train/example/level.json
 node tools/level.mjs author inspect drag@1 snap@1 angle@1
 node tools/level.mjs author refs ../reference-library/b2-crayons/example/level.json
+node tools/level.mjs author inspect press@1 link@1 state@1 indicator@1
+node tools/level.mjs author inspect hinge@1 toggle@1
+node tools/level.mjs author inspect rotate@1 slide@1 signalAudio@1
+node tools/level.mjs author refs ../reference-library/c3-radio/example/level.json
 ```
 
 用 `inspect` 检查准备组合的行为。把 `drag@1` 和 `click@1` 放在同一对象上会冲突。A2 把拖动给车，把点击给两盏灯，因此三者可以同场出现。用 `refs` 查整关，返回值的 `paths` 包含依赖来源，例如 A2 的 `railway@1` 和 `studio@1` 都指向 `/scene/template`，这里只填一个模板。
@@ -36,6 +42,23 @@ node tools/level.mjs author refs ../reference-library/b2-crayons/example/level.j
 | `snap@1` | B2 `/objects/2/behaviors/1/type` | 同色位只提供辅助。检查松手位置、净空和 `viaTop` 路径，`lock: false` 保留取回能力。锁定版见[修订对照](VARIANTS.md)。 |
 | `click@1` | A3 `/objects/0/behaviors/0/type` | 读同一项的 `action`。蝴蝶用 `eliminate` 离场，蜂与 A2 车灯用 `toggle` 可反复切换。 |
 | `wander@1` | A3 `/objects/2/behaviors/1/type` | 运动学体用 `min`、`max` 限定移动范围。按当前帧点选，检查边缘和最后一个目标的移动。 |
+
+## 部件操作与联动
+
+| 注册 ID | 示例与路径 | 怎样使用和检查 |
+|---|---|---|
+| `press@1` | C1 `/objects/0/controls/0/type` | 用泵头各自的 `initial`、`pressed` 和 `returnSteps` 限定行程与回弹。`long-once` 长按只计一次。对照 C3 `/objects/0/pressGroups`，观察录音带动播放保持。 |
+| `hinge@1` | C2 `/objects/0/controls/0/type` | 从盖缘沿弧线拖动。`strict` 要求有效轨迹，`snap` 为关节端点吸合比例，和 B2 的整物 `snap@1` 分开。用 `preview-at-end` 检查未松手状态。 |
+| `toggle@1` | C2 `/objects/0/controls/1/type` | 在机身开关上有效点按后切换。用 `switch-outside` 验证移出取消，`switch-off` 验证再次切换。A2 的灯使用整物 `click` 的 `toggle` 动作。 |
+| `rotate@1` | C3 `/objects/0/controls/6/type` | 音源用 `axisDrag` 沿轴拨到三个非等距 `stops`。对比下一个控件的 `arcDrag`、`reverse` 和 `map`，转动调频旋钮看连续读数。 |
+| `slide@1` | C3 `/objects/0/controls/11/type` | 沿标定轴拉仓门，机身保持不动。`door-open` 中试停通过且三键保持，仓门敞开仍不能完成。 |
+| `link@1` | C1 `/links/0/type` | C1 用 `activate` 触发 `increment`，C2 两条 `enable` 构成互锁，C3 监听录音键的 `unlatched`，用 `clear` 记录试停。对照 `controlEvents` 和 `writes`。 |
+| `state@1` | C1 `/winCondition/children/0/type` | C1 同时检查次数和实际位置。C2 在 `hold` 内要求许可、通电且开关未被按住。C3 检查派生的 `ready`。用 `three-without-test` 排除只看三键状态的误判。 |
+| `signalAudio@1` | C3 `/outputs/5/type`、`/outputs/6/type` | `gain` 和 `noise` 控制同一条程序噪声。另行试玩时开启声音、切到 RADIO，靠近 87.6 MHz 并抬天线，比较杂音条与实际声音。试机回放不验证节目播放或录音。 |
+
+`author refs` 的 `featurePaths` 还能定位 C3 的 `pressGroups`、`partProfile`、`stops`、`mechanicalEvents` 等选项。复用时按所选部件重查档案。C3 的 `switch2` 同时允许切换和旋转，本关需要三个档位，因此给它绑定一个带 `stops` 的旋转控件。
+
+**部件验证范围**　C1、C2 的回放操作了两只泵头、壶盖和开关。C3 的回放操作了六个按键、音源拨杆和仓门。调频、音量、麦克风旋钮与天线另按索引 C3 的 `verification.manual` 实操。原生试机里转动麦克风旋钮只改变读数，不申请麦克风。
 
 ## 规则与反馈
 
@@ -73,8 +96,39 @@ node tools/level.mjs author refs ../reference-library/b2-crayons/example/level.j
 | [B1 布局](b1-books/example/layout.json) | 桌面、木架和三本图案书 | 书用 `models[].bind` 绑定动态体，竖立书脊为零姿态。书架用底板、侧板和背板承托。横放书模见修订对照。 |
 | [B2 布局](b2-crayons/example/layout.json) | `crayon-a`、`crayon-b`、六支组合几何笔和桌面 | 八支笔各绑定独立刚体。盒底和四壁是同一固定体的五个分件，彩色标记只用来提示。 |
 | [B3 布局](b3-tower/example/layout.json) | 三色 `block-*` 和桌面 | 三个动态箱体独立受力。后沿小塔和箭头仅提示目标，任意颜色均能作为底块。 |
+| [C1 布局](c1-pumps/example/layout.json) `placements[0..1]` | `nvidia-simready/cleaning-soapdispenser-d01@1`、`nvidia-simready/cleaning-soapdispenser-e01@1` | 分别绑定 `tall`、`short`。两者的原始部件名都是 `pump`，压入行程约为 11 mm 和 4 mm。 |
+| [C2 布局](c2-kettle/example/layout.json) `placements[0]` | `nvidia-simready/kitchenware-kettle-x01@1` | 固定机身 `kettle` 上的 `lid` 和 `power` 分别开合与切换。[红灯脚本](c2-kettle/app/lamp.ts)只接收通电结果。 |
+| [C3 布局](c3-radio/example/layout.json) `placements[1]` | `nvidia-simready/appliance-radio-old-a01@1` | `radio` 绑定 12 个部件，`placements[0]` 的桌面仅作布景。带子、音轨和收听进度见[应用说明](c3-radio/app/README.md)。 |
 
 目录模型用 `extent` 指定等比缩放后的最长边，若有 `stretch` 再按各轴比例缩放，`yaw` 绕 Y 轴旋转。已绑定时，`position` 相对刚体中心，未绑定时按世界坐标。替换外观后重查 `pivot`、可拾取面、接地和活动范围。运行 `compose` 后用 `cover` 的原图与碰撞叠图对照。修改源布局，派生的 `art.json` 由工具重建。
+
+## 从动作找到可用部件
+
+1. **按操作筛选。** 在同版作者包执行下列命令。`--action` 会检查同一个部件的动作和可驱动状态。只按“收音机”搜索还会看到其他部件，不能据此推断旋钮也能按压。
+
+   ```sh
+   node tools/level.mjs assets 泵头 --action press@1
+   node tools/level.mjs assets 壶盖 --action hinge@1
+   node tools/level.mjs assets 开关 --action toggle@1
+   node tools/level.mjs assets "收音机 旋钮" --action rotate@1
+   node tools/level.mjs assets 收音机 --action slide@1
+   node tools/level.mjs author parts nvidia-simready/appliance-radio-old-a01@1
+   ```
+
+2. **核对原件与版本。** `author parts` 返回的顶层 `installed` 列出工具包装配的控件版本。在 `parts[]` 按 `partId` 找到部件，核对 `status=verified`、`access=drive`，再取它的 `supports` 与 `installed` 的交集。关节端点按原件的米或度填写，不随布局的显示倍率放大。初值还须符合游戏开局，见[水壶初值](c2-kettle/README.md#先找两个不同的命中区)。
+3. **找配置和反例。** 查 `byPart["nvidia-simready/appliance-radio-old-a01@1"]["button2"]`，按返回的 `path` 在本关规则里找到控件。用 `play-stop` 和 `trial-only` 对照，确认哪种释放事件才会完成试停。
+4. **从案例反查其他模型。** 查 `byCapability["press@1"]` 得到 C1 和 C3。换模型前重新执行 `assets … --action press@1` 与 `author parts`。索引只覆盖已绑定部件，完整候选以作者包为准。替换后重算特写、命中点、正解和差一步用例。来源和许可见 `byAsset`，复用 NVIDIA SimReady 模型时按作者包的 `licenses/ASSETS.md` 保留署名。
+
+以 C3 的红圈键为例，沿 `button2 → rec → press@1` 核对下面四处。
+
+| 读取位置 | 本例的值与用途 |
+|---|---|
+| [布局](c3-radio/example/layout.json)的 `placements[].bind`、`partBindings.rec` | 机身是 `radio`。局部角色 `rec` 绑定模型原始部件 `button2` |
+| 同一项的 `partRequirements.rec` 和[控件](c3-radio/example/level.json)的 `type` | 布局要求 `press@1`，关卡为这个角色选择 `press` |
+| [正解](c3-radio/verification/solution.json)的 `target`、`part` | 回放用机身 `radio` 和角色 `rec` 取点。若只改控件 ID，角色仍可保留 |
+| `pressGroups`、`links[].on.control`、`controlEvents[].control` | 引用控件 ID `rec`。本关让 ID 和角色同名，改控件 ID 时还要查信号、组内引用和应用命令 |
+
+模型记录说明哪些键能按。双左箭头用作倒带、双右箭头用作快进，是[本关对走带方向的约定](c3-radio/README.md#从实物定位到关节)。原生按钮只产生机械事件，带位由应用管理。
 
 ## 同样是拖动，怎样选摆放机制
 
@@ -84,7 +138,7 @@ node tools/level.mjs author refs ../reference-library/b2-crayons/example/level.j
 
 ## 转镜和验证的边界
 
-六关的 `camera` 都是 `perspective`。`natural@1` 和 `mild@1` 是 `framing.profile` 的取景选项，`art@1` 是美术配置标识。改变活动范围后同时核对 `framing.min/max`、`orbit.center` 和各视图的中心与角度。竖提时还要看最高位置是否出屏。六关未演示平移或跟踪部件。
+九关的 `camera` 都是 `perspective`。`natural@1` 和 `mild@1` 是 `framing.profile` 的取景选项，`art@1` 是美术配置标识。改变活动范围后同时核对 `framing.min/max`、`orbit.center` 和各视图的中心与角度。竖提时还要看最高位置是否出屏。C 系列用命名特写靠近小部件，切镜后按当前表面重新取点。九关未演示平移或跟踪部件。
 
 A 系列的 `reacquire-after-view` 依次点击近看、斜看，操作目标，再点俯看和重置。B 系列可对照 B1 的 `swap-and-shift`、B2 的 `free-swap` 和 B3 的 `other-order`。对照末帧检查游戏状态。要检查构图恢复，应比较固定地标。要检查自由转镜和缩放，另从空白处拖动，用滚轮或双指缩放后再点选。
 

@@ -34,6 +34,8 @@ switch (task) {
   case 'check':
     verify()
     node(root, 'scripts/verify-docs.mjs')
+    node(root, 'reference-library/checks/library.mjs')
+    node(root, '--test', 'reference-library/checks/catalog.test.mjs')
     worker('check')
     run(art, 'check')
     node(root, 'production/gallery.mjs')

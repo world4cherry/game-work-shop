@@ -1,0 +1,157 @@
+{
+  "schemaVersion": 1,
+  "id": "f1-dispatch",
+  "revision": 1,
+  "seed": 5601,
+  "scene": {
+    "template": "studio@1",
+    "art": "art@1",
+    "title": "双车出勤",
+    "task": "沿车身拖动，松手停格。消防车停到红色箭头前，救护车停到蓝色十字前，两车一起就位才能出发。",
+    "gravity": [0, -9.81, 0],
+    "camera": "perspective",
+    "framing": {"profile": "mild@1", "min": [-3.14, -0.27, -2.28], "max": [3.35, 0.91, 2.55]},
+    "orbit": {
+      "center": [0.1, 0.28, 0.1],
+      "yawLimit": 150,
+      "minPitch": 28,
+      "maxPitch": 88,
+      "minZoom": 0.75,
+      "maxZoom": 3.2,
+      "pan": {"limit": 1.75},
+      "views": [
+        {"id": "whole", "label": "全景", "center": [0.1, 0.28, 0.1], "yaw": 0, "pitch": 52, "zoom": 1.18},
+        {"id": "grid", "label": "看车位", "center": [0.1, 0.28, 0.1], "yaw": 0, "pitch": 86, "zoom": 1.22},
+        {"id": "fire", "label": "消防车", "focus": {"object": "A"}, "zoom": 2.1},
+        {"id": "rescue", "label": "救护车", "focus": {"object": "B"}, "zoom": 2.3}
+      ]
+    }
+  },
+  "objects": [
+    {
+      "id": "A",
+      "prefab": "box@1",
+      "position": [-1.6, 0.27, -0.8],
+      "size": [2.36, 0.54, 0.752],
+      "tags": ["cars"],
+      "physics": {"type": "kinematic", "translations": [true, false, false]},
+      "behaviors": [
+        {"type": "drag", "plane": "XZ", "rail": [-1.6, 1.6, 0.8]}
+      ]
+    },
+    {
+      "id": "B",
+      "prefab": "box@1",
+      "position": [0, 0.27, -1.2],
+      "size": [0.752, 0.54, 1.56],
+      "tags": ["cars"],
+      "physics": {"type": "kinematic", "translations": [false, false, true]},
+      "behaviors": [
+        {"type": "drag", "plane": "XZ", "rail": [-1.2, 1.2, 0.8]}
+      ]
+    },
+    {
+      "id": "C",
+      "prefab": "box@1",
+      "position": [0, 0.27, 1.6],
+      "size": [2.36, 0.54, 0.752],
+      "tags": ["cars"],
+      "physics": {"type": "kinematic", "translations": [true, false, false]},
+      "behaviors": [
+        {"type": "drag", "plane": "XZ", "rail": [-1.6, 1.6, 0.8]}
+      ]
+    },
+    {
+      "id": "D",
+      "prefab": "box@1",
+      "position": [-2.4, 0.27, 1.2],
+      "size": [0.752, 0.54, 1.56],
+      "tags": ["cars"],
+      "physics": {"type": "kinematic", "translations": [false, false, true]},
+      "behaviors": [
+        {"type": "drag", "plane": "XZ", "rail": [-1.2, 1.2, 0.8]}
+      ]
+    },
+    {
+      "id": "E",
+      "prefab": "box@1",
+      "position": [1.6, 0.27, -0.4],
+      "size": [0.752, 0.54, 1.56],
+      "tags": ["cars"],
+      "physics": {"type": "kinematic", "translations": [false, false, true]},
+      "behaviors": [
+        {"type": "drag", "plane": "XZ", "rail": [-1.2, 1.2, 0.8]}
+      ]
+    },
+    {
+      "id": "F",
+      "prefab": "box@1",
+      "position": [-1.6, 0.27, 1.2],
+      "size": [0.752, 0.54, 1.56],
+      "tags": ["cars"],
+      "physics": {"type": "kinematic", "translations": [false, false, true]},
+      "behaviors": [
+        {"type": "drag", "plane": "XZ", "rail": [-1.2, 1.2, 0.8]}
+      ]
+    },
+    {
+      "id": "G",
+      "prefab": "box@1",
+      "position": [0.8, 0.27, -0.4],
+      "size": [0.752, 0.54, 1.56],
+      "tags": ["cars"],
+      "physics": {"type": "kinematic", "translations": [false, false, true]},
+      "behaviors": [
+        {"type": "drag", "plane": "XZ", "rail": [-1.2, 1.2, 0.8]}
+      ]
+    },
+    {
+      "id": "H",
+      "prefab": "box@1",
+      "position": [-1.2, 0.27, 0],
+      "size": [1.56, 0.54, 0.752],
+      "tags": ["cars"],
+      "physics": {"type": "kinematic", "translations": [true, false, false]},
+      "behaviors": [
+        {"type": "drag", "plane": "XZ", "rail": [-2, 2, 0.8]}
+      ]
+    },
+    {
+      "id": "I",
+      "prefab": "box@1",
+      "position": [2.4, 0.27, 0.8],
+      "size": [0.752, 0.54, 2.36],
+      "tags": ["cars"],
+      "physics": {"type": "kinematic", "translations": [false, false, true]},
+      "behaviors": [
+        {"type": "drag", "plane": "XZ", "rail": [-0.8, 0.8, 0.8]}
+      ]
+    }
+  ],
+  "zones": [],
+  "winCondition": {
+    "type": "hold",
+    "seconds": 0.25,
+    "child": {
+      "type": "all",
+      "children": [
+        {"type": "at", "target": "A", "position": [1.6, 0.27, -0.8], "tolerance": 0.04},
+        {"type": "at", "target": "B", "position": [0, 0.27, 1.2], "tolerance": 0.04},
+        {"type": "targetsValid", "tag": "cars", "requirePresent": true},
+        {"type": "allReleased", "tag": "cars"}
+      ]
+    }
+  },
+  "onWin": [
+    {
+      "type": "showSuccess",
+      "message": "两车到位，立即出勤！",
+      "motion": {
+        "target": "A",
+        "to": [4.1, 0.27, -0.8],
+        "seconds": 1.35,
+        "finish": {"axis": "x", "direction": 1, "line": 2.8}
+      }
+    }
+  ]
+}

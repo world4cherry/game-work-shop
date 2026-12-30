@@ -1,0 +1,309 @@
+{
+  "schemaVersion": 1,
+  "levelId": "f1-dispatch",
+  "revision": 1,
+  "seed": 5601,
+  "cases": [
+    {
+      "id": "idle",
+      "source": "author",
+      "initial": "reset",
+      "steps": [],
+      "observeMs": 750,
+      "expected": {
+        "raw": {
+          "objects/A/position/0": -1.6,
+          "objects/A/dragging": false,
+          "objects/B/position/2": -1.2,
+          "objects/B/dragging": false,
+          "elapsed": 0
+        },
+        "tolerance": 0.012,
+        "settlements": 0
+      }
+    },
+    {
+      "id": "blocked-a",
+      "source": "author",
+      "initial": "reset",
+      "steps": [
+        {"type": "click", "view": "grid", "durationMs": 0, "timeoutMs": 5000},
+        {"type": "down", "target": "A", "durationMs": 55, "timeoutMs": 5000},
+        {"type": "move", "world": [1.72, 0.27, -0.8], "durationMs": 380, "timeoutMs": 5000},
+        {"type": "up", "world": [1.72, 0.27, -0.8], "durationMs": 0, "timeoutMs": 5000}
+      ],
+      "observeMs": 750,
+      "expected": {
+        "raw": {
+          "objects/A/position/0": -1.6,
+          "objects/A/dragging": false,
+          "objects/B/position/2": -1.2,
+          "objects/B/dragging": false,
+          "elapsed": 0
+        },
+        "tolerance": 0.012,
+        "settlements": 0
+      }
+    },
+    {
+      "id": "blocked-f",
+      "source": "author",
+      "initial": "reset",
+      "steps": [
+        {"type": "click", "view": "grid", "durationMs": 0, "timeoutMs": 5000},
+        {"type": "down", "target": "F", "durationMs": 55, "timeoutMs": 5000},
+        {"type": "move", "world": [-1.6, 0.27, -1.16], "durationMs": 380, "timeoutMs": 5000},
+        {"type": "up", "world": [-1.6, 0.27, -1.16], "durationMs": 0, "timeoutMs": 5000}
+      ],
+      "observeMs": 750,
+      "expected": {
+        "raw": {
+          "objects/F/position/2": 1.2,
+          "objects/F/dragging": false,
+          "objects/H/position/0": -1.2,
+          "objects/H/dragging": false,
+          "elapsed": 0
+        },
+        "tolerance": 0.012,
+        "settlements": 0
+      }
+    },
+    {
+      "id": "before-half",
+      "source": "author",
+      "initial": "reset",
+      "steps": [
+        {"type": "click", "view": "grid", "durationMs": 0, "timeoutMs": 5000},
+        {"type": "down", "target": "E", "durationMs": 55, "timeoutMs": 5000},
+        {"type": "move", "world": [1.6, 0.27, -0.13], "durationMs": 380, "timeoutMs": 5000},
+        {"type": "up", "world": [1.6, 0.27, -0.13], "durationMs": 0, "timeoutMs": 5000}
+      ],
+      "observeMs": 750,
+      "expected": {
+        "raw": {"objects/E/position/2": -0.4, "objects/E/dragging": false, "elapsed": 0},
+        "tolerance": 0.012,
+        "settlements": 0
+      }
+    },
+    {
+      "id": "past-half",
+      "source": "author",
+      "initial": "reset",
+      "steps": [
+        {"type": "click", "view": "grid", "durationMs": 0, "timeoutMs": 5000},
+        {"type": "down", "target": "E", "durationMs": 55, "timeoutMs": 5000},
+        {"type": "move", "world": [1.6, 0.27, 0.15], "durationMs": 380, "timeoutMs": 5000},
+        {"type": "up", "world": [1.6, 0.27, 0.15], "durationMs": 0, "timeoutMs": 5000}
+      ],
+      "observeMs": 750,
+      "expected": {
+        "raw": {"objects/E/position/2": 0.4, "objects/E/dragging": false, "elapsed": 0},
+        "tolerance": 0.012,
+        "settlements": 0
+      }
+    },
+    {
+      "id": "rescue-only",
+      "source": "author",
+      "initial": "reset",
+      "steps": [
+        {"type": "click", "view": "grid", "durationMs": 0, "timeoutMs": 5000},
+        {"type": "down", "target": "D", "durationMs": 55, "timeoutMs": 5000},
+        {"type": "move", "world": [-2.4, 0.27, 0.4], "durationMs": 380, "timeoutMs": 5000},
+        {"type": "up", "world": [-2.4, 0.27, 0.4], "durationMs": 0, "timeoutMs": 5000},
+        {"type": "down", "target": "E", "durationMs": 55, "timeoutMs": 5000},
+        {"type": "move", "world": [1.6, 0.27, 1.2], "durationMs": 380, "timeoutMs": 5000},
+        {"type": "up", "world": [1.6, 0.27, 1.2], "durationMs": 0, "timeoutMs": 5000},
+        {"type": "down", "target": "H", "durationMs": 55, "timeoutMs": 5000},
+        {"type": "move", "world": [-0.4, 0.27, 0], "durationMs": 380, "timeoutMs": 5000},
+        {"type": "up", "world": [-0.4, 0.27, 0], "durationMs": 0, "timeoutMs": 5000},
+        {"type": "down", "target": "F", "durationMs": 55, "timeoutMs": 5000},
+        {"type": "move", "world": [-1.6, 0.27, 0.4], "durationMs": 380, "timeoutMs": 5000},
+        {"type": "up", "world": [-1.6, 0.27, 0.4], "durationMs": 0, "timeoutMs": 5000},
+        {"type": "down", "target": "C", "durationMs": 55, "timeoutMs": 5000},
+        {"type": "move", "world": [-1.6, 0.27, 1.6], "durationMs": 380, "timeoutMs": 5000},
+        {"type": "up", "world": [-1.6, 0.27, 1.6], "durationMs": 0, "timeoutMs": 5000},
+        {"type": "down", "target": "G", "durationMs": 55, "timeoutMs": 5000},
+        {"type": "move", "world": [0.8, 0.27, 1.2], "durationMs": 380, "timeoutMs": 5000},
+        {"type": "up", "world": [0.8, 0.27, 1.2], "durationMs": 0, "timeoutMs": 5000},
+        {"type": "down", "target": "H", "durationMs": 55, "timeoutMs": 5000},
+        {"type": "move", "world": [1.2, 0.27, 0], "durationMs": 380, "timeoutMs": 5000},
+        {"type": "up", "world": [1.2, 0.27, 0], "durationMs": 0, "timeoutMs": 5000},
+        {"type": "down", "target": "B", "durationMs": 55, "timeoutMs": 5000},
+        {"type": "move", "world": [0, 0.27, 1.3], "durationMs": 380, "timeoutMs": 5000},
+        {"type": "up", "world": [0, 0.27, 1.3], "durationMs": 0, "timeoutMs": 5000}
+      ],
+      "observeMs": 750,
+      "expected": {
+        "raw": {
+          "objects/A/position/0": -1.6,
+          "objects/A/dragging": false,
+          "objects/B/position/2": 1.2,
+          "objects/B/dragging": false,
+          "objects/H/position/0": 1.2,
+          "objects/H/dragging": false,
+          "elapsed": 0
+        },
+        "tolerance": 0.012,
+        "settlements": 0
+      }
+    },
+    {
+      "id": "rescue-backs-up",
+      "source": "author",
+      "initial": "reset",
+      "steps": [
+        {"type": "click", "view": "grid", "durationMs": 0, "timeoutMs": 5000},
+        {"type": "down", "target": "D", "durationMs": 55, "timeoutMs": 5000},
+        {"type": "move", "world": [-2.4, 0.27, 0.4], "durationMs": 380, "timeoutMs": 5000},
+        {"type": "up", "world": [-2.4, 0.27, 0.4], "durationMs": 0, "timeoutMs": 5000},
+        {"type": "down", "target": "E", "durationMs": 55, "timeoutMs": 5000},
+        {"type": "move", "world": [1.6, 0.27, 1.2], "durationMs": 380, "timeoutMs": 5000},
+        {"type": "up", "world": [1.6, 0.27, 1.2], "durationMs": 0, "timeoutMs": 5000},
+        {"type": "down", "target": "H", "durationMs": 55, "timeoutMs": 5000},
+        {"type": "move", "world": [-0.4, 0.27, 0], "durationMs": 380, "timeoutMs": 5000},
+        {"type": "up", "world": [-0.4, 0.27, 0], "durationMs": 0, "timeoutMs": 5000},
+        {"type": "down", "target": "F", "durationMs": 55, "timeoutMs": 5000},
+        {"type": "move", "world": [-1.6, 0.27, 0.4], "durationMs": 380, "timeoutMs": 5000},
+        {"type": "up", "world": [-1.6, 0.27, 0.4], "durationMs": 0, "timeoutMs": 5000},
+        {"type": "down", "target": "C", "durationMs": 55, "timeoutMs": 5000},
+        {"type": "move", "world": [-1.6, 0.27, 1.6], "durationMs": 380, "timeoutMs": 5000},
+        {"type": "up", "world": [-1.6, 0.27, 1.6], "durationMs": 0, "timeoutMs": 5000},
+        {"type": "down", "target": "G", "durationMs": 55, "timeoutMs": 5000},
+        {"type": "move", "world": [0.8, 0.27, 1.2], "durationMs": 380, "timeoutMs": 5000},
+        {"type": "up", "world": [0.8, 0.27, 1.2], "durationMs": 0, "timeoutMs": 5000},
+        {"type": "down", "target": "H", "durationMs": 55, "timeoutMs": 5000},
+        {"type": "move", "world": [1.2, 0.27, 0], "durationMs": 380, "timeoutMs": 5000},
+        {"type": "up", "world": [1.2, 0.27, 0], "durationMs": 0, "timeoutMs": 5000},
+        {"type": "down", "target": "B", "durationMs": 55, "timeoutMs": 5000},
+        {"type": "move", "world": [0, 0.27, 1.3], "durationMs": 380, "timeoutMs": 5000},
+        {"type": "up", "world": [0, 0.27, 1.3], "durationMs": 0, "timeoutMs": 5000},
+        {"type": "down", "target": "B", "durationMs": 55, "timeoutMs": 5000},
+        {"type": "move", "world": [0, 0.27, 0.4], "durationMs": 380, "timeoutMs": 5000},
+        {"type": "up", "world": [0, 0.27, 0.4], "durationMs": 0, "timeoutMs": 5000},
+        {"type": "down", "target": "A", "durationMs": 55, "timeoutMs": 5000},
+        {"type": "move", "world": [1.72, 0.27, -0.8], "durationMs": 380, "timeoutMs": 5000},
+        {"type": "up", "world": [1.72, 0.27, -0.8], "durationMs": 0, "timeoutMs": 5000}
+      ],
+      "observeMs": 750,
+      "expected": {
+        "raw": {
+          "objects/A/position/0": 1.6,
+          "objects/A/dragging": false,
+          "objects/B/position/2": 0.4,
+          "objects/B/dragging": false,
+          "elapsed": 0
+        },
+        "tolerance": 0.012,
+        "settlements": 0
+      }
+    },
+    {
+      "id": "not-released",
+      "source": "author",
+      "initial": "reset",
+      "steps": [
+        {"type": "click", "view": "grid", "durationMs": 0, "timeoutMs": 5000},
+        {"type": "down", "target": "D", "durationMs": 55, "timeoutMs": 5000},
+        {"type": "move", "world": [-2.4, 0.27, 0.4], "durationMs": 380, "timeoutMs": 5000},
+        {"type": "up", "world": [-2.4, 0.27, 0.4], "durationMs": 0, "timeoutMs": 5000},
+        {"type": "down", "target": "E", "durationMs": 55, "timeoutMs": 5000},
+        {"type": "move", "world": [1.6, 0.27, 1.2], "durationMs": 380, "timeoutMs": 5000},
+        {"type": "up", "world": [1.6, 0.27, 1.2], "durationMs": 0, "timeoutMs": 5000},
+        {"type": "down", "target": "H", "durationMs": 55, "timeoutMs": 5000},
+        {"type": "move", "world": [-0.4, 0.27, 0], "durationMs": 380, "timeoutMs": 5000},
+        {"type": "up", "world": [-0.4, 0.27, 0], "durationMs": 0, "timeoutMs": 5000},
+        {"type": "down", "target": "F", "durationMs": 55, "timeoutMs": 5000},
+        {"type": "move", "world": [-1.6, 0.27, 0.4], "durationMs": 380, "timeoutMs": 5000},
+        {"type": "up", "world": [-1.6, 0.27, 0.4], "durationMs": 0, "timeoutMs": 5000},
+        {"type": "down", "target": "C", "durationMs": 55, "timeoutMs": 5000},
+        {"type": "move", "world": [-1.6, 0.27, 1.6], "durationMs": 380, "timeoutMs": 5000},
+        {"type": "up", "world": [-1.6, 0.27, 1.6], "durationMs": 0, "timeoutMs": 5000},
+        {"type": "down", "target": "G", "durationMs": 55, "timeoutMs": 5000},
+        {"type": "move", "world": [0.8, 0.27, 1.2], "durationMs": 380, "timeoutMs": 5000},
+        {"type": "up", "world": [0.8, 0.27, 1.2], "durationMs": 0, "timeoutMs": 5000},
+        {"type": "down", "target": "H", "durationMs": 55, "timeoutMs": 5000},
+        {"type": "move", "world": [1.2, 0.27, 0], "durationMs": 380, "timeoutMs": 5000},
+        {"type": "up", "world": [1.2, 0.27, 0], "durationMs": 0, "timeoutMs": 5000},
+        {"type": "down", "target": "B", "durationMs": 55, "timeoutMs": 5000},
+        {"type": "move", "world": [0, 0.27, 1.3], "durationMs": 380, "timeoutMs": 5000},
+        {"type": "up", "world": [0, 0.27, 1.3], "durationMs": 0, "timeoutMs": 5000},
+        {"type": "down", "target": "A", "durationMs": 55, "timeoutMs": 5000},
+        {"type": "move", "world": [1.72, 0.27, -0.8], "durationMs": 380, "timeoutMs": 5000}
+      ],
+      "observeMs": 750,
+      "expected": {
+        "raw": {
+          "objects/A/position/0": 1.6,
+          "objects/A/dragging": true,
+          "objects/B/position/2": 1.2,
+          "objects/B/dragging": false,
+          "elapsed": 0
+        },
+        "tolerance": 0.035,
+        "settlements": 0
+      }
+    },
+    {
+      "id": "refocus-and-finish",
+      "source": "author",
+      "initial": "reset",
+      "steps": [
+        {"type": "click", "view": "grid", "durationMs": 0, "timeoutMs": 5000},
+        {"type": "click", "view": "pan", "durationMs": 0, "timeoutMs": 5000},
+        {"type": "down", "world": [-1.6, 0, 2.8], "durationMs": 50, "timeoutMs": 5000},
+        {"type": "move", "world": [-1.05, 0, 2.8], "durationMs": 340, "timeoutMs": 5000},
+        {"type": "up", "world": [-1.05, 0, 2.8], "durationMs": 0, "timeoutMs": 5000},
+        {"type": "click", "view": "pan", "durationMs": 0, "timeoutMs": 5000},
+        {"type": "click", "view": "fire", "durationMs": 0, "timeoutMs": 5000},
+        {"type": "click", "view": "rescue", "durationMs": 0, "timeoutMs": 5000},
+        {"type": "click", "view": "grid", "durationMs": 0, "timeoutMs": 5000},
+        {"type": "down", "target": "E", "durationMs": 55, "timeoutMs": 5000},
+        {"type": "move", "world": [1.6, 0.27, 1.2], "durationMs": 380, "timeoutMs": 5000},
+        {"type": "up", "world": [1.6, 0.27, 1.2], "durationMs": 0, "timeoutMs": 5000},
+        {"type": "down", "target": "D", "durationMs": 55, "timeoutMs": 5000},
+        {"type": "move", "world": [-2.4, 0.27, 0.4], "durationMs": 380, "timeoutMs": 5000},
+        {"type": "up", "world": [-2.4, 0.27, 0.4], "durationMs": 0, "timeoutMs": 5000},
+        {"type": "down", "target": "H", "durationMs": 55, "timeoutMs": 5000},
+        {"type": "move", "world": [-0.4, 0.27, 0], "durationMs": 380, "timeoutMs": 5000},
+        {"type": "up", "world": [-0.4, 0.27, 0], "durationMs": 0, "timeoutMs": 5000},
+        {"type": "down", "target": "F", "durationMs": 55, "timeoutMs": 5000},
+        {"type": "move", "world": [-1.6, 0.27, 0.4], "durationMs": 380, "timeoutMs": 5000},
+        {"type": "up", "world": [-1.6, 0.27, 0.4], "durationMs": 0, "timeoutMs": 5000},
+        {"type": "down", "target": "C", "durationMs": 55, "timeoutMs": 5000},
+        {"type": "move", "world": [-1.6, 0.27, 1.6], "durationMs": 380, "timeoutMs": 5000},
+        {"type": "up", "world": [-1.6, 0.27, 1.6], "durationMs": 0, "timeoutMs": 5000},
+        {"type": "down", "target": "G", "durationMs": 55, "timeoutMs": 5000},
+        {"type": "move", "world": [0.8, 0.27, 1.2], "durationMs": 380, "timeoutMs": 5000},
+        {"type": "up", "world": [0.8, 0.27, 1.2], "durationMs": 0, "timeoutMs": 5000},
+        {"type": "down", "target": "H", "durationMs": 55, "timeoutMs": 5000},
+        {"type": "move", "world": [1.2, 0.27, 0], "durationMs": 380, "timeoutMs": 5000},
+        {"type": "up", "world": [1.2, 0.27, 0], "durationMs": 0, "timeoutMs": 5000},
+        {"type": "down", "target": "B", "durationMs": 55, "timeoutMs": 5000},
+        {"type": "move", "world": [0, 0.27, 1.3], "durationMs": 380, "timeoutMs": 5000},
+        {"type": "up", "world": [0, 0.27, 1.3], "durationMs": 0, "timeoutMs": 5000},
+        {"type": "click", "view": "rescue", "durationMs": 0, "timeoutMs": 5000},
+        {"type": "click", "view": "grid", "durationMs": 0, "timeoutMs": 5000},
+        {"type": "down", "target": "A", "durationMs": 55, "timeoutMs": 5000},
+        {"type": "move", "world": [1.72, 0.27, -0.8], "durationMs": 380, "timeoutMs": 5000},
+        {"type": "up", "world": [1.72, 0.27, -0.8], "durationMs": 0, "timeoutMs": 5000}
+      ],
+      "observeMs": 750,
+      "expected": {
+        "raw": {
+          "objects/A/position/0": 1.6,
+          "objects/A/dragging": false,
+          "objects/B/position/2": 1.2,
+          "objects/B/dragging": false,
+          "objects/H/position/0": 1.2,
+          "objects/H/dragging": false,
+          "objects/C/position/0": -1.6,
+          "objects/C/dragging": false,
+          "elapsed": 15
+        },
+        "tolerance": 0.012,
+        "settlements": 1
+      }
+    }
+  ]
+}

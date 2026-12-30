@@ -1,0 +1,916 @@
+{
+  "schemaVersion": 1,
+  "id": "f3-pizza",
+  "revision": 1,
+  "seed": 5603,
+  "scene": {
+    "template": "studio@1",
+    "art": "art@1",
+    "title": "脆底披萨",
+    "task": "下排左调总火力，右分上火。上火/底火先20/60，松手亮灯后拨开关。再调45/15，亮灯拨回停火，拉开炉门。",
+    "gravity": [
+      0,
+      -9.81,
+      0
+    ],
+    "camera": "perspective",
+    "framing": {
+      "profile": "mild@1",
+      "min": [
+        -0.36,
+        -0.07,
+        -0.37
+      ],
+      "max": [
+        0.943,
+        1.085,
+        0.926
+      ]
+    },
+    "orbit": {
+      "center": [
+        0.28,
+        0.52,
+        0.13
+      ],
+      "yawLimit": 120,
+      "minPitch": 5,
+      "maxPitch": 37,
+      "minZoom": 0.75,
+      "maxZoom": 8,
+      "pan": {
+        "limit": 0.8
+      },
+      "views": [
+        {
+          "id": "whole",
+          "label": "全景",
+          "center": [
+            0.28,
+            0.52,
+            0.08
+          ],
+          "yaw": -12,
+          "pitch": 17,
+          "zoom": 1.25
+        },
+        {
+          "id": "power",
+          "label": "总火力",
+          "center": [
+            0.474,
+            0.36,
+            0.27
+          ],
+          "yaw": 0,
+          "pitch": 7,
+          "zoom": 5.7
+        },
+        {
+          "id": "share",
+          "label": "上火占比",
+          "center": [
+            0.756,
+            0.36,
+            0.27
+          ],
+          "yaw": 0,
+          "pitch": 7,
+          "zoom": 5.7
+        },
+        {
+          "id": "switch",
+          "label": "开关",
+          "center": [
+            0.756,
+            0.727,
+            0.27
+          ],
+          "yaw": 0,
+          "pitch": 7,
+          "zoom": 6
+        },
+        {
+          "id": "door",
+          "label": "炉门",
+          "center": [
+            0,
+            0.47,
+            0.49
+          ],
+          "yaw": -35,
+          "pitch": 20,
+          "zoom": 1.72
+        }
+      ]
+    }
+  },
+  "objects": [
+    {
+      "id": "power",
+      "prefab": "box@1",
+      "position": [
+        0.474,
+        0.33875,
+        0.22
+      ],
+      "size": [
+        0.25,
+        0.2375,
+        0.1625
+      ],
+      "physics": {
+        "type": "fixed"
+      },
+      "controls": [
+        {
+          "type": "rotate",
+          "part": "dial",
+          "id": "dial",
+          "min": -26,
+          "max": 82,
+          "initial": 38.8,
+          "map": [
+            0,
+            100
+          ],
+          "reverse": true,
+          "unit": "%",
+          "steps": 5,
+          "strict": true,
+          "gesture": "arcDrag"
+        }
+      ]
+    },
+    {
+      "id": "share",
+      "prefab": "box@1",
+      "position": [
+        0.756,
+        0.33875,
+        0.22
+      ],
+      "size": [
+        0.25,
+        0.2375,
+        0.1625
+      ],
+      "physics": {
+        "type": "fixed"
+      },
+      "controls": [
+        {
+          "type": "rotate",
+          "part": "dial",
+          "id": "dial",
+          "min": -26,
+          "max": 82,
+          "initial": 28,
+          "map": [
+            0,
+            100
+          ],
+          "reverse": true,
+          "unit": "%",
+          "steps": 4,
+          "strict": true,
+          "gesture": "arcDrag"
+        }
+      ]
+    },
+    {
+      "id": "top",
+      "prefab": "box@1",
+      "position": [
+        0.474,
+        0.8403,
+        0.22
+      ],
+      "size": [
+        0.148,
+        0.1406,
+        0.0962
+      ],
+      "physics": {
+        "type": "fixed"
+      },
+      "controls": [
+        {
+          "type": "rotate",
+          "part": "dial",
+          "id": "dial",
+          "min": -26,
+          "max": 82,
+          "initial": 60.4,
+          "map": [
+            0,
+            100
+          ],
+          "reverse": true,
+          "unit": "%",
+          "driver": "link"
+        }
+      ]
+    },
+    {
+      "id": "bottom",
+      "prefab": "box@1",
+      "position": [
+        0.474,
+        0.6103,
+        0.22
+      ],
+      "size": [
+        0.148,
+        0.1406,
+        0.0962
+      ],
+      "physics": {
+        "type": "fixed"
+      },
+      "controls": [
+        {
+          "type": "rotate",
+          "part": "dial",
+          "id": "dial",
+          "min": -26,
+          "max": 82,
+          "initial": 60.4,
+          "map": [
+            0,
+            100
+          ],
+          "reverse": true,
+          "unit": "%",
+          "driver": "link"
+        }
+      ]
+    },
+    {
+      "id": "switch",
+      "prefab": "box@1",
+      "position": [
+        0.756,
+        0.727,
+        0.27
+      ],
+      "size": [
+        0.170981,
+        0.171,
+        0.0418
+      ],
+      "physics": {
+        "type": "fixed"
+      },
+      "controls": [
+        {
+          "type": "toggle",
+          "part": "rocker",
+          "id": "rocker",
+          "min": -15,
+          "max": 0,
+          "initial": -15
+        }
+      ]
+    },
+    {
+      "id": "oven",
+      "prefab": "box@1",
+      "position": [
+        0,
+        0.5225,
+        0
+      ],
+      "size": [
+        0.608,
+        1.045,
+        0.692
+      ],
+      "physics": {
+        "type": "fixed",
+        "parts": [
+          {"shape": "box", "size": [0.608, 0.208, 0.692], "offset": [0, -0.4185, 0]},
+          {"shape": "box", "size": [0.608, 0.255, 0.692], "offset": [0, 0.395, 0]},
+          {"shape": "box", "size": [0.04, 0.582, 0.692], "offset": [-0.284, -0.0235, 0]},
+          {"shape": "box", "size": [0.04, 0.582, 0.692], "offset": [0.284, -0.0235, 0]},
+          {"shape": "box", "size": [0.528, 0.582, 0.058], "offset": [0, -0.0235, -0.317]},
+          {"shape": "box", "size": [0.528, 0.012, 0.492], "offset": [0, -0.1162, -0.022]}
+        ]
+      },
+      "controls": [
+        {
+          "type": "hinge",
+          "id": "door",
+          "part": "door",
+          "min": 0,
+          "max": 90,
+          "initial": 0,
+          "gesture": "arcDrag",
+          "strict": true,
+          "snap": 0.07
+        }
+      ]
+    },
+    {
+      "id": "pizza",
+      "prefab": "box@1",
+      "position": [
+        0,
+        0.4251,
+        -0.022
+      ],
+      "size": [
+        0.30326,
+        0.025598,
+        0.3328398
+      ],
+      "physics": {
+        "type": "fixed"
+      }
+    }
+  ],
+  "zones": [],
+  "signals": [
+    {
+      "id": "powerIndex",
+      "kind": "input",
+      "object": "power",
+      "control": "dial",
+      "property": "index",
+      "unit": "1"
+    },
+    {
+      "id": "powerRatio",
+      "kind": "map",
+      "sources": [
+        "powerIndex"
+      ],
+      "range": [
+        0,
+        5
+      ],
+      "map": [
+        1,
+        0
+      ],
+      "unit": "1"
+    },
+    {
+      "id": "powerLevel",
+      "kind": "map",
+      "sources": [
+        "powerRatio"
+      ],
+      "range": [
+        0,
+        1
+      ],
+      "map": [
+        0,
+        100
+      ],
+      "unit": "%"
+    },
+    {
+      "id": "shareIndex",
+      "kind": "input",
+      "object": "share",
+      "control": "dial",
+      "property": "index",
+      "unit": "1"
+    },
+    {
+      "id": "shareRatio",
+      "kind": "map",
+      "sources": [
+        "shareIndex"
+      ],
+      "range": [
+        0,
+        4
+      ],
+      "map": [
+        1,
+        0
+      ],
+      "unit": "1"
+    },
+    {
+      "id": "shareLevel",
+      "kind": "map",
+      "sources": [
+        "shareRatio"
+      ],
+      "range": [
+        0,
+        1
+      ],
+      "map": [
+        0,
+        100
+      ],
+      "unit": "%"
+    },
+    {
+      "id": "crust",
+      "kind": "flag",
+      "initial": false
+    },
+    {
+      "id": "off",
+      "kind": "flag",
+      "initial": false
+    },
+    {
+      "id": "changed",
+      "kind": "counter",
+      "initial": 0,
+      "min": 0,
+      "max": 999,
+      "unit": "count"
+    },
+    {
+      "id": "released",
+      "kind": "counter",
+      "initial": 0,
+      "min": 0,
+      "max": 999,
+      "unit": "count"
+    },
+    {
+      "id": "zero",
+      "kind": "constant",
+      "initial": 0,
+      "unit": "1"
+    },
+    {
+      "id": "one",
+      "kind": "constant",
+      "initial": 1,
+      "unit": "1"
+    },
+    {
+      "id": "live",
+      "kind": "not",
+      "sources": [
+        "off"
+      ]
+    },
+    {
+      "id": "activePower",
+      "kind": "select",
+      "sources": [
+        "live",
+        "powerRatio",
+        "zero"
+      ]
+    },
+    {
+      "id": "remaining",
+      "kind": "difference",
+      "sources": [
+        "one",
+        "shareRatio"
+      ]
+    },
+    {
+      "id": "topRatio",
+      "kind": "product",
+      "sources": [
+        "activePower",
+        "shareRatio"
+      ]
+    },
+    {
+      "id": "topHeat",
+      "kind": "map",
+      "sources": [
+        "topRatio"
+      ],
+      "range": [
+        0,
+        1
+      ],
+      "map": [
+        0,
+        100
+      ],
+      "unit": "%"
+    },
+    {
+      "id": "topDrive",
+      "kind": "map",
+      "sources": [
+        "topRatio"
+      ],
+      "range": [
+        0,
+        1
+      ],
+      "map": [
+        1,
+        0
+      ],
+      "unit": "1"
+    },
+    {
+      "id": "bottomRatio",
+      "kind": "product",
+      "sources": [
+        "activePower",
+        "remaining"
+      ]
+    },
+    {
+      "id": "bottomHeat",
+      "kind": "map",
+      "sources": [
+        "bottomRatio"
+      ],
+      "range": [
+        0,
+        1
+      ],
+      "map": [
+        0,
+        100
+      ],
+      "unit": "%"
+    },
+    {
+      "id": "bottomDrive",
+      "kind": "map",
+      "sources": [
+        "bottomRatio"
+      ],
+      "range": [
+        0,
+        1
+      ],
+      "map": [
+        1,
+        0
+      ],
+      "unit": "1"
+    },
+    {
+      "id": "doorAngle",
+      "kind": "input",
+      "object": "oven",
+      "control": "door",
+      "property": "committed",
+      "unit": "deg"
+    },
+    {
+      "id": "doorActive",
+      "kind": "input",
+      "object": "oven",
+      "control": "door",
+      "property": "active"
+    },
+    {
+      "id": "closed",
+      "kind": "between",
+      "sources": [
+        "doorAngle"
+      ],
+      "range": [
+        0,
+        2
+      ]
+    },
+    {
+      "id": "first",
+      "kind": "not",
+      "sources": [
+        "crust"
+      ]
+    },
+    {
+      "id": "second",
+      "kind": "and",
+      "sources": [
+        "crust",
+        "live"
+      ]
+    },
+    {
+      "id": "crustTop",
+      "kind": "between",
+      "sources": [
+        "topHeat"
+      ],
+      "range": [
+        18,
+        22
+      ]
+    },
+    {
+      "id": "crustBottom",
+      "kind": "between",
+      "sources": [
+        "bottomHeat"
+      ],
+      "range": [
+        58,
+        62
+      ]
+    },
+    {
+      "id": "crustMatch",
+      "kind": "and",
+      "sources": [
+        "first",
+        "closed",
+        "crustTop",
+        "crustBottom"
+      ]
+    },
+    {
+      "id": "crustReady",
+      "kind": "stable",
+      "sources": [
+        "crustMatch"
+      ],
+      "seconds": 0.6,
+      "released": [
+        {
+          "object": "power",
+          "control": "dial"
+        },
+        {
+          "object": "share",
+          "control": "dial"
+        },
+        {
+          "object": "oven",
+          "control": "door"
+        }
+      ]
+    },
+    {
+      "id": "finishTop",
+      "kind": "between",
+      "sources": [
+        "topHeat"
+      ],
+      "range": [
+        43,
+        47
+      ]
+    },
+    {
+      "id": "finishBottom",
+      "kind": "between",
+      "sources": [
+        "bottomHeat"
+      ],
+      "range": [
+        13,
+        17
+      ]
+    },
+    {
+      "id": "finishMatch",
+      "kind": "and",
+      "sources": [
+        "second",
+        "closed",
+        "finishTop",
+        "finishBottom"
+      ]
+    },
+    {
+      "id": "finishReady",
+      "kind": "stable",
+      "sources": [
+        "finishMatch"
+      ],
+      "seconds": 0.6,
+      "released": [
+        {
+          "object": "power",
+          "control": "dial"
+        },
+        {
+          "object": "share",
+          "control": "dial"
+        },
+        {
+          "object": "oven",
+          "control": "door"
+        }
+      ]
+    },
+    {
+      "id": "canConfirm",
+      "kind": "or",
+      "sources": [
+        "crustReady",
+        "finishReady"
+      ]
+    }
+  ],
+  "links": [
+    {
+      "type": "link",
+      "op": "drive",
+      "source": "topDrive",
+      "target": {
+        "object": "top",
+        "control": "dial"
+      }
+    },
+    {
+      "type": "link",
+      "op": "drive",
+      "source": "bottomDrive",
+      "target": {
+        "object": "bottom",
+        "control": "dial"
+      }
+    },
+    {
+      "type": "link",
+      "on": {
+        "object": "switch",
+        "control": "rocker",
+        "event": "changed"
+      },
+      "op": "set",
+      "write": "crust",
+      "when": "crustReady"
+    },
+    {
+      "type": "link",
+      "on": {
+        "object": "switch",
+        "control": "rocker",
+        "event": "changed"
+      },
+      "op": "set",
+      "write": "off",
+      "when": "finishReady"
+    },
+    {
+      "type": "link",
+      "op": "enable",
+      "source": "canConfirm",
+      "target": {
+        "object": "switch",
+        "control": "rocker"
+      }
+    },
+    {
+      "type": "link",
+      "op": "enable",
+      "source": "off",
+      "target": {
+        "object": "oven",
+        "control": "door"
+      }
+    },
+    {
+      "type": "link",
+      "op": "enable",
+      "source": "live",
+      "target": {
+        "object": "power",
+        "control": "dial"
+      }
+    },
+    {
+      "type": "link",
+      "op": "enable",
+      "source": "live",
+      "target": {
+        "object": "share",
+        "control": "dial"
+      }
+    },
+    {
+      "type": "link",
+      "on": {
+        "object": "power",
+        "control": "dial",
+        "event": "changed"
+      },
+      "op": "increment",
+      "write": "changed"
+    },
+    {
+      "type": "link",
+      "on": {
+        "object": "power",
+        "control": "dial",
+        "event": "released"
+      },
+      "op": "increment",
+      "write": "released"
+    }
+  ],
+  "outputs": [
+    {
+      "type": "indicator",
+      "source": "powerLevel",
+      "label": "总火力",
+      "mode": "text",
+      "range": [
+        0,
+        100
+      ]
+    },
+    {
+      "type": "indicator",
+      "source": "shareLevel",
+      "label": "上火占比",
+      "mode": "text",
+      "range": [
+        0,
+        100
+      ]
+    },
+    {
+      "type": "indicator",
+      "source": "topHeat",
+      "label": "上火",
+      "mode": "progress",
+      "color": "#c64f31",
+      "range": [
+        0,
+        100
+      ]
+    },
+    {
+      "type": "indicator",
+      "source": "bottomHeat",
+      "label": "底火",
+      "mode": "progress",
+      "color": "#d38725",
+      "range": [
+        0,
+        100
+      ]
+    },
+    {
+      "type": "indicator",
+      "source": "crust",
+      "label": "烤底完成",
+      "mode": "text"
+    },
+    {
+      "type": "indicator",
+      "source": "off",
+      "label": "停火",
+      "mode": "text"
+    },
+    {
+      "type": "indicator",
+      "source": "canConfirm",
+      "mode": "lamp",
+      "object": "switch",
+      "control": "rocker",
+      "color": "#76ff96"
+    }
+  ],
+  "winCondition": {
+    "type": "hold",
+    "seconds": 0.25,
+    "child": {
+      "type": "all",
+      "children": [
+        {
+          "type": "state",
+          "source": "crust",
+          "op": "==",
+          "value": true
+        },
+        {
+          "type": "state",
+          "source": "off",
+          "op": "==",
+          "value": true
+        },
+        {
+          "type": "state",
+          "source": "doorActive",
+          "op": "==",
+          "value": false
+        },
+        {
+          "type": "state",
+          "source": "doorAngle",
+          "op": ">=",
+          "value": 80,
+          "unit": "deg"
+        }
+      ]
+    }
+  },
+  "onWin": [
+    {
+      "type": "showSuccess",
+      "message": "饼底酥脆，芝士金黄，可以上桌啦！"
+    }
+  ]
+}

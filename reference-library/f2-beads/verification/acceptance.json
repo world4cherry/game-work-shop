@@ -1,0 +1,243 @@
+{
+  "schemaVersion": 1,
+  "levelId": "f2-beads",
+  "revision": 1,
+  "seed": 5602,
+  "cases": [
+    {
+      "id": "idle",
+      "source": "author",
+      "initial": "reset",
+      "steps": [],
+      "observeMs": 1100,
+      "expected": {
+        "raw": {
+          "objects/left1/alive": true,
+          "signals/left1In": true,
+          "objects/left2/alive": true,
+          "signals/left2In": true,
+          "objects/blueL/position/1": 3.56,
+          "objects/red/position/1": 4.09,
+          "signals/allSpent": false,
+          "elapsed": 0
+        },
+        "tolerance": 0.01,
+        "settlements": 0
+      }
+    },
+    {
+      "id": "upper-first",
+      "source": "author",
+      "initial": "reset",
+      "steps": [
+        {"type": "click", "target": "left2", "durationMs": 0, "timeoutMs": 5000}
+      ],
+      "observeMs": 1400,
+      "expected": {
+        "raw": {
+          "objects/left2/alive": false,
+          "signals/left2In": false,
+          "objects/left1/alive": true,
+          "signals/left1In": true,
+          "objects/blueL/position/1": 3.56,
+          "objects/red/position/1": 3.92,
+          "signals/leftEmpty": false,
+          "elapsed": 0
+        },
+        "tolerance": 0.02,
+        "settlements": 0
+      }
+    },
+    {
+      "id": "after-rest",
+      "source": "author",
+      "initial": "reset",
+      "steps": [
+        {"type": "wait", "durationMs": 3600, "timeoutMs": 8600},
+        {"type": "click", "target": "left1", "durationMs": 0, "timeoutMs": 5000}
+      ],
+      "observeMs": 3200,
+      "expected": {
+        "raw": {
+          "objects/left1/alive": false,
+          "signals/left1In": false,
+          "objects/left2/alive": true,
+          "signals/left2In": true,
+          "objects/blueL/position/1": 0.18,
+          "objects/red/position/1": 4.09,
+          "signals/leftEmpty": false,
+          "elapsed": 0
+        },
+        "tolerance": 0.02,
+        "settlements": 0
+      }
+    },
+    {
+      "id": "same-blue",
+      "source": "author",
+      "initial": "reset",
+      "steps": [
+        {"type": "click", "target": "mid1", "durationMs": 0, "timeoutMs": 5000},
+        {"type": "wait", "durationMs": 2300, "timeoutMs": 7300},
+        {"type": "click", "target": "right1", "durationMs": 0, "timeoutMs": 5000}
+      ],
+      "observeMs": 3000,
+      "expected": {
+        "raw": {
+          "objects/mid1/alive": false,
+          "signals/mid1In": false,
+          "objects/right1/alive": false,
+          "signals/right1In": false,
+          "objects/left1/alive": true,
+          "signals/left1In": true,
+          "objects/blueM/position/1": 0.18,
+          "objects/gold1/position/1": 0.54,
+          "objects/red/position/1": 4.09,
+          "signals/allSpent": false,
+          "elapsed": 0
+        },
+        "tolerance": 0.07,
+        "settlements": 0
+      }
+    },
+    {
+      "id": "two-at-once",
+      "source": "author",
+      "initial": "reset",
+      "steps": [
+        {"type": "click", "target": "left1", "durationMs": 0, "timeoutMs": 5000},
+        {"type": "click", "target": "mid1", "durationMs": 0, "timeoutMs": 5000}
+      ],
+      "observeMs": 3500,
+      "expected": {
+        "raw": {
+          "objects/left1/alive": false,
+          "signals/left1In": false,
+          "objects/mid1/alive": false,
+          "signals/mid1In": false,
+          "objects/left2/alive": true,
+          "signals/left2In": true,
+          "objects/mid2/alive": true,
+          "signals/mid2In": true,
+          "signals/leftEmpty": false,
+          "signals/midEmpty": false,
+          "signals/allSpent": false,
+          "elapsed": 0
+        },
+        "tolerance": 0,
+        "settlements": 0
+      }
+    },
+    {
+      "id": "one-left",
+      "source": "author",
+      "initial": "reset",
+      "steps": [
+        {"type": "click", "target": "left1", "durationMs": 0, "timeoutMs": 5000},
+        {"type": "wait", "durationMs": 2300, "timeoutMs": 7300},
+        {"type": "click", "target": "right1", "durationMs": 0, "timeoutMs": 5000},
+        {"type": "wait", "durationMs": 2300, "timeoutMs": 7300},
+        {"type": "click", "target": "left2", "durationMs": 0, "timeoutMs": 5000},
+        {"type": "wait", "durationMs": 2300, "timeoutMs": 7300},
+        {"type": "click", "target": "mid1", "durationMs": 0, "timeoutMs": 5000},
+        {"type": "wait", "durationMs": 2300, "timeoutMs": 7300},
+        {"type": "click", "target": "right2", "durationMs": 0, "timeoutMs": 5000}
+      ],
+      "observeMs": 3000,
+      "expected": {
+        "raw": {
+          "objects/mid2/alive": true,
+          "signals/mid2In": true,
+          "objects/blueL/position/1": 0.18,
+          "objects/gold1/position/1": 0.54,
+          "objects/red/position/1": 0.9,
+          "objects/blueM/position/1": 1.26,
+          "objects/gold2/position/1": 1.62,
+          "objects/white/position/1": 4.09,
+          "signals/leftEmpty": true,
+          "signals/midEmpty": false,
+          "signals/rightEmpty": true,
+          "signals/allSpent": false,
+          "elapsed": 0
+        },
+        "tolerance": 0.07,
+        "settlements": 0
+      }
+    },
+    {
+      "id": "wrong-layers",
+      "source": "author",
+      "initial": "reset",
+      "steps": [
+        {"type": "click", "target": "mid1", "durationMs": 0, "timeoutMs": 5000},
+        {"type": "wait", "durationMs": 2300, "timeoutMs": 7300},
+        {"type": "click", "target": "right1", "durationMs": 0, "timeoutMs": 5000},
+        {"type": "wait", "durationMs": 2300, "timeoutMs": 7300},
+        {"type": "click", "target": "mid2", "durationMs": 0, "timeoutMs": 5000},
+        {"type": "wait", "durationMs": 2300, "timeoutMs": 7300},
+        {"type": "click", "target": "left1", "durationMs": 0, "timeoutMs": 5000},
+        {"type": "wait", "durationMs": 2300, "timeoutMs": 7300},
+        {"type": "click", "target": "right2", "durationMs": 0, "timeoutMs": 5000},
+        {"type": "wait", "durationMs": 2300, "timeoutMs": 7300},
+        {"type": "click", "target": "left2", "durationMs": 0, "timeoutMs": 5000}
+      ],
+      "observeMs": 3200,
+      "expected": {
+        "raw": {
+          "signals/leftEmpty": true,
+          "signals/midEmpty": true,
+          "signals/rightEmpty": true,
+          "signals/allSpent": true,
+          "objects/blueM/position/1": 0.18,
+          "objects/gold1/position/1": 0.54,
+          "objects/white/position/1": 0.9,
+          "objects/blueL/position/1": 1.26,
+          "objects/gold2/position/1": 1.62,
+          "objects/red/position/1": 1.98,
+          "elapsed": 0
+        },
+        "tolerance": 0.07,
+        "settlements": 0
+      }
+    },
+    {
+      "id": "reacquire",
+      "source": "author",
+      "initial": "reset",
+      "steps": [
+        {"type": "click", "view": "feed", "durationMs": 0, "timeoutMs": 6000},
+        {"type": "click", "target": "left1", "durationMs": 0, "timeoutMs": 5000},
+        {"type": "wait", "durationMs": 2300, "timeoutMs": 7300},
+        {"type": "click", "target": "right1", "durationMs": 0, "timeoutMs": 5000},
+        {"type": "wait", "durationMs": 2400, "timeoutMs": 7400},
+        {"type": "click", "view": "tube", "durationMs": 0, "timeoutMs": 6000},
+        {"type": "click", "view": "whole", "durationMs": 0, "timeoutMs": 6000},
+        {"type": "click", "target": "left2", "durationMs": 0, "timeoutMs": 5000},
+        {"type": "wait", "durationMs": 2300, "timeoutMs": 7300},
+        {"type": "click", "target": "mid1", "durationMs": 0, "timeoutMs": 5000},
+        {"type": "wait", "durationMs": 2300, "timeoutMs": 7300},
+        {"type": "click", "target": "right2", "durationMs": 0, "timeoutMs": 5000},
+        {"type": "wait", "durationMs": 2300, "timeoutMs": 7300},
+        {"type": "click", "target": "mid2", "durationMs": 0, "timeoutMs": 5000}
+      ],
+      "observeMs": 3600,
+      "expected": {
+        "raw": {
+          "signals/leftEmpty": true,
+          "signals/midEmpty": true,
+          "signals/rightEmpty": true,
+          "signals/allSpent": true,
+          "objects/blueL/position/1": 0.18,
+          "objects/gold1/position/1": 0.54,
+          "objects/red/position/1": 0.9,
+          "objects/blueM/position/1": 1.26,
+          "objects/gold2/position/1": 1.62,
+          "objects/white/position/1": 1.98,
+          "elapsed": 18
+        },
+        "tolerance": 0.07,
+        "settlements": 1
+      }
+    }
+  ]
+}

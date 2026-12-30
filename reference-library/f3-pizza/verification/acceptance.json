@@ -1,0 +1,467 @@
+{
+  "schemaVersion": 1,
+  "levelId": "f3-pizza",
+  "revision": 1,
+  "seed": 5603,
+  "cases": [
+    {
+      "id": "no-change",
+      "source": "author",
+      "initial": "reset",
+      "steps": [
+        {"type": "click", "view": "power", "durationMs": 0, "timeoutMs": 6500},
+        {"type": "down", "target": "power", "part": "dial", "anchor": "center", "durationMs": 52, "timeoutMs": 6500},
+        {"type": "up", "target": "power", "part": "dial", "deltaView": [0,0], "durationMs": 0, "timeoutMs": 6500}
+      ],
+      "observeMs": 800,
+      "expected": {
+        "settlements": 0,
+        "tolerance": 0.00001,
+        "raw": {
+          "signals/powerIndex": 3,
+          "signals/released": 1,
+          "signals/changed": 0,
+          "signals/crust": false
+        }
+      }
+    },
+    {
+      "id": "turn-back",
+      "source": "author",
+      "initial": "reset",
+      "steps": [
+        {"type": "click", "view": "power", "durationMs": 0, "timeoutMs": 6500},
+        {"type": "down", "target": "power", "part": "dial", "anchor": "center", "durationMs": 52, "timeoutMs": 6500},
+        {"type": "move", "world": [0.5181816,0.3736765,0.2832609], "durationMs": 243, "timeoutMs": 6500},
+        {"type": "move", "world": [0.5201137,0.3564517,0.2832609], "durationMs": 243, "timeoutMs": 6500},
+        {"type": "move", "world": [0.5181816,0.3736765,0.2832609], "durationMs": 243, "timeoutMs": 6500},
+        {"type": "move", "world": [0.5100444,0.3889804,0.2832609], "durationMs": 243, "timeoutMs": 6500},
+        {"type": "up", "world": [0.5100444,0.3889804,0.2832609], "durationMs": 0, "timeoutMs": 6500}
+      ],
+      "observeMs": 800,
+      "expected": {
+        "settlements": 0,
+        "tolerance": 0.00001,
+        "raw": {
+          "signals/powerLevel": 40,
+          "signals/released": 1,
+          "signals/changed": 0,
+          "signals/topHeat": 20,
+          "signals/bottomHeat": 20
+        }
+      }
+    },
+    {
+      "id": "preview-drive",
+      "source": "author",
+      "initial": "reset",
+      "steps": [
+        {"type": "click", "view": "power", "durationMs": 0, "timeoutMs": 6500},
+        {"type": "down", "target": "power", "part": "dial", "anchor": "center", "durationMs": 52, "timeoutMs": 6500},
+        {"type": "move", "world": [0.5181816,0.3736765,0.2832609], "durationMs": 243, "timeoutMs": 6500},
+        {"type": "move", "world": [0.5201137,0.3564517,0.2832609], "durationMs": 243, "timeoutMs": 6500},
+        {"type": "up", "world": [0.5201137,0.3564517,0.2832609], "durationMs": 0, "timeoutMs": 6500},
+        {"type": "click", "view": "share", "durationMs": 0, "timeoutMs": 6500},
+        {"type": "down", "target": "share", "part": "dial", "anchor": "center", "durationMs": 52, "timeoutMs": 6500},
+        {"type": "move", "world": [0.7825279,0.3978858,0.2832609], "durationMs": 243, "timeoutMs": 6500}
+      ],
+      "observeMs": 800,
+      "expected": {
+        "settlements": 0,
+        "tolerance": 0.00001,
+        "raw": {
+          "signals/powerLevel": 80,
+          "signals/shareLevel": 25,
+          "signals/topHeat": 20,
+          "signals/bottomHeat": 60,
+          "signals/changed": 1,
+          "signals/released": 1,
+          "controls/share/dial/active": true,
+          "controls/share/dial/committed": 28,
+          "controls/top/dial/committed": 60.4,
+          "controls/bottom/dial/committed": 17.2,
+          "signals/crustReady": false,
+          "controls/switch/rocker/enabled": false
+        }
+      }
+    },
+    {
+      "id": "first-ready",
+      "source": "author",
+      "initial": "reset",
+      "steps": [
+        {"type": "click", "view": "power", "durationMs": 0, "timeoutMs": 6500},
+        {"type": "down", "target": "power", "part": "dial", "anchor": "center", "durationMs": 52, "timeoutMs": 6500},
+        {"type": "move", "world": [0.5181816,0.3736765,0.2832609], "durationMs": 243, "timeoutMs": 6500},
+        {"type": "move", "world": [0.5201137,0.3564517,0.2832609], "durationMs": 243, "timeoutMs": 6500},
+        {"type": "up", "world": [0.5201137,0.3564517,0.2832609], "durationMs": 0, "timeoutMs": 6500},
+        {"type": "click", "view": "share", "durationMs": 0, "timeoutMs": 6500},
+        {"type": "down", "target": "share", "part": "dial", "anchor": "center", "durationMs": 52, "timeoutMs": 6500},
+        {"type": "move", "world": [0.7825279,0.3978858,0.2832609], "durationMs": 243, "timeoutMs": 6500},
+        {"type": "up", "world": [0.7825279,0.3978858,0.2832609], "durationMs": 0, "timeoutMs": 6500}
+      ],
+      "observeMs": 800,
+      "expected": {
+        "settlements": 0,
+        "tolerance": 0.00001,
+        "raw": {
+          "signals/crustReady": true,
+          "signals/canConfirm": true,
+          "signals/crust": false,
+          "controls/switch/rocker/enabled": true,
+          "controls/oven/door/enabled": false
+        }
+      }
+    },
+    {
+      "id": "leave-ready",
+      "source": "author",
+      "initial": "reset",
+      "steps": [
+        {"type": "click", "view": "power", "durationMs": 0, "timeoutMs": 6500},
+        {"type": "down", "target": "power", "part": "dial", "anchor": "center", "durationMs": 52, "timeoutMs": 6500},
+        {"type": "move", "world": [0.5181816,0.3736765,0.2832609], "durationMs": 243, "timeoutMs": 6500},
+        {"type": "move", "world": [0.5201137,0.3564517,0.2832609], "durationMs": 243, "timeoutMs": 6500},
+        {"type": "up", "world": [0.5201137,0.3564517,0.2832609], "durationMs": 0, "timeoutMs": 6500},
+        {"type": "click", "view": "share", "durationMs": 0, "timeoutMs": 6500},
+        {"type": "down", "target": "share", "part": "dial", "anchor": "center", "durationMs": 52, "timeoutMs": 6500},
+        {"type": "move", "world": [0.7825279,0.3978858,0.2832609], "durationMs": 243, "timeoutMs": 6500},
+        {"type": "up", "world": [0.7825279,0.3978858,0.2832609], "durationMs": 0, "timeoutMs": 6500},
+        {"type": "wait", "durationMs": 716, "timeoutMs": 6500},
+        {"type": "click", "view": "power", "durationMs": 0, "timeoutMs": 6500},
+        {"type": "down", "target": "power", "part": "dial", "anchor": "center", "durationMs": 52, "timeoutMs": 6500},
+        {"type": "move", "world": [0.5181816,0.3736765,0.2832609], "durationMs": 243, "timeoutMs": 6500},
+        {"type": "up", "world": [0.5181816,0.3736765,0.2832609], "durationMs": 0, "timeoutMs": 6500}
+      ],
+      "observeMs": 800,
+      "expected": {
+        "settlements": 0,
+        "tolerance": 0.00001,
+        "raw": {
+          "signals/powerLevel": 60,
+          "signals/shareLevel": 25,
+          "signals/topHeat": 15,
+          "signals/bottomHeat": 45,
+          "signals/changed": 2,
+          "signals/released": 2,
+          "signals/crustReady": false,
+          "signals/crust": false,
+          "controls/switch/rocker/enabled": false
+        }
+      }
+    },
+    {
+      "id": "locked-door",
+      "source": "author",
+      "initial": "reset",
+      "steps": [
+        {"type": "click", "view": "door", "durationMs": 0, "timeoutMs": 6500},
+        {"type": "down", "world": [0,0.743,0.3404047], "durationMs": 52, "timeoutMs": 6500}
+      ],
+      "observeMs": 800,
+      "expected": {
+        "settlements": 0,
+        "tolerance": 0.00001,
+        "raw": {
+          "signals/crust": false,
+          "signals/off": false,
+          "signals/doorAngle": 0,
+          "signals/doorActive": false,
+          "controls/oven/door/q": 0,
+          "controls/oven/door/enabled": false
+        }
+      }
+    },
+    {
+      "id": "second-first",
+      "source": "author",
+      "initial": "reset",
+      "steps": [
+        {"type": "click", "view": "power", "durationMs": 0, "timeoutMs": 6500},
+        {"type": "down", "target": "power", "part": "dial", "anchor": "center", "durationMs": 52, "timeoutMs": 6500},
+        {"type": "move", "world": [0.5181816,0.3736765,0.2832609], "durationMs": 243, "timeoutMs": 6500},
+        {"type": "up", "world": [0.5181816,0.3736765,0.2832609], "durationMs": 0, "timeoutMs": 6500},
+        {"type": "click", "view": "share", "durationMs": 0, "timeoutMs": 6500},
+        {"type": "down", "target": "share", "part": "dial", "anchor": "center", "durationMs": 52, "timeoutMs": 6500},
+        {"type": "move", "world": [0.802243,0.3608072,0.2832609], "durationMs": 243, "timeoutMs": 6500},
+        {"type": "up", "world": [0.802243,0.3608072,0.2832609], "durationMs": 0, "timeoutMs": 6500},
+        {"type": "wait", "durationMs": 710, "timeoutMs": 6500},
+        {"type": "click", "view": "switch", "durationMs": 0, "timeoutMs": 6500},
+        {"type": "click", "world": [0.756,0.719,0.287], "durationMs": 68, "timeoutMs": 6500}
+      ],
+      "observeMs": 800,
+      "expected": {
+        "settlements": 0,
+        "tolerance": 0.00001,
+        "raw": {
+          "signals/topHeat": 45,
+          "signals/bottomHeat": 15,
+          "signals/crust": false,
+          "signals/off": false,
+          "signals/finishReady": false,
+          "controls/switch/rocker/enabled": false,
+          "controls/switch/rocker/activations": 0
+        }
+      }
+    },
+    {
+      "id": "driven-readonly",
+      "source": "author",
+      "initial": "reset",
+      "steps": [
+        {"type": "click", "view": "power", "durationMs": 0, "timeoutMs": 6500},
+        {"type": "down", "target": "power", "part": "dial", "anchor": "center", "durationMs": 52, "timeoutMs": 6500},
+        {"type": "move", "world": [0.5181816,0.3736765,0.2832609], "durationMs": 243, "timeoutMs": 6500},
+        {"type": "move", "world": [0.5201137,0.3564517,0.2832609], "durationMs": 243, "timeoutMs": 6500},
+        {"type": "up", "world": [0.5201137,0.3564517,0.2832609], "durationMs": 0, "timeoutMs": 6500},
+        {"type": "click", "view": "whole", "durationMs": 0, "timeoutMs": 6500},
+        {"type": "click", "world": [0.4961,0.869,0.25745], "durationMs": 80, "timeoutMs": 6500}
+      ],
+      "observeMs": 800,
+      "expected": {
+        "settlements": 0,
+        "tolerance": 0.00001,
+        "raw": {
+          "controls/top/dial/active": false,
+          "controls/top/dial/committed": 38.8,
+          "controls/top/dial/q": 38.8,
+          "signals/powerLevel": 80,
+          "signals/topHeat": 40,
+          "signals/bottomHeat": 40
+        }
+      }
+    },
+    {
+      "id": "power-only",
+      "source": "author",
+      "initial": "reset",
+      "steps": [
+        {"type": "click", "view": "power", "durationMs": 0, "timeoutMs": 6500},
+        {"type": "down", "target": "power", "part": "dial", "anchor": "center", "durationMs": 52, "timeoutMs": 6500},
+        {"type": "move", "world": [0.5181816,0.3736765,0.2832609], "durationMs": 243, "timeoutMs": 6500},
+        {"type": "move", "world": [0.5201137,0.3564517,0.2832609], "durationMs": 243, "timeoutMs": 6500},
+        {"type": "up", "world": [0.5201137,0.3564517,0.2832609], "durationMs": 0, "timeoutMs": 6500},
+        {"type": "click", "view": "share", "durationMs": 0, "timeoutMs": 6500},
+        {"type": "down", "target": "share", "part": "dial", "anchor": "center", "durationMs": 52, "timeoutMs": 6500},
+        {"type": "move", "world": [0.7825279,0.3978858,0.2832609], "durationMs": 243, "timeoutMs": 6500},
+        {"type": "up", "world": [0.7825279,0.3978858,0.2832609], "durationMs": 0, "timeoutMs": 6500},
+        {"type": "wait", "durationMs": 716, "timeoutMs": 6500},
+        {"type": "click", "view": "switch", "durationMs": 0, "timeoutMs": 6500},
+        {"type": "click", "target": "switch", "part": "rocker", "anchor": "center", "durationMs": 70, "timeoutMs": 6500},
+        {"type": "click", "view": "power", "durationMs": 0, "timeoutMs": 6500},
+        {"type": "down", "target": "power", "part": "dial", "anchor": "center", "durationMs": 52, "timeoutMs": 6500},
+        {"type": "move", "world": [0.5181816,0.3736765,0.2832609], "durationMs": 243, "timeoutMs": 6500},
+        {"type": "up", "world": [0.5181816,0.3736765,0.2832609], "durationMs": 0, "timeoutMs": 6500}
+      ],
+      "observeMs": 800,
+      "expected": {
+        "settlements": 0,
+        "tolerance": 0.00001,
+        "raw": {
+          "signals/crust": true,
+          "signals/finishReady": false,
+          "signals/off": false,
+          "signals/topHeat": 15,
+          "signals/bottomHeat": 45,
+          "controls/switch/rocker/activations": 1,
+          "controls/oven/door/enabled": false
+        }
+      }
+    },
+    {
+      "id": "finish-ready",
+      "source": "author",
+      "initial": "reset",
+      "steps": [
+        {"type": "click", "view": "power", "durationMs": 0, "timeoutMs": 6500},
+        {"type": "down", "target": "power", "part": "dial", "anchor": "center", "durationMs": 52, "timeoutMs": 6500},
+        {"type": "move", "world": [0.5181816,0.3736765,0.2832609], "durationMs": 243, "timeoutMs": 6500},
+        {"type": "move", "world": [0.5201137,0.3564517,0.2832609], "durationMs": 243, "timeoutMs": 6500},
+        {"type": "up", "world": [0.5201137,0.3564517,0.2832609], "durationMs": 0, "timeoutMs": 6500},
+        {"type": "click", "view": "share", "durationMs": 0, "timeoutMs": 6500},
+        {"type": "down", "target": "share", "part": "dial", "anchor": "center", "durationMs": 52, "timeoutMs": 6500},
+        {"type": "move", "world": [0.7825279,0.3978858,0.2832609], "durationMs": 243, "timeoutMs": 6500},
+        {"type": "up", "world": [0.7825279,0.3978858,0.2832609], "durationMs": 0, "timeoutMs": 6500},
+        {"type": "wait", "durationMs": 716, "timeoutMs": 6500},
+        {"type": "click", "view": "switch", "durationMs": 0, "timeoutMs": 6500},
+        {"type": "click", "target": "switch", "part": "rocker", "anchor": "center", "durationMs": 70, "timeoutMs": 6500},
+        {"type": "click", "view": "power", "durationMs": 0, "timeoutMs": 6500},
+        {"type": "down", "target": "power", "part": "dial", "anchor": "center", "durationMs": 52, "timeoutMs": 6500},
+        {"type": "move", "world": [0.5181816,0.3736765,0.2832609], "durationMs": 243, "timeoutMs": 6500},
+        {"type": "up", "world": [0.5181816,0.3736765,0.2832609], "durationMs": 0, "timeoutMs": 6500},
+        {"type": "click", "view": "share", "durationMs": 0, "timeoutMs": 6500},
+        {"type": "down", "target": "share", "part": "dial", "anchor": "center", "durationMs": 52, "timeoutMs": 6500},
+        {"type": "move", "world": [0.7968363,0.3817131,0.2832609], "durationMs": 243, "timeoutMs": 6500},
+        {"type": "move", "world": [0.802243,0.3608072,0.2832609], "durationMs": 243, "timeoutMs": 6500},
+        {"type": "up", "world": [0.802243,0.3608072,0.2832609], "durationMs": 0, "timeoutMs": 6500}
+      ],
+      "observeMs": 800,
+      "expected": {
+        "settlements": 0,
+        "tolerance": 0.00001,
+        "raw": {
+          "signals/crust": true,
+          "signals/finishReady": true,
+          "signals/topHeat": 45,
+          "signals/bottomHeat": 15,
+          "controls/switch/rocker/enabled": true,
+          "controls/oven/door/enabled": false,
+          "signals/off": false
+        }
+      }
+    },
+    {
+      "id": "door-held",
+      "source": "author",
+      "initial": "reset",
+      "steps": [
+        {"type": "click", "view": "power", "durationMs": 0, "timeoutMs": 6500},
+        {"type": "down", "target": "power", "part": "dial", "anchor": "center", "durationMs": 52, "timeoutMs": 6500},
+        {"type": "move", "world": [0.5181816,0.3736765,0.2832609], "durationMs": 243, "timeoutMs": 6500},
+        {"type": "move", "world": [0.5201137,0.3564517,0.2832609], "durationMs": 243, "timeoutMs": 6500},
+        {"type": "up", "world": [0.5201137,0.3564517,0.2832609], "durationMs": 0, "timeoutMs": 6500},
+        {"type": "click", "view": "share", "durationMs": 0, "timeoutMs": 6500},
+        {"type": "down", "target": "share", "part": "dial", "anchor": "center", "durationMs": 52, "timeoutMs": 6500},
+        {"type": "move", "world": [0.7825279,0.3978858,0.2832609], "durationMs": 243, "timeoutMs": 6500},
+        {"type": "up", "world": [0.7825279,0.3978858,0.2832609], "durationMs": 0, "timeoutMs": 6500},
+        {"type": "wait", "durationMs": 716, "timeoutMs": 6500},
+        {"type": "click", "view": "switch", "durationMs": 0, "timeoutMs": 6500},
+        {"type": "click", "target": "switch", "part": "rocker", "anchor": "center", "durationMs": 70, "timeoutMs": 6500},
+        {"type": "click", "view": "power", "durationMs": 0, "timeoutMs": 6500},
+        {"type": "down", "target": "power", "part": "dial", "anchor": "center", "durationMs": 52, "timeoutMs": 6500},
+        {"type": "move", "world": [0.5181816,0.3736765,0.2832609], "durationMs": 243, "timeoutMs": 6500},
+        {"type": "up", "world": [0.5181816,0.3736765,0.2832609], "durationMs": 0, "timeoutMs": 6500},
+        {"type": "click", "view": "share", "durationMs": 0, "timeoutMs": 6500},
+        {"type": "down", "target": "share", "part": "dial", "anchor": "center", "durationMs": 52, "timeoutMs": 6500},
+        {"type": "move", "world": [0.7968363,0.3817131,0.2832609], "durationMs": 243, "timeoutMs": 6500},
+        {"type": "move", "world": [0.802243,0.3608072,0.2832609], "durationMs": 243, "timeoutMs": 6500},
+        {"type": "up", "world": [0.802243,0.3608072,0.2832609], "durationMs": 0, "timeoutMs": 6500},
+        {"type": "wait", "durationMs": 716, "timeoutMs": 6500},
+        {"type": "click", "view": "switch", "durationMs": 0, "timeoutMs": 6500},
+        {"type": "click", "target": "switch", "part": "rocker", "anchor": "center", "durationMs": 70, "timeoutMs": 6500},
+        {"type": "click", "view": "door", "durationMs": 0, "timeoutMs": 6500},
+        {"type": "down", "target": "oven", "part": "door", "anchor": "center", "durationMs": 52, "timeoutMs": 6500},
+        {"type": "move", "world": [0,0.6875964,0.5376222], "durationMs": 145, "timeoutMs": 6500},
+        {"type": "move", "world": [0,0.5623481,0.6997246], "durationMs": 145, "timeoutMs": 6500},
+        {"type": "move", "world": [0,0.3854952,0.8031045], "durationMs": 145, "timeoutMs": 6500},
+        {"type": "move", "world": [0,0.1454509,0.8296418], "durationMs": 145, "timeoutMs": 6500}
+      ],
+      "observeMs": 800,
+      "expected": {
+        "settlements": 0,
+        "tolerance": 0.00001,
+        "raw": {
+          "signals/off": true,
+          "signals/doorAngle": 0,
+          "signals/doorActive": true,
+          "controls/oven/door/q": 90,
+          "signals/topHeat": 0,
+          "signals/bottomHeat": 0,
+          "controls/share/dial/enabled": false,
+          "controls/power/dial/enabled": false
+        }
+      }
+    },
+    {
+      "id": "ajar",
+      "source": "author",
+      "initial": "reset",
+      "steps": [
+        {"type": "click", "view": "power", "durationMs": 0, "timeoutMs": 6500},
+        {"type": "down", "target": "power", "part": "dial", "anchor": "center", "durationMs": 52, "timeoutMs": 6500},
+        {"type": "move", "world": [0.5181816,0.3736765,0.2832609], "durationMs": 243, "timeoutMs": 6500},
+        {"type": "move", "world": [0.5201137,0.3564517,0.2832609], "durationMs": 243, "timeoutMs": 6500},
+        {"type": "up", "world": [0.5201137,0.3564517,0.2832609], "durationMs": 0, "timeoutMs": 6500},
+        {"type": "click", "view": "share", "durationMs": 0, "timeoutMs": 6500},
+        {"type": "down", "target": "share", "part": "dial", "anchor": "center", "durationMs": 52, "timeoutMs": 6500},
+        {"type": "move", "world": [0.7825279,0.3978858,0.2832609], "durationMs": 243, "timeoutMs": 6500},
+        {"type": "up", "world": [0.7825279,0.3978858,0.2832609], "durationMs": 0, "timeoutMs": 6500},
+        {"type": "wait", "durationMs": 716, "timeoutMs": 6500},
+        {"type": "click", "view": "switch", "durationMs": 0, "timeoutMs": 6500},
+        {"type": "click", "target": "switch", "part": "rocker", "anchor": "center", "durationMs": 70, "timeoutMs": 6500},
+        {"type": "click", "view": "power", "durationMs": 0, "timeoutMs": 6500},
+        {"type": "down", "target": "power", "part": "dial", "anchor": "center", "durationMs": 52, "timeoutMs": 6500},
+        {"type": "move", "world": [0.5181816,0.3736765,0.2832609], "durationMs": 243, "timeoutMs": 6500},
+        {"type": "up", "world": [0.5181816,0.3736765,0.2832609], "durationMs": 0, "timeoutMs": 6500},
+        {"type": "click", "view": "share", "durationMs": 0, "timeoutMs": 6500},
+        {"type": "down", "target": "share", "part": "dial", "anchor": "center", "durationMs": 52, "timeoutMs": 6500},
+        {"type": "move", "world": [0.7968363,0.3817131,0.2832609], "durationMs": 243, "timeoutMs": 6500},
+        {"type": "move", "world": [0.802243,0.3608072,0.2832609], "durationMs": 243, "timeoutMs": 6500},
+        {"type": "up", "world": [0.802243,0.3608072,0.2832609], "durationMs": 0, "timeoutMs": 6500},
+        {"type": "wait", "durationMs": 716, "timeoutMs": 6500},
+        {"type": "click", "view": "switch", "durationMs": 0, "timeoutMs": 6500},
+        {"type": "click", "target": "switch", "part": "rocker", "anchor": "center", "durationMs": 70, "timeoutMs": 6500},
+        {"type": "click", "view": "door", "durationMs": 0, "timeoutMs": 6500},
+        {"type": "down", "target": "oven", "part": "door", "anchor": "center", "durationMs": 52, "timeoutMs": 6500},
+        {"type": "move", "world": [0,0.6875964,0.5376222], "durationMs": 145, "timeoutMs": 6500},
+        {"type": "move", "world": [0,0.5623481,0.6997246], "durationMs": 145, "timeoutMs": 6500},
+        {"type": "move", "world": [0,0.3854952,0.8031045], "durationMs": 145, "timeoutMs": 6500},
+        {"type": "move", "world": [0,0.3315683,0.8188825], "durationMs": 145, "timeoutMs": 6500},
+        {"type": "up", "world": [0,0.3315683,0.8188825], "durationMs": 0, "timeoutMs": 6500}
+      ],
+      "observeMs": 800,
+      "expected": {
+        "settlements": 0,
+        "tolerance": 2,
+        "raw": {
+          "signals/off": true,
+          "signals/doorActive": false,
+          "signals/doorAngle": 72
+        }
+      }
+    },
+    {
+      "id": "swap-knobs",
+      "source": "author",
+      "initial": "reset",
+      "steps": [
+        {"type": "click", "view": "share", "durationMs": 0, "timeoutMs": 6500},
+        {"type": "down", "target": "share", "part": "dial", "anchor": "center", "durationMs": 52, "timeoutMs": 6500},
+        {"type": "move", "world": [0.7825279,0.3978858,0.2832609], "durationMs": 243, "timeoutMs": 6500},
+        {"type": "up", "world": [0.7825279,0.3978858,0.2832609], "durationMs": 0, "timeoutMs": 6500},
+        {"type": "click", "view": "power", "durationMs": 0, "timeoutMs": 6500},
+        {"type": "down", "target": "power", "part": "dial", "anchor": "center", "durationMs": 52, "timeoutMs": 6500},
+        {"type": "move", "world": [0.5181816,0.3736765,0.2832609], "durationMs": 243, "timeoutMs": 6500},
+        {"type": "move", "world": [0.5201137,0.3564517,0.2832609], "durationMs": 243, "timeoutMs": 6500},
+        {"type": "up", "world": [0.5201137,0.3564517,0.2832609], "durationMs": 0, "timeoutMs": 6500},
+        {"type": "wait", "durationMs": 716, "timeoutMs": 6500},
+        {"type": "click", "view": "switch", "durationMs": 0, "timeoutMs": 6500},
+        {"type": "click", "target": "switch", "part": "rocker", "anchor": "center", "durationMs": 70, "timeoutMs": 6500},
+        {"type": "click", "view": "share", "durationMs": 0, "timeoutMs": 6500},
+        {"type": "down", "target": "share", "part": "dial", "anchor": "center", "durationMs": 52, "timeoutMs": 6500},
+        {"type": "move", "world": [0.7968363,0.3817131,0.2832609], "durationMs": 243, "timeoutMs": 6500},
+        {"type": "move", "world": [0.802243,0.3608072,0.2832609], "durationMs": 243, "timeoutMs": 6500},
+        {"type": "up", "world": [0.802243,0.3608072,0.2832609], "durationMs": 0, "timeoutMs": 6500},
+        {"type": "click", "view": "power", "durationMs": 0, "timeoutMs": 6500},
+        {"type": "down", "target": "power", "part": "dial", "anchor": "center", "durationMs": 52, "timeoutMs": 6500},
+        {"type": "move", "world": [0.5181816,0.3736765,0.2832609], "durationMs": 243, "timeoutMs": 6500},
+        {"type": "up", "world": [0.5181816,0.3736765,0.2832609], "durationMs": 0, "timeoutMs": 6500},
+        {"type": "wait", "durationMs": 716, "timeoutMs": 6500},
+        {"type": "click", "view": "switch", "durationMs": 0, "timeoutMs": 6500},
+        {"type": "click", "target": "switch", "part": "rocker", "anchor": "center", "durationMs": 70, "timeoutMs": 6500},
+        {"type": "click", "view": "door", "durationMs": 0, "timeoutMs": 6500},
+        {"type": "down", "target": "oven", "part": "door", "anchor": "center", "durationMs": 52, "timeoutMs": 6500},
+        {"type": "move", "world": [0,0.6875964,0.5376222], "durationMs": 145, "timeoutMs": 6500},
+        {"type": "move", "world": [0,0.5623481,0.6997246], "durationMs": 145, "timeoutMs": 6500},
+        {"type": "move", "world": [0,0.3854952,0.8031045], "durationMs": 145, "timeoutMs": 6500},
+        {"type": "move", "world": [0,0.1454509,0.8296418], "durationMs": 145, "timeoutMs": 6500},
+        {"type": "up", "world": [0,0.1454509,0.8296418], "durationMs": 0, "timeoutMs": 6500}
+      ],
+      "observeMs": 800,
+      "expected": {
+        "settlements": 1,
+        "tolerance": 0.00001,
+        "raw": {
+          "signals/off": true,
+          "signals/crust": true,
+          "signals/doorAngle": 90,
+          "controls/switch/rocker/activations": 2,
+          "signals/powerLevel": 60,
+          "signals/shareLevel": 75,
+          "signals/changed": 2,
+          "signals/released": 2
+        }
+      }
+    }
+  ]
+}

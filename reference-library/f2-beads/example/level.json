@@ -1,0 +1,332 @@
+{
+  "schemaVersion": 1,
+  "id": "f2-beads",
+  "revision": 1,
+  "seed": 5602,
+  "scene": {
+    "template": "studio@1",
+    "art": "art@1",
+    "title": "彩珠装管",
+    "task": "点金色托片，先下后上，等珠落稳。照右图从底向上装蓝金红蓝金白。",
+    "gravity": [0, -9.81, 0],
+    "camera": "perspective",
+    "framing": {"profile": "mild@1", "min": [-1.93, -0.25, -0.56], "max": [1.93, 4.53, 0.55]},
+    "orbit": {
+      "center": [0, 2.13, 0],
+      "yawLimit": 70,
+      "minPitch": 5,
+      "maxPitch": 14,
+      "minZoom": 0.8,
+      "maxZoom": 3,
+      "pan": {"limit": 2.1},
+      "views": [
+        {"id": "whole", "label": "正面", "center": [0, 2.13, 0], "yaw": 0, "pitch": 5, "zoom": 1.02},
+        {"id": "feed", "label": "看珠匣", "center": [0, 3.83, 0.06], "yaw": 0, "pitch": 6, "zoom": 1.2},
+        {"id": "tube", "label": "看成品", "center": [0.53, 1.08, 0], "yaw": 0, "pitch": 5, "zoom": 1.78}
+      ]
+    }
+  },
+  "objects": [
+    {
+      "id": "blueL",
+      "prefab": "ball@1",
+      "position": [-1.2, 3.56, 0],
+      "size": [0.36, 0.36, 0.36],
+      "tags": ["beads"],
+      "physics": {
+        "type": "dynamic",
+        "material": "ceramic",
+        "mass": 0.1,
+        "friction": 0.32,
+        "restitution": 0.06,
+        "damping": 0.35,
+        "angularDamping": 1.8,
+        "translations": [true, true, false],
+        "rotations": [false, false, true]
+      }
+    },
+    {
+      "id": "red",
+      "prefab": "ball@1",
+      "position": [-1.2, 4.09, 0],
+      "size": [0.36, 0.36, 0.36],
+      "tags": ["beads"],
+      "physics": {
+        "type": "dynamic",
+        "material": "ceramic",
+        "mass": 0.1,
+        "friction": 0.32,
+        "restitution": 0.06,
+        "damping": 0.35,
+        "angularDamping": 1.8,
+        "translations": [true, true, false],
+        "rotations": [false, false, true]
+      }
+    },
+    {
+      "id": "blueM",
+      "prefab": "ball@1",
+      "position": [0, 3.56, 0],
+      "size": [0.36, 0.36, 0.36],
+      "tags": ["beads"],
+      "physics": {
+        "type": "dynamic",
+        "material": "ceramic",
+        "mass": 0.1,
+        "friction": 0.32,
+        "restitution": 0.06,
+        "damping": 0.35,
+        "angularDamping": 1.8,
+        "translations": [true, true, false],
+        "rotations": [false, false, true]
+      }
+    },
+    {
+      "id": "white",
+      "prefab": "ball@1",
+      "position": [0, 4.09, 0],
+      "size": [0.36, 0.36, 0.36],
+      "tags": ["beads"],
+      "physics": {
+        "type": "dynamic",
+        "material": "ceramic",
+        "mass": 0.1,
+        "friction": 0.32,
+        "restitution": 0.06,
+        "damping": 0.35,
+        "angularDamping": 1.8,
+        "translations": [true, true, false],
+        "rotations": [false, false, true]
+      }
+    },
+    {
+      "id": "gold1",
+      "prefab": "ball@1",
+      "position": [1.2, 3.56, 0],
+      "size": [0.36, 0.36, 0.36],
+      "tags": ["beads"],
+      "physics": {
+        "type": "dynamic",
+        "material": "ceramic",
+        "mass": 0.1,
+        "friction": 0.32,
+        "restitution": 0.06,
+        "damping": 0.35,
+        "angularDamping": 1.8,
+        "translations": [true, true, false],
+        "rotations": [false, false, true]
+      }
+    },
+    {
+      "id": "gold2",
+      "prefab": "ball@1",
+      "position": [1.2, 4.09, 0],
+      "size": [0.36, 0.36, 0.36],
+      "tags": ["beads"],
+      "physics": {
+        "type": "dynamic",
+        "material": "ceramic",
+        "mass": 0.1,
+        "friction": 0.32,
+        "restitution": 0.06,
+        "damping": 0.35,
+        "angularDamping": 1.8,
+        "translations": [true, true, false],
+        "rotations": [false, false, true]
+      }
+    },
+    {
+      "id": "left1",
+      "prefab": "box@1",
+      "position": [-1.2, 3.345, 0],
+      "size": [0.64, 0.07, 0.44],
+      "physics": {"type": "fixed", "material": "metal", "friction": 0.35, "restitution": 0.06},
+      "tags": ["gates"],
+      "behaviors": [
+        {"type": "click", "action": "eliminate"}
+      ]
+    },
+    {
+      "id": "left2",
+      "prefab": "box@1",
+      "position": [-1.2, 3.875, 0],
+      "size": [0.64, 0.07, 0.44],
+      "physics": {"type": "fixed", "material": "metal", "friction": 0.35, "restitution": 0.06},
+      "tags": ["gates"],
+      "behaviors": [
+        {"type": "click", "action": "eliminate"}
+      ]
+    },
+    {
+      "id": "mid1",
+      "prefab": "box@1",
+      "position": [0, 3.345, 0],
+      "size": [0.64, 0.07, 0.44],
+      "physics": {"type": "fixed", "material": "metal", "friction": 0.35, "restitution": 0.06},
+      "tags": ["gates"],
+      "behaviors": [
+        {"type": "click", "action": "eliminate"}
+      ]
+    },
+    {
+      "id": "mid2",
+      "prefab": "box@1",
+      "position": [0, 3.875, 0],
+      "size": [0.64, 0.07, 0.44],
+      "physics": {"type": "fixed", "material": "metal", "friction": 0.35, "restitution": 0.06},
+      "tags": ["gates"],
+      "behaviors": [
+        {"type": "click", "action": "eliminate"}
+      ]
+    },
+    {
+      "id": "right1",
+      "prefab": "box@1",
+      "position": [1.2, 3.345, 0],
+      "size": [0.64, 0.07, 0.44],
+      "physics": {"type": "fixed", "material": "metal", "friction": 0.35, "restitution": 0.06},
+      "tags": ["gates"],
+      "behaviors": [
+        {"type": "click", "action": "eliminate"}
+      ]
+    },
+    {
+      "id": "right2",
+      "prefab": "box@1",
+      "position": [1.2, 3.875, 0],
+      "size": [0.64, 0.07, 0.44],
+      "physics": {"type": "fixed", "material": "metal", "friction": 0.35, "restitution": 0.06},
+      "tags": ["gates"],
+      "behaviors": [
+        {"type": "click", "action": "eliminate"}
+      ]
+    },
+    {
+      "id": "floor",
+      "prefab": "box@1",
+      "position": [0, -0.05, 0],
+      "size": [3.7, 0.1, 0.44],
+      "physics": {"type": "fixed", "material": "wood", "friction": 0.35, "restitution": 0.06}
+    },
+    {
+      "id": "leftTube",
+      "prefab": "box@1",
+      "position": [-0.26, 1.2, 0],
+      "size": [0.1, 2.4, 0.44],
+      "physics": {"type": "fixed", "material": "wood", "friction": 0.35, "restitution": 0.06}
+    },
+    {
+      "id": "leftRail",
+      "prefab": "box@1",
+      "position": [-0.9711406, 2.7588383, 0],
+      "size": [1.68, 0.1, 0.44],
+      "rotation": [0, 0, -28.6478898],
+      "physics": {"type": "fixed", "material": "wood", "friction": 0.35, "restitution": 0.06}
+    },
+    {
+      "id": "leftWall",
+      "prefab": "box@1",
+      "position": [-1.7, 2.23, 0],
+      "size": [0.1, 4.46, 0.44],
+      "physics": {"type": "fixed", "material": "wood", "friction": 0.35, "restitution": 0.06}
+    },
+    {
+      "id": "rightTube",
+      "prefab": "box@1",
+      "position": [0.26, 1.2, 0],
+      "size": [0.1, 2.4, 0.44],
+      "physics": {"type": "fixed", "material": "wood", "friction": 0.35, "restitution": 0.06}
+    },
+    {
+      "id": "rightRail",
+      "prefab": "box@1",
+      "position": [0.9711406, 2.7588383, 0],
+      "size": [1.68, 0.1, 0.44],
+      "rotation": [0, 0, 28.6478898],
+      "physics": {"type": "fixed", "material": "wood", "friction": 0.35, "restitution": 0.06}
+    },
+    {
+      "id": "rightWall",
+      "prefab": "box@1",
+      "position": [1.7, 2.23, 0],
+      "size": [0.1, 4.46, 0.44],
+      "physics": {"type": "fixed", "material": "wood", "friction": 0.35, "restitution": 0.06}
+    }
+  ],
+  "zones": [],
+  "signals": [
+    {"id": "left1In", "kind": "input", "object": "left1", "property": "alive"},
+    {"id": "left2In", "kind": "input", "object": "left2", "property": "alive"},
+    {"id": "mid1In", "kind": "input", "object": "mid1", "property": "alive"},
+    {"id": "mid2In", "kind": "input", "object": "mid2", "property": "alive"},
+    {"id": "right1In", "kind": "input", "object": "right1", "property": "alive"},
+    {"id": "right2In", "kind": "input", "object": "right2", "property": "alive"},
+    {"id": "leftStock", "kind": "or", "sources": ["left1In", "left2In"]},
+    {"id": "leftEmpty", "kind": "not", "sources": ["leftStock"]},
+    {"id": "midStock", "kind": "or", "sources": ["mid1In", "mid2In"]},
+    {"id": "midEmpty", "kind": "not", "sources": ["midStock"]},
+    {"id": "rightStock", "kind": "or", "sources": ["right1In", "right2In"]},
+    {"id": "rightEmpty", "kind": "not", "sources": ["rightStock"]},
+    {"id": "allSpent", "kind": "and", "sources": ["leftEmpty", "midEmpty", "rightEmpty"]}
+  ],
+  "outputs": [
+    {"type": "indicator", "source": "leftEmpty", "mode": "text", "label": "左匣已空"},
+    {"type": "indicator", "source": "midEmpty", "mode": "text", "label": "中匣已空"},
+    {"type": "indicator", "source": "rightEmpty", "mode": "text", "label": "右匣已空"}
+  ],
+  "winCondition": {
+    "type": "hold",
+    "seconds": 0.3,
+    "child": {
+      "type": "all",
+      "children": [
+        {"type": "targetsValid", "tag": "beads", "requirePresent": true},
+        {"type": "state", "source": "allSpent", "op": "==", "value": true},
+        {
+          "type": "any",
+          "children": [
+            {
+              "type": "all",
+              "children": [
+                {"type": "at", "target": "blueL", "position": [0, 0.18, 0], "tolerance": 0.07},
+                {"type": "at", "target": "blueM", "position": [0, 1.26, 0], "tolerance": 0.07}
+              ]
+            },
+            {
+              "type": "all",
+              "children": [
+                {"type": "at", "target": "blueM", "position": [0, 0.18, 0], "tolerance": 0.07},
+                {"type": "at", "target": "blueL", "position": [0, 1.26, 0], "tolerance": 0.07}
+              ]
+            }
+          ]
+        },
+        {
+          "type": "any",
+          "children": [
+            {
+              "type": "all",
+              "children": [
+                {"type": "at", "target": "gold1", "position": [0, 0.54, 0], "tolerance": 0.07},
+                {"type": "at", "target": "gold2", "position": [0, 1.62, 0], "tolerance": 0.07}
+              ]
+            },
+            {
+              "type": "all",
+              "children": [
+                {"type": "at", "target": "gold2", "position": [0, 0.54, 0], "tolerance": 0.07},
+                {"type": "at", "target": "gold1", "position": [0, 1.62, 0], "tolerance": 0.07}
+              ]
+            }
+          ]
+        },
+        {"type": "at", "target": "red", "position": [0, 0.9, 0], "tolerance": 0.07},
+        {"type": "at", "target": "white", "position": [0, 1.98, 0], "tolerance": 0.07},
+        {"type": "still", "tag": "beads", "linear": 0.06, "angular": 0.45}
+      ]
+    }
+  },
+  "onWin": [
+    {"type": "showSuccess", "message": "六颗彩珠，层层吻合！"}
+  ]
+}

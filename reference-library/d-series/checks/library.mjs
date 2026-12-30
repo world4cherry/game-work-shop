@@ -1,4 +1,4 @@
-// 核对参考库检索和 D、E 系列教材的实际路径。只读仓库源文件，不解析试玩产物。
+// 核对参考库检索和 D 至 F 系列教材的实际路径。只读仓库源文件，不解析试玩产物。
 import { createRequire } from 'node:module'
 import { existsSync, readFileSync } from 'node:fs'
 import { resolve, dirname, join } from 'node:path'
@@ -17,7 +17,18 @@ const assets=new Map(data('../art-review/catalog/assets.json').assets.map(o=>[o.
 const byCapability={},byUsage={},byReplayUsage={},byAsset={},byPart={}
 const oldUses=new Set(),oldReplayUses=new Set()
 const beforeE=new Set(),beforeReplayE=new Set()
+const beforeF=new Set(),beforeReplayF=new Set()
 const append=(map,k,v)=>(map[k]??=[]).push(v)
+
+// Two possible assignments of two objects to the same two distinct seats.
+function swapPair(c){
+  if(c.type!=='any'||c.children.length!==2||!c.children.every(branch=>
+    branch.type==='all'&&branch.children.length===2&&branch.children.every(x=>x.type==='at')))return false
+  const [[a,b],other]=c.children.map(branch=>branch.children)
+  return a.target!==b.target&&a.position.join()!==b.position.join()&&
+    [[a,b],[b,a]].every(([seat,otherSeat])=>other.some(x=>x.target===otherSeat.target&&
+      x.position.join()===seat.position.join()&&x.tolerance===seat.tolerance))
+}
 
 // These labels describe source constructs. None are additional registry IDs.
 function options(level){
@@ -26,16 +37,23 @@ function options(level){
   const {scene,objects,signals=[],links=[],outputs=[],onWin=[]}=level
   add('orbit.pan',scene.orbit?.pan)
   add('views.focus.part',scene.orbit?.views?.some(v=>v.focus?.part))
+  add('views.focus.object.keepAngles',scene.orbit?.views?.some(v=>
+    v.focus?.object&&!v.focus.part&&v.yaw===undefined&&v.pitch===undefined))
+  const rails=new Set()
   for(const o of objects){
     add('physics.pushable',o.physics?.pushable)
     add('physics.pushable.noDrag',o.physics?.type==='dynamic'&&o.physics.pushable&&
       !o.behaviors?.some(b=>b.type==='drag'))
     add('physics.rotations=Y',o.physics?.rotations?.join(',')==='false,true,false')
+    add('physics.rotations=Z',o.physics?.rotations?.join(',')==='false,false,true')
     add('physics.translations=XZ',o.physics?.translations?.join(',')==='true,false,true')
+    add('physics.translations=Z',o.physics?.translations?.join(',')==='false,false,true')
     add('wander+input.x',o.behaviors?.some(b=>b.type==='wander')&&
       signals.some(s=>s.kind==='input'&&s.object===o.id&&s.property==='x'))
     for(const b of o.behaviors??[]){
+      add('click.eliminate.fixed',b.type==='click'&&b.action==='eliminate'&&o.physics?.type==='fixed')
       if(b.type!=='drag')continue
+      if(b.rail)rails.add(o.physics?.translations?.join(','))
       add('drag.canPush',b.canPush)
       add('drag.canPush.kinematic',b.canPush&&b.gesture!=='pushLift'&&o.physics.type==='kinematic')
       add('drag+press',o.controls?.some(c=>c.type==='press'))
@@ -45,6 +63,8 @@ function options(level){
     }
     for(const c of o.controls??[]){
       const {stops,latch}=c
+      add('rotate.steps',c.type==='rotate'&&c.steps>0)
+      add('rotate.driver=link',c.type==='rotate'&&c.driver==='link')
       add('rotate.stops.descending',c.type==='rotate'&&stops?.length>1&&
         stops.slice(1).every((p,i)=>p.q>stops[i].q&&p.value<stops[i].value))
       add('slide.latch',c.type==='slide'&&latch)
@@ -52,35 +72,45 @@ function options(level){
       add('latch.cancelControl',latch?.cancelControl)
     }
   }
+  add('drag.rail.X+Z',rails.has('true,false,false')&&rails.has('false,false,true'))
+  const {info}=compileSignals(level)
   function condition(c){
     if(!c)return
+    add('any.all.at.swap',swapPair(c))
+    add('state.gte.deg',c.type==='state'&&c.op==='>='&&typeof c.value==='number'&&
+      c.unit==='deg'&&info.get(c.source)?.unit===c.unit)
     if(c.type==='angle'&&['up','y'].includes(c.axis))used.add('angle.axis='+c.axis)
     condition(c.child)
     for(const child of c.children??[])condition(child)
   }
   condition(level.winCondition)
-  const info=signals.some(s=>s.kind==='select')&&compileSignals(level).info
   for(const s of signals){
     if(s.kind==='select'){
       add('select.boolean',info.get(s.id)?.unit===null)
       add('select.shared',signals.filter(t=>t.sources?.includes(s.id)).length>1)
     }
-    add('stable.released',s.kind==='stable'&&s.released?.length)
+    if(s.kind==='stable'&&s.released?.length){
+      used.add('stable.released')
+      add('stable.released.multiObject',new Set(s.released.map(ref=>ref.object)).size>1)
+    }
     if(['stable','clamp','or'].includes(s.kind))used.add(s.kind)
-    if(s.kind==='input'&&['x','y','z','dragging','latched','returning','activations'].includes(s.property))used.add('input.'+s.property)
+    if(s.kind==='input'&&['x','y','z','dragging','latched','returning','activations','index','alive'].includes(s.property))used.add('input.'+s.property)
   }
   for(const out of outputs)if(out.type==='indicator'&&['lamp','progress'].includes(out.mode))used.add('indicator.mode='+out.mode)
   for(const l of links){
-    if(['latched','unlatched','returned'].includes(l.on?.event))used.add('link.on.'+l.on.event)
+    const event=l.on?.event
+    if(['latched','unlatched','returned','changed','released'].includes(event))used.add('link.on.'+event)
+    add('link.drive',l.op==='drive')
     add('link.set.when',l.op==='set'&&l.when)
-    if(l.on?.event==='activate'&&l.when){
-      add('link.activate.when=stable',signals.some(s=>s.id===l.when&&s.kind==='stable'))
-      add('link.activate.multiWhen',links.some(k=>k.on?.event==='activate'&&
+    if(['activate','changed'].includes(event)&&l.when){
+      add('link.'+event+'.when=stable',signals.some(s=>s.id===l.when&&s.kind==='stable'))
+      add('link.'+event+'.multiWhen',links.some(k=>k.on?.event===event&&
         k.on.object===l.on.object&&k.on.control===l.on.control&&k.when&&k.when!==l.when&&k.write!==l.write))
     }
   }
   add('showSuccess.motion.finish',onWin.some(a=>a.type==='showSuccess'&&a.motion?.finish))
   add('motion.finish.-z',onWin.some(a=>a.motion?.finish?.axis==='z'&&a.motion.finish.direction===-1))
+  add('motion.finish.+x',onWin.some(a=>a.motion?.finish?.axis==='x'&&a.motion.finish.direction===1))
   return used
 }
 
@@ -90,8 +120,8 @@ function replayOptions(code,solution,inputs){
   function scan(steps,id){
     steps.forEach(({type,anchor,view,repeat},i)=>{
       const label=type==='click'&&repeat===true?'click.repeat':
-        type==='click'&&view==='back'?'click.view=back':
-        type==='click'&&anchor==='face'?'click.anchor=face':
+        type==='click'&&['back','pan'].includes(view)?'click.view='+view:
+        type==='click'&&['face','center'].includes(anchor)?'click.anchor='+anchor:
         type==='down'&&['face','rim','center'].includes(anchor)?'down.anchor='+anchor:null
       if(!label)return
       if(!rows.has(label))rows.set(label,{code,solutionSteps:[],cases:[]})
@@ -137,21 +167,28 @@ function checkTeaching(entry,level){
     assert(teaching.some(row=>row.paths.includes(path)),code+' 教学路径缺少 '+path)
     return follow(level,path)
   }
-  if(code.startsWith('E')){
+  if(code.startsWith('F')){
+    for(const section of ['signals','outputs','links']){
+      for(const i of (level[section]??[]).keys())requirePath('/'+section+'/'+i)
+    }
+  }
+  if(/^[EF]/.test(code)){
     // A lesson may split one circuit across several goals. Every indexed
     // signal must still lead to all of its sources in that lesson's paths.
-    for(const s of level.signals)if(taught.has(s)){
+    for(const s of level.signals??[])if(taught.has(s)){
       for(const id of s.sources??[])signal(id)
     }
-    for(const out of level.outputs)signal(out.source)
+    for(const out of level.outputs??[])signal(out.source)
     for(const link of level.links??[]){
       if(link.when)signal(link.when)
-      signal(link.write)
+      if(link.on)signal(link.write)
+      else signal(link.source)
     }
   }
   const tests={
     D1:['rules','views'],D2:['rules','browser'],D3:['port-physics','browser'],
-    E1:['native','browser'],E2:['native','browser'],E3:['native','match','browser']
+    E1:['native','browser'],E2:['native','browser'],E3:['native','match','browser'],
+    F1:['native','browser'],F2:['native','browser'],F3:['native','browser']
   }
   const series=code[0].toLowerCase()+'-series'
   assert.deepEqual(engineering.map(r=>r.source),tests[code].map(name=>series+'/checks/'+name+'.mjs'))
@@ -237,17 +274,109 @@ function checkTeaching(entry,level){
     assert.equal(requirePath('/winCondition/seconds'),.25)
     assert.deepEqual([0,1,2,3].map(i=>requirePath('/winCondition/child/children/'+i).type),
       ['state','targetsValid','allReleased','still'])
+  }else if(code==='F1'){
+    for(const [i,id] of ['A','B'].entries()){
+      const base='/objects/'+i
+      assert.equal(level.objects[i].id,id)
+      assert.deepEqual(requirePath(base+'/physics/translations'),i?[false,false,true]:[true,false,false])
+      assert.deepEqual(requirePath(base+'/behaviors/0/rail'),i?[-1.2,1.2,.8]:[-1.6,1.6,.8])
+      const v=requirePath('/scene/orbit/views/'+(2+i))
+      assert.deepEqual([v.focus,v.yaw,v.pitch],[{object:id},undefined,undefined])
+      const seat=requirePath('/winCondition/child/children/'+i)
+      assert.deepEqual([seat.type,seat.target,seat.position,seat.tolerance],['at',id,i?[0,.27,1.2]:[1.6,.27,-.8],.04])
+    }
+    assert.deepEqual(requirePath('/winCondition/child/children/2'),{type:'targetsValid',tag:'cars',requirePresent:true})
+    assert.deepEqual(requirePath('/winCondition/child/children/3'),{type:'allReleased',tag:'cars'})
+    assert.equal(requirePath('/winCondition/seconds'),.25)
+    assert.equal(requirePath('/onWin/0/motion').target,'A')
+    assert.deepEqual(requirePath('/onWin/0/motion/finish'),{axis:'x',direction:1,line:2.8})
+  }else if(code==='F2'){
+    assert.deepEqual(requirePath('/objects/0/physics/translations'),[true,true,false])
+    assert.deepEqual(requirePath('/objects/0/physics/rotations'),[false,false,true])
+    for(const [i,name] of ['left','mid','right'].entries()){
+      for(const n of [1,2]){
+        const id=name+n,gate=requirePath('/objects/'+(5+2*i+n)),alive=signal(id+'In')
+        assert.deepEqual([gate.id,gate.physics.type,gate.behaviors],[id,'fixed',[{type:'click',action:'eliminate'}]])
+        assert.deepEqual([alive.kind,alive.object,alive.property],['input',id,'alive'])
+      }
+      assert.deepEqual(signal(name+'Stock').sources,[name+'1In',name+'2In'])
+      assert.deepEqual(signal(name+'Empty').sources,[name+'Stock'])
+      assert.equal(requirePath('/outputs/'+i).source,name+'Empty')
+    }
+    assert.deepEqual(signal('allSpent').sources,['leftEmpty','midEmpty','rightEmpty'])
+    const rows=Array.from({length:7},(_,i)=>requirePath('/winCondition/child/children/'+i))
+    assert.deepEqual([rows[0].tag,rows[1].source,rows[6].tag],['beads','allSpent','beads'])
+    assert.deepEqual(rows.map(c=>c.type),['targetsValid','state','any','any','at','at','still'])
+    assert(swapPair(rows[2])&&swapPair(rows[3]))
+    const seats=rows.slice(2,4).flatMap(c=>c.children[0].children).concat(rows[4],rows[5])
+      .sort((a,b)=>a.position[1]-b.position[1])
+    assert.deepEqual([seats[0].target,seats[3].target].sort(),['blueL','blueM'])
+    assert.deepEqual([seats[1].target,seats[4].target].sort(),['gold1','gold2'])
+    assert.deepEqual([seats[2].target,seats[5].target],['red','white'])
+    for(const [i,seat] of seats.entries()){
+      assert.deepEqual([seat.position,seat.tolerance],[[0,(18+36*i)/100,0],.07])
+    }
+    assert.equal(requirePath('/winCondition/seconds'),.3)
+  }else if(code==='F3'){
+    const dial=i=>requirePath('/objects/'+i+'/controls/0')
+    const link=i=>requirePath('/links/'+i)
+    for(const [i,id] of ['power','share'].entries()){
+      const index=signal(id+'Index'),ratio=signal(id+'Ratio')
+      assert.deepEqual([dial(i).type,dial(i).steps,index.object,index.property],['rotate',5-i,id,'index'])
+      assert.deepEqual([ratio.sources,ratio.range,ratio.map],[[index.id],[0,5-i],[1,0]])
+    }
+    assert.deepEqual(signal('activePower').sources,['live','powerRatio','zero'])
+    assert.deepEqual(signal('remaining').sources,['one','shareRatio'])
+    for(const [i,id] of ['top','bottom'].entries()){
+      assert.equal(dial(2+i).driver,'link')
+      assert.deepEqual(signal(id+'Ratio').sources,['activePower',i?'remaining':'shareRatio'])
+      const drive=signal(id+'Drive')
+      assert.deepEqual([drive.sources,drive.map],[[id+'Ratio'],[1,0]])
+      assert.deepEqual([link(i).op,link(i).source,link(i).target],['drive',drive.id,{object:id,control:'dial'}])
+    }
+    for(const [i,id] of ['crust','finish'].entries()){
+      const ready=signal(id+'Ready'),w=link(i+2)
+      assert.deepEqual([ready.kind,ready.sources,ready.seconds],['stable',[id+'Match'],.6])
+      assert.equal(requirePath('/signals/'+(i?33:29)+'/released'),ready.released)
+      assert.deepEqual(ready.released.map(x=>x.object+'.'+x.control),['power.dial','share.dial','oven.door'])
+      assert.deepEqual([w.on,w.op,w.when,w.write],[{object:'switch',control:'rocker',event:'changed'},'set',ready.id,i?'off':'crust'])
+    }
+    assert.deepEqual(signal('canConfirm').sources,['crustReady','finishReady'])
+    assert.deepEqual([4,5,6,7].map(i=>[link(i).op,link(i).source,link(i).target.object]),[
+      ['enable','canConfirm','switch'],['enable','off','oven'],['enable','live','power'],['enable','live','share']])
+    for(const [i,event] of ['changed','released'].entries()){
+      const l=link(8+i)
+      assert.deepEqual([l.on,l.op,l.write],[{object:'power',control:'dial',event},'increment',event])
+    }
+    assert.equal(requirePath('/objects/4/controls/0').type,'toggle')
+    assert.equal(requirePath('/objects/5/controls/0').type,'hinge')
+    for(const [i,id] of ['doorAngle','doorActive'].entries()){
+      const input=signal(id)
+      assert.equal(requirePath('/signals/'+(21+i)),input)
+      assert.deepEqual([input.kind,input.object,input.control,input.property],['input','oven','door',i?'active':'committed'])
+    }
+    assert.equal(signal('doorAngle').unit,'deg')
+    assert.equal(requirePath('/winCondition/child/children/3/op'),'>=')
+    assert.equal(requirePath('/winCondition/child/children/3/unit'),'deg')
+    assert.equal(requirePath('/winCondition/seconds'),.25)
+    assert.deepEqual([0,1,2,3].map(i=>{
+      const c=requirePath('/winCondition/child/children/'+i)
+      assert.equal(c.type,'state')
+      signal(c.source)
+      return [c.source,c.op,c.value]
+    }),[['crust','==',true],['off','==',true],['doorActive','==',false],['doorAngle','>=',80]])
   }
 }
 
-const codes=['A1','A2','A3','B1','B2','B3','C1','C2','C3','D1','D2','D3','E1','E2','E3']
+const codes=['A1','A2','A3','B1','B2','B3','C1','C2','C3','D1','D2','D3','E1','E2','E3','F1','F2','F3']
 assert.deepEqual(index.examples.map(e=>e.code),codes)
-assert.equal(index.series,'A+B+C+D+E')
+assert.equal(index.series,'A+B+C+D+E+F')
 assert.equal(index.baselines.E,'d93faec0c075d2f3a9ddc81960967a240e6f8d6d')
-assert.equal(index.baseline,index.baselines.E)
+assert.equal(index.baselines.F,'f80911831f53735b18d1039a07f448e3e1729acc')
+assert.equal(index.baseline,index.baselines.F)
 const partCount=()=>Object.values(byPart).reduce((n,row)=>n+Object.keys(row).length,0)
 let bindings=0,variants=0
-let firstInD,firstReplayInD
+let firstInD,firstReplayInD,firstInE,firstReplayInE
 for(const entry of index.examples){
   const {code,id,seed,revision,verification}=entry
   const level=data(entry.level),layout=data(entry.layout)
@@ -287,6 +416,18 @@ for(const entry of index.examples){
     for(const key of [...oldUses,...Object.keys(byUsage)])beforeE.add(key)
     for(const key of [...oldReplayUses,...Object.keys(byReplayUsage)])beforeReplayE.add(key)
   }
+  if(code==='E3'){
+    firstInE=Object.keys(byUsage).filter(k=>!beforeE.has(k))
+    firstReplayInE=Object.keys(byReplayUsage).filter(k=>!beforeReplayE.has(k))
+    assert.deepEqual([Object.keys(byCapability).length,Object.keys(byAsset).length,partCount(),bindings],[38,18,21,32])
+    assert.deepEqual([Object.keys(byUsage).length,Object.keys(byReplayUsage).length],[42,6])
+    assert.deepEqual(firstInE.sort(),['select.boolean','select.shared','drag+press','input.activations',
+      'wander+input.x','link.activate.when=stable','link.activate.multiWhen','drag.canPush.kinematic',
+      'physics.pushable.noDrag','physics.rotations=Y','physics.translations=XZ'].sort())
+    assert.deepEqual(firstReplayInE,['click.repeat'])
+    for(const key of [...beforeE,...Object.keys(byUsage)])beforeF.add(key)
+    for(const key of [...beforeReplayE,...Object.keys(byReplayUsage)])beforeReplayF.add(key)
+  }
   if(['A','B','C'].includes(code[0])){
     for(const key of uses)oldUses.add(key)
     for(const key of steps.keys())oldReplayUses.add(key)
@@ -303,7 +444,7 @@ for(const entry of index.examples){
   }
   assert.deepEqual(entry.dependencyOnly,['pointer@1','solid@1'])
   assert.deepEqual([layout.title,layout.task],[entry.title,entry.task])
-  if(code.startsWith('E'))assert.deepEqual([level.scene.title,level.scene.task],[entry.title,entry.task])
+  if(/^[EF]/.test(code))assert.deepEqual([level.scene.title,level.scene.task],[entry.title,entry.task])
   assert.deepEqual([layout.navigation[0].id,layout.navigation[0].revision],[id,revision])
   checkTeaching(entry,level)
   const {manual,expectedSettlements}=verification
@@ -330,6 +471,7 @@ assert.deepEqual(apps.examples.map(e=>e.code),codes.slice(6))
 assert.deepEqual(apps.bySeries.C,{guide:apps.guide,checks:apps.checks})
 assert.deepEqual(apps.bySeries.D,{guide:'d-series/README.md',checks:'d-series/TESTING.md'})
 assert.deepEqual(apps.bySeries.E,{guide:'e-series/README.md',checks:'e-series/TESTING.md'})
+assert.deepEqual(apps.bySeries.F,{guide:'f-series/README.md',checks:'f-series/TESTING.md'})
 for(const pair of Object.values(apps.bySeries)){
   read(pair.guide)
   read(pair.checks)
@@ -341,10 +483,13 @@ const modules={
     camera:'d-series/port/view.ts',result:'d-series/port/hud.ts'},
   E1:{source:'e-series/plates.ts',scene:'e-series/scene.ts',art:'e-series/art/lights.ts',result:'e-series/app.ts'},
   E2:{source:'e-series/trigger.ts',scene:'e-series/scene.ts',art:'e-series/art/garden.ts',result:'e-series/app.ts'},
-  E3:{source:'e-series/match.ts',scene:'e-series/scene.ts',art:'e-series/art/hockey.ts',result:'e-series/app.ts'}
+  E3:{source:'e-series/match.ts',scene:'e-series/scene.ts',art:'e-series/art/hockey.ts',result:'e-series/app.ts'},
+  F1:{source:'f-series/panel.ts',scene:'f-series/scene.ts',art:'f-series/art/dispatch.ts',result:'f-series/app.ts'},
+  F2:{source:'f-series/beads.ts',scene:'f-series/scene.ts',art:'f-series/art/beads.ts',panel:'f-series/panel.ts',result:'f-series/app.ts'},
+  F3:{source:'f-series/panel.ts',scene:'f-series/scene.ts',art:'f-series/art/pizza.ts',result:'f-series/app.ts'}
 }
 for(const app of apps.examples){
-  if(app.code.startsWith('D')||app.code.startsWith('E')){
+  if(/^[DEF]/.test(app.code)){
     assert.deepEqual({guide:app.guide,checks:app.checks},apps.bySeries[app.code[0]])
     assert.deepEqual({source:app.source,...app.sources},modules[app.code])
     assert(app.scope.trim())
@@ -352,23 +497,41 @@ for(const app of apps.examples){
   for(const path of [app.source,app.guide,app.checks,...Object.values(app.sources??{})].filter(Boolean))read(path)
 }
 const docs=['../README.md','README.md','CAPABILITIES.md','d-series/README.md','d-series/TESTING.md',
-  'e-series/README.md','e-series/TESTING.md',...index.examples.filter(e=>/^[DE]/.test(e.code)).map(e=>e.guide)]
+  'e-series/README.md','e-series/TESTING.md','f-series/README.md','f-series/TESTING.md',
+  ...index.examples.filter(e=>/^[DEF]/.test(e.code)).map(e=>e.guide)]
+const slug=s=>s.trim().toLowerCase().replace(/[^\p{L}\p{N} _-]/gu,'').replaceAll(' ','-')
 for(const path of docs){
   for(const [,target] of read(path).matchAll(/\[[^\]]*\]\(([^)]+)\)/g)){
-    if(/^(https?:|#)/.test(target))continue
-    assert(existsSync(resolve(library,dirname(path),target.split('#')[0])),path+' 引用缺失 '+target)
+    if(/^https?:/.test(target))continue
+    const [file,anchor]=target.split('#')
+    const location=file?resolve(library,dirname(path),file):resolve(library,path)
+    assert(existsSync(location),path+' 引用缺失 '+target)
+    if(anchor&&location.endsWith('.md')){
+      const headings=[...read(location).matchAll(/^#+ +(.+)$/gm)]
+      assert(headings.some(([,title])=>slug(title)===anchor),path+' 标题缺失 '+target)
+    }
   }
 }
 const parts=partCount()
-const firstInE=Object.keys(byUsage).filter(k=>!beforeE.has(k))
-const firstReplayInE=Object.keys(byReplayUsage).filter(k=>!beforeReplayE.has(k))
-assert.deepEqual([Object.keys(byCapability).length,Object.keys(byAsset).length,parts,bindings],[38,18,21,32])
+const firstInF=Object.keys(byUsage).filter(k=>!beforeF.has(k))
+const firstReplayInF=Object.keys(byReplayUsage).filter(k=>!beforeReplayF.has(k))
+assert.deepEqual([Object.keys(byCapability).length,Object.keys(byAsset).length,parts,bindings],[38,30,23,38])
 assert.deepEqual(byAsset['cozy-animals/cute-bee@1'].examples,['A3','E2'])
-assert.deepEqual([Object.keys(byUsage).length,Object.keys(byReplayUsage).length],[42,6])
-assert.deepEqual(firstInE.sort(),['select.boolean','select.shared','drag+press','input.activations',
-  'wander+input.x','link.activate.when=stable','link.activate.multiWhen','drag.canPush.kinematic',
-  'physics.pushable.noDrag','physics.rotations=Y','physics.translations=XZ'].sort())
-assert.deepEqual(firstReplayInE,['click.repeat'])
+assert.deepEqual(byAsset['nvidia-simready/fixture-switch-old-a01@1'].examples,['E1','F3'])
+assert.deepEqual(byPart['cozy-home/thermostat@1'].dial.map(b=>b.object),['power','share','top','bottom'])
+assert.deepEqual(byUsage['stable.released'],['D1','F3'])
+assert.deepEqual(byUsage['stable.released.multiObject'],['F3'])
+assert.deepEqual(byUsage['state.gte.deg'],['F3'])
+assert.deepEqual([Object.keys(byUsage).length,Object.keys(byReplayUsage).length],[60,8])
+assert.deepEqual(firstInF.sort(),['physics.translations=Z','drag.rail.X+Z','views.focus.object.keepAngles',
+  'motion.finish.+x','physics.rotations=Z','click.eliminate.fixed','input.alive','any.all.at.swap',
+  'rotate.steps','input.index','rotate.driver=link','link.drive','link.on.changed','link.on.released',
+  'link.changed.when=stable','link.changed.multiWhen','stable.released.multiObject','state.gte.deg'].sort())
+assert.deepEqual(firstReplayInF.sort(),['click.anchor=center','click.view=pan'])
+const guide=read(index.capabilityGuide)
+for(const label of [...firstInF,...firstReplayInF]){
+  assert(guide.includes('`'+label+'`'),'能力对照表缺少 '+label)
+}
 console.log({examples:codes.length,variants,capabilities:Object.keys(byCapability).length,models:Object.keys(byAsset).length,
-  parts,bindings,selectedUses:Object.keys(byUsage).length,firstInD,firstInE,
-  replayUses:Object.keys(byReplayUsage).length,firstReplayInD,firstReplayInE})
+  parts,bindings,selectedUses:Object.keys(byUsage).length,firstInD,firstInE,firstInF,
+  replayUses:Object.keys(byReplayUsage).length,firstReplayInD,firstReplayInE,firstReplayInF})

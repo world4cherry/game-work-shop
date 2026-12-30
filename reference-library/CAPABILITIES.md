@@ -2,7 +2,9 @@
 
 基础交互看 [A1 弹珠清场](a1-marble/README.md)、[A2 小火车选站](a2-train/README.md)、[A3 温室送蝶](a3-garden/README.md)。空间摆放看 [B1 彩书上架](b1-books/README.md)、[B2 八色蜡笔收纳](b2-crayons/README.md)、[B3 三层积木塔](b3-tower/README.md)。机械操作看 [C1 双泵配方](c1-pumps/README.md)、[C2 合盖再通电](c2-kettle/README.md)、[C3 录放键试机](c3-radio/README.md)。组合联动看 [D1 静夜寻台](d1-radio/README.md)、[D2 早餐订单](d2-toaster/README.md) 和 [D3 港口吊装](d3-harbor/README.md)。接线、同机身分区操作与冲量传递看 [E1 环灯谜盒](e1-lights/README.md)、[E2 晨雾苗圃](e2-garden/README.md) 和 [E3 桌上气垫球](e3-air-hockey/README.md)。
 
-十五关共引用本版全部 **38 个注册 ID**。36 个由示例直接选择或通过字段启用，`pointer@1` 和 `solid@1` 仅作为依赖出现。A、B、C 九关已经覆盖这 38 个 ID，D 和 E 系列侧重这些能力的组合。统计按 ID 去重，一个 ID 可以有多种手势、选项或兼容用法。C1 沿泵头行程下拖后松手的判定、C2 的壶底红灯和 C3 的磁带、收音节目与录制功能属于[关卡应用](c-series/README.md)，不计入工坊能力。D2 的[吐司和托架随动](d2-toaster/app/toast.ts)与 D3 的[控摆、风力和连续调车](d-series/port/shift.ts)也单列在应用层。
+交叉轨道、抽片落珠与从动仪表看 [F1 双车出勤](f1-dispatch/README.md)、[F2 彩珠装管](f2-beads/README.md) 和 [F3 脆底披萨](f3-pizza/README.md)。
+
+十八关共引用本版全部 **38 个注册 ID**。36 个由示例直接选择或通过字段启用，`pointer@1` 和 `solid@1` 仅作为依赖出现。A、B、C 九关已经覆盖这 38 个 ID，D 至 F 系列侧重这些能力的组合。统计按 ID 去重，一个 ID 可以有多种手势、选项或兼容用法。C1 沿泵头行程下拖后松手的判定、C2 的壶底红灯和 C3 的磁带、收音节目与录制功能属于[关卡应用](c-series/README.md)，不计入工坊能力。D2 的[吐司和托架随动](d2-toaster/app/toast.ts)与 D3 的[控摆、风力和连续调车](d-series/port/shift.ts)也单列在应用层。
 
 ## 先查一种操作，再看整关
 
@@ -25,6 +27,9 @@ node tools/level.mjs author refs ../reference-library/d3-harbor/example/level.js
 node tools/level.mjs author refs ../reference-library/e1-lights/example/level.json
 node tools/level.mjs author refs ../reference-library/e2-garden/example/level.json
 node tools/level.mjs author refs ../reference-library/e3-air-hockey/example/level.json
+node tools/level.mjs author refs ../reference-library/f1-dispatch/example/level.json
+node tools/level.mjs author refs ../reference-library/f2-beads/example/level.json
+node tools/level.mjs author refs ../reference-library/f3-pizza/example/level.json
 ```
 
 用 `inspect` 检查准备组合的行为。把 `drag@1` 和 `click@1` 放在同一对象上会冲突。A2 把拖动给车，把点击给两盏灯，因此三者可以同场出现。用 `refs` 查整关，返回值的 `paths` 包含依赖来源，例如 A2 的 `railway@1` 和 `studio@1` 都指向 `/scene/template`，这里只填一个模板。
@@ -102,6 +107,27 @@ node tools/level.mjs author refs ../reference-library/e3-air-hockey/example/leve
 
 **应用专用**　E1 独立灯罩和面板辅助、E2 大扳机和喷雾、E3 换挡板和三轮累计分别见[应用层对照](e-series/README.md)。[标准作者包复现](README.md#在空白作者包中复现原例)只使用单关的规则、布局、正解及验收文件。
 
+## F 系列怎样处理互挡、落料与从动仪表
+
+对照 A 至 E 十五个当前案例和七个保留修订，[索引](case-index.json)的 `byUsage` 新列 18 种首次出现的原生用法，F1、F2 各 4 种，F3 有 10 种。标签只用于检索，配置以单关 `level.json` 为准。全库累计选列 60 种用法，仍对应 38 个已登记的能力 ID。`byReplayUsage` 另列两个首次使用的回放选项。模型数量、脚本效果和验收用例均单独统计。
+
+| 想做的机制 | 检索标签与实际配置 | 容易误判的地方 |
+|---|---|---|
+| [F1 横纵互挡](f1-dispatch/README.md#从九辆车推导轨道) | `physics.translations=Z`、`drag.rail.X+Z`。A2 只沿 X 移动。这里比较 `objects[0]` 和 `objects[1]`，A 只沿 X，B 只沿 Z。各自的 `rail` 填车心起点、终点和站距 | `blocked-a` 中长拖也不能穿过 B。用 `before-half` 和 `past-half` 检查松手后按实际可达位置停格 |
+| F1 重新聚焦整车，再看车尾出线 | `views.focus.object.keepAngles`、`motion.finish.+x`。特写只指定 `focus.object`，省略 `part`、`yaw` 和 `pitch`。D3 沿负 Z 看最大 Z，F1 沿正 X 看最小 X | `refocus-and-finish` 要在移动后再次选特写，镜头不会跟车。物理车心到站后，消防车才在演出里越线 |
+| [F2 抽走支撑](f2-beads/README.md#从撤去支撑到落位) | `click.eliminate.fixed`、`input.alive`。A3 消除移动的蝴蝶，F2 用 `objects[6]` 的 `click.action="eliminate"` 移除固定托片，`signals[0]` 读取其存活状态 | `upper-first` 中红珠会落到蓝珠上，左下片仍在。`after-rest` 核实久置后抽片仍会落珠 |
+| [F2 按颜色验收](f2-beads/README.md#用同色交换表达层序) | `physics.rotations=Z`、`any.all.at.swap`。D3 已用 XY 平移，F2 的珠子另限绕 Z 旋转。蓝、金各写两组 `all(at,at)`，同一组里两颗球交换目标层，用 `any` 接受两种排列 | `wrong-layers` 六片都已抽走，但红白放反。层序和连续 18 步静稳要一起通过。两组同色可互换不代表四种编号摆法都能按顺序投出 |
+| [F3 均匀分档](f3-pizza/README.md#从机械档位算两路火力) | `rotate.steps`、`input.index`。C3、D2 用 `stops` 列档。F3 两盘的 `steps` 分别设为 5 和 4，含端点共 6 档和 5 档。机械序号递增，两条 `map` 反向取值 | `power-only` 换段只动总量，上下火比例仍旧。两路相加等于通电时的总量，停火后两路都归零 |
+| [F3 同型号旋钮作手调盘和仪表](f3-pizza/README.md#同一个部件怎样分成输入和输出) | `rotate.driver=link`、`link.drive`。`objects[2..3]` 的旋钮设 `driver="link"`，`links[0..1]` 的 `op="drive"` 分别传入归一化行程。两路数值共用 `activePower`，可与 E1 共享布尔 `select` 对照 | `driven-readonly` 检查点击小表后的读数，拖动另做手测。`preview-drive` 中小表已经跟随手调盘，仍要检查手调盘是否松开 |
+| F3 区分改档与松手 | `link.on.changed`、`link.on.released`。`links[8..9]` 监听同一 `power.dial`，各写一个计数器，计数不参与判胜 | `no-change` 和 `turn-back` 都只记一次松手。只有提交到另一档才同时记一次换档 |
+| [F3 按阶段拨动同一开关](f3-pizza/README.md#让预览松手和确认各司其职) | `link.changed.when=stable`、`link.changed.multiWhen`。E2 为同一 `activate` 写不同盆。F3 用两个互斥的 `stable` 窗口筛选同一摇臂的 `changed`，分别写入 `crust` 和 `off` | `second-first` 无法跳过第一段。`finish-ready` 还没停火。`stable.released` 应列两只手调盘与炉门，若列确认开关，按下时会取消自己的资格 |
+| [F3 跨机身同时松手](f3-pizza/example/level.json) | `stable.released.multiObject`。[D1](d1-radio/example/level.json) 的 `signals[17].released` 有四个控件，都在一台收音机上。F3 的 `signals[29]` 和 `signals[33]` 各自列出 `power.dial`、`share.dial` 和 `oven.door`。按同一份名单中的不同 `object` 计数 | `preview-drive` 已有目标读数，但占比盘仍被抓住。`first-ready` 中三处均放开，持续达标 36 步才允许确认 |
+| [F3 已提交门角的下限](f3-pizza/README.md#让预览松手和确认各司其职) | `state.gte.deg`。`signals[21]` 读 `committed`，`winCondition.child.children[3]` 用 `state` 和 `>=` 直接比较 80°，两端单位均为 `deg`。[C1](c1-pumps/example/level.json) 比较数值相等，[C2](c2-kettle/example/level.json) 将盖角经 `between` 转成布尔量，[D3](d3-harbor/example/level.json) 用 `angle` 查刚体朝向 | `ajar` 松手但开度不足，`door-held` 拉开仍未松手。`swap-knobs` 完成两段后开门松手，门角和 `doorActive == false` 同时保持 15 步才结算 |
+
+**回放专用**　`click.view=pan` 见 [F1 验收](f1-dispatch/verification/acceptance.json) 的 `refocus-and-finish`。步骤下标 1 和 5 切换平移模式，中间的手势从车库外空白处起手。`click.anchor=center` 见 [F3 正解](f3-pizza/verification/solution.json) 的步骤 11 和 23，点击开关中心。盘与门则从 `down.anchor=center` 起手接 `move`、`up`，这项取点 D1 已用过。
+
+**应用专用**　F1 [随车底座和救护车离场](f-series/art/dispatch.ts)、F2 [逐颗出料与提前提示](f-series/beads.ts)、F3 [微调按钮](f-series/panel.ts)和[烤色变化](f-series/art/pizza.ts)见[试玩应用](f-series/README.md)。标准导出可先抽上层托片，原生验收保留该反例，应用另加操作限制。复查 18 条九步车阵解、90 条逐颗出料路径与每阶段 30 组火力组合，见[原生专项检查](f-series/checks/native.mjs)和[验证说明](f-series/TESTING.md)。
+
 ## 规则与反馈
 
 | 注册 ID | 示例与路径 | 怎样使用和检查 |
@@ -147,6 +173,9 @@ node tools/level.mjs author refs ../reference-library/e3-air-hockey/example/leve
 | [E1 布局](e1-lights/example/layout.json) `placements` | `nvidia-simready/fixture-switch-old-a01@1` | 八个实例分别绑定 `rocker`。用机身 ID 区分同名控件 |
 | [E2 布局](e2-garden/example/layout.json) `placements` | `cozy-home/spray-bottle@1`、`cozy-alchemy/herb-garden-pot@1`、`cozy-animals/cute-bee@1` | 瓶身可横拖，扳机可按。蜂的位移用 `wander`，翅膀由应用绘制 |
 | [E3 布局](e3-air-hockey/example/layout.json) `models` | 程序球台、击槌、球饼和限高梁 | 按 `bind` 对照物理尺寸。三局试玩添加可碰撞的侧挡 |
+| [F1 布局](f1-dispatch/example/layout.json) `placements[0..8]` | `cozy-vehicles` 和 `cozy-cars` 的九种车 | 按 `bind` 查 A 至 I。横车模型绕 Y 转 90°，碰撞盒按世界轴填写。消防车模型比三格占位短，试玩另画底座 |
+| [F2 布局](f2-beads/example/layout.json) `models` | 几何彩珠、托片、管壁和样条，`placements` 为空 | 查 `left1` 对照承重托片。样条只给玩家看，层序取实际珠心 |
+| [F3 布局](f3-pizza/example/layout.json) `placements[0..6]` | `cozy-home/thermostat@1`、E1 的摇臂开关、`cozy-home/oven@1` 与 `cozy-kitchen-food/pizza@1` | 四个 `dial` 用机身 ID 区分。炉门绑定 `door`。披萨固定在烤架上，无可拖动部件 |
 
 目录模型用 `extent` 指定等比缩放后的最长边，若有 `stretch` 再按各轴比例缩放，`yaw` 绕 Y 轴旋转。已绑定时，`position` 相对刚体中心，未绑定时按世界坐标。替换外观后重查 `pivot`、可拾取面、接地和活动范围。运行 `compose` 后用 `cover` 的原图与碰撞叠图对照。修改源布局，派生的 `art.json` 由工具重建。
 
@@ -161,6 +190,8 @@ node tools/level.mjs author refs ../reference-library/e3-air-hockey/example/leve
    node tools/level.mjs assets "收音机 旋钮" --action rotate@1
    node tools/level.mjs assets 收音机 --action slide@1
    node tools/level.mjs author parts nvidia-simready/appliance-radio-old-a01@1
+   node tools/level.mjs author parts cozy-home/thermostat@1
+   node tools/level.mjs author parts cozy-home/oven@1
    ```
 
 2. **核对原件与版本。** `author parts` 返回的顶层 `installed` 列出工具包装配的控件版本。在 `parts[]` 按 `partId` 找到部件，核对 `status=verified`、`access=drive`，再取它的 `supports` 与 `installed` 的交集。关节端点按原件的米或度填写，不随布局的显示倍率放大。初值还须符合游戏开局，见[水壶初值](c2-kettle/README.md#先找两个不同的命中区)。
@@ -187,7 +218,7 @@ node tools/level.mjs author refs ../reference-library/e3-air-hockey/example/leve
 
 ## 转镜和验证的边界
 
-十五关的 `camera` 都是 `perspective`。`natural@1` 和 `mild@1` 是 `framing.profile` 的取景选项，`art@1` 是美术配置标识。改变活动范围后同时核对 `framing.min/max`、`orbit.center` 和各视图的中心与角度。竖提时还要看最高位置是否出屏。C 系列用命名特写靠近小部件，切镜后按当前表面重新取点。D、E 系列原生配置用 `orbit.pan` 平移，D1、D2、E2 通过 `views[].focus.part` 在选择特写时重新定位部件。移动部件后再点同一特写可验证聚焦点发生改变。D3 试玩的[港口镜头](d-series/port/view.ts)根据实景取景，单独处理投影、吊机遮挡和换车。
+十八关的 `camera` 都是 `perspective`。`natural@1` 和 `mild@1` 是 `framing.profile` 的取景选项，`art@1` 是美术配置标识。改变活动范围后同时核对 `framing.min/max`、`orbit.center` 和各视图的中心与角度。竖提时还要看最高位置是否出屏。C 系列用命名特写靠近小部件，切镜后按当前表面重新取点。D 至 F 系列原生配置用 `orbit.pan` 平移，D1、D2、E2 通过 `views[].focus.part` 在选择特写时重新定位部件，F1 通过 `focus.object` 重新定位整车。移动物体后再点同一特写可验证聚焦点发生改变。D3 试玩的[港口镜头](d-series/port/view.ts)根据实景取景，单独处理投影、吊机遮挡和换车。
 
 A 系列的 `reacquire-after-view` 依次点击近看、斜看，操作目标，再点俯看和重置。B 系列可对照 B1 的 `swap-and-shift`、B2 的 `free-swap` 和 B3 的 `other-order`。对照末帧检查游戏状态。要检查构图恢复，应比较固定地标。要检查自由转镜和缩放，另从空白处拖动，用滚轮或双指缩放后再点选。
 

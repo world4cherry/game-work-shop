@@ -1,10 +1,10 @@
 # 小小物境 · 基础交互、空间摆放、机械操作与联动
 
-十五份独立的关卡教材，面向使用工坊的 AI 作者和关卡设计者。A 系列制作基线为 `da6cc17`，B 系列为 `f0630d8`，C 系列为 `3064948`，D 系列为 `bb9d1b4`，E 系列为 `d93faec`。五组使用相同的关卡格式，B 系列另调整了导出页的窄屏署名布局。教材不占用生产关卡编号，不随空白作者包安装，也不改变回归夹具。
+十八份独立的关卡教材，面向使用工坊的 AI 作者和关卡设计者。A 系列制作基线为 `da6cc17`，B 系列为 `f0630d8`，C 系列为 `3064948`，D 系列为 `bb9d1b4`，E 系列为 `d93faec`，F 系列为 `f809118`。六组使用相同的关卡格式，B 系列另调整了导出页的窄屏署名布局。教材不占用生产关卡编号，不随空白作者包安装，也不改变回归夹具。
 
-**给 AI 作者的入口**　先按下表选一关，或在[能力对照表](CAPABILITIES.md)按能力 ID 查到具体字段。A1、A2、A3 的当前例为修订 2，B1、B2 为修订 3，B3 及 C、D、E 系列为修订 1。按索引中的 `revision` 读取。想对比平移与偏心推、吸附与锁定，另读[同一关卡的不同做法](VARIANTS.md)。查语法、默认值和冲突时以配套作者包的 `docs/LEVEL-FORMAT.md` 和 `author inspect` 为准。
+**给 AI 作者的入口**　先按下表选一关，或在[能力对照表](CAPABILITIES.md)按能力 ID 查到具体字段。A1、A2、A3 的当前例为修订 2，B1、B2 为修订 3，B3 及 C 至 F 系列为修订 1。按索引中的 `revision` 读取。想对比平移与偏心推、吸附与锁定，另读[同一关卡的不同做法](VARIANTS.md)。查语法、默认值和冲突时以配套作者包的 `docs/LEVEL-FORMAT.md` 和 `author inspect` 为准。
 
-十五关的原生配置均选用 `perspective`，B1、B2、C 系列、D1、D3 和 E 系列用 `mild@1` 减小远近造成的视觉差异，其余用 `natural@1`。通过 `scene.orbit` 开放水平环绕、俯仰和缩放。拖动空白处转镜，滚轮或双指缩放。A、B 系列可俯看相对位置，C 系列可切到泵头、壶盖、按键等特写，D、E 系列还可平移镜头。“重置镜头”只恢复构图，保留游戏进度。
+十八关的原生配置均选用 `perspective`，B1、B2、C 系列、D1、D3、E 和 F 系列用 `mild@1` 减小远近造成的视觉差异，其余用 `natural@1`。通过 `scene.orbit` 开放水平环绕、俯仰和缩放。拖动空白处转镜，滚轮或双指缩放。A、B 系列可俯看相对位置，C 系列可切到泵头、壶盖、按键等特写，D 至 F 系列还可平移镜头。“重置镜头”只恢复构图，保留游戏进度。
 
 初始构图为转镜留出了空间。制作新关卡时，要在窄屏、斜看和转到背面时分别检查目标大小及遮挡。用 A 系列的 `reacquire-after-view` 学习如何切换视角后重新拾取目标，再复位核对进度。自由拖动转镜还需要在导出的玩家页面另行测试。
 
@@ -27,16 +27,26 @@
 | 多开关联动灯阵、解谜纠错 | [E1 环灯谜盒](e1-lights/README.md) | `input.on`、布尔 `select`、`not`、`and`、`state` | 四盏目标灯全亮时，额外亮起一盏也要拒绝 |
 | 同机身横拖与按压、同一事件分给多个目标 | [E2 晨雾苗圃](e2-garden/README.md) | `drag`、`press`、`stable`、`activate`、`flag` | 按压中途蜜蜂闯入又离开也不计，扣动次数与浇过的盆数分开 |
 | 运动学体偏击动态物体、落槽判稳 | [E3 桌上气垫球](e3-air-hockey/README.md) | `drag.canPush`、`physics.pushable`、`rotations`、`still` | 球饼不接受直接拖动。单球计分在工坊，三局赛制由应用控制 |
+| 横纵车辆互挡、停格、跨车撤销 | [F1 双车出勤](f1-dispatch/README.md) | `translations`、`rail`、`focus.object`、`at`、`motion.finish` | 两辆车须同时就位并全部松手。出线演出只在胜利后发生 |
+| 抽托片、靠重力出料、按颜色验收 | [F2 彩珠装管](f2-beads/README.md) | `click` 的 `eliminate`、`input.alive`、`any`、`all`、`at`、`still` | 料匣全空仍可能装错。按最终球心判层，同色可互换 |
+| 手调旋钮带动仪表、分段确认 | [F3 脆底披萨](f3-pizza/README.md) | `steps`、`input.index`、`drive`、`changed`、`released`、`stable` | 从动表已经到位时手调盘可能还没松手。两段都要拨开关，停火才能拉门 |
 
 [机器可读索引](case-index.json) 中，先用 `byCapability` 或 `byAsset` 找到当前案例代码，再用 `examples[].code` 找到文件。每关的 `capabilities` 含完整依赖，扣除本关的 `dependencyOnly` 即得直接选择或由字段启用的能力。例如查 `studio@1` 可看 A1、A3，A2 由 `railway@1` 间接引入。旧版对照单列于 `variants`。每次只使用同一修订的规则、布局、解法与预期。
 
-**从模型找操作**　`byAsset` 给出来源和许可。按完整模型 ID 和原始 `partId` 取 `byPart[模型 ID][partId]`，可查到样例、机身、角色、控件、动作版本以及在该关 `level.json` 中的路径。按模型和原始部件去重，十五关合计 21 个部件、32 条绑定。同一 `knob6` 可追到 C3 和 D1 的不同用途。想从“可按压的泵头”或“可转动的旋钮”反查候选模型，按[部件检索步骤](CAPABILITIES.md#从动作找到可用部件)查询同版工具包。
+**从模型找操作**　`byAsset` 给出来源和许可。按完整模型 ID 和原始 `partId` 取 `byPart[模型 ID][partId]`，可查到样例、机身、角色、控件、动作版本以及在该关 `level.json` 中的路径。按模型和原始部件去重，十八关合计 23 个部件、38 条绑定。`knob6` 可追到 C3 和 D1 的不同用途。查 `byPart["cozy-home/thermostat@1"].dial` 可比较 F3 的两只手调盘和两只从动盘。想从“可按压的泵头”或“可转动的旋钮”反查候选模型，按[部件检索步骤](CAPABILITIES.md#从动作找到可用部件)查询同版工具包。
 
-**从配置查案例**　`byUsage` 从十五关的 `level.json` 选列 42 种字段或组合。A 至 D 占 31 种，[E 系列](CAPABILITIES.md#e-系列怎样复用信号和碰撞)首次展示 11 种。比如查 `stable.released` 找 D1，查 `latch.cancelControl` 找 D2，查 `angle.axis=y` 找 D3。B 至 E 系列可按 `examples[].teaching` 的 `paths` 回到关卡配置，用 `cases` 找相应验收用例。`pushLift.lockZ` 和 `motion.finish.-z` 是组合标签，配置写法及与 A、B、C 的对照见[组合用法](CAPABILITIES.md#d-系列怎样组合已有能力)。完整依赖查 `byCapability`。
+**从配置查案例**　`byUsage` 从十八关的 `level.json` 选列 60 种字段或组合。A 至 D 占 31 种，[E 系列](CAPABILITIES.md#e-系列怎样复用信号和碰撞)首次展示 11 种，[F 系列](CAPABILITIES.md#f-系列怎样处理互挡落料与从动仪表)再展示 18 种。查 `stable.released` 可找到 D1 与 F3，限定 `stable.released.multiObject` 只找到 F3。`pushLift.lockZ` 和 `motion.finish.-z` 等标签的配置写法见[组合用法](CAPABILITIES.md#d-系列怎样组合已有能力)。完整依赖查 `byCapability`。
 
-**跨系列对照**　A 至 D 共用 15 种目录模型，E 系列用到 4 种，其中 `cozy-animals/cute-bee@1` 在 A3 已出现，合计 18 种。按 `byAsset` 查这只蜜蜂可比较 A3 的点选和 E2 的避让。按 `byUsage["wander+input.x"]` 查 E2，沿 `beeX → blocked2 → clear2 → safe2 → ready2` 对照 `bee-crossing`。按 `byUsage["physics.translations=XZ"]` 查 E3，对比 A2、D3 与 E3 的轴向约束。查 `select.shared` 找 E1 的 `cross`，再与 C3、D1 中用于选数值的 `select` 对照。
+**例子 · 开门到指定角度并松手才算完成**
 
-**从回放查手势**　`byReplayUsage` 单列 6 种显式取点、复点与切镜操作。查 `down.anchor=rim` 可找到 D1 和 D2。每条记录的 `solutionSteps` 是正解 `steps` 的从零开始的下标，`cases` 是验收用例 ID。正解下标为空时，去验收用例里找，例如 D1 的 `down.anchor=face`。E1 的 `click.repeat` 复用上一屏幕点，镜头改变后应重新取点。不要把回放步骤写进 `level.json`。
+1. 查 [索引](case-index.json)的 `byUsage["state.gte.deg"]` 得到 `F3`。在 `examples` 中按 `code` 找该关，再在 `teaching` 中找到开门目标。B 至 F 系列都可按教学目标查 `paths` 与 `cases`。
+2. 在该条目 `level` 指向的[规则](f3-pizza/example/level.json)中，按 `paths` 查 `/signals/21` 和 `/signals/22`。两者从同一个 `oven.door` 分别读取已提交角度与抓持状态。再查 `/winCondition/child/children/3` 和同级的 `2`，两项都在 `hold` 内。
+3. 按 `cases` 到 `verification.cases` 指向的[验收文件](f3-pizza/verification/acceptance.json)找 `ajar`、`door-held` 与 `swap-knobs`，区分角度不足、仍在抓持和成功。精确的 79.9°、80° 与重抓计时见[固定步检查](f-series/checks/native.mjs)。
+4. 在 `applications.examples` 按相同 `code` 找 `source` 和 `sources.art`。前者是[辅助按钮](f-series/panel.ts)，后者是[烤色和托盘演出](f-series/art/pizza.ts)。改编原生单关时，只取对应的规则、布局和两份验证文件。
+
+**跨系列对照**　A 至 E 共用 18 种目录模型。F1 新增九种车，F3 新增温控器、烤箱和披萨，复用 E1 的摇臂开关，合计 30 种。按 `byAsset` 查 `cozy-animals/cute-bee@1` 可比较 A3 的点选和 E2 的避让。按 `byUsage["wander+input.x"]` 查 E2，沿 `beeX → blocked2 → clear2 → safe2 → ready2` 对照 `bee-crossing`。查 `physics.translations=XZ` 与 `physics.translations=Z` 比较 E3 击槌与 F1 纵车的轴向约束。查 `select.shared` 比较 E1 的布尔值 `cross` 和 F3 的火力比例 `activePower`。
+
+**从回放查手势**　`byReplayUsage` 单列 8 种显式取点、复点与切镜操作。查 `down.anchor=rim` 可找到 D1 和 D2。每条记录的 `solutionSteps` 是正解 `steps` 的从零开始的下标，`cases` 是验收用例 ID。正解下标为空时，去验收用例里找，例如 D1 的 `down.anchor=face` 和 F1 的 `click.view=pan`。E1 的 `click.repeat` 复用上一屏幕点，镜头改变后应重新取点。F3 的 `click.anchor=center` 对准开关，`down.anchor=center` 用于起手画弧。不要把回放步骤写进 `level.json`。
 
 ## 试玩 C 系列时选哪条路径
 
@@ -59,10 +69,20 @@
 
 从 [E 系列总览](e-series/README.md) 进入选关。标准作者包复现 E1 完整判灯、E2 三盆分别记录、E3 单球落槽。按关卡代码合并 `teaching[].paths` 后可沿 `sources` 追到信号输入。用 `verification` 定位作者回放，用 `engineering` 查研发工程专项检查。要实现实物面板辅助、喷雾表现或连续换局，再从 `applications.bySeries.E` 进入[分层对照](e-series/README.md#原生任务与应用扩展)，按 `applications.examples[].code` 查相应的 `source` 和 `sources`。
 
+## 试玩 F 系列时选哪条路径
+
+复建单关时按 `examples` 读取四份原生文件。F1 双车就位和消防车离场、F2 抽片落珠与按层判胜、F3 双表随动与分段确认均由工坊运行。要找额外的操作保护、画面和反馈，从 `applications.bySeries.F` 进入 [F 系列总览](f-series/README.md)和[验收设计](f-series/TESTING.md)。
+
+| 想迁移的玩法 | 先读原生机制与反例 | 再看应用补充 |
+|---|---|---|
+| F1 一步可挪多格，不能越过邻车 | [轨道长度和车位](f1-dispatch/README.md#从九辆车推导轨道)，用 `blocked-a` 区分没抓到和受阻 | [随车底座、障碍提示和救护车离场](f-series/art/dispatch.ts) |
+| F2 同色任意交换，仍按六层判稳 | [同色位置分支](f2-beads/README.md#用同色交换表达层序)，看 `wrong-layers` 怎样拒绝已空的三匣 | [逐颗放行和错层提示](f-series/beads.ts)，原生单关允许先抽上片 |
+| F3 两只手调盘带动两只仪表 | [同一部件的输入和输出](f3-pizza/README.md#同一个部件怎样分成输入和输出)，用 `preview-drive` 对照 `first-ready` | [刻线与微调](f-series/panel.ts)、[炉管和披萨上色](f-series/art/pizza.ts) |
+
 ## 怎样复用
 
 1. **先写成功与差一步的状态。** 读该关的 `example/level.json`，从 `winCondition` 往前追到标签或对象 ID、行为和物理类型。对照 `verification/solution.json` 与 `verification/acceptance.json`，找出哪一步改变了结果。单关说明另列出需要额外观察的情况。
-2. **选择外观和交互。** 在 `example/layout.json` 按 `bind` 找到对象的外观，区分目录模型、几何造型和纯装饰。B1 用组合几何定义书脊朝向，B2 混用目录笔和几何笔。A、B 系列、D3 和 E3 操作整物。C 系列、D1、D2、E1 和 E2 从 `partBindings` 和 `partRequirements` 对照 `objects[].controls`，逐个核实可动部件的端点和手势。
+2. **选择外观和交互。** 在 `example/layout.json` 按 `bind` 找到对象的外观，区分目录模型、几何造型和纯装饰。B1 用组合几何定义书脊朝向，B2 混用目录笔和几何笔。A、B 系列、D3、E3、F1 和 F2 操作整物。C 系列、D1、D2、E1、E2 和 F3 从 `partBindings` 和 `partRequirements` 对照 `objects[].controls`，逐个核实可动部件的端点和手势。
 3. **另建作品或派生修订。** 新作品从作者包 `create` 返回的目录开始。改已有作品先用 `revise` 指定父版，使用命令返回的新键。核对关卡 `id`、两份验证文件的 `levelId`、三份文件的 `revision` 与 `seed`，以及布局的 `navigation[].revision`。修改对象 ID 时跟查绑定、规则、信号和回放目标。
 4. **先定预期再运行。** 在新项目中写出可区分误操作与成功的末帧状态和结算次数，再执行下方检查。验证材料只供作者使用，玩家文件用作者包导出。不要把参考库、解法或测试记录放进玩家文件。
 
@@ -98,11 +118,11 @@ foreach ($step in 'compose','draft','layout','inputs','cover','check','verified'
 }
 ```
 
-将选择条件中的 `A1` 换成索引中任一当前案例代码，如 `B2`、`C3`、`D2` 或 `E3`，即可复现对应关卡。图形步骤需要本机兼容浏览器和 WebGL 2。仅具备静态条件时，先运行到 `inputs`。结果和自动生成的美术文件保留在新项目中。每个案例按单关导出，不共用关卡进度。
+将选择条件中的 `A1` 换成索引中任一当前案例代码，如 `B2`、`C3`、`D2`、`E3` 或 `F2`，即可复现对应关卡。图形步骤需要本机兼容浏览器和 WebGL 2。仅具备静态条件时，先运行到 `inputs`。结果和自动生成的美术文件保留在新项目中。每个案例按单关导出，不共用关卡进度。
 
 ## 怎样从验收用例查到连续帧
 
-读 B 至 E 系列时，先从索引的 `examples[].teaching` 选目标。沿 `paths` 找到规则，按 `cases` 查验收用例。末帧的 `expected.raw` 能证明最后停在哪里，但拿起后又放回原处，末帧可能和没动过一样。要核实中途发生的动作，按以下步骤读取刚才运行的那一局。
+读 B 至 F 系列时，先从索引的 `examples[].teaching` 选目标。沿 `paths` 找到规则，按 `cases` 查验收用例。末帧的 `expected.raw` 能证明最后停在哪里，但拿起后又放回原处，末帧可能和没动过一样。要核实中途发生的动作，按以下步骤读取刚才运行的那一局。
 
 1. 在作者包根目录执行 `node tools/level.mjs verified b2-crayons@3`，或换成刚通过 `check` 的关卡键。核对输出中的 `key` 和 `seed`。`selfcheck.path` 已经指向本次回放的 `summary.json`，直接打开这个文件。下文各路径都相对 `projects/<id>/`。重复执行 `verified` 只复核已有记录，不会多跑一局。
 2. 在 `summary.json` 的 `cases` 里按 `caseId` 和 `mode` 选一条。例如查 `free-swap` 的 `mouse`，再用 `touch` 复查另一端。正解用 `kind: "solution"`、`caseId: "solve"`。打开该条的 `path`，从单局 `evidence` 数组找到以 `.frames.json` 结尾的路径。不要猜测用例序号或选最新目录。
@@ -122,5 +142,8 @@ foreach ($step in 'compose','draft','layout','inputs','cover','check','verified'
 | [E1 纠正多亮两灯](e1-lights/README.md) | 从 `extra-pair` 到 `held` 再到 `correct`，核对按下、松手时 `active6`、`switch6` 和 `lamp5`、`lamp6` 的变化。 |
 | [E2 两次激活只完成一盆](e2-garden/README.md) | 在 `same-twice` 中按 `sequence` 区分两次激活，检查 `writes` 里 `wet2` 第二次写入前后都为真。 |
 | [E3 进球后松槌](e3-air-hockey/README.md) | 对照 `held` 与 `release-after-hold`，看球入槽后 `released` 从哪一步为真，再查连续判稳的起点。 |
+| [F1 越过挡车长拖](f1-dispatch/README.md) | 在 `blocked-a` 先查 `hitId=A`，抓持时 A 横移约 0.044 m 后被 B 挡住，松手后回到起点。末帧与 `idle` 的车位相同。 |
+| [F2 全空仍装错](f2-beads/README.md) | 对照 `wrong-layers` 与 `reacquire`，查 `allSpent` 变真后红白两珠的 Y 坐标和最终层序。最后一次抽片后还要等待静稳。 |
+| [F3 预览和换档](f3-pizza/README.md) | 看 `preview-drive` 中占比盘的 `active` 和从动表的 `committed`。再对照 `turn-back`，总火力盘松回原档只有 `released` 计数增长。 |
 
 若要自动检查指定对象确实被推动或提起，在派生作品中按作者包 `docs/INTERACTION.md` 的「声明输入意图」为相关按下步骤指定 `object`、`gesture` 和 `result`，重新执行 `check`。验证短推时，`gesture: "push"` 与 `result: "moved"` 可一起使用。位移包括 Y 方向，要确认水平推移仍需检查 X、Z 的变化。

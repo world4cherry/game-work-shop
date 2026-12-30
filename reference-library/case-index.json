@@ -1,8 +1,8 @@
 {
   "schemaVersion": 1,
-  "series": "A+B+C+D+E",
-  "baseline": "d93faec0c075d2f3a9ddc81960967a240e6f8d6d",
-  "scope": "十五份独立关卡教材，不登记生产。原生规则见 examples，回放取点见 byReplayUsage，试玩扩展见 applications。",
+  "series": "A+B+C+D+E+F",
+  "baseline": "f80911831f53735b18d1039a07f448e3e1729acc",
+  "scope": "十八份独立关卡教材，不登记生产。原生规则见 examples，回放取点见 byReplayUsage，试玩扩展见 applications。",
   "capabilityGuide": "CAPABILITIES.md",
   "examples": [
     {
@@ -1754,6 +1754,558 @@
           "goal": "在试玩版检查三轮进球、布局切换和松手反馈。"
         }
       ]
+    },
+    {
+      "code": "F1",
+      "id": "f1-dispatch",
+      "revision": 1,
+      "seed": 5601,
+      "title": "双车出勤",
+      "task": "沿车身拖动，松手停格。消防车停到红色箭头前，救护车停到蓝色十字前，两车一起就位才能出发。",
+      "topic": "跨 X、Z 轴的单轴轨道互相阻挡，按两辆车的最终车位和全体松手判胜",
+      "keywords": [
+        "停车场",
+        "华容道",
+        "车库",
+        "消防车",
+        "救护车",
+        "轨道",
+        "单轴",
+        "交叉",
+        "整格",
+        "受阻",
+        "撤销",
+        "双出口",
+        "整物聚焦",
+        "平移镜头",
+        "越线"
+      ],
+      "geometry": "7 × 5 格车库。九辆车各绑定一只运动学盒体，横车只沿 X、纵车只沿 Z 移动。车位、方向箭头和出口标记由布局绘制。",
+      "guide": "f1-dispatch/README.md",
+      "level": "f1-dispatch/example/level.json",
+      "layout": "f1-dispatch/example/layout.json",
+      "verification": {
+        "solution": "f1-dispatch/verification/solution.json",
+        "cases": "f1-dispatch/verification/acceptance.json",
+        "expectedSettlements": {
+          "idle": 0,
+          "blocked-a": 0,
+          "blocked-f": 0,
+          "before-half": 0,
+          "past-half": 0,
+          "rescue-only": 0,
+          "rescue-backs-up": 0,
+          "not-released": 0,
+          "refocus-and-finish": 1
+        },
+        "manual": [
+          {
+            "goal": "核对跨车撤销和移动后重新聚焦",
+            "paths": [
+              "/objects/3/behaviors/0/rail",
+              "/objects/4/behaviors/0/rail",
+              "/scene/orbit/views/3",
+              "/scene/orbit/pan"
+            ],
+            "check": "先移 D 再移 E，连续撤销两次，应按 E、D 回位并归零步数。转镜后选择救护车，再移车重选，观察中心随选择更新，角度保留。"
+          },
+          {
+            "goal": "用尾部检查消防车出线",
+            "paths": [
+              "/onWin/0/motion/finish",
+              "/winCondition/child/children/0"
+            ],
+            "check": "对照结算前车心 X=1.6 和演出末帧可见包围盒最小 X，只有后者应大于 2.8 m。"
+          }
+        ]
+      },
+      "capabilities": [
+        "studio@1",
+        "orbit@1",
+        "pointer@1",
+        "box@1",
+        "solid@1",
+        "drag@1",
+        "hold@1",
+        "all@1",
+        "at@1",
+        "targetsValid@1",
+        "allReleased@1",
+        "showSuccess@1"
+      ],
+      "dependencyOnly": [
+        "pointer@1",
+        "solid@1"
+      ],
+      "models": [
+        "cozy-vehicles/fire-truck@1",
+        "cozy-vehicles/ambulance@1",
+        "cozy-vehicles/school-bus@1",
+        "cozy-vehicles/sedan@1",
+        "cozy-vehicles/taxi@1",
+        "cozy-vehicles/hatchback@1",
+        "cozy-cars/compact-car@1",
+        "cozy-cars/minivan@1",
+        "cozy-vehicles/city-bus@1"
+      ],
+      "teaching": [
+        {
+          "goal": "按车长和车道计算车心端点与整格站距。沿路径受阻后按实际可达位置停格",
+          "paths": [
+            "/objects/0/size",
+            "/objects/0/physics/translations",
+            "/objects/0/behaviors/0/rail",
+            "/objects/1/size",
+            "/objects/1/physics/translations",
+            "/objects/1/behaviors/0/rail",
+            "/objects/4/position",
+            "/objects/4/behaviors/0/rail",
+            "/objects/5/position",
+            "/objects/7/position"
+          ],
+          "cases": [
+            "idle",
+            "blocked-a",
+            "blocked-f",
+            "before-half",
+            "past-half"
+          ]
+        },
+        {
+          "goal": "两个 at 每步一起检查。救护车退回、任一车辆仍被抓住都要中断 15 步计时",
+          "paths": [
+            "/winCondition/seconds",
+            "/winCondition/child/children/0",
+            "/winCondition/child/children/1",
+            "/winCondition/child/children/2",
+            "/winCondition/child/children/3"
+          ],
+          "cases": [
+            "rescue-only",
+            "rescue-backs-up",
+            "not-released",
+            "refocus-and-finish"
+          ]
+        },
+        {
+          "goal": "整车特写重取焦点并保留方向。消防车沿正 X 出线只在胜利后演出",
+          "paths": [
+            "/scene/orbit/pan",
+            "/scene/orbit/views/1",
+            "/scene/orbit/views/2",
+            "/scene/orbit/views/3",
+            "/onWin/0/motion",
+            "/onWin/0/motion/finish"
+          ],
+          "cases": [
+            "refocus-and-finish"
+          ]
+        }
+      ],
+      "engineering": [
+        {
+          "source": "f-series/checks/native.mjs",
+          "goal": "独立搜索九车布局的 18 条九步最短解，逐条实移，检查受阻、停格、跨车撤销与持续判胜。"
+        },
+        {
+          "source": "f-series/checks/browser.mjs",
+          "goal": "试玩中移车，核对步数、撤销和双车出勤。"
+        }
+      ]
+    },
+    {
+      "code": "F2",
+      "id": "f2-beads",
+      "revision": 1,
+      "seed": 5602,
+      "title": "彩珠装管",
+      "task": "点金色托片，先下后上，等珠落稳。照右图从底向上装蓝金红蓝金白。",
+      "topic": "消除固定承重件使彩珠靠重力落入同一根管，按剩余托片、同色互换和最终层序判稳",
+      "keywords": [
+        "彩珠",
+        "滚珠",
+        "料匣",
+        "消除",
+        "托片",
+        "支撑",
+        "余料",
+        "重力",
+        "斜轨",
+        "装管",
+        "同色交换",
+        "层序",
+        "静稳",
+        "连点",
+        "落位"
+      ],
+      "geometry": "六颗动态球、六片固定托片、两侧斜道和窄管使用程序几何。球心在 XY 平面运动，绕 Z 轴滚动。右侧样条只作参照。",
+      "guide": "f2-beads/README.md",
+      "level": "f2-beads/example/level.json",
+      "layout": "f2-beads/example/layout.json",
+      "verification": {
+        "solution": "f2-beads/verification/solution.json",
+        "cases": "f2-beads/verification/acceptance.json",
+        "expectedSettlements": {
+          "idle": 0,
+          "upper-first": 0,
+          "after-rest": 0,
+          "same-blue": 0,
+          "two-at-once": 0,
+          "one-left": 0,
+          "wrong-layers": 0,
+          "reacquire": 1
+        },
+        "manual": [
+          {
+            "goal": "分别观察去掉上层支撑和抽走下片",
+            "paths": [
+              "/objects/0/physics",
+              "/objects/6",
+              "/objects/7",
+              "/scene/orbit/views/1",
+              "/scene/orbit/views/2"
+            ],
+            "check": "原生版先抽左上片，红珠落在蓝珠上而左匣未空。重开后先抽左下片，跟随蓝珠滚入管底。另在应用核对上片与连点保护。"
+          }
+        ]
+      },
+      "capabilities": [
+        "studio@1",
+        "orbit@1",
+        "pointer@1",
+        "ball@1",
+        "solid@1",
+        "impact@1",
+        "box@1",
+        "click@1",
+        "indicator@1",
+        "hold@1",
+        "all@1",
+        "targetsValid@1",
+        "state@1",
+        "any@1",
+        "at@1",
+        "still@1",
+        "showSuccess@1"
+      ],
+      "dependencyOnly": [
+        "pointer@1",
+        "solid@1"
+      ],
+      "models": [],
+      "teaching": [
+        {
+          "goal": "用 click 的 eliminate 撤掉固定支撑。珠子没有拖动行为，只在 XY 平面滚落并绕 Z 旋转",
+          "paths": [
+            "/objects/0/physics/translations",
+            "/objects/0/physics/rotations",
+            "/objects/6",
+            "/objects/7",
+            "/objects/8",
+            "/objects/9",
+            "/objects/10",
+            "/objects/11",
+            "/objects/6/behaviors/0",
+            "/objects/12/position",
+            "/objects/13/size",
+            "/objects/14/rotation",
+            "/objects/16/size",
+            "/objects/17/rotation"
+          ],
+          "cases": [
+            "idle",
+            "upper-first",
+            "after-rest",
+            "two-at-once"
+          ]
+        },
+        {
+          "goal": "input.alive 逐片读取托片。每匣两片用 or 汇总余料，再取反显示空匣，三匣都空才满足 allSpent",
+          "paths": [
+            "/signals/0",
+            "/signals/1",
+            "/signals/2",
+            "/signals/3",
+            "/signals/4",
+            "/signals/5",
+            "/signals/6",
+            "/signals/7",
+            "/signals/8",
+            "/signals/9",
+            "/signals/10",
+            "/signals/11",
+            "/signals/12",
+            "/outputs/0",
+            "/outputs/1",
+            "/outputs/2",
+            "/winCondition/child/children/1"
+          ],
+          "cases": [
+            "upper-first",
+            "same-blue",
+            "one-left",
+            "wrong-layers"
+          ]
+        },
+        {
+          "goal": "蓝、金两组各用 any 接两条 all 分支交换身份。另查红、白的固定层，所有珠子有效且连续静稳 18 步",
+          "paths": [
+            "/winCondition/seconds",
+            "/winCondition/child/children/0",
+            "/winCondition/child/children/2",
+            "/winCondition/child/children/3",
+            "/winCondition/child/children/4",
+            "/winCondition/child/children/5",
+            "/winCondition/child/children/6"
+          ],
+          "cases": [
+            "same-blue",
+            "one-left",
+            "wrong-layers",
+            "reacquire"
+          ]
+        }
+      ],
+      "engineering": [
+        {
+          "source": "f-series/checks/native.mjs",
+          "goal": "实投 90 种逐颗出料次序，检查久置、抢点、17 与 18 步边界。另用 720 种编号排列验证同色交换。"
+        },
+        {
+          "source": "f-series/checks/browser.mjs",
+          "goal": "在试玩版检查逐颗放行、错层提示与重装后通关。"
+        }
+      ]
+    },
+    {
+      "code": "F3",
+      "id": "f3-pizza",
+      "revision": 1,
+      "seed": 5603,
+      "title": "脆底披萨",
+      "task": "下排左调总火力，右分上火。上火/底火先20/60，松手亮灯后拨开关。再调45/15，亮灯拨回停火，拉开炉门。",
+      "topic": "两只手调盘按档序分配火力，联动两只只读仪表。两段稳定后各拨一次，停火解锁炉门",
+      "keywords": [
+        "披萨",
+        "烤箱",
+        "总火力",
+        "上火占比",
+        "分配",
+        "等距档位",
+        "档序",
+        "从动盘",
+        "仪表",
+        "只读",
+        "预览",
+        "换档",
+        "松手",
+        "阶段确认",
+        "开关",
+        "炉门"
+      ],
+      "geometry": "同一温控器模型绑定四台机身，手调与从动各两台。摇臂开关独立确认，炉门绕铰链开合。炉腔与烤架由固定盒组成，披萨固定在架上。",
+      "guide": "f3-pizza/README.md",
+      "level": "f3-pizza/example/level.json",
+      "layout": "f3-pizza/example/layout.json",
+      "verification": {
+        "solution": "f3-pizza/verification/solution.json",
+        "cases": "f3-pizza/verification/acceptance.json",
+        "expectedSettlements": {
+          "no-change": 0,
+          "turn-back": 0,
+          "preview-drive": 0,
+          "first-ready": 0,
+          "leave-ready": 0,
+          "locked-door": 0,
+          "second-first": 0,
+          "driven-readonly": 0,
+          "power-only": 0,
+          "finish-ready": 0,
+          "door-held": 0,
+          "ajar": 0,
+          "swap-knobs": 1
+        },
+        "manual": [
+          {
+            "goal": "同一型号的手调盘和从动盘分别取点",
+            "paths": [
+              "/objects/0/controls/0",
+              "/objects/2/controls/0",
+              "/links/0",
+              "/signals/15",
+              "/signals/17"
+            ],
+            "check": "握住总火力盘换档，观察两只表预览。松回原档，再尝试拖动小表，核对小表只随信号而动。"
+          },
+          {
+            "goal": "开门途中重新抓住",
+            "paths": [
+              "/objects/5/controls/0",
+              "/signals/21",
+              "/signals/22",
+              "/winCondition/seconds",
+              "/winCondition/child/children/2",
+              "/winCondition/child/children/3"
+            ],
+            "check": "停火后拉开炉门，松手后立即重抓。观察 committed 和 active，仍在抓持时不能累计开门时间。精确步数用固定步检查。"
+          }
+        ]
+      },
+      "capabilities": [
+        "studio@1",
+        "orbit@1",
+        "pointer@1",
+        "box@1",
+        "solid@1",
+        "rotate@1",
+        "toggle@1",
+        "hinge@1",
+        "link@1",
+        "indicator@1",
+        "hold@1",
+        "all@1",
+        "state@1",
+        "showSuccess@1"
+      ],
+      "dependencyOnly": [
+        "pointer@1",
+        "solid@1"
+      ],
+      "models": [
+        "cozy-home/thermostat@1",
+        "nvidia-simready/fixture-switch-old-a01@1",
+        "cozy-home/oven@1",
+        "cozy-kitchen-food/pizza@1"
+      ],
+      "teaching": [
+        {
+          "goal": "steps 给出间隔数。两只手调盘的 index 随角度增加，反向映射成 6 档总量和 5 档占比。用同一输入区分 changed 和 released",
+          "paths": [
+            "/objects/0/controls/0",
+            "/objects/1/controls/0",
+            "/signals/0",
+            "/signals/1",
+            "/signals/2",
+            "/signals/3",
+            "/signals/4",
+            "/signals/5",
+            "/signals/8",
+            "/signals/9",
+            "/links/8",
+            "/links/9",
+            "/outputs/0",
+            "/outputs/1"
+          ],
+          "cases": [
+            "no-change",
+            "turn-back",
+            "swap-knobs"
+          ]
+        },
+        {
+          "goal": "activePower 供两条 product 共享。两路火力各映为显示读数和反向归一化行程，drive 只驱动对应小表",
+          "paths": [
+            "/objects/2/controls/0",
+            "/objects/3/controls/0",
+            "/signals/7",
+            "/signals/10",
+            "/signals/11",
+            "/signals/12",
+            "/signals/13",
+            "/signals/14",
+            "/signals/15",
+            "/signals/16",
+            "/signals/17",
+            "/signals/18",
+            "/signals/19",
+            "/signals/20",
+            "/links/0",
+            "/links/1",
+            "/outputs/2",
+            "/outputs/3"
+          ],
+          "cases": [
+            "preview-drive",
+            "driven-readonly",
+            "power-only"
+          ]
+        },
+        {
+          "goal": "两路达标、炉门闭合且 power.dial、share.dial、oven.door 三个机身的控件均松开 36 步。将确认摇臂排除在 released 外，同一摇臂的 changed 按就绪窗口分写 crust 与 off",
+          "paths": [
+            "/objects/4/controls/0",
+            "/signals/6",
+            "/signals/7",
+            "/signals/21",
+            "/signals/23",
+            "/signals/24",
+            "/signals/25",
+            "/signals/26",
+            "/signals/27",
+            "/signals/28",
+            "/signals/29",
+            "/signals/29/released",
+            "/signals/30",
+            "/signals/31",
+            "/signals/32",
+            "/signals/33",
+            "/signals/33/released",
+            "/signals/34",
+            "/links/2",
+            "/links/3",
+            "/links/4",
+            "/outputs/4",
+            "/outputs/5",
+            "/outputs/6"
+          ],
+          "cases": [
+            "preview-drive",
+            "first-ready",
+            "leave-ready",
+            "second-first",
+            "power-only",
+            "finish-ready",
+            "swap-knobs"
+          ]
+        },
+        {
+          "goal": "停火锁定手调盘并解锁门。state 用 >= 比较 oven.door 的 committed 角度与 80 deg，同时要求 active 为假，连续满足 15 步才出炉",
+          "paths": [
+            "/objects/5/controls/0",
+            "/signals/6",
+            "/signals/7",
+            "/signals/12",
+            "/signals/21",
+            "/signals/22",
+            "/links/5",
+            "/links/6",
+            "/links/7",
+            "/winCondition/seconds",
+            "/winCondition/child/children/0",
+            "/winCondition/child/children/1",
+            "/winCondition/child/children/2",
+            "/winCondition/child/children/3",
+            "/winCondition/child/children/3/op",
+            "/winCondition/child/children/3/unit"
+          ],
+          "cases": [
+            "locked-door",
+            "door-held",
+            "ajar",
+            "swap-knobs"
+          ]
+        }
+      ],
+      "engineering": [
+        {
+          "source": "f-series/checks/native.mjs",
+          "goal": "两阶段各枚举 30 组档位，核对预览、从动、换档与松手、35 与 36 步确认、开门中断。"
+        },
+        {
+          "source": "f-series/checks/browser.mjs",
+          "goal": "在试玩版调火、确认、停火并开门，检查表盘反馈与阶段切换。"
+        }
+      ]
     }
   ],
   "byCapability": {
@@ -1772,7 +2324,10 @@
       "D3",
       "E1",
       "E2",
-      "E3"
+      "E3",
+      "F1",
+      "F2",
+      "F3"
     ],
     "orbit@1": [
       "A1",
@@ -1789,7 +2344,10 @@
       "D3",
       "E1",
       "E2",
-      "E3"
+      "E3",
+      "F1",
+      "F2",
+      "F3"
     ],
     "pointer@1": [
       "A1",
@@ -1806,7 +2364,10 @@
       "D3",
       "E1",
       "E2",
-      "E3"
+      "E3",
+      "F1",
+      "F2",
+      "F3"
     ],
     "box@1": [
       "A1",
@@ -1823,7 +2384,10 @@
       "D3",
       "E1",
       "E2",
-      "E3"
+      "E3",
+      "F1",
+      "F2",
+      "F3"
     ],
     "solid@1": [
       "A1",
@@ -1840,7 +2404,10 @@
       "D3",
       "E1",
       "E2",
-      "E3"
+      "E3",
+      "F1",
+      "F2",
+      "F3"
     ],
     "impact@1": [
       "A1",
@@ -1851,10 +2418,12 @@
       "D3",
       "E1",
       "E2",
-      "E3"
+      "E3",
+      "F2"
     ],
     "ball@1": [
-      "A1"
+      "A1",
+      "F2"
     ],
     "drag@1": [
       "A1",
@@ -1864,7 +2433,8 @@
       "B3",
       "D3",
       "E2",
-      "E3"
+      "E3",
+      "F1"
     ],
     "rock@1": [
       "A1"
@@ -1876,7 +2446,10 @@
       "B3",
       "C2",
       "D3",
-      "E3"
+      "E3",
+      "F1",
+      "F2",
+      "F3"
     ],
     "all@1": [
       "A1",
@@ -1888,7 +2461,10 @@
       "C1",
       "C2",
       "D3",
-      "E3"
+      "E3",
+      "F1",
+      "F2",
+      "F3"
     ],
     "targetsValid@1": [
       "A1",
@@ -1896,7 +2472,9 @@
       "B2",
       "B3",
       "D3",
-      "E3"
+      "E3",
+      "F1",
+      "F2"
     ],
     "allReleased@1": [
       "A1",
@@ -1905,7 +2483,8 @@
       "B2",
       "B3",
       "D3",
-      "E3"
+      "E3",
+      "F1"
     ],
     "still@1": [
       "A1",
@@ -1913,7 +2492,8 @@
       "B2",
       "B3",
       "D3",
-      "E3"
+      "E3",
+      "F2"
     ],
     "countInZone@1": [
       "A1",
@@ -1941,14 +2521,18 @@
       "D3",
       "E1",
       "E2",
-      "E3"
+      "E3",
+      "F1",
+      "F2",
+      "F3"
     ],
     "railway@1": [
       "A2"
     ],
     "click@1": [
       "A2",
-      "A3"
+      "A3",
+      "F2"
     ],
     "indicator@1": [
       "A2",
@@ -1961,10 +2545,13 @@
       "D3",
       "E1",
       "E2",
-      "E3"
+      "E3",
+      "F2",
+      "F3"
     ],
     "any@1": [
-      "A2"
+      "A2",
+      "F2"
     ],
     "not@1": [
       "A2",
@@ -1972,7 +2559,9 @@
     ],
     "at@1": [
       "A2",
-      "B2"
+      "B2",
+      "F1",
+      "F2"
     ],
     "wander@1": [
       "A3",
@@ -2008,7 +2597,8 @@
       "C2",
       "C3",
       "D2",
-      "E2"
+      "E2",
+      "F3"
     ],
     "state@1": [
       "C1",
@@ -2019,19 +2609,24 @@
       "D3",
       "E1",
       "E2",
-      "E3"
+      "E3",
+      "F2",
+      "F3"
     ],
     "hinge@1": [
-      "C2"
+      "C2",
+      "F3"
     ],
     "toggle@1": [
       "C2",
-      "E1"
+      "E1",
+      "F3"
     ],
     "rotate@1": [
       "C3",
       "D1",
-      "D2"
+      "D2",
+      "F3"
     ],
     "slide@1": [
       "C3",
@@ -2158,7 +2753,8 @@
       "source": "https://huggingface.co/datasets/nvidia/simready-assets/tree/c87614185fef57102b9c9dc1d44b5fa7a2a5d844/fixture_switch_old_a01",
       "license": "CC-BY-4.0",
       "examples": [
-        "E1"
+        "E1",
+        "F3"
       ]
     },
     "cozy-home/spray-bottle@1": {
@@ -2173,6 +2769,90 @@
       "license": "CC0-1.0",
       "examples": [
         "E2"
+      ]
+    },
+    "cozy-vehicles/fire-truck@1": {
+      "source": "https://grab3d.com/models/vehicles/fire-truck/",
+      "license": "CC0-1.0",
+      "examples": [
+        "F1"
+      ]
+    },
+    "cozy-vehicles/ambulance@1": {
+      "source": "https://grab3d.com/models/vehicles/ambulance/",
+      "license": "CC0-1.0",
+      "examples": [
+        "F1"
+      ]
+    },
+    "cozy-vehicles/school-bus@1": {
+      "source": "https://grab3d.com/models/vehicles/school-bus/",
+      "license": "CC0-1.0",
+      "examples": [
+        "F1"
+      ]
+    },
+    "cozy-vehicles/sedan@1": {
+      "source": "https://grab3d.com/models/vehicles/sedan/",
+      "license": "CC0-1.0",
+      "examples": [
+        "F1"
+      ]
+    },
+    "cozy-vehicles/taxi@1": {
+      "source": "https://grab3d.com/models/vehicles/taxi/",
+      "license": "CC0-1.0",
+      "examples": [
+        "F1"
+      ]
+    },
+    "cozy-vehicles/hatchback@1": {
+      "source": "https://grab3d.com/models/vehicles/hatchback/",
+      "license": "CC0-1.0",
+      "examples": [
+        "F1"
+      ]
+    },
+    "cozy-cars/compact-car@1": {
+      "source": "https://grab3d.com/models/vehicles/compact-car/",
+      "license": "CC0-1.0",
+      "examples": [
+        "F1"
+      ]
+    },
+    "cozy-cars/minivan@1": {
+      "source": "https://grab3d.com/models/vehicles/minivan/",
+      "license": "CC0-1.0",
+      "examples": [
+        "F1"
+      ]
+    },
+    "cozy-vehicles/city-bus@1": {
+      "source": "https://grab3d.com/models/vehicles/city-bus/",
+      "license": "CC0-1.0",
+      "examples": [
+        "F1"
+      ]
+    },
+    "cozy-home/thermostat@1": {
+      "source": "https://grab3d.com/models/electronics/thermostat/",
+      "license": "CC0-1.0",
+      "examples": [
+        "F3"
+      ]
+    },
+    "cozy-home/oven@1": {
+      "source": "https://grab3d.com/models/food/oven/",
+      "license": "CC0-1.0",
+      "examples": [
+        "F3"
+      ]
+    },
+    "cozy-kitchen-food/pizza@1": {
+      "source": "https://grab3d.com/models/food/pizza/",
+      "license": "CC0-1.0",
+      "examples": [
+        "F3"
       ]
     }
   },
@@ -2474,6 +3154,14 @@
           "control": "rocker",
           "capability": "toggle@1",
           "path": "/objects/8/controls/0"
+        },
+        {
+          "code": "F3",
+          "object": "switch",
+          "role": "rocker",
+          "control": "rocker",
+          "capability": "toggle@1",
+          "path": "/objects/4/controls/0"
         }
       ]
     },
@@ -2488,6 +3176,54 @@
           "path": "/objects/0/controls/0"
         }
       ]
+    },
+    "cozy-home/thermostat@1": {
+      "dial": [
+        {
+          "code": "F3",
+          "object": "power",
+          "role": "dial",
+          "control": "dial",
+          "capability": "rotate@1",
+          "path": "/objects/0/controls/0"
+        },
+        {
+          "code": "F3",
+          "object": "share",
+          "role": "dial",
+          "control": "dial",
+          "capability": "rotate@1",
+          "path": "/objects/1/controls/0"
+        },
+        {
+          "code": "F3",
+          "object": "top",
+          "role": "dial",
+          "control": "dial",
+          "capability": "rotate@1",
+          "path": "/objects/2/controls/0"
+        },
+        {
+          "code": "F3",
+          "object": "bottom",
+          "role": "dial",
+          "control": "dial",
+          "capability": "rotate@1",
+          "path": "/objects/3/controls/0"
+        }
+      ]
+    },
+    "cozy-home/oven@1": {
+      "door": [
+        {
+          "code": "F3",
+          "object": "oven",
+          "role": "door",
+          "control": "door",
+          "capability": "hinge@1",
+          "path": "/objects/5/controls/0"
+        }
+      ]
     }
   },
   "baselines": {
@@ -2495,7 +3231,8 @@
     "B": "f0630d85cb83017fb49bf7808b8e655c9b3f7ebb",
     "C": "3064948b3273ddfebfc9f48ea985f9888ee2a79b",
     "D": "bb9d1b4a36da9df5e214d1ea41b4e9e86dc2047d",
-    "E": "d93faec0c075d2f3a9ddc81960967a240e6f8d6d"
+    "E": "d93faec0c075d2f3a9ddc81960967a240e6f8d6d",
+    "F": "f80911831f53735b18d1039a07f448e3e1729acc"
   },
   "variantGuide": "VARIANTS.md",
   "variants": [
@@ -2798,6 +3535,46 @@
           "art": "e-series/art/hockey.ts",
           "result": "e-series/app.ts"
         }
+      },
+      {
+        "code": "F1",
+        "title": "双车出勤",
+        "scope": "工坊处理轨道碰撞、停格、撤销、双车到位和消防车离场。应用标出车位与障碍，绘制随车底座，演出救护车离场并按步数评价。",
+        "source": "f-series/panel.ts",
+        "guide": "f-series/README.md",
+        "checks": "f-series/TESTING.md",
+        "sources": {
+          "scene": "f-series/scene.ts",
+          "art": "f-series/art/dispatch.ts",
+          "result": "f-series/app.ts"
+        }
+      },
+      {
+        "code": "F2",
+        "title": "彩珠装管",
+        "scope": "工坊按支撑消除、重力落珠、余料、层序和静稳判胜。应用限制上片与连点，显示错层和重装提示，绘制透明罩与抽片动画。",
+        "source": "f-series/beads.ts",
+        "guide": "f-series/README.md",
+        "checks": "f-series/TESTING.md",
+        "sources": {
+          "scene": "f-series/scene.ts",
+          "art": "f-series/art/beads.ts",
+          "panel": "f-series/panel.ts",
+          "result": "f-series/app.ts"
+        }
+      },
+      {
+        "code": "F3",
+        "title": "脆底披萨",
+        "scope": "工坊计算档位、火力分配、两表随动、两段确认和开门条件。应用提供加减键与确认键、进度和刻线，按信号绘制炉管、披萨上色和出炉动画。",
+        "source": "f-series/panel.ts",
+        "guide": "f-series/README.md",
+        "checks": "f-series/TESTING.md",
+        "sources": {
+          "scene": "f-series/scene.ts",
+          "art": "f-series/art/pizza.ts",
+          "result": "f-series/app.ts"
+        }
       }
     ],
     "bySeries": {
@@ -2812,6 +3589,10 @@
       "E": {
         "guide": "e-series/README.md",
         "checks": "e-series/TESTING.md"
+      },
+      "F": {
+        "guide": "f-series/README.md",
+        "checks": "f-series/TESTING.md"
       }
     }
   },
@@ -2836,7 +3617,10 @@
       "D3",
       "E1",
       "E2",
-      "E3"
+      "E3",
+      "F1",
+      "F2",
+      "F3"
     ],
     "views.focus.part": [
       "D1",
@@ -2844,18 +3628,21 @@
       "E2"
     ],
     "stable.released": [
-      "D1"
+      "D1",
+      "F3"
     ],
     "stable": [
       "D1",
       "D2",
-      "E2"
+      "E2",
+      "F3"
     ],
     "clamp": [
       "D1"
     ],
     "indicator.mode=progress": [
-      "D1"
+      "D1",
+      "F3"
     ],
     "slide.latch": [
       "D2"
@@ -2869,7 +3656,8 @@
     "indicator.mode=lamp": [
       "D2",
       "E1",
-      "E2"
+      "E2",
+      "F3"
     ],
     "link.on.returned": [
       "D2"
@@ -2889,7 +3677,8 @@
       "E3"
     ],
     "showSuccess.motion.finish": [
-      "D3"
+      "D3",
+      "F1"
     ],
     "pushLift.lockZ": [
       "D3"
@@ -2937,17 +3726,21 @@
     ],
     "link.set.when": [
       "D2",
-      "E2"
+      "E2",
+      "F3"
     ],
     "or": [
       "D2",
-      "E2"
+      "E2",
+      "F2",
+      "F3"
     ],
     "select.boolean": [
       "E1"
     ],
     "select.shared": [
-      "E1"
+      "E1",
+      "F3"
     ],
     "drag+press": [
       "E2"
@@ -2975,6 +3768,60 @@
     ],
     "physics.translations=XZ": [
       "E3"
+    ],
+    "physics.translations=Z": [
+      "F1"
+    ],
+    "drag.rail.X+Z": [
+      "F1"
+    ],
+    "views.focus.object.keepAngles": [
+      "F1"
+    ],
+    "motion.finish.+x": [
+      "F1"
+    ],
+    "physics.rotations=Z": [
+      "F2"
+    ],
+    "click.eliminate.fixed": [
+      "F2"
+    ],
+    "input.alive": [
+      "F2"
+    ],
+    "any.all.at.swap": [
+      "F2"
+    ],
+    "rotate.steps": [
+      "F3"
+    ],
+    "input.index": [
+      "F3"
+    ],
+    "rotate.driver=link": [
+      "F3"
+    ],
+    "link.drive": [
+      "F3"
+    ],
+    "link.on.changed": [
+      "F3"
+    ],
+    "link.on.released": [
+      "F3"
+    ],
+    "link.changed.when=stable": [
+      "F3"
+    ],
+    "link.changed.multiWhen": [
+      "F3"
+    ],
+    "stable.released.multiObject": [
+      "F3"
+    ],
+    "state.gte.deg": [
+      "F3"
     ]
   },
   "byReplayUsage": {
@@ -3103,6 +3950,30 @@
           "wrong-source",
           "held-on-target"
         ]
+      },
+      {
+        "code": "F3",
+        "solutionSteps": [
+          1,
+          6,
+          13,
+          17,
+          25
+        ],
+        "cases": [
+          "no-change",
+          "turn-back",
+          "preview-drive",
+          "first-ready",
+          "leave-ready",
+          "second-first",
+          "driven-readonly",
+          "power-only",
+          "finish-ready",
+          "door-held",
+          "ajar",
+          "swap-knobs"
+        ]
       }
     ],
     "click.repeat": [
@@ -3111,6 +3982,31 @@
         "solutionSteps": [],
         "cases": [
           "repeat"
+        ]
+      }
+    ],
+    "click.view=pan": [
+      {
+        "code": "F1",
+        "solutionSteps": [],
+        "cases": [
+          "refocus-and-finish"
+        ]
+      }
+    ],
+    "click.anchor=center": [
+      {
+        "code": "F3",
+        "solutionSteps": [
+          11,
+          23
+        ],
+        "cases": [
+          "power-only",
+          "finish-ready",
+          "door-held",
+          "ajar",
+          "swap-knobs"
         ]
       }
     ]

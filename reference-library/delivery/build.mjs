@@ -1,5 +1,5 @@
 // Internal candidate build. Keep the standard author ZIP and its restrictions
-// intact. Only the *outer* ZIP contains the reviewed, public teaching answers.
+// intact. Only the outer ZIP carries the public teaching answers and art catalogs.
 import assert from 'node:assert/strict'
 import {execFileSync} from 'node:child_process'
 import {existsSync,mkdtempSync,renameSync,writeFileSync,realpathSync} from 'node:fs'
@@ -7,6 +7,7 @@ import {resolve,join,relative,dirname,isAbsolute} from 'node:path'
 import {parseArgs} from 'node:util'
 import {root} from '../catalog.mjs'
 import {archive} from '../../workshop/tools/author-archive.mjs'
+import {resources} from './resources.mjs'
 import {library} from './library.mjs'
 import {readKit,manifest} from './audit.mjs'
 import {file,sha} from './files.mjs'
@@ -44,6 +45,7 @@ files.set('author/CONTENTS.sha256',sums)
 assert.equal(files.size,original.files)
 for(const f of ['AGENTS.md','README.md'])files.set(f,file(import.meta.dirname,f+'.template'))
 for(const [key,value] of await library(author))files.set('reference-library/'+key,value)
+resources(files)
 const scope=readKit(files)
 const contents=manifest(files)
 files.set('CONTENTS.sha256',contents)

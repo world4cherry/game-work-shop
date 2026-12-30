@@ -60,7 +60,7 @@ npm --prefix art-review/catalog run view
 
 作者包提供模型、命令行工具、配置规范和播放器。你使用的 AI 负责理解需求、设计玩法和编写配置。包内不含大语言模型服务或账号。
 
-需要让 AI 参照现有玩法时，可[装配带教材的候选包](docs/07-构建与发布规范.md#带教学案例的工程候选)。交付一个 ZIP 及可信摘要，解压后打开整个目录。`author/` 是原版空白作者包，`reference-library/` 是同版的 [A 至 F 系列参考库](reference-library/README.md)。从总入口查案例，在 `author/` 中创作。系列应用已装成可修改的本地网页，按各系列说明从 `demo/` 运行 `node start.mjs`。标准单关导出不包含这些网页。
+需要让 AI 参照现有玩法时，可[装配带教材的候选包](docs/07-构建与发布规范.md#带教学案例的工程候选)。交付一个 ZIP 及可信摘要，解压后打开整个目录。`author/` 是原版空白作者包，`reference-library/` 是同版的 [A 至 F 系列参考库](reference-library/README.md)。`art-resources/` 附[六份原始美术清单和选材说明](reference-library/art-resources/README.md)，装配时生成可检索的 `catalog.json`。先按目标画面选材，再核实安装状态与可驱动部件。制作时可按授权按需联网获取，玩家作品须独立离线运行。从总入口查案例，在 `author/` 中创作。系列应用已装成可修改的本地网页，按各系列说明从 `demo/` 运行 `node start.mjs`。标准单关导出不包含这些网页。
 
 按[能力对照表](reference-library/CAPABILITIES.md)查 A 系列的选站、追蝶，B 系列的上架、收纳、堆叠，C 系列的收录机多部件联动，D 系列的双表调谐、压杆锁扣和货箱放稳出线，E 系列的开关接线、喷瓶按压时机和击槌推球，F 系列的横纵轨道互挡、移除支撑后按层验色和分档调火。[参考库维护与校验](reference-library/README.md#维护清单和验证范围)覆盖案例、应用和兼容变体。教材与项目隔离，作者包仍从空项目开始。
 

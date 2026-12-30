@@ -35,7 +35,8 @@ switch (task) {
     verify()
     node(root, 'scripts/verify-docs.mjs')
     node(root, 'reference-library/checks/library.mjs')
-    node(root, '--test', 'reference-library/checks/catalog.test.mjs', 'reference-library/checks/delivery.test.mjs')
+    node(root, '--test', 'reference-library/checks/catalog.test.mjs', 'reference-library/checks/delivery.test.mjs',
+      'reference-library/checks/resources.test.mjs')
     worker('check')
     run(art, 'check')
     node(root, 'production/gallery.mjs')

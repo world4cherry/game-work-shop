@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict'
 import {posix} from 'node:path'
 import {roster,lesson} from '../catalog.mjs'
+import {auditResources} from './resources.mjs'
 import {sha} from './files.mjs'
 
 export const manifest=files=>Buffer.from([...files.keys()].sort().map(p=>sha(files.get(p))+'  '+p+'\n').join(''))
@@ -98,6 +99,7 @@ export function readKit(files){
     }
     for(const n of data.licenses)get(base+'licenses/'+n+'.txt')
   }
+  const art=auditResources(get)
   // A link in a document does not authorize a payload. Reject unattached
   // files before reading documentation. The nested kit has its own manifest.
   for(const path of files.keys()){
@@ -121,5 +123,5 @@ export function readKit(files){
       get(posix.join(at,url))
     }
   }
-  return {primary:index.examples.length,supplements:index.supplements.length,capabilities:coverage.size,applications:apps.length}
+  return {primary:index.examples.length,supplements:index.supplements.length,capabilities:coverage.size,applications:apps.length,art}
 }

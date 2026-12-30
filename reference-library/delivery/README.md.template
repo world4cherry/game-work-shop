@@ -3,6 +3,7 @@
 先核对发行版本和从可信渠道取得的 ZIP 摘要。保留原包，解压到空白可写的短路径。需要 Node.js 24。图形操作需要兼容浏览器、中文字体和 WebGL 2。无需 Git 或联网安装。
 
 - **开始制作**　进入 [author](author/README.md) 目录，遵循[作者约定](author/AGENTS.md)。所有 `node tools/level.mjs` 命令在该目录运行。首次 `list` 为空。
+- **确定美术**　先画出需要的场景，再读[选材说明和六份原表](art-resources/README.md)。在[资源索引](art-resources/catalog.json)查 7,464 条记录，515 件随工具离线提供。核对实物和本版部件后再选用。原生工具只识别内置目录。允许联网制作时可为自制应用按需下载已核准素材，保留来源、版本、许可、摘要和变更。
 - **参考玩法**　按[玩家需求](reference-library/README.md)或[能力对照](reference-library/CAPABILITIES.md)选例。也可搜索[案例索引](reference-library/case-index.json)。按实际修订读规则、布局、正解和验收。旧版见[对比教材](reference-library/VARIANTS.md)。补充变体有独立的四份输入。
 - **判断边界**　工坊可用能力以[同版说明](author/docs/CAPABILITIES.md)及工具查询为准。先看单关的目标、配置路径和反例。要做相似玩法，请按自己的需求重查模型、部件、阈值和手势，并重写测试。
 
@@ -19,4 +20,6 @@
 
 ## 交付与备份
 
-保留工具和教材原件。这个目录的 `CONTENTS.sha256` 覆盖固定文件，`author/CONTENTS.sha256` 单独核对工具。标准作者包内的 `npm run pack` 只重打空白工具。需要转交整套教材时使用原始完整 ZIP。自制作品独立备份。按[原生作品交付](author/docs/EXPORT.md)与[跨机移交](author/docs/TRANSFER.md)区分玩家、接验者与可信作者。移交 JSON 不承载脚本。
+玩家作品要能独立离线运行。将用到的模型、材质、贴图、字体、音频、脚本与授权随作品交付。在新目录无缓存、禁外网条件下复测加载、游玩、结算和重开。外部模型与自制网页不会自动进入标准 `export`。不要依赖本包、下载目录或在线回退。
+
+保留工具、清单和教材原件。这个目录的 `CONTENTS.sha256` 覆盖固定文件，`author/CONTENTS.sha256` 单独核对工具。标准作者包内的 `npm run pack` 只重打空白工具。需要转交整套教材时使用原始完整 ZIP。自制作品独立备份。按[原生作品交付](author/docs/EXPORT.md)与[跨机移交](author/docs/TRANSFER.md)区分玩家、接验者与可信作者。移交 JSON 不承载脚本。

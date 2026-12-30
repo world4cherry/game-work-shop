@@ -2,4 +2,6 @@
 
 在 `author/` 下按[作者约定](author/AGENTS.md)和[首次制作](author/README.md)操作。固定工具与教材保留原样，只在自己的新作品中编辑。
 
+先按用户要求定玩法、画面与交付形式。列出场景中的主体、环境、材质、尺度、可动部位与镜头，再查[美术资源](art-resources/README.md)和[跨库清单](art-resources/catalog.json)。不要因内置写实模型少而缩小题材。只有 `builtIn.id` 能用于原生摆放，动作须查本版部件。允许联网制作时可按需下载已核实授权的素材，保留来源和变更。外部资源由自制应用本地加载并单独验证，禁止改公共目录。最终作品必须脱离工具、缓存和网络独立运行。
+
 制作前可查[实战教材](reference-library/README.md)、[能力对照表](reference-library/CAPABILITIES.md)和[案例索引](reference-library/case-index.json)。选与需求相关的部分阅读，区分工坊原生配置和[额外应用效果](README.md#复用应用效果)。给新作品另定目标、正解和反例，分别验证原生作品与应用行为。

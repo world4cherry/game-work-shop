@@ -1,0 +1,62 @@
+[
+  {
+    "id": "artvip",
+    "credit": "X-Humanoid / ArtVIP",
+    "upstream": "https://huggingface.co/datasets/X-Humanoid/ArtVIP/tree/513d8958ce75772606490ce28d64139f14c65a42",
+    "original": "ArtVIP-全库资源清单.xls",
+    "file": "artvip/catalog.xls",
+    "prefix": "AV",
+    "count": 563,
+    "sha256": "a283c101a67d78f454fafbc1a905210179e5e6a40e2d1fc3699da8cc1c56dd15"
+  },
+  {
+    "id": "grab3d-cozy",
+    "credit": "Grab3D",
+    "upstream": "https://grab3d.com",
+    "original": "Grab3D-Cozy-美术资源清单.xls",
+    "file": "grab3d-cozy/catalog.xls",
+    "prefix": "CZ",
+    "count": 625,
+    "sha256": "2d0c972232de3251d8b66c749dc622657b8f0122fbe813fcee4722ee5371a783"
+  },
+  {
+    "id": "marso-simready",
+    "credit": "marso by M-XR",
+    "upstream": "https://huggingface.co/datasets/M-XR/marso-simready/tree/33d30b0760a58422ccc75c7f0bad18379e61eeaf",
+    "original": "Marso-SimReady-全库资源清单.xls",
+    "file": "marso-simready/catalog.xls",
+    "prefix": "MS",
+    "count": 91,
+    "sha256": "88f3e8268080ac5e4c7ec9fa5c8a629ee933e2942bfa5d1dd85573f608314077"
+  },
+  {
+    "id": "neoworld-10k",
+    "credit": "Doxi-AI / NeoWorld-10K",
+    "upstream": "https://huggingface.co/datasets/Doxi-AI/NeoWorld-10K/tree/2ce0608fac64c3f35b084447deaf395f1a1a9b66",
+    "original": "NeoWorld-10K-全库资源清单.xls",
+    "file": "neoworld-10k/catalog.xls",
+    "prefix": "NW",
+    "count": 1324,
+    "sha256": "70b92be3e96c02b9eaa138155aedc61af0bda3b0784e2614b99e0a837ac1dc31"
+  },
+  {
+    "id": "nvidia-simready",
+    "credit": "NVIDIA",
+    "upstream": "https://huggingface.co/datasets/nvidia/simready-assets/tree/c87614185fef57102b9c9dc1d44b5fa7a2a5d844",
+    "original": "NVIDIA-SimReady-全库资源清单.xls",
+    "file": "nvidia-simready/catalog.xls",
+    "prefix": "SR",
+    "count": 3285,
+    "sha256": "0539711491a9510910cb40772136051a979e0e0dfef4be49c08bd9931b460afb"
+  },
+  {
+    "id": "robocasa365-glb",
+    "credit": "UT Austin RoboCasa / Lightwheel / CodePawl",
+    "upstream": "https://huggingface.co/datasets/codepawl/robocasa365-glb/tree/311591b638b8bb9629195c0f0c07de2ddfe58250",
+    "original": "RoboCasa365-GLB-全库资源清单.xls",
+    "file": "robocasa365-glb/catalog.xls",
+    "prefix": "RC",
+    "count": 1576,
+    "sha256": "d3bf5733f552b5373b26bf0d9f7b88b05260fb1e3531e07c8fca29f460339bc1"
+  }
+]

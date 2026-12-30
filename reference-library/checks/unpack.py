@@ -3,6 +3,7 @@
 The caller provides the ZIP digest separately. This check compares the nested
 tool tree with the original standard ZIP, not with the assembler's file map.
 """
+from collections import Counter
 import hashlib
 import json
 from pathlib import Path
@@ -18,6 +19,70 @@ def require(ok, message):
 
 def digest(data):
     return hashlib.sha256(data).hexdigest()
+
+
+# Release expectations for this inventory. Validate the shipped ZIP, never
+# import the builder or rely on its reported asset and part counts.
+WORKBOOKS = {
+    "artvip": ("AV", 563), "grab3d-cozy": ("CZ", 625),
+    "marso-simready": ("MS", 91), "neoworld-10k": ("NW", 1324),
+    "nvidia-simready": ("SR", 3285), "robocasa365-glb": ("RC", 1576),
+}
+
+
+def check_art(full):
+    prefix = "art-resources/"
+    allowed = {"README.md", "catalog.json"} | {s + "/catalog.xls" for s in WORKBOOKS}
+    require({n[len(prefix):] for n in full.namelist() if n.startswith(prefix)} == allowed, "E_ART_SCOPE")
+    index = json.loads(full.read(prefix + "catalog.json"))
+    sources = {s["id"]: s for s in index["sources"]}
+    require(sources.keys() == WORKBOOKS.keys() and len(index["sources"]) == 6, "E_ART_LIBRARIES")
+    items = {r["id"]: r for r in index["items"]}
+    require(len(items) == len(index["items"]) == 7464, "E_ART_ITEMS")
+    assets = json.loads(full.read("author/runtime/catalog/assets.json"))["assets"]
+    by_hash = {a["sha256"]: a for a in assets if a["pack"] != "nvidia-simready"}
+    by_url = {a["source"]: a for a in assets if a["pack"] == "nvidia-simready"}
+    counts = Counter()
+    for lib, (code, count) in WORKBOOKS.items():
+        src = sources[lib]
+        book = lib + "/catalog.xls"
+        require(src["file"] == book and src["prefix"] == code and src["count"] == count, "E_ART_BOOK")
+        require(digest(full.read(prefix + book)) == src["sha256"], "E_ART_DIGEST")
+        for number in range(1, count + 1):
+            key = f"{code}-{number:04d}"
+            row = items[key]
+            require(row["source"] == lib and row["row"] == number + 1, "E_ART_POSITION " + key)
+            require(all(row[k].startswith("https://") for k in ("sourceUrl", "downloadUrl")), "E_ART_LINK")
+            asset = None
+            if code == "CZ":
+                asset = by_hash.pop(row["modelSha256"], None)
+            elif code == "SR":
+                asset = by_url.pop(row["sourceUrl"], None)
+            status = "external-glb" if code in {"CZ", "RC", "NW"} else "convert"
+            if "待核实" in row["license"]:
+                status = "review"
+                require(asset is None, "E_ART_PERMISSION " + key)
+            info = row["builtIn"]
+            if asset:
+                status = "installed"
+                require(asset["source"] == row["sourceUrl"] and
+                        all(info[f] == asset[f] for f in ("id", "sha256", "bytes", "style")), "E_ART_ASSET " + key)
+                if info["partStatus"] == "verified":
+                    counts["calibrated"] += 1
+                for part in info["parts"]:
+                    counts["parts"] += 1
+                    if part["actions"]:
+                        require(info["partStatus"] == part["status"] == "verified"
+                                and part["access"] == "drive", "E_ART_ACTION " + key)
+                        counts["drivable"] += 1
+            else:
+                require(info is None, "E_ART_EXTERNAL " + key)
+            require(row["status"] == status, "E_ART_STATUS " + key)
+            counts[status] += 1
+    require(not by_hash and not by_url, "E_ART_ORPHAN")
+    require(counts == {"installed": 515, "convert": 3697, "external-glb": 3026, "review": 226,
+                       "calibrated": 11, "parts": 37, "drivable": 32}, "E_ART_TOTALS")
+    print("art", dict(counts))
 
 
 def load(folder, target, trusted):
@@ -49,6 +114,8 @@ def load(folder, target, trusted):
                 require(not re.search(r"(/(?:checks|qa|\.git|evidence|node_modules|workshop|private|production|projects)/|\.(ts|map|log|zip)$)", name), "E_LEAK " + name)
                 if name.endswith(".mjs"):
                     require(name.endswith("/demo/start.mjs"), "E_SCRIPT " + name)
+            elif name.startswith("art-resources/"):
+                pass  # Exact set and content checked below before extraction.
             else:
                 require(name in {"CONTENTS.sha256", "README.md", "AGENTS.md"}, "E_SCOPE " + name)
             if name != "CONTENTS.sha256":
@@ -56,6 +123,7 @@ def load(folder, target, trusted):
         manifest = full.read("CONTENTS.sha256")
         require(digest(manifest) == report["contents"], "E_MANIFEST")
         require(manifest == "".join(f"{h}  {p}\n" for p, h in sorted(actual.items())).encode(), "E_SUMS")
+        check_art(full)
         target.mkdir(parents=True)
         full.extractall(target)
     for name, checksum in actual.items():

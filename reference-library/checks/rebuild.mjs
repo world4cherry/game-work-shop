@@ -53,7 +53,7 @@ function rebuild(e){
   const digest=name=>createHash('sha256').update(readFileSync(join(out,name))).digest('hex')
   assert.equal(digest('manifest.json'),hash)
   for(const f of json(out,'manifest.json').files){
-    assert(!/reference-library|solution|acceptance|selfcheck|evidence|projects|checks\//i.test(f.path))
+    assert(!/art-resources|\.xls$|reference-library|solution|acceptance|selfcheck|evidence|projects|checks\//i.test(f.path))
     assert.equal(digest(f.path),f.sha256)
   }
   assert.deepEqual(json(out,'site/levels',id,String(revision),'level.json'),json(lib,e.level))

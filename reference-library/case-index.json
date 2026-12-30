@@ -1,8 +1,8 @@
 {
   "schemaVersion": 1,
-  "series": "A+B+C+D",
-  "baseline": "bb9d1b4a36da9df5e214d1ea41b4e9e86dc2047d",
-  "scope": "十二份独立关卡教材，不登记生产。原生规则见 examples，回放取点见 byReplayUsage，试玩扩展见 applications。",
+  "series": "A+B+C+D+E",
+  "baseline": "d93faec0c075d2f3a9ddc81960967a240e6f8d6d",
+  "scope": "十五份独立关卡教材，不登记生产。原生规则见 examples，回放取点见 byReplayUsage，试玩扩展见 applications。",
   "capabilityGuide": "CAPABILITIES.md",
   "examples": [
     {
@@ -1279,6 +1279,481 @@
           "goal": "在港口应用中试错箱、偏载、重吊、触摸中断及三车结算。"
         }
       ]
+    },
+    {
+      "code": "E1",
+      "id": "e1-lights",
+      "revision": 1,
+      "seed": 5501,
+      "title": "环灯谜盒",
+      "task": "点拨片，翻转两侧灯和虚线远端灯。拨片亮光代表顺时针下一圈。双圈要亮，单圈要灭。",
+      "topic": "跨机身读取开关，用共享布尔选择信号控制两条支路，四亮四灭开盒",
+      "keywords": [
+        "环灯",
+        "谜盒",
+        "开关",
+        "摇臂",
+        "联动",
+        "异或",
+        "奇偶",
+        "布尔",
+        "复用",
+        "多实例",
+        "双圈",
+        "拨片",
+        "反拨"
+      ],
+      "geometry": "八个同型号摇臂围成一圈。1、5 号拨片各多连一盏灯，刻线标出应亮和应灭的位置。原生指示灯亮在摇臂上。",
+      "guide": "e1-lights/README.md",
+      "level": "e1-lights/example/level.json",
+      "layout": "e1-lights/example/layout.json",
+      "verification": {
+        "solution": "e1-lights/verification/solution.json",
+        "cases": "e1-lights/verification/acceptance.json",
+        "expectedSettlements": {
+          "idle": 0,
+          "wrong-light": 0,
+          "extra-pair": 0,
+          "held": 0,
+          "repeat": 0,
+          "correct": 1,
+          "reverse": 1
+        },
+        "manual": [
+          {
+            "goal": "窄屏上从近景重新取点",
+            "paths": [
+              "/scene/orbit/views/1",
+              "/scene/orbit/views/2",
+              "/objects/8/controls/0",
+              "/outputs/7"
+            ],
+            "check": "点左半盘或右半盘后重新取摇臂，按住和取消不翻灯。对照固定刻线和摇臂上的亮光，换镜不重置。"
+          }
+        ]
+      },
+      "capabilities": [
+        "studio@1",
+        "orbit@1",
+        "pointer@1",
+        "box@1",
+        "solid@1",
+        "impact@1",
+        "toggle@1",
+        "indicator@1",
+        "state@1",
+        "showSuccess@1"
+      ],
+      "dependencyOnly": [
+        "pointer@1",
+        "solid@1"
+      ],
+      "models": [
+        "nvidia-simready/fixture-switch-old-a01@1"
+      ],
+      "teaching": [
+        {
+          "goal": "同名部件按机身分别提交。对照按住 6 号、拨回 1 号，分清 active、switch 与 lamp",
+          "paths": [
+            "/objects/1/controls/0",
+            "/objects/2/controls/0",
+            "/objects/5/controls/0",
+            "/objects/6/controls/0",
+            "/signals/0",
+            "/signals/1",
+            "/signals/3",
+            "/signals/12",
+            "/signals/13",
+            "/signals/15",
+            "/signals/16",
+            "/signals/25",
+            "/outputs/0"
+          ],
+          "cases": [
+            "idle",
+            "held",
+            "repeat"
+          ]
+        },
+        {
+          "goal": "布尔选择表示奇偶，共用 cross 得到两盏三输入灯",
+          "paths": [
+            "/signals/0",
+            "/signals/3",
+            "/signals/5",
+            "/signals/9",
+            "/signals/11",
+            "/signals/12",
+            "/signals/14",
+            "/signals/21",
+            "/signals/23",
+            "/signals/24",
+            "/signals/25",
+            "/signals/28",
+            "/signals/35",
+            "/outputs/3",
+            "/outputs/7"
+          ],
+          "cases": [
+            "wrong-light",
+            "extra-pair"
+          ]
+        },
+        {
+          "goal": "由 matched 反查双圈全亮和单圈全灭。沿 lamp5、lamp6 回到 switch6，解释多亮两灯时如何一步纠正",
+          "paths": [
+            "/signals/6",
+            "/signals/8",
+            "/signals/15",
+            "/signals/17",
+            "/signals/18",
+            "/signals/20",
+            "/signals/25",
+            "/signals/26",
+            "/signals/27",
+            "/signals/29",
+            "/signals/30",
+            "/signals/31",
+            "/signals/32",
+            "/signals/33",
+            "/signals/34",
+            "/signals/36",
+            "/signals/37",
+            "/signals/38",
+            "/signals/39",
+            "/outputs/4",
+            "/outputs/5",
+            "/outputs/8",
+            "/outputs/9",
+            "/winCondition"
+          ],
+          "cases": [
+            "wrong-light",
+            "extra-pair",
+            "correct",
+            "reverse"
+          ]
+        }
+      ],
+      "engineering": [
+        {
+          "source": "e-series/checks/native.mjs",
+          "goal": "按物理接线复算 256 种开关组合，逐个提交 120 种五拨解，检查按住、移出和纠正。"
+        },
+        {
+          "source": "e-series/checks/browser.mjs",
+          "goal": "在试玩应用操作拨片，核对亮灭反馈、改错和最终开盒。"
+        }
+      ]
+    },
+    {
+      "code": "E2",
+      "id": "e2-garden",
+      "revision": 1,
+      "seed": 5502,
+      "title": "晨雾苗圃",
+      "task": "横拖瓶身对准一盆，松手等扳机亮，再按放扳机。避开蜜蜂，每盆喷一次。",
+      "topic": "同一喷瓶分区拖动与按压，三个订阅各自要求从按下到松手持续满足资格",
+      "keywords": [
+        "苗圃",
+        "薄荷",
+        "花盆",
+        "喷瓶",
+        "扳机",
+        "浇水",
+        "蜜蜂",
+        "游走",
+        "单轴拖动",
+        "部件优先",
+        "连续窗口",
+        "激活次数",
+        "条件写入"
+      ],
+      "geometry": "三盆薄荷横向排列。喷瓶只能横移，扳机单独回弹。蜜蜂在独立通道游走，喷口与保护区都按 X 坐标判断。",
+      "guide": "e2-garden/README.md",
+      "level": "e2-garden/example/level.json",
+      "layout": "e2-garden/example/layout.json",
+      "verification": {
+        "solution": "e2-garden/verification/solution.json",
+        "cases": "e2-garden/verification/acceptance.json",
+        "expectedSettlements": {
+          "on-shelf": 0,
+          "still-dragging": 0,
+          "between-pots": 0,
+          "slip-off": 0,
+          "bee-crossing": 0,
+          "same-twice": 0,
+          "two-of-three": 0
+        },
+        "manual": [
+          {
+            "goal": "扳机特写与机身操作交接",
+            "paths": [
+              "/scene/orbit/views/1",
+              "/objects/0/behaviors/0",
+              "/objects/0/controls/0",
+              "/outputs/0"
+            ],
+            "check": "拖动瓶身并释放，再聚焦扳机，核对灯与扳机位置。按住遇蜂后松手并重试，返回全景再换盆。"
+          }
+        ]
+      },
+      "capabilities": [
+        "studio@1",
+        "orbit@1",
+        "pointer@1",
+        "box@1",
+        "solid@1",
+        "impact@1",
+        "press@1",
+        "drag@1",
+        "wander@1",
+        "link@1",
+        "indicator@1",
+        "state@1",
+        "showSuccess@1"
+      ],
+      "dependencyOnly": [
+        "pointer@1",
+        "solid@1"
+      ],
+      "models": [
+        "cozy-home/spray-bottle@1",
+        "cozy-alchemy/herb-garden-pot@1",
+        "cozy-animals/cute-bee@1"
+      ],
+      "teaching": [
+        {
+          "goal": "运动学机身单轴拖动，扳机单独按放，区分有效机械激活与已喷盆数",
+          "paths": [
+            "/objects/0/physics/translations",
+            "/objects/0/behaviors/0",
+            "/objects/0/controls/0",
+            "/signals/0",
+            "/signals/2",
+            "/signals/3",
+            "/signals/4",
+            "/outputs/4"
+          ],
+          "cases": [
+            "on-shelf",
+            "still-dragging",
+            "slip-off"
+          ]
+        },
+        {
+          "goal": "读取 wander 蜜蜂自身的 X 坐标决定各盆禁区。对位、松瓶与避蜂共同计时，亮灯恢复也不能补算被中断的按压",
+          "paths": [
+            "/objects/1/behaviors/0",
+            "/signals/0",
+            "/signals/1",
+            "/signals/5",
+            "/signals/6",
+            "/signals/7",
+            "/signals/8",
+            "/signals/9",
+            "/signals/11",
+            "/signals/12",
+            "/signals/13",
+            "/signals/14",
+            "/signals/15",
+            "/signals/17",
+            "/signals/18",
+            "/signals/19",
+            "/signals/20",
+            "/signals/21",
+            "/signals/23",
+            "/outputs/0"
+          ],
+          "cases": [
+            "between-pots",
+            "bee-crossing",
+            "still-dragging"
+          ]
+        },
+        {
+          "goal": "同一激活事件由三条条件联动分别写入。比较机械激活、写入资格与各盆首次完成，重复写入真不增加进度",
+          "paths": [
+            "/links/0",
+            "/links/1",
+            "/links/2",
+            "/signals/4",
+            "/signals/9",
+            "/signals/10",
+            "/signals/15",
+            "/signals/16",
+            "/signals/21",
+            "/signals/22",
+            "/signals/24",
+            "/winCondition"
+          ],
+          "cases": [
+            "same-twice",
+            "two-of-three",
+            "bee-crossing"
+          ]
+        }
+      ],
+      "engineering": [
+        {
+          "source": "e-series/checks/native.mjs",
+          "goal": "比较第 11 与 12 步，检查三盆的边界、提前按住、中途闯入、重复喷和换盆。"
+        },
+        {
+          "source": "e-series/checks/browser.mjs",
+          "goal": "操作喷瓶和扳机，检查应用辅助按压与实际完成盆数。"
+        }
+      ]
+    },
+    {
+      "code": "E3",
+      "id": "e3-air-hockey",
+      "revision": 1,
+      "seed": 5503,
+      "title": "桌上气垫球",
+      "task": "拖动橙色击槌，擦过蓝球一侧，借边板打进对面球槽。松开击槌，等球停稳。",
+      "topic": "普通运动学拖动给不可抓取的球饼施加冲量，限制侧翻并验证落槽判稳",
+      "keywords": [
+        "气垫球",
+        "桌上曲棍球",
+        "球饼",
+        "击槌",
+        "限高梁",
+        "反弹",
+        "借边",
+        "触柱",
+        "推力",
+        "冲量",
+        "旋转限制",
+        "入槽",
+        "松手",
+        "判稳"
+      ],
+      "geometry": "球台、击槌、球饼、挡柱和下沉槽均用程序几何。限高梁挡住击槌，薄球可过梁并落入门后低槽。",
+      "guide": "e3-air-hockey/README.md",
+      "level": "e3-air-hockey/example/level.json",
+      "layout": "e3-air-hockey/example/layout.json",
+      "verification": {
+        "solution": "e3-air-hockey/verification/solution.json",
+        "cases": "e3-air-hockey/verification/acceptance.json",
+        "expectedSettlements": {
+          "idle": 0,
+          "beam-stop": 0,
+          "straight": 0,
+          "held": 0,
+          "release-after-hold": 1,
+          "right-bank": 1
+        },
+        "manual": [
+          {
+            "goal": "比较俯看与开球特写",
+            "paths": [
+              "/scene/orbit/views/1",
+              "/scene/orbit/views/2",
+              "/objects/0/behaviors/0",
+              "/objects/3/size"
+            ],
+            "check": "从正中和侧面推击，观察槌被低梁挡住、球饼通过。核对落槽和松手是两个条件，贴壁落稳仍能得分。"
+          }
+        ]
+      },
+      "capabilities": [
+        "studio@1",
+        "orbit@1",
+        "pointer@1",
+        "box@1",
+        "solid@1",
+        "impact@1",
+        "drag@1",
+        "indicator@1",
+        "hold@1",
+        "all@1",
+        "state@1",
+        "targetsValid@1",
+        "allReleased@1",
+        "still@1",
+        "showSuccess@1"
+      ],
+      "dependencyOnly": [
+        "pointer@1",
+        "solid@1"
+      ],
+      "models": [],
+      "teaching": [
+        {
+          "goal": "运动学击槌只沿 XZ 平移，普通拖动传递冲量。动态球饼无直接拖动，只绕 Y 轴旋转，保留 Y 平移以便落槽",
+          "paths": [
+            "/objects/0/physics",
+            "/objects/0/physics/translations",
+            "/objects/0/behaviors/0",
+            "/objects/1/physics",
+            "/objects/1/physics/pushable",
+            "/objects/1/physics/rotations",
+            "/objects/3/position",
+            "/objects/13/physics/collider"
+          ],
+          "cases": [
+            "beam-stop",
+            "straight",
+            "right-bank"
+          ]
+        },
+        {
+          "goal": "按门宽、球半径和下沉高度检查三个坐标，越线未落槽不算入袋",
+          "paths": [
+            "/objects/1/size",
+            "/objects/9/size",
+            "/objects/10/position",
+            "/objects/11/position",
+            "/objects/12/position",
+            "/signals/0",
+            "/signals/1",
+            "/signals/2",
+            "/signals/3",
+            "/signals/4",
+            "/signals/5",
+            "/signals/6",
+            "/outputs/0"
+          ],
+          "cases": [
+            "idle",
+            "straight",
+            "held"
+          ]
+        },
+        {
+          "goal": "释放、目标有效、线速度和角速度同时满足并连续保持 15 步",
+          "paths": [
+            "/signals/6",
+            "/signals/7",
+            "/signals/8",
+            "/winCondition/seconds",
+            "/winCondition/child/children/0",
+            "/winCondition/child/children/1",
+            "/winCondition/child/children/2",
+            "/winCondition/child/children/3"
+          ],
+          "cases": [
+            "held",
+            "release-after-hold",
+            "right-bank"
+          ]
+        }
+      ],
+      "engineering": [
+        {
+          "source": "e-series/checks/native.mjs",
+          "goal": "实打左右路线和直推。另构造三轴、槽壁、速度和失效边界，入槽后第 14 步重抓。"
+        },
+        {
+          "source": "e-series/checks/match.mjs",
+          "goal": "检查三轮几何副本、偏心推击的首碰差异、压线停球、重发资格和击球计数。"
+        },
+        {
+          "source": "e-series/checks/browser.mjs",
+          "goal": "在试玩版检查三轮进球、布局切换和松手反馈。"
+        }
+      ]
     }
   ],
   "byCapability": {
@@ -1294,7 +1769,10 @@
       "C3",
       "D1",
       "D2",
-      "D3"
+      "D3",
+      "E1",
+      "E2",
+      "E3"
     ],
     "orbit@1": [
       "A1",
@@ -1308,7 +1786,10 @@
       "C3",
       "D1",
       "D2",
-      "D3"
+      "D3",
+      "E1",
+      "E2",
+      "E3"
     ],
     "pointer@1": [
       "A1",
@@ -1322,7 +1803,10 @@
       "C3",
       "D1",
       "D2",
-      "D3"
+      "D3",
+      "E1",
+      "E2",
+      "E3"
     ],
     "box@1": [
       "A1",
@@ -1336,7 +1820,10 @@
       "C3",
       "D1",
       "D2",
-      "D3"
+      "D3",
+      "E1",
+      "E2",
+      "E3"
     ],
     "solid@1": [
       "A1",
@@ -1350,7 +1837,10 @@
       "C3",
       "D1",
       "D2",
-      "D3"
+      "D3",
+      "E1",
+      "E2",
+      "E3"
     ],
     "impact@1": [
       "A1",
@@ -1358,7 +1848,10 @@
       "B3",
       "D1",
       "D2",
-      "D3"
+      "D3",
+      "E1",
+      "E2",
+      "E3"
     ],
     "ball@1": [
       "A1"
@@ -1369,7 +1862,9 @@
       "B1",
       "B2",
       "B3",
-      "D3"
+      "D3",
+      "E2",
+      "E3"
     ],
     "rock@1": [
       "A1"
@@ -1380,7 +1875,8 @@
       "B2",
       "B3",
       "C2",
-      "D3"
+      "D3",
+      "E3"
     ],
     "all@1": [
       "A1",
@@ -1391,14 +1887,16 @@
       "B3",
       "C1",
       "C2",
-      "D3"
+      "D3",
+      "E3"
     ],
     "targetsValid@1": [
       "A1",
       "B1",
       "B2",
       "B3",
-      "D3"
+      "D3",
+      "E3"
     ],
     "allReleased@1": [
       "A1",
@@ -1406,14 +1904,16 @@
       "B1",
       "B2",
       "B3",
-      "D3"
+      "D3",
+      "E3"
     ],
     "still@1": [
       "A1",
       "B1",
       "B2",
       "B3",
-      "D3"
+      "D3",
+      "E3"
     ],
     "countInZone@1": [
       "A1",
@@ -1438,7 +1938,10 @@
       "C3",
       "D1",
       "D2",
-      "D3"
+      "D3",
+      "E1",
+      "E2",
+      "E3"
     ],
     "railway@1": [
       "A2"
@@ -1455,7 +1958,10 @@
       "C3",
       "D1",
       "D2",
-      "D3"
+      "D3",
+      "E1",
+      "E2",
+      "E3"
     ],
     "any@1": [
       "A2"
@@ -1469,7 +1975,8 @@
       "B2"
     ],
     "wander@1": [
-      "A3"
+      "A3",
+      "E2"
     ],
     "eliminated@1": [
       "A3"
@@ -1493,13 +2000,15 @@
     "press@1": [
       "C1",
       "C3",
-      "D2"
+      "D2",
+      "E2"
     ],
     "link@1": [
       "C1",
       "C2",
       "C3",
-      "D2"
+      "D2",
+      "E2"
     ],
     "state@1": [
       "C1",
@@ -1507,13 +2016,17 @@
       "C3",
       "D1",
       "D2",
-      "D3"
+      "D3",
+      "E1",
+      "E2",
+      "E3"
     ],
     "hinge@1": [
       "C2"
     ],
     "toggle@1": [
-      "C2"
+      "C2",
+      "E1"
     ],
     "rotate@1": [
       "C3",
@@ -1566,7 +2079,8 @@
       "source": "https://grab3d.com/models/animals/cute-bee/",
       "license": "CC0-1.0",
       "examples": [
-        "A3"
+        "A3",
+        "E2"
       ]
     },
     "cozy-parts/crayon-a@1": {
@@ -1638,6 +2152,27 @@
       "license": "CC-BY-4.0",
       "examples": [
         "D2"
+      ]
+    },
+    "nvidia-simready/fixture-switch-old-a01@1": {
+      "source": "https://huggingface.co/datasets/nvidia/simready-assets/tree/c87614185fef57102b9c9dc1d44b5fa7a2a5d844/fixture_switch_old_a01",
+      "license": "CC-BY-4.0",
+      "examples": [
+        "E1"
+      ]
+    },
+    "cozy-home/spray-bottle@1": {
+      "source": "https://grab3d.com/models/props/spray-bottle/",
+      "license": "CC0-1.0",
+      "examples": [
+        "E2"
+      ]
+    },
+    "cozy-alchemy/herb-garden-pot@1": {
+      "source": "https://grab3d.com/models/nature/herb-garden-pot/",
+      "license": "CC0-1.0",
+      "examples": [
+        "E2"
       ]
     }
   },
@@ -1873,13 +2408,94 @@
           "path": "/objects/0/controls/2"
         }
       ]
+    },
+    "nvidia-simready/fixture-switch-old-a01@1": {
+      "rocker": [
+        {
+          "code": "E1",
+          "object": "s1",
+          "role": "rocker",
+          "control": "rocker",
+          "capability": "toggle@1",
+          "path": "/objects/1/controls/0"
+        },
+        {
+          "code": "E1",
+          "object": "s2",
+          "role": "rocker",
+          "control": "rocker",
+          "capability": "toggle@1",
+          "path": "/objects/2/controls/0"
+        },
+        {
+          "code": "E1",
+          "object": "s3",
+          "role": "rocker",
+          "control": "rocker",
+          "capability": "toggle@1",
+          "path": "/objects/3/controls/0"
+        },
+        {
+          "code": "E1",
+          "object": "s4",
+          "role": "rocker",
+          "control": "rocker",
+          "capability": "toggle@1",
+          "path": "/objects/4/controls/0"
+        },
+        {
+          "code": "E1",
+          "object": "s5",
+          "role": "rocker",
+          "control": "rocker",
+          "capability": "toggle@1",
+          "path": "/objects/5/controls/0"
+        },
+        {
+          "code": "E1",
+          "object": "s6",
+          "role": "rocker",
+          "control": "rocker",
+          "capability": "toggle@1",
+          "path": "/objects/6/controls/0"
+        },
+        {
+          "code": "E1",
+          "object": "s7",
+          "role": "rocker",
+          "control": "rocker",
+          "capability": "toggle@1",
+          "path": "/objects/7/controls/0"
+        },
+        {
+          "code": "E1",
+          "object": "s8",
+          "role": "rocker",
+          "control": "rocker",
+          "capability": "toggle@1",
+          "path": "/objects/8/controls/0"
+        }
+      ]
+    },
+    "cozy-home/spray-bottle@1": {
+      "trigger": [
+        {
+          "code": "E2",
+          "object": "bottle",
+          "role": "trigger",
+          "control": "trigger",
+          "capability": "press@1",
+          "path": "/objects/0/controls/0"
+        }
+      ]
     }
   },
   "baselines": {
     "A": "da6cc175f54620f98f007301215e332aabc1304f",
     "B": "f0630d85cb83017fb49bf7808b8e655c9b3f7ebb",
     "C": "3064948b3273ddfebfc9f48ea985f9888ee2a79b",
-    "D": "bb9d1b4a36da9df5e214d1ea41b4e9e86dc2047d"
+    "D": "bb9d1b4a36da9df5e214d1ea41b4e9e86dc2047d",
+    "E": "d93faec0c075d2f3a9ddc81960967a240e6f8d6d"
   },
   "variantGuide": "VARIANTS.md",
   "variants": [
@@ -2143,6 +2759,45 @@
           "camera": "d-series/port/view.ts",
           "result": "d-series/port/hud.ts"
         }
+      },
+      {
+        "code": "E1",
+        "title": "环灯谜盒",
+        "scope": "应用扩展面板取点并显示独立灯罩、线路、开锁和拨动成绩。工坊处理八枚摇臂的状态、灯阵逻辑及开盒判定。",
+        "source": "e-series/plates.ts",
+        "guide": "e-series/README.md",
+        "checks": "e-series/TESTING.md",
+        "sources": {
+          "scene": "e-series/scene.ts",
+          "art": "e-series/art/lights.ts",
+          "result": "e-series/app.ts"
+        }
+      },
+      {
+        "code": "E2",
+        "title": "晨雾苗圃",
+        "scope": "按压辅助入口把输入交给同一个原生扳机。应用根据完成标记显示雾滴、叶面、蜂翼和成绩，原生信号负责对位、连续避蜂和每盆记录。",
+        "source": "e-series/trigger.ts",
+        "guide": "e-series/README.md",
+        "checks": "e-series/TESTING.md",
+        "sources": {
+          "scene": "e-series/scene.ts",
+          "art": "e-series/art/garden.ts",
+          "result": "e-series/app.ts"
+        }
+      },
+      {
+        "code": "E3",
+        "title": "桌上气垫球",
+        "scope": "应用组织三轮、换挡板和发球位置、处理重发和击球成绩。工坊负责碰撞、真实球路、下落和每一球的松手判稳。",
+        "source": "e-series/match.ts",
+        "guide": "e-series/README.md",
+        "checks": "e-series/TESTING.md",
+        "sources": {
+          "scene": "e-series/scene.ts",
+          "art": "e-series/art/hockey.ts",
+          "result": "e-series/app.ts"
+        }
       }
     ],
     "bySeries": {
@@ -2153,6 +2808,10 @@
       "D": {
         "guide": "d-series/README.md",
         "checks": "d-series/TESTING.md"
+      },
+      "E": {
+        "guide": "e-series/README.md",
+        "checks": "e-series/TESTING.md"
       }
     }
   },
@@ -2161,29 +2820,36 @@
       "B1",
       "B2",
       "B3",
-      "D3"
+      "D3",
+      "E3"
     ],
     "physics.pushable": [
       "B1",
       "B2",
       "B3",
-      "D3"
+      "D3",
+      "E3"
     ],
     "orbit.pan": [
       "D1",
       "D2",
-      "D3"
+      "D3",
+      "E1",
+      "E2",
+      "E3"
     ],
     "views.focus.part": [
       "D1",
-      "D2"
+      "D2",
+      "E2"
     ],
     "stable.released": [
       "D1"
     ],
     "stable": [
       "D1",
-      "D2"
+      "D2",
+      "E2"
     ],
     "clamp": [
       "D1"
@@ -2201,19 +2867,26 @@
       "D2"
     ],
     "indicator.mode=lamp": [
-      "D2"
+      "D2",
+      "E1",
+      "E2"
     ],
     "link.on.returned": [
       "D2"
     ],
     "input.x": [
-      "D3"
+      "D3",
+      "E2",
+      "E3"
     ],
     "input.z": [
-      "D3"
+      "D3",
+      "E3"
     ],
     "input.dragging": [
-      "D3"
+      "D3",
+      "E2",
+      "E3"
     ],
     "showSuccess.motion.finish": [
       "D3"
@@ -2222,7 +2895,8 @@
       "D3"
     ],
     "input.y": [
-      "D3"
+      "D3",
+      "E3"
     ],
     "motion.finish.-z": [
       "D3"
@@ -2262,10 +2936,45 @@
       "D2"
     ],
     "link.set.when": [
-      "D2"
+      "D2",
+      "E2"
     ],
     "or": [
-      "D2"
+      "D2",
+      "E2"
+    ],
+    "select.boolean": [
+      "E1"
+    ],
+    "select.shared": [
+      "E1"
+    ],
+    "drag+press": [
+      "E2"
+    ],
+    "input.activations": [
+      "E2"
+    ],
+    "wander+input.x": [
+      "E2"
+    ],
+    "link.activate.when=stable": [
+      "E2"
+    ],
+    "link.activate.multiWhen": [
+      "E2"
+    ],
+    "drag.canPush.kinematic": [
+      "E3"
+    ],
+    "physics.pushable.noDrag": [
+      "E3"
+    ],
+    "physics.rotations=Y": [
+      "E3"
+    ],
+    "physics.translations=XZ": [
+      "E3"
     ]
   },
   "byReplayUsage": {
@@ -2393,6 +3102,15 @@
           "nearby-frequency",
           "wrong-source",
           "held-on-target"
+        ]
+      }
+    ],
+    "click.repeat": [
+      {
+        "code": "E1",
+        "solutionSteps": [],
+        "cases": [
+          "repeat"
         ]
       }
     ]

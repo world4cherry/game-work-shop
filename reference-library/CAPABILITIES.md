@@ -1,8 +1,8 @@
 # 从能力找到配置和验证方法
 
-基础交互看 [A1 弹珠清场](a1-marble/README.md)、[A2 小火车选站](a2-train/README.md)、[A3 温室送蝶](a3-garden/README.md)。空间摆放看 [B1 彩书上架](b1-books/README.md)、[B2 八色蜡笔收纳](b2-crayons/README.md)、[B3 三层积木塔](b3-tower/README.md)。机械操作看 [C1 双泵配方](c1-pumps/README.md)、[C2 合盖再通电](c2-kettle/README.md)、[C3 录放键试机](c3-radio/README.md)。组合联动看 [D1 静夜寻台](d1-radio/README.md)、[D2 早餐订单](d2-toaster/README.md) 和 [D3 港口吊装](d3-harbor/README.md)。
+基础交互看 [A1 弹珠清场](a1-marble/README.md)、[A2 小火车选站](a2-train/README.md)、[A3 温室送蝶](a3-garden/README.md)。空间摆放看 [B1 彩书上架](b1-books/README.md)、[B2 八色蜡笔收纳](b2-crayons/README.md)、[B3 三层积木塔](b3-tower/README.md)。机械操作看 [C1 双泵配方](c1-pumps/README.md)、[C2 合盖再通电](c2-kettle/README.md)、[C3 录放键试机](c3-radio/README.md)。组合联动看 [D1 静夜寻台](d1-radio/README.md)、[D2 早餐订单](d2-toaster/README.md) 和 [D3 港口吊装](d3-harbor/README.md)。接线、同机身分区操作与冲量传递看 [E1 环灯谜盒](e1-lights/README.md)、[E2 晨雾苗圃](e2-garden/README.md) 和 [E3 桌上气垫球](e3-air-hockey/README.md)。
 
-十二关共引用本版全部 **38 个注册 ID**。36 个由示例直接选择或通过字段启用，`pointer@1` 和 `solid@1` 仅作为依赖出现。A、B、C 九关已经覆盖这 38 个 ID，D 系列侧重这些能力的组合。统计按 ID 去重，一个 ID 可以有多种手势、选项或兼容用法。C1 沿泵头行程下拖后松手的判定、C2 的壶底红灯和 C3 的磁带、收音节目与录制功能属于[关卡应用](c-series/README.md)，不计入工坊能力。D2 的[吐司和托架随动](d2-toaster/app/toast.ts)与 D3 的[控摆、风力和连续调车](d-series/port/shift.ts)也单列在应用层。
+十五关共引用本版全部 **38 个注册 ID**。36 个由示例直接选择或通过字段启用，`pointer@1` 和 `solid@1` 仅作为依赖出现。A、B、C 九关已经覆盖这 38 个 ID，D 和 E 系列侧重这些能力的组合。统计按 ID 去重，一个 ID 可以有多种手势、选项或兼容用法。C1 沿泵头行程下拖后松手的判定、C2 的壶底红灯和 C3 的磁带、收音节目与录制功能属于[关卡应用](c-series/README.md)，不计入工坊能力。D2 的[吐司和托架随动](d2-toaster/app/toast.ts)与 D3 的[控摆、风力和连续调车](d-series/port/shift.ts)也单列在应用层。
 
 ## 先查一种操作，再看整关
 
@@ -22,6 +22,9 @@ node tools/level.mjs author refs ../reference-library/c3-radio/example/level.jso
 node tools/level.mjs author refs ../reference-library/d1-radio/example/level.json
 node tools/level.mjs author refs ../reference-library/d2-toaster/example/level.json
 node tools/level.mjs author refs ../reference-library/d3-harbor/example/level.json
+node tools/level.mjs author refs ../reference-library/e1-lights/example/level.json
+node tools/level.mjs author refs ../reference-library/e2-garden/example/level.json
+node tools/level.mjs author refs ../reference-library/e3-air-hockey/example/level.json
 ```
 
 用 `inspect` 检查准备组合的行为。把 `drag@1` 和 `click@1` 放在同一对象上会冲突。A2 把拖动给车，把点击给两盏灯，因此三者可以同场出现。用 `refs` 查整关，返回值的 `paths` 包含依赖来源，例如 A2 的 `railway@1` 和 `studio@1` 都指向 `/scene/template`，这里只填一个模板。
@@ -65,7 +68,7 @@ node tools/level.mjs author refs ../reference-library/d3-harbor/example/level.js
 
 ## D 系列怎样组合已有能力
 
-以 A、B、C 的九个当前关卡和七个保留修订为对照。[机器索引](case-index.json)的 `byUsage` 选了 31 种原生字段或组合，其中 24 种在这套教材里首次见于 D。这里按用法计数，同一配置可命中多个标签。可用 `author refs` 的 `signalPlan` 核对信号顺序与单位，用 `featurePaths` 核对机械选项。下面的路径相对各关的 `example/level.json`。
+以 A、B、C 的九个当前关卡和七个保留修订为对照。[机器索引](case-index.json)的 `byUsage` 在 A 至 D 中选了 31 种原生字段或组合，其中 24 种在这套教材里首次见于 D。这里按用法计数，同一配置可命中多个标签。可用 `author refs` 的 `signalPlan` 核对信号顺序与单位，用 `featurePaths` 核对机械选项。下面的路径相对各关的 `example/level.json`。
 
 | 学习目标 | 从配置追到结果 | 和旧例对照、检验误用 |
 |---|---|---|
@@ -79,6 +82,25 @@ node tools/level.mjs author refs ../reference-library/d3-harbor/example/level.js
 **怎样迁移。** 先查模型和真实部件，再按对象 ID、信号 ID 和事件定位配置。`byUsage` 中的 `input.y` 指 `kind: "input"`、`property: "y"` 的整物信号。`link.set.when` 指带 `when` 的 `set` 动作。`pushLift.lockZ` 合并竖提与 Z 轴平移限制，`motion.finish.-z` 合并结束轴与方向。不要把这些标签直接写成 JSON 键。
 
 **怎样复现手势。** `byReplayUsage` 另查正解与验收步骤。C3 已显式使用 `click.anchor=face` 和 `down.anchor=face`。D1、D2 首次示范 `down.anchor=rim` 与 `click.view=back`，D1 另有 `down.anchor=center`。只统计步骤上显式填写的字段。例如定位 D1 的天线时，先看正解的 `steps[13]` 与 `steps[19]`，再读[专项测试](d-series/TESTING.md)分辨原生回放、工程检查和试玩操作。
+
+## E 系列怎样复用信号和碰撞
+
+以 A 至 D 十二个当前案例及七个保留修订为对照。E 首次展示以下 11 种原生配置用法，另有 1 个回放选项。这里的英文检索标签用于 [case-index.json](case-index.json) 的 `byUsage`。实际写法查该关配置和 `teaching[].paths`，不要把组合标签当成字段或注册 ID。
+
+| 想做的机制 | 新用法与原生配置 | 检查一个容易误判的场景 |
+| --- | --- | --- |
+| [E1](e1-lights/README.md) 两盏灯复用一段线路 | `select.boolean` 和 `select.shared`。C3 和 D1 选取数值，E1 的两条分支都是布尔值。先读 `switch1` 与 `switch5`，用 `cross` 供 `lamp4`、`lamp8` 复用，各再接一枚开关 | `wrong-light` 与 `extra-pair`。仅看亮灯总数或只检查应亮的位置会得到错误结论 |
+| [E2](e2-garden/README.md) 瓶身横拖、扳机按压 | `drag+press` 与 `input.activations`。同一机身的 `behaviors` 和 `controls` 各管一个操作面。激活数可直接读取 | `still-dragging` 和 `slip-off`。拖瓶未放不就绪，滑出扳机释放没有机械激活 |
+| E2 自主移动物体改变操作时机 | `wander+input.x`。`/objects/1/behaviors/0` 驱动 `bee`，`/signals/1` 的 `beeX` 读取同一对象的 X。A3 让玩家点击飞虫，D3 读取被拖货箱的 X | `bee-crossing` 中 `blocked2` 让 `ready2` 中断。只读 `bottleX` 会漏掉移动的蜂 |
+| E2 同一按压给三个目标分别判定 | `link.activate.when=stable` 与 `link.activate.multiWhen`。用 `ready1` 到 `ready3` 门控同一 `activate` 的三条写入，各自写一盆，按下到释放要在同一个有效窗口 | `bee-crossing` 夹在按下与松开之间，结束时又合格也不能补记。`same-twice` 的机械激活数大于已喷盆数 |
+| [E3](e3-air-hockey/README.md) 玩家操作与胜利目标分开 | `drag.canPush.kinematic`、`physics.pushable.noDrag`、`physics.rotations=Y`。击槌普通拖动，球饼接受冲量且无拖动行为，只允许绕竖轴旋转，保留重力下落 | `held` 与 `release-after-hold`。用球饼三轴位置和静稳判进球，同时检查槌也已松开 |
+| E3 击槌贴桌，球饼可下沉 | `physics.translations=XZ`。`/objects/0/physics/translations` 为 `[true,false,true]`。A2 只放开 X，D3 放开 X、Y，本关放开 X、Z | `beam-stop` 检查击槌受梁阻挡，`right-bank` 检查球能入槽。若球饼也锁 Y，便无法下沉 |
+
+**按用途反查。** 先在 `byUsage` 取关卡代码，再按 `examples[].code` 读这一关的教学路径。检查 E1 的 `extra-pair` 时，从 `noExtras` 追到 `dark5`、`dark6` 及对应的两盏灯，找到共同的 `switch6`。检查 E2 时对照 `activations`、当次 `writes` 和 `wet` 的变化。检查 E3 时先区分平移与转动，再查 `hold` 的 15 步。E3 教材另列将 `still` 换成两条 `compare` 的改写练习，原例的 `byCapability` 只收录实际引用。
+
+**回放专用**　在 `byReplayUsage` 查 `click.repeat`。E1 的 [repeat 用例](e1-lights/verification/acceptance.json)再次使用旧屏幕位置，把原开关拨回。换镜或移动物件后应重新取点。
+
+**应用专用**　E1 独立灯罩和面板辅助、E2 大扳机和喷雾、E3 换挡板和三轮累计分别见[应用层对照](e-series/README.md)。[标准作者包复现](README.md#在空白作者包中复现原例)只使用单关的规则、布局、正解及验收文件。
 
 ## 规则与反馈
 
@@ -122,6 +144,9 @@ node tools/level.mjs author refs ../reference-library/d3-harbor/example/level.js
 | [D1 布局](d1-radio/example/layout.json) `placements[0]` | 同一台 `appliance-radio-old-a01@1` | 只绑定 `switch2`、`knob6`、`knob2`、`antenna`。可以从 `byPart` 反查这四个原件在 C3 和 D1 的不同手势上下文 |
 | [D2 布局](d2-toaster/example/layout.json) `placements[0]` | `nvidia-simready/appliance-toaster-a01@1` | `dial`、`lever`、`cancel` 是可驱动部件。面包和托架随动不列为原生操作 |
 | [D3 布局](d3-harbor/example/layout.json) `models` | 原生辊台与橙箱用组合几何，不占用目录模型 | 按 `bind` 查到 `cargo` 和 `bed`。应用中的[起重机和箱体](d-series/port/rig.ts)、[车辆](d-series/port/lorry.ts)使用独立绘制的几何 |
+| [E1 布局](e1-lights/example/layout.json) `placements` | `nvidia-simready/fixture-switch-old-a01@1` | 八个实例分别绑定 `rocker`。用机身 ID 区分同名控件 |
+| [E2 布局](e2-garden/example/layout.json) `placements` | `cozy-home/spray-bottle@1`、`cozy-alchemy/herb-garden-pot@1`、`cozy-animals/cute-bee@1` | 瓶身可横拖，扳机可按。蜂的位移用 `wander`，翅膀由应用绘制 |
+| [E3 布局](e3-air-hockey/example/layout.json) `models` | 程序球台、击槌、球饼和限高梁 | 按 `bind` 对照物理尺寸。三局试玩添加可碰撞的侧挡 |
 
 目录模型用 `extent` 指定等比缩放后的最长边，若有 `stretch` 再按各轴比例缩放，`yaw` 绕 Y 轴旋转。已绑定时，`position` 相对刚体中心，未绑定时按世界坐标。替换外观后重查 `pivot`、可拾取面、接地和活动范围。运行 `compose` 后用 `cover` 的原图与碰撞叠图对照。修改源布局，派生的 `art.json` 由工具重建。
 
@@ -162,7 +187,7 @@ node tools/level.mjs author refs ../reference-library/d3-harbor/example/level.js
 
 ## 转镜和验证的边界
 
-十二关的 `camera` 都是 `perspective`。`natural@1` 和 `mild@1` 是 `framing.profile` 的取景选项，`art@1` 是美术配置标识。改变活动范围后同时核对 `framing.min/max`、`orbit.center` 和各视图的中心与角度。竖提时还要看最高位置是否出屏。C 系列用命名特写靠近小部件，切镜后按当前表面重新取点。D 系列原生配置用 `orbit.pan` 平移，D1、D2 通过 `views[].focus.part` 在选择特写时重新定位部件。移动部件后再点同一特写可验证聚焦点发生改变。D3 试玩的[港口镜头](d-series/port/view.ts)根据实景取景，单独处理投影、吊机遮挡和换车。
+十五关的 `camera` 都是 `perspective`。`natural@1` 和 `mild@1` 是 `framing.profile` 的取景选项，`art@1` 是美术配置标识。改变活动范围后同时核对 `framing.min/max`、`orbit.center` 和各视图的中心与角度。竖提时还要看最高位置是否出屏。C 系列用命名特写靠近小部件，切镜后按当前表面重新取点。D、E 系列原生配置用 `orbit.pan` 平移，D1、D2、E2 通过 `views[].focus.part` 在选择特写时重新定位部件。移动部件后再点同一特写可验证聚焦点发生改变。D3 试玩的[港口镜头](d-series/port/view.ts)根据实景取景，单独处理投影、吊机遮挡和换车。
 
 A 系列的 `reacquire-after-view` 依次点击近看、斜看，操作目标，再点俯看和重置。B 系列可对照 B1 的 `swap-and-shift`、B2 的 `free-swap` 和 B3 的 `other-order`。对照末帧检查游戏状态。要检查构图恢复，应比较固定地标。要检查自由转镜和缩放，另从空白处拖动，用滚轮或双指缩放后再点选。
 

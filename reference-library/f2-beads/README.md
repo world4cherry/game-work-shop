@@ -67,7 +67,7 @@ node tools/level.mjs author refs ../reference-library/f2-beads/example/level.jso
 | `one-left`、`wrong-layers` | 前五层合格但仍少一珠，或六片全抽完却把红白两层互换，都不通过 |
 | `reacquire` | 在珠匣视图起手，切到成品视图后回到正面，重新拾取其余托片，完成后只结算一次 |
 
-验收文件的 `expected.raw` 检查末帧。需要验证落珠过程时，另看研发工程的[固定步测试](../f-series/checks/native.mjs)。实际逐颗投放覆盖 90 种匣序。构造 720 种编号摆放只检查规则是否接受四种同色交换，不能推断四种摆放都能靠逐颗操作实现。
+验收文件的 `expected.raw` 检查末帧。要核实落珠顺序，按[连续帧读法](../README.md#怎样从验收用例查到连续帧)打开 `after-rest` 的帧文件。找到 `left1` 消失的那一步，沿 `objects` 查看 `blueL` 下落至管底时 `red` 是否仍由上托片支撑。再看 `upper-first`，确认上托片先消失时红珠落在蓝珠上方，左匣仍有存珠。研发工程的[固定步测试](../f-series/checks/native.mjs)另做逐颗投放，覆盖 90 种匣序。构造 720 种编号摆放只检查规则是否接受四种同色交换，不能推断四种摆放都能靠逐颗操作实现。
 
 ### 示例 · 把珠径从 0.36 m 改为 0.40 m
 
@@ -86,4 +86,7 @@ node tools/level.mjs author refs ../reference-library/f2-beads/example/level.jso
 
 `F2-rock` 单独演示工坊的 `rock@1`。它是 `ball@1` 的兼容别名。以本关第 1 版为基准，只替换 `blueL` 的预制体，并为四份输入设置新项目身份。外观仍由布局决定，承重、重力和判定都沿用原关。应用层的珠子材质和面板不参与这个实验。
 
-在研发工程根目录运行 `node reference-library/variant.mjs F2-rock .cache/f2-rock-01`，目标须为新目录。在空白作者包运行 `node tools/level.mjs create f2-rock 5602`，把新目录中 `example` 和 `verification` 下的四份 JSON 直接复制到 `projects/f2-rock/data/levels/f2-rock/1/`。按[空包复现步骤](../README.md#在空白作者包中复现原例)用 `f2-rock@1` 运行 compose 到 verified。对比 1 条正解和 8 条验收在鼠标、触摸下的 18 条结果，包括错层和两珠同时下落。变体不替换主关，不增加试玩卡片。
+<!-- variant -->
+在研发工程根目录运行 `node reference-library/variant.mjs F2-rock .cache/f2-rock-01`，目标须为新目录。
+<!-- /variant -->
+在空白作者包运行 `node tools/level.mjs create f2-rock 5602`，把变体目录中 `example` 和 `verification` 下的四份 JSON 直接复制到 `projects/f2-rock/data/levels/f2-rock/1/`。按[空包复现步骤](../README.md#在空白作者包中复现原例)用 `f2-rock@1` 运行 compose 到 verified。对比 1 条正解和 8 条验收在鼠标、触摸下的 18 条结果，包括错层和两珠同时下落。变体不替换主关，不增加试玩卡片。

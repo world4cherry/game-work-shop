@@ -1,0 +1,5 @@
+# AI 工坊工作目录
+
+在 `author/` 下按[作者约定](author/AGENTS.md)和[首次制作](author/README.md)操作。固定工具与教材保留原样，只在自己的新作品中编辑。
+
+制作前可查[实战教材](reference-library/README.md)、[能力对照表](reference-library/CAPABILITIES.md)和[案例索引](reference-library/case-index.json)。选与需求相关的部分阅读，区分工坊原生配置和[额外应用效果](README.md#复用应用效果)。给新作品另定目标、正解和反例，分别验证原生作品与应用行为。

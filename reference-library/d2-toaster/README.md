@@ -9,7 +9,7 @@
 | 工坊原生 | 反向档表、严格弧拖和轴拖、两段锁扣、改档守卫、真实控件亮灯、计时、回顶与唯一结算 | [布局](example/layout.json)、[规则](example/level.json)、[正解](verification/solution.json)、[验收](verification/acceptance.json) |
 | 关卡应用 | 两片有厚度的吐司、托架随动、烤色与回弹、色卡和精细操作、纠错提示 | [吐司绘制](app/toast.ts)、[状态取样](../d-series/scene.ts)、[操作面板](../d-series/panel.ts) |
 
-按[总指南](../README.md#在空白作者包中复现原例)选 D2，单独导出的原生关能完成订单，画面中没有面包。看带吐司的版本，在研发工程根目录运行 `node reference-library/d-series/play.mjs`，进入 `#d2`。两种入口都由 `served` 判胜。
+按[总指南](../README.md#在空白作者包中复现原例)选 D2，单独导出的原生关能完成订单，画面中没有面包。看带吐司的版本，按[D 系列说明](../d-series/README.md)启动站点，进入 `#d2`。两种入口都由 `served` 判胜。
 
 ## 从原件找到三种操作
 

@@ -7,7 +7,7 @@
 | 入口 | 能复现什么 |
 |---|---|
 | 工坊原生 `d3-harbor@1`，种子 `4413` | 按[总指南](../README.md#在空白作者包中复现原例)选 `D3`。标准作者包导出「港口转运台」，吊起一个橙箱，放稳后沿辊台送出。可在同局重试 |
-| [D 系列应用](../d-series/README.md)的 `#d3` | 在研发工程根目录执行 `node reference-library/d-series/play.mjs`。依次把 27、58、04 号箱吊上三辆车。每单落稳由原生规则判定，应用负责起重机、车辆、换单和三单汇总 |
+| [D 系列应用](../d-series/README.md)的 `#d3` | 按系列说明启动站点。依次把 27、58、04 号箱吊上三辆车。每单落稳由原生规则判定，应用负责起重机、车辆、换单和三单汇总 |
 
 ## 配好一个能吊起的箱子
 
@@ -78,4 +78,4 @@ node tools/level.mjs author inspect indicator@1 state@1 angle@1 still@1 hold@1 s
 
 出发时保留实际落位姿态，让车和箱共用离场位移。按 `truckZ + 3.03 < −1.75 × 2.5` 核对箱尾，再等交车时间满足才换单或结束。吊索、侧风、落点预测和三车调度都需要应用代码，不能把它们写成工坊 JSON 字段。
 
-在研发工程根目录执行 `node reference-library/d-series/checks/rules.mjs d3`，对照[固定步用例](../d-series/checks/port-physics.mjs)的边界构造、实际提放和三单流程。浏览器手势与真机手感另按[验收设计](../d-series/TESTING.md)复核。
+另行核对[固定步用例](../d-series/checks/port-physics.mjs)的边界构造、实际提放和三单流程。浏览器手势与真机手感另按[验收设计](../d-series/TESTING.md)复核。

@@ -28,7 +28,7 @@
 | 抽托片、靠重力出料、按颜色验收 | [F2 彩珠装管](f2-beads/README.md) | `click` 的 `eliminate`、`input.alive`、`any`、`all`、`at`、`still` | 料匣全空仍可能装错。按最终球心判层，同色可互换 |
 | 手调旋钮带动仪表、分段确认 | [F3 脆底披萨](f3-pizza/README.md) | `steps`、`input.index`、`drive`、`changed`、`released`、`stable` | 从动表已经到位时手调盘可能还没松手。两段都要拨开关，停火才能拉门 |
 
-在[机器索引](case-index.json)中，先查 `byCapability` 或 `byAsset`。主关代码在 `examples[].code` 中对应四份同修订文件。若能力结果为 `F2-rock`，在 `supplements` 里查确切基准和替换项，见[生成兼容变体](f2-beads/README.md#兼容变体)。主关的 `capabilities` 含完整依赖，扣除 `dependencyOnly` 即得直接选择或通过字段启用的能力。比如 A3 直接使用 `studio@1`，A2 由 `railway@1` 间接引入。旧修订的对比练习单列于 `variants`。
+在[机器索引](case-index.json)中，先查 `byCapability` 或 `byAsset`。主关代码在 `examples[].code` 中对应四份同修订文件。若能力结果为 `F2-rock`，在 `supplements` 里查确切基准和替换项，见[兼容变体](f2-beads/README.md#兼容变体)。主关的 `capabilities` 含完整依赖，扣除 `dependencyOnly` 即得直接选择或通过字段启用的能力。比如 A3 直接使用 `studio@1`，A2 由 `railway@1` 间接引入。旧修订的对比练习单列于 `variants`。
 
 **从模型找操作**　`byAsset` 给出来源和许可。按完整模型 ID 和原始 `partId` 取 `byPart[模型 ID][partId]`，可查到样例、机身、角色、控件、动作版本以及在该关 `level.json` 中的路径。部件按模型和原始部件去重，同一个部件可重复绑定。`knob6` 可追到 C3 和 D1 的不同用途。查 `byPart["cozy-home/thermostat@1"].dial` 可比较 F3 的两只手调盘和两只从动盘。想从“可按压的泵头”或“可转动的旋钮”反查候选模型，按[部件检索步骤](CAPABILITIES.md#从动作找到可用部件)查询同版工具包。
 
@@ -52,7 +52,7 @@
 | 要交付什么 | 从哪里开始 | 玩家能得到什么 | 如何验证 |
 |---|---|---|---|
 | 标准作者包导出的单关 `game.html` 或网站 | 从索引 `examples` 取同修订的规则、布局、正解和验收用例，按下方步骤复建，在作者包运行 `node tools/level.mjs export <关卡键>` | C3 录放键试机和可调合成噪声 | `verification` 只检查原生练习。C3 的 `verification.manual` 另列旋钮、天线和试听步骤 |
-| C 系列完整试玩站点 | 在研发工程根目录按[应用说明](c-series/README.md)运行 `node reference-library/c-series/play.mjs`，用 `--out` 另存站点 | C3 [换带、节目、录音和回听](c3-radio/app/README.md) | 按[应用验收设计](c-series/TESTING.md)核对机械动作、声音、画面和任务进度 |
+| C 系列完整试玩站点 | 按[应用说明](c-series/README.md)启动本地站点 | C3 [换带、节目、录音和回听](c3-radio/app/README.md) | 按[应用验收设计](c-series/TESTING.md)核对机械动作、声音、画面和任务进度 |
 
 例如只要“按录音键带动播放键”就能用原生按键组。要“录下玩家的声音并听完这段留言”，还需要应用处理采集、存储和播放。标准导出不装入应用脚本、节目或麦克风功能。
 
@@ -60,11 +60,11 @@
 
 按 [D 系列总览](d-series/README.md)进入选关，或从下方步骤复建同修订的原生单关。D1 双表与模拟杂音、D2 压杆与实体控件灯、D3 单箱重吊与辊台越线均能在原生关复现。试玩应用增加 D2 两片吐司和 D3 港口吊机、风向、三辆车及成绩。D3 每车都要通过工坊落位规则，交齐三车由应用汇总。具体边界见[验收设计](d-series/TESTING.md)。
 
-机器读取 `applications.bySeries.C` 或 `applications.bySeries.D` 找对应说明和验证入口，再按 `applications.examples[].code` 找单关的 `source`，有 `sources` 时按职责追到采样、操作或结果处理。D 系列的 `examples[].engineering` 指向研发工程内的专项检查，不能在空白作者包内直接运行。原有 `applications.guide` 和 `applications.checks` 继续指向 C 系列。
+机器读取 `applications.bySeries.C` 或 `applications.bySeries.D` 找对应说明和验证入口，再按 `applications.examples[].code` 找单关的 `source`，有 `sources` 时按职责追到采样、操作或结果处理。原有 `applications.guide` 和 `applications.checks` 继续指向 C 系列。
 
 ## 试玩 E 系列时选哪条路径
 
-从 [E 系列总览](e-series/README.md) 进入选关。标准作者包复现 E1 完整判灯、E2 三盆分别记录、E3 单球落槽。按关卡代码合并 `teaching[].paths` 后可沿 `sources` 追到信号输入。用 `verification` 定位作者回放，用 `engineering` 查研发工程专项检查。要实现实物面板辅助、喷雾表现或连续换局，再从 `applications.bySeries.E` 进入[分层对照](e-series/README.md#原生任务与应用扩展)，按 `applications.examples[].code` 查相应的 `source` 和 `sources`。
+从 [E 系列总览](e-series/README.md) 进入选关。标准作者包复现 E1 完整判灯、E2 三盆分别记录、E3 单球落槽。按关卡代码合并 `teaching[].paths` 后可沿 `sources` 追到信号输入。用 `verification` 定位作者回放。要实现实物面板辅助、喷雾表现或连续换局，再从 `applications.bySeries.E` 进入[分层对照](e-series/README.md#原生任务与应用扩展)，按 `applications.examples[].code` 查相应的 `source` 和 `sources`。
 
 ## 试玩 F 系列时选哪条路径
 
@@ -151,7 +151,11 @@ foreach ($step in 'compose','draft','layout','inputs','cover','check','verified'
 |---|---|---|---|---|---|---|---|---|---|
 | 15 | 6 | 116 | 37 | 38 | 26 | 19 | 34 | 60 | 8 |
 
+<!-- source -->
+
 1. 先评审关卡和独立预期，再同步目录、对应教材、上表和能力对照。应用层另在 `applications.bySeries`、`applications.examples` 登记系列和案例，菜单与装配按该清单取关。增加新玩法还需实现对应的界面及输入处理。撤下最后一个案例时同时移除该系列应用入口。
 2. 在研发工程根目录运行 `node reference-library/checks/library.mjs --write`，从实物重建能力、用法、回放、模型和部件的反向索引。检查差异。该命令不会改写登记、教材、关卡或预期。
 3. 运行 `npm run check`，只读核对索引与实物、教材链接、注册表覆盖和清单变更测试。再用新空包按上文复现和导出，分开验证原生回放和系列应用。回放统计按正解加验收、鼠标和触摸各一遍。兼容变体单列。
 4. 教材库属于研发工程。发布验证按[根目录说明](../README.md)执行，比对同版本的装配输入和实际 ZIP，检查空包没有附带案例、答案或工作区记录。候选包演练不改变生产清单和正式签收。
+
+<!-- /source -->

@@ -16,6 +16,8 @@
 
 ## 工程内的独立检查
 
+<!-- source -->
+
 在研发工程根目录运行。工坊和目录常规检查与 D 系列专项检查都要保留结果。`play.mjs --check` 不启动服务。
 
 ```sh
@@ -31,13 +33,15 @@ node reference-library/d-series/play.mjs --check
 
 [索引检查](checks/library.mjs)从当前源文件反查注册能力、模型、部件、教学路径、反例和应用入口，对照 A、B、C 的主关和保留修订，分别比较关卡配置、正解与验收中的显式取点和切镜步骤。[固定步测试](checks/rules.mjs)可追加 `d2`、`d3` 或 `d1`，直接使用引擎和控件，不读取作者解法与验收预期。用例名标有“构造”的场景通过手设位置、速度或规则快照查边界。真实浏览器操作另验。三组共 48 项（D1、D2 各 14 项，D3 共 20 项，含应用调度检查），和作者包的 46 条回放分开计数。
 
+<!-- /source -->
+
 - **D2**　核实首次 70% 卡位、二次 94% 脱扣和 21 步回程。对照第 179、180 步及多原因同时到达的优先级，查回程过线不能追认资格。时间按固定步计，不能靠页面秒数推断恰好落在哪一步。
 - **D3**　按[吊装测试](checks/port-physics.mjs)核对竖直提举、落台高度、横向和深度容差、姿态、重抓清零、余速及越线方向。应用另查侧风、放绳后的净空、过早放手、偏载重吊、三次发运及前后两辆车的间距。提示变绿只是一段可用的预测时间，结算一律查原生事件。
 - **D1**　对比两条曲线，正反方向靠近频段、音量和角度边界。按住超过 1 秒仍不能结算。第 59 步依次重抓四个控件，释放后均须重新稳定 60 步。核实 `clamp` 只影响试听增益。
 
 ## 按教学目标找证据
 
-从[案例索引](../case-index.json)的 `teaching[].paths` 找配置，按 `teaching[].cases` 追作者回放。`engineering` 给出工程内的补充检查，`verification.manual` 列出需要人操作的观察点。下面各列验证不同问题，不能用某一列的通过替代其他列。
+从[案例索引](../case-index.json)的 `teaching[].paths` 找配置，按 `teaching[].cases` 追作者回放。`verification.manual` 列出需要人操作的观察点。下面各列验证不同问题，不能用某一列的通过替代其他列。
 
 | 目标 | 原生作者回放 | 工程固定步 | 浏览器操作 | 人工观察 |
 |---|---|---|---|---|
@@ -46,6 +50,8 @@ node reference-library/d-series/play.mjs --check
 | D3 放稳和发运 | `just-landed`、`moving-release`、`lift-again` 分别看未满时长、余速和重新入位 | 构造倾斜、偏航、速度及失效，实吊至第 20 步重抓。应用另测延长原生判稳后每车同步推迟发运 | 抓错、偏载重吊、触摸中断、三车发运和成绩 | 检查吊具遮挡、横移与下拉手感、风中修正和发车净空 |
 
 ## 完整应用和离线单页
+
+<!-- source -->
 
 先执行 `node reference-library/d-series/play.mjs`，另开终端执行以下命令。使用本机 Edge 和项目内的 Playwright。离线复测时把 URL 换成 `--offline` 新产物的绝对 `file:///` 地址。整站用例需要包含三关，不要传 `--only` 产物。
 
@@ -56,6 +62,8 @@ node reference-library/d-series/checks/browser.mjs http://127.0.0.1:4288/ d1
 node reference-library/d-series/checks/application.mjs http://127.0.0.1:4288/
 node reference-library/d-series/checks/views.mjs http://127.0.0.1:4288/
 ```
+
+<!-- /source -->
 
 | 入口 | 通过条件 | 限制 |
 |---|---|---|

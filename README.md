@@ -60,7 +60,9 @@ npm --prefix art-review/catalog run view
 
 作者包提供模型、命令行工具、配置规范和播放器。你使用的 AI 负责理解需求、设计玩法和编写配置。包内不含大语言模型服务或账号。
 
-需要可复用的示例时，把 [A 至 F 系列参考库](reference-library/README.md) 与作者包分开放置，告诉 AI 两者的路径。按[能力对照表](reference-library/CAPABILITIES.md)查 A 系列的选站、追蝶，B 系列的上架、收纳、堆叠，C 系列的收录机多部件联动，D 系列的双表调谐、压杆锁扣和货箱放稳出线，E 系列的开关接线、喷瓶按压时机和击槌推球，F 系列的横纵轨道互挡、移除支撑后按层验色和分档调火。[参考库维护与校验](reference-library/README.md#维护清单和验证范围)覆盖案例、应用和兼容变体。参考库独立提供，作者包仍从空项目开始。
+需要让 AI 参照现有玩法时，可[装配带教材的候选包](docs/07-构建与发布规范.md#带教学案例的工程候选)。交付一个 ZIP 及可信摘要，解压后打开整个目录。`author/` 是原版空白作者包，`reference-library/` 是同版的 [A 至 F 系列参考库](reference-library/README.md)。从总入口查案例，在 `author/` 中创作。系列应用已装成可修改的本地网页，按各系列说明从 `demo/` 运行 `node start.mjs`。标准单关导出不包含这些网页。
+
+按[能力对照表](reference-library/CAPABILITIES.md)查 A 系列的选站、追蝶，B 系列的上架、收纳、堆叠，C 系列的收录机多部件联动，D 系列的双表调谐、压杆锁扣和货箱放稳出线，E 系列的开关接线、喷瓶按压时机和击槌推球，F 系列的横纵轨道互挡、移除支撑后按层验色和分档调火。[参考库维护与校验](reference-library/README.md#维护清单和验证范围)覆盖案例、应用和兼容变体。教材与项目隔离，作者包仍从空项目开始。
 
 在研发工程根目录运行 `node reference-library/c-series/play.mjs` 可以[试玩 C 系列](reference-library/c-series/README.md)。收录机的换带、节目、录音及回听属于关卡应用。标准作者包复现的是对应的原生机械关卡。
 
@@ -107,7 +109,7 @@ node tools/level.mjs author parts nvidia-simready/appliance-radio-old-a01@1
 node tools/level.mjs create my-game 42
 ```
 
-`create` 只建草稿。接下来编辑 `projects/my-game/data/levels/my-game/1/` 中的文件。以收音机调台为例，下面是配置思路，仓库中没有预制的收音机关卡。
+`create` 只建草稿。接下来编辑 `projects/my-game/data/levels/my-game/1/` 中的文件。以收音机调台为例，下面是配置思路，可对照教材中的 C3 和 D1。
 
 | 文件 | 作者要完成的设计 |
 | --- | --- |

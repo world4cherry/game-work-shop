@@ -4,6 +4,8 @@
 
 ## 先试玩
 
+<!-- site -->
+
 在研发工程根目录按[源码试玩说明](../../README.md#从源码试玩)安装依赖，使用 Node.js 24、npm 11。
 
 ```powershell
@@ -16,6 +18,8 @@ node reference-library/f-series/play.mjs
 node reference-library/f-series/play.mjs --offline .cache/f-play.html
 node reference-library/f-series/play.mjs --out .cache/f-site
 ```
+
+<!-- /site -->
 
 | 关卡 | 上手方法 | 遇到困难时 |
 |---|---|---|

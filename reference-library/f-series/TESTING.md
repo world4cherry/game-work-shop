@@ -30,6 +30,8 @@
 
 ## 复算与应用实测
 
+<!-- source -->
+
 从工程根运行。需要项目已安装的 Node.js 24、npm 11 与可供 Playwright 启动的本机 Edge。离线验证时参数也可用本轮新生成的 HTML 路径。`native.mjs` 和 `browser.mjs` 都可在末尾加 `f2`、`f3` 或 `f1`，分别验证单关。
 
 ```powershell
@@ -40,6 +42,8 @@ node reference-library/d-series/checks/library.mjs
 node reference-library/f-series/checks/browser.mjs http://127.0.0.1:4299/
 ```
 
+<!-- /source -->
+
 | 项目 | 独立预期 | 应用实测 |
 |---|---|---|
 | [F2](../f2-beads/README.md) | 90 种逐颗落稳顺序中仅左、右、左、中、右、中成功。另构造 720 种珠位排列，蓝与金各自互换，合格排列有 4 种。构造判定不证明这些排列在斜槽中都能出现 | 先选中蓝再选金，能看见左蓝挡住红珠。重装，点上片和抢点均不跳步，实际点下片能落珠。六层确认后才完成 |
@@ -47,6 +51,8 @@ node reference-library/f-series/checks/browser.mjs http://127.0.0.1:4299/
 | [F1](../f1-dispatch/README.md) | 从车阵独立搜索，最短 9 步，共 18 条最短路径。逐条复查物理可达性，另测越障、两端、回退、失效、抓持和稳停 | 猛拖被挡不加步。跨车连续撤销两次回到零步。切换特写，再移最后一辆并按住，不提前结算。松手后出现双车出勤和最短路线评价 |
 
 [固定步测试](checks/native.mjs)独立构造输入，不读取作者解法或试玩脚本。[浏览器检查](checks/browser.mjs)使用可见按钮、鼠标和触摸事件，通过公开投影把模型坐标换成屏幕点，不向关卡注入成功状态。两种输入各从新页面开始，完成后再玩一次。浏览器模拟触摸不覆盖实机性能或真人首次理解程度。
+
+<!-- source -->
 
 ## 本轮复核记录
 
@@ -58,3 +64,5 @@ node reference-library/f-series/checks/browser.mjs http://127.0.0.1:4299/
 - 教材补齐后，`npm test` 默认并发首轮在 `author-review`、`kit-boundary`、`kit-materials`、`production` 和 `batch/evidence` 五个测试文件中合计 6 项超时。保持判据和超时设置，用 `npm test -- --maxWorkers=2` 完整重跑，工坊 2379 项通过、6 项按模式跳过，资源库 13 项通过。另跑 `npm run test:observe -- --maxWorkers=2 tools/input-diagnosis.test.ts tools/observe-r10.test.ts`，两个文件的 26 项均通过，覆盖默认模式跳过的 6 项，不重复累加。
 - 此次另跑集成 15 项、F 系列固定步 20 项、新导出离线应用 Edge 鼠标与模拟触摸 6 条流程，全部通过。上表 66 条原生回放对应开发阶段的作者包复现，本次未重跑作者包。
 - 所有重测使用新记录。保留首次失败及重试记录，研发自检与真人试玩、正式验收分开。未做异机验收、生产登记、工坊能力变更或 AI 自主制关测试。
+
+<!-- /source -->

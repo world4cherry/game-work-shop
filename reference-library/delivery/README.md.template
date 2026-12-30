@@ -1,0 +1,22 @@
+# AI 互动游戏工坊
+
+先核对发行版本和从可信渠道取得的 ZIP 摘要。保留原包，解压到空白可写的短路径。需要 Node.js 24。图形操作需要兼容浏览器、中文字体和 WebGL 2。无需 Git 或联网安装。
+
+- **开始制作**　进入 [author](author/README.md) 目录，遵循[作者约定](author/AGENTS.md)。所有 `node tools/level.mjs` 命令在该目录运行。首次 `list` 为空。
+- **参考玩法**　按[玩家需求](reference-library/README.md)或[能力对照](reference-library/CAPABILITIES.md)选例。也可搜索[案例索引](reference-library/case-index.json)。按实际修订读规则、布局、正解和验收。旧版见[对比教材](reference-library/VARIANTS.md)。补充变体有独立的四份输入。
+- **判断边界**　工坊可用能力以[同版说明](author/docs/CAPABILITIES.md)及工具查询为准。先看单关的目标、配置路径和反例。要做相似玩法，请按自己的需求重查模型、部件、阈值和手势，并重写测试。
+
+## 复用应用效果
+
+单关的 `level.json` 与 `layout.json` 决定工坊原生玩法。标准 `export` 只交付这一部分。系列应用把额外的输入、表现或赛制写在本地网页里。程序不依赖网络，浏览器可能询问麦克风使用权限。录音只在当前游戏中有效。
+
+1. 在案例索引的 `applications.examples` 找对应的 `code`。阅读 `scope`、`source` 和 `sources`。沿链接看到的普通 JS 就是页面实际运行的代码。每个系列的 `demo/` 都能单独运行。在该目录执行 `node start.mjs`，用浏览器打开打印的本机地址。Ctrl+C 结束。不要双击网页。
+2. 将所需系列的整个 `demo/` 复制到自己新作品的 `author/projects/<id>/app/` 空目录，在副本中编辑。操作面板、绘制、媒体和比赛规则在 `code/`，页面样式在 `player.css`。与这些代码配套的 `browser-*.js` 由本次浏览器构建生成，请完整保留。它的内部符号会随构建变化，不能跨版本拼接。
+3. 先在作者包中完成新关卡的原生验证。改编相同模型和控件时，在副本 `lessons.json` 的 `games` 中保留目标页面键（例如 `d2`）。用自己项目同一修订的 `level.json` 和 `compose` 生成的 `art.json` 内容替换其 `level` 和 `art`。页面键用于界面路由，关卡 ID 来自新作品。换模型还需按 `art.assets` 核对模型、摘要、布局、部件绑定和授权，补齐 `models/` 文件和 `lessons.json` 的署名。同步检查引用的对象名、信号、UI 文案及系列导航。
+4. 在副本中运行 `node start.mjs`，从选关页或对应锚点进入，确认新规则、新画面、失败恢复、重开都生效。示例中的工程检查讲解边界，工程脚本和原运行结果不随包提供。用实际操作重测应用，标准原生验证不涵盖网页改动。交付自制应用时单独核对实际用到的文件、许可和测试范围，不要将作品目录或教材整体交给玩家。
+
+以 D2 的压杆为例，原生 `correct` 信号决定档位是否正确。`unlatched` 记录当轮资格，`returned` 才交单。改档时对照 `panel.js`、`ui.js` 的提示和 `toast.js` 的烤色、弹起条件。提前取消即使回顶也不能交单。E3 的轮次和挡板要一起核对，C3 改台要同步频率、预告、字幕和听完节目的条件。
+
+## 交付与备份
+
+保留工具和教材原件。这个目录的 `CONTENTS.sha256` 覆盖固定文件，`author/CONTENTS.sha256` 单独核对工具。标准作者包内的 `npm run pack` 只重打空白工具。需要转交整套教材时使用原始完整 ZIP。自制作品独立备份。按[原生作品交付](author/docs/EXPORT.md)与[跨机移交](author/docs/TRANSFER.md)区分玩家、接验者与可信作者。移交 JSON 不承载脚本。

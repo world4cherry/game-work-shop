@@ -4,6 +4,8 @@
 
 ## 先试玩
 
+<!-- site -->
+
 在研发工程根目录用 Node.js 24、npm 11。按[工程说明](../../README.md#从源码试玩)装好依赖后运行。
 
 ```powershell
@@ -16,6 +18,8 @@ node reference-library/e-series/play.mjs
 node reference-library/e-series/play.mjs --offline .cache/e-play.html
 node reference-library/e-series/play.mjs --out .cache/e-site
 ```
+
+<!-- /site -->
 
 | 关卡 | 第一次怎么玩 | 看什么反馈 |
 | --- | --- | --- |

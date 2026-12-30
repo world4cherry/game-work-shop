@@ -1,0 +1,14 @@
+{
+  "schemaVersion": 1,
+  "levelId": "e3-air-hockey",
+  "revision": 1,
+  "seed": 5503,
+  "timeoutMs": 18000,
+  "steps": [
+    {"type": "click", "view": "top", "durationMs": 0, "timeoutMs": 6000},
+    {"type": "down", "target": "hand", "durationMs": 90, "timeoutMs": 6000},
+    {"type": "move", "world": [0.316, 0.305, 1.15], "durationMs": 300, "timeoutMs": 6000},
+    {"type": "move", "world": [0.316, 0.305, -0.83], "durationMs": 430, "timeoutMs": 6000},
+    {"type": "up", "world": [0.316, 0.305, -0.83], "durationMs": 0, "timeoutMs": 6000}
+  ]
+}

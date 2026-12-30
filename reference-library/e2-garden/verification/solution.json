@@ -1,0 +1,24 @@
+{
+  "schemaVersion": 1,
+  "levelId": "e2-garden",
+  "revision": 1,
+  "seed": 5502,
+  "timeoutMs": 32000,
+  "steps": [
+    {"type":"click","view":"whole","durationMs":0,"timeoutMs":6000},
+    {"type":"wait","durationMs":370,"timeoutMs":6000},
+    {"type":"click","target":"bottle","part":"trigger","durationMs":55,"timeoutMs":6000},
+    {"type":"down","target":"bottle","durationMs":30,"timeoutMs":6000},
+    {"type":"move","world":[0.4,0.4453906,-0.345],"durationMs":490,"timeoutMs":6000},
+    {"type":"up","world":[0.4,0.4453906,-0.345],"durationMs":0,"timeoutMs":6000},
+    {"type":"wait","durationMs":380,"timeoutMs":6000},
+    {"type":"click","target":"bottle","part":"trigger","durationMs":55,"timeoutMs":6000},
+    {"type":"down","target":"bottle","durationMs":30,"timeoutMs":6000},
+    {"type":"move","world":[-0.4,0.4453906,-0.345],"durationMs":710,"timeoutMs":6000},
+    {"type":"up","world":[-0.4,0.4453906,-0.345],"durationMs":0,"timeoutMs":6000},
+    {"type":"wait","durationMs":390,"timeoutMs":6000},
+    {"type":"click","view":"trigger","durationMs":0,"timeoutMs":6000},
+    {"type":"click","target":"bottle","part":"trigger","durationMs":55,"timeoutMs":6000},
+    {"type":"wait","durationMs":730,"timeoutMs":6000}
+  ]
+}

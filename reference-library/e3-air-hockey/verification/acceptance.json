@@ -1,0 +1,169 @@
+{
+  "schemaVersion": 1,
+  "levelId": "e3-air-hockey",
+  "revision": 1,
+  "seed": 5503,
+  "cases": [
+    {
+      "id": "idle",
+      "source": "author",
+      "initial": "reset",
+      "steps": [],
+      "observeMs": 1100,
+      "expected": {
+        "raw": {
+          "objects/hand/dragging": false,
+          "objects/puck/alive": true,
+          "signals/released": true,
+          "signals/onTray": false,
+          "signals/through": false,
+          "signals/inSlot": false,
+          "elapsed": 0,
+          "signals/puckZ": 0.47,
+          "signals/puckY": 0.04,
+          "signals/puckX": 0,
+          "signals/across": true
+        },
+        "tolerance": 0.005,
+        "settlements": 0
+      }
+    },
+    {
+      "id": "beam-stop",
+      "source": "author",
+      "initial": "reset",
+      "steps": [
+        {"type": "click", "view": "top", "durationMs": 0, "timeoutMs": 6000},
+        {"type": "down", "target": "hand", "durationMs": 90, "timeoutMs": 6000},
+        {"type": "move", "world": [0.75, 0.305, 1.15], "durationMs": 300, "timeoutMs": 6000},
+        {"type": "move", "world": [0.75, 0.305, -0.83], "durationMs": 430, "timeoutMs": 6000},
+        {"type": "up", "world": [0.75, 0.305, -0.83], "durationMs": 0, "timeoutMs": 6000}
+      ],
+      "observeMs": 900,
+      "expected": {
+        "raw": {
+          "objects/hand/dragging": false,
+          "objects/puck/alive": true,
+          "signals/released": true,
+          "signals/onTray": false,
+          "signals/through": false,
+          "signals/inSlot": false,
+          "elapsed": 0,
+          "signals/puckZ": 0.47,
+          "signals/puckX": 0,
+          "objects/hand/position/2": 0.27
+        },
+        "tolerance": 0.008,
+        "settlements": 0
+      }
+    },
+    {
+      "id": "straight",
+      "source": "author",
+      "initial": "reset",
+      "steps": [
+        {"type": "click", "view": "top", "durationMs": 0, "timeoutMs": 6000},
+        {"type": "down", "target": "hand", "durationMs": 90, "timeoutMs": 6000},
+        {"type": "move", "world": [0, 0.305, -0.83], "durationMs": 430, "timeoutMs": 6000},
+        {"type": "up", "world": [0, 0.305, -0.83], "durationMs": 0, "timeoutMs": 6000}
+      ],
+      "observeMs": 750,
+      "expected": {
+        "raw": {
+          "objects/hand/dragging": false,
+          "objects/puck/alive": true,
+          "signals/released": true,
+          "signals/onTray": false,
+          "signals/through": false,
+          "signals/inSlot": false,
+          "elapsed": 0,
+          "signals/puckY": 0.04
+        },
+        "tolerance": 0.012,
+        "settlements": 0
+      }
+    },
+    {
+      "id": "held",
+      "source": "author",
+      "initial": "reset",
+      "steps": [
+        {"type": "click", "view": "top", "durationMs": 0, "timeoutMs": 6000},
+        {"type": "down", "target": "hand", "durationMs": 90, "timeoutMs": 6000},
+        {"type": "move", "world": [0.316, 0.305, 1.15], "durationMs": 300, "timeoutMs": 6000},
+        {"type": "move", "world": [0.316, 0.305, -0.83], "durationMs": 430, "timeoutMs": 6000}
+      ],
+      "observeMs": 3100,
+      "expected": {
+        "raw": {
+          "objects/hand/dragging": true,
+          "objects/puck/alive": true,
+          "signals/released": false,
+          "signals/onTray": true,
+          "signals/through": true,
+          "signals/inSlot": true,
+          "signals/across": true,
+          "elapsed": 0,
+          "signals/puckY": -0.32
+        },
+        "tolerance": 0.009,
+        "settlements": 0
+      }
+    },
+    {
+      "id": "release-after-hold",
+      "source": "author",
+      "initial": "reset",
+      "steps": [
+        {"type": "click", "view": "top", "durationMs": 0, "timeoutMs": 6000},
+        {"type": "down", "target": "hand", "durationMs": 90, "timeoutMs": 6000},
+        {"type": "move", "world": [0.316, 0.305, 1.15], "durationMs": 300, "timeoutMs": 6000},
+        {"type": "move", "world": [0.316, 0.305, -0.83], "durationMs": 430, "timeoutMs": 6000},
+        {"type": "wait", "durationMs": 3100, "timeoutMs": 6000},
+        {"type": "up", "world": [0.316, 0.305, -0.83], "durationMs": 0, "timeoutMs": 6000}
+      ],
+      "observeMs": 1300,
+      "expected": {
+        "raw": {
+          "objects/hand/dragging": false,
+          "objects/puck/alive": true,
+          "signals/released": true,
+          "signals/onTray": true,
+          "signals/through": true,
+          "signals/inSlot": true,
+          "signals/across": true,
+          "signals/puckY": -0.32
+        },
+        "tolerance": 0.009,
+        "settlements": 1
+      }
+    },
+    {
+      "id": "right-bank",
+      "source": "author",
+      "initial": "reset",
+      "steps": [
+        {"type": "click", "view": "top", "durationMs": 0, "timeoutMs": 6000},
+        {"type": "down", "target": "hand", "durationMs": 90, "timeoutMs": 6000},
+        {"type": "move", "world": [-0.316, 0.305, 1.15], "durationMs": 300, "timeoutMs": 6000},
+        {"type": "move", "world": [-0.316, 0.305, -0.83], "durationMs": 430, "timeoutMs": 6000},
+        {"type": "up", "world": [-0.316, 0.305, -0.83], "durationMs": 0, "timeoutMs": 6000}
+      ],
+      "observeMs": 3700,
+      "expected": {
+        "raw": {
+          "objects/hand/dragging": false,
+          "objects/puck/alive": true,
+          "signals/released": true,
+          "signals/onTray": true,
+          "signals/through": true,
+          "signals/inSlot": true,
+          "signals/across": true,
+          "signals/puckY": -0.32
+        },
+        "tolerance": 0.009,
+        "settlements": 1
+      }
+    }
+  ]
+}

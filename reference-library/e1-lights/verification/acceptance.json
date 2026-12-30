@@ -1,0 +1,285 @@
+{
+  "schemaVersion": 1,
+  "levelId": "e1-lights",
+  "revision": 1,
+  "seed": 5501,
+  "cases": [
+    {
+      "id": "idle",
+      "source": "author",
+      "initial": "reset",
+      "steps": [],
+      "observeMs": 900,
+      "expected": {
+        "raw": {
+          "signals/switch1": false,
+          "signals/lamp1": false,
+          "signals/switch2": false,
+          "signals/lamp2": false,
+          "signals/switch3": false,
+          "signals/lamp3": false,
+          "signals/switch4": false,
+          "signals/lamp4": false,
+          "signals/switch5": false,
+          "signals/lamp5": false,
+          "signals/switch6": false,
+          "signals/lamp6": false,
+          "signals/switch7": false,
+          "signals/lamp7": false,
+          "signals/switch8": false,
+          "signals/lamp8": false,
+          "signals/active6": false,
+          "signals/cross": false,
+          "signals/allTargets": false,
+          "signals/noExtras": true,
+          "signals/matched": false
+        },
+        "tolerance": 0,
+        "settlements": 0
+      }
+    },
+    {
+      "id": "wrong-light",
+      "source": "author",
+      "initial": "reset",
+      "steps": [
+        {"type": "click", "view": "whole", "durationMs": 0, "timeoutMs": 6000},
+        {"type": "click", "target": "s1", "part": "rocker", "durationMs": 90, "timeoutMs": 6000},
+        {"type": "click", "target": "s3", "part": "rocker", "durationMs": 90, "timeoutMs": 6000},
+        {"type": "click", "target": "s8", "part": "rocker", "durationMs": 90, "timeoutMs": 6000}
+      ],
+      "observeMs": 900,
+      "expected": {
+        "raw": {
+          "signals/switch1": true,
+          "signals/lamp1": true,
+          "signals/switch2": false,
+          "signals/lamp2": true,
+          "signals/switch3": true,
+          "signals/lamp3": true,
+          "signals/switch4": false,
+          "signals/lamp4": true,
+          "signals/switch5": false,
+          "signals/lamp5": false,
+          "signals/switch6": false,
+          "signals/lamp6": false,
+          "signals/switch7": false,
+          "signals/lamp7": true,
+          "signals/switch8": true,
+          "signals/lamp8": false,
+          "signals/active6": false,
+          "signals/cross": true,
+          "signals/allTargets": true,
+          "signals/noExtras": false,
+          "signals/matched": false
+        },
+        "tolerance": 0,
+        "settlements": 0
+      }
+    },
+    {
+      "id": "extra-pair",
+      "source": "author",
+      "initial": "reset",
+      "steps": [
+        {"type": "click", "view": "whole", "durationMs": 0, "timeoutMs": 6000},
+        {"type": "click", "target": "s1", "part": "rocker", "durationMs": 90, "timeoutMs": 6000},
+        {"type": "click", "target": "s3", "part": "rocker", "durationMs": 90, "timeoutMs": 6000},
+        {"type": "click", "target": "s5", "part": "rocker", "durationMs": 90, "timeoutMs": 6000},
+        {"type": "click", "target": "s7", "part": "rocker", "durationMs": 90, "timeoutMs": 6000}
+      ],
+      "observeMs": 900,
+      "expected": {
+        "raw": {
+          "signals/switch1": true,
+          "signals/lamp1": true,
+          "signals/switch2": false,
+          "signals/lamp2": true,
+          "signals/switch3": true,
+          "signals/lamp3": true,
+          "signals/switch4": false,
+          "signals/lamp4": false,
+          "signals/switch5": true,
+          "signals/lamp5": true,
+          "signals/switch6": false,
+          "signals/lamp6": true,
+          "signals/switch7": true,
+          "signals/lamp7": true,
+          "signals/switch8": false,
+          "signals/lamp8": false,
+          "signals/active6": false,
+          "signals/cross": false,
+          "signals/allTargets": true,
+          "signals/noExtras": false,
+          "signals/matched": false
+        },
+        "tolerance": 0,
+        "settlements": 0
+      }
+    },
+    {
+      "id": "held",
+      "source": "author",
+      "initial": "reset",
+      "steps": [
+        {"type": "click", "view": "whole", "durationMs": 0, "timeoutMs": 6000},
+        {"type": "click", "target": "s1", "part": "rocker", "durationMs": 90, "timeoutMs": 6000},
+        {"type": "click", "target": "s3", "part": "rocker", "durationMs": 90, "timeoutMs": 6000},
+        {"type": "click", "target": "s5", "part": "rocker", "durationMs": 90, "timeoutMs": 6000},
+        {"type": "click", "target": "s7", "part": "rocker", "durationMs": 90, "timeoutMs": 6000},
+        {"type": "down", "target": "s6", "part": "rocker", "durationMs": 350, "timeoutMs": 6000}
+      ],
+      "observeMs": 900,
+      "expected": {
+        "raw": {
+          "signals/switch1": true,
+          "signals/lamp1": true,
+          "signals/switch2": false,
+          "signals/lamp2": true,
+          "signals/switch3": true,
+          "signals/lamp3": true,
+          "signals/switch4": false,
+          "signals/lamp4": false,
+          "signals/switch5": true,
+          "signals/lamp5": true,
+          "signals/switch6": false,
+          "signals/lamp6": true,
+          "signals/switch7": true,
+          "signals/lamp7": true,
+          "signals/switch8": false,
+          "signals/lamp8": false,
+          "signals/active6": true,
+          "signals/cross": false,
+          "signals/allTargets": true,
+          "signals/noExtras": false,
+          "signals/matched": false
+        },
+        "tolerance": 0,
+        "settlements": 0
+      }
+    },
+    {
+      "id": "repeat",
+      "source": "author",
+      "initial": "reset",
+      "steps": [
+        {"type": "click", "view": "whole", "durationMs": 0, "timeoutMs": 6000},
+        {"type": "click", "target": "s1", "part": "rocker", "durationMs": 90, "timeoutMs": 6000},
+        {"type": "click", "repeat": true, "durationMs": 90, "timeoutMs": 6000}
+      ],
+      "observeMs": 900,
+      "expected": {
+        "raw": {
+          "signals/switch1": false,
+          "signals/lamp1": false,
+          "signals/switch2": false,
+          "signals/lamp2": false,
+          "signals/switch3": false,
+          "signals/lamp3": false,
+          "signals/switch4": false,
+          "signals/lamp4": false,
+          "signals/switch5": false,
+          "signals/lamp5": false,
+          "signals/switch6": false,
+          "signals/lamp6": false,
+          "signals/switch7": false,
+          "signals/lamp7": false,
+          "signals/switch8": false,
+          "signals/lamp8": false,
+          "signals/active6": false,
+          "signals/cross": false,
+          "signals/allTargets": false,
+          "signals/noExtras": true,
+          "signals/matched": false,
+          "controls/s1/rocker/activations": 2
+        },
+        "tolerance": 0,
+        "settlements": 0
+      }
+    },
+    {
+      "id": "correct",
+      "source": "author",
+      "initial": "reset",
+      "steps": [
+        {"type": "click", "view": "whole", "durationMs": 0, "timeoutMs": 6000},
+        {"type": "click", "target": "s1", "part": "rocker", "durationMs": 90, "timeoutMs": 6000},
+        {"type": "click", "target": "s3", "part": "rocker", "durationMs": 90, "timeoutMs": 6000},
+        {"type": "click", "target": "s5", "part": "rocker", "durationMs": 90, "timeoutMs": 6000},
+        {"type": "click", "target": "s7", "part": "rocker", "durationMs": 90, "timeoutMs": 6000},
+        {"type": "click", "target": "s6", "part": "rocker", "durationMs": 90, "timeoutMs": 6000}
+      ],
+      "observeMs": 900,
+      "expected": {
+        "raw": {
+          "signals/switch1": true,
+          "signals/lamp1": true,
+          "signals/switch2": false,
+          "signals/lamp2": true,
+          "signals/switch3": true,
+          "signals/lamp3": true,
+          "signals/switch4": false,
+          "signals/lamp4": false,
+          "signals/switch5": true,
+          "signals/lamp5": false,
+          "signals/switch6": true,
+          "signals/lamp6": false,
+          "signals/switch7": true,
+          "signals/lamp7": true,
+          "signals/switch8": false,
+          "signals/lamp8": false,
+          "signals/active6": false,
+          "signals/cross": false,
+          "signals/allTargets": true,
+          "signals/noExtras": true,
+          "signals/matched": true
+        },
+        "tolerance": 0,
+        "settlements": 1
+      }
+    },
+    {
+      "id": "reverse",
+      "source": "author",
+      "initial": "reset",
+      "steps": [
+        {"type": "click", "view": "left", "durationMs": 0, "timeoutMs": 6000},
+        {"type": "click", "target": "s7", "part": "rocker", "durationMs": 90, "timeoutMs": 6000},
+        {"type": "click", "target": "s6", "part": "rocker", "durationMs": 90, "timeoutMs": 6000},
+        {"type": "click", "view": "right", "durationMs": 0, "timeoutMs": 6000},
+        {"type": "click", "target": "s5", "part": "rocker", "durationMs": 90, "timeoutMs": 6000},
+        {"type": "click", "target": "s3", "part": "rocker", "durationMs": 90, "timeoutMs": 6000},
+        {"type": "click", "view": "whole", "durationMs": 0, "timeoutMs": 6000},
+        {"type": "click", "target": "s1", "part": "rocker", "durationMs": 90, "timeoutMs": 6000}
+      ],
+      "observeMs": 900,
+      "expected": {
+        "raw": {
+          "signals/switch1": true,
+          "signals/lamp1": true,
+          "signals/switch2": false,
+          "signals/lamp2": true,
+          "signals/switch3": true,
+          "signals/lamp3": true,
+          "signals/switch4": false,
+          "signals/lamp4": false,
+          "signals/switch5": true,
+          "signals/lamp5": false,
+          "signals/switch6": true,
+          "signals/lamp6": false,
+          "signals/switch7": true,
+          "signals/lamp7": true,
+          "signals/switch8": false,
+          "signals/lamp8": false,
+          "signals/active6": false,
+          "signals/cross": false,
+          "signals/allTargets": true,
+          "signals/noExtras": true,
+          "signals/matched": true
+        },
+        "tolerance": 0,
+        "settlements": 1
+      }
+    }
+  ]
+}

@@ -1,0 +1,195 @@
+{
+  "schemaVersion": 1,
+  "levelId": "e2-garden",
+  "revision": 1,
+  "seed": 5502,
+  "cases": [
+    {
+      "id": "on-shelf",
+      "source": "author",
+      "initial": "reset",
+      "steps": [
+        {"type":"click","view":"whole","durationMs":0,"timeoutMs":6000},
+        {"type":"wait","durationMs":370,"timeoutMs":6000}
+      ],
+      "observeMs": 400,
+      "expected": {
+        "settlements": 0,
+        "tolerance": 0.00001,
+        "raw": {
+          "controls/bottle/trigger/activations": 0,
+          "signals/activations": 0,
+          "signals/wet1": false,
+          "signals/wet2": false,
+          "signals/wet3": false,
+          "signals/allWet": false,
+          "signals/aligned2": true,
+          "signals/free": true
+        }
+      }
+    },
+    {
+      "id": "still-dragging",
+      "source": "author",
+      "initial": "reset",
+      "steps": [
+        {"type":"click","view":"whole","durationMs":0,"timeoutMs":6000},
+        {"type":"down","target":"bottle","durationMs":30,"timeoutMs":6000},
+        {"type":"move","world":[0.4,0.4453906,-0.345],"durationMs":520,"timeoutMs":6000},
+        {"type":"wait","durationMs":330,"timeoutMs":6000}
+      ],
+      "observeMs": 400,
+      "expected": {
+        "settlements": 0,
+        "tolerance": 0.00001,
+        "raw": {
+          "controls/bottle/trigger/activations": 0,
+          "signals/activations": 0,
+          "signals/wet1": false,
+          "signals/wet2": false,
+          "signals/wet3": false,
+          "signals/allWet": false,
+          "signals/free": false,
+          "signals/aligned3": true,
+          "signals/ready3": false
+        }
+      }
+    },
+    {
+      "id": "between-pots",
+      "source": "author",
+      "initial": "reset",
+      "steps": [
+        {"type":"click","view":"whole","durationMs":0,"timeoutMs":6000},
+        {"type":"wait","durationMs":370,"timeoutMs":6000},
+        {"type":"down","target":"bottle","durationMs":30,"timeoutMs":6000},
+        {"type":"move","world":[0.2,0.4453906,-0.345],"durationMs":490,"timeoutMs":6000},
+        {"type":"up","world":[0.2,0.4453906,-0.345],"durationMs":0,"timeoutMs":6000},
+        {"type":"wait","durationMs":460,"timeoutMs":6000},
+        {"type":"click","target":"bottle","part":"trigger","durationMs":60,"timeoutMs":6000}
+      ],
+      "observeMs": 400,
+      "expected": {
+        "settlements": 0,
+        "tolerance": 0.00001,
+        "raw": {
+          "controls/bottle/trigger/activations": 1,
+          "signals/activations": 1,
+          "signals/wet1": false,
+          "signals/wet2": false,
+          "signals/wet3": false,
+          "signals/allWet": false,
+          "signals/aligned1": false,
+          "signals/aligned2": false,
+          "signals/aligned3": false,
+          "signals/free": true
+        }
+      }
+    },
+    {
+      "id": "slip-off",
+      "source": "author",
+      "initial": "reset",
+      "steps": [
+        {"type":"click","view":"trigger","durationMs":0,"timeoutMs":6000},
+        {"type":"wait","durationMs":420,"timeoutMs":6000},
+        {"type":"down","target":"bottle","part":"trigger","durationMs":125,"timeoutMs":6000},
+        {"type":"move","target":"bottle","part":"trigger","deltaView":[0.215,0],"durationMs":310,"timeoutMs":6000},
+        {"type":"up","target":"bottle","part":"trigger","deltaView":[0.215,0],"durationMs":0,"timeoutMs":6000}
+      ],
+      "observeMs": 400,
+      "expected": {
+        "settlements": 0,
+        "tolerance": 0.00001,
+        "raw": {
+          "controls/bottle/trigger/activations": 0,
+          "signals/activations": 0,
+          "signals/wet1": false,
+          "signals/wet2": false,
+          "signals/wet3": false,
+          "signals/allWet": false,
+          "controls/bottle/trigger/active": false,
+          "controls/bottle/trigger/q": 0
+        }
+      }
+    },
+    {
+      "id": "bee-crossing",
+      "source": "author",
+      "initial": "reset",
+      "steps": [
+        {"type":"click","view":"whole","durationMs":0,"timeoutMs":6000},
+        {"type":"wait","durationMs":370,"timeoutMs":6000},
+        {"type":"click","target":"bottle","part":"trigger","durationMs":4140,"timeoutMs":8140}
+      ],
+      "observeMs": 400,
+      "expected": {
+        "settlements": 0,
+        "tolerance": 0.00001,
+        "raw": {
+          "controls/bottle/trigger/activations": 1,
+          "signals/activations": 1,
+          "signals/wet1": false,
+          "signals/wet2": false,
+          "signals/wet3": false,
+          "signals/allWet": false,
+          "signals/aligned2": true
+        }
+      }
+    },
+    {
+      "id": "same-twice",
+      "source": "author",
+      "initial": "reset",
+      "steps": [
+        {"type":"click","view":"whole","durationMs":0,"timeoutMs":6000},
+        {"type":"wait","durationMs":370,"timeoutMs":6000},
+        {"type":"click","target":"bottle","part":"trigger","durationMs":55,"timeoutMs":6000},
+        {"type":"wait","durationMs":235,"timeoutMs":6000},
+        {"type":"click","target":"bottle","part":"trigger","durationMs":55,"timeoutMs":6000}
+      ],
+      "observeMs": 400,
+      "expected": {
+        "settlements": 0,
+        "tolerance": 0.00001,
+        "raw": {
+          "controls/bottle/trigger/activations": 2,
+          "signals/activations": 2,
+          "signals/wet1": false,
+          "signals/wet2": true,
+          "signals/wet3": false,
+          "signals/allWet": false
+        }
+      }
+    },
+    {
+      "id": "two-of-three",
+      "source": "author",
+      "initial": "reset",
+      "steps": [
+        {"type":"click","view":"whole","durationMs":0,"timeoutMs":6000},
+        {"type":"wait","durationMs":370,"timeoutMs":6000},
+        {"type":"click","target":"bottle","part":"trigger","durationMs":55,"timeoutMs":6000},
+        {"type":"down","target":"bottle","durationMs":30,"timeoutMs":6000},
+        {"type":"move","world":[0.4,0.4453906,-0.345],"durationMs":490,"timeoutMs":6000},
+        {"type":"up","world":[0.4,0.4453906,-0.345],"durationMs":0,"timeoutMs":6000},
+        {"type":"wait","durationMs":380,"timeoutMs":6000},
+        {"type":"click","target":"bottle","part":"trigger","durationMs":55,"timeoutMs":6000}
+      ],
+      "observeMs": 400,
+      "expected": {
+        "settlements": 0,
+        "tolerance": 0.00001,
+        "raw": {
+          "controls/bottle/trigger/activations": 2,
+          "signals/activations": 2,
+          "signals/wet1": false,
+          "signals/wet2": true,
+          "signals/wet3": true,
+          "signals/allWet": false,
+          "signals/aligned3": true
+        }
+      }
+    }
+  ]
+}

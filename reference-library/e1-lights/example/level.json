@@ -1,0 +1,570 @@
+{
+  "schemaVersion": 1,
+  "id": "e1-lights",
+  "revision": 1,
+  "seed": 5501,
+  "scene": {
+    "template": "studio@1",
+    "art": "art@1",
+    "title": "环灯谜盒",
+    "task": "点拨片，翻转两侧灯和虚线远端灯。拨片亮光代表顺时针下一圈。双圈要亮，单圈要灭。",
+    "gravity": [0, -9.81, 0],
+    "camera": "perspective",
+    "framing": {
+      "profile": "mild@1",
+      "min": [-0.292, 0, -0.292],
+      "max": [0.292, 0.108, 0.292]
+    },
+    "orbit": {
+      "center": [0, 0.064, 0],
+      "yawLimit": 100,
+      "minPitch": 27,
+      "maxPitch": 89,
+      "minZoom": 0.75,
+      "maxZoom": 6,
+      "pan": {
+        "limit": 0.29
+      },
+      "views": [
+        {
+          "id": "whole",
+          "label": "全盘",
+          "center": [0, 0.067, 0],
+          "yaw": 0,
+          "pitch": 75,
+          "zoom": 1.29
+        },
+        {
+          "id": "left",
+          "label": "左半盘",
+          "center": [-0.126, 0.088, 0],
+          "yaw": 0,
+          "pitch": 88,
+          "zoom": 1.63
+        },
+        {
+          "id": "right",
+          "label": "右半盘",
+          "center": [0.126, 0.088, 0],
+          "yaw": 0,
+          "pitch": 88,
+          "zoom": 1.63
+        }
+      ]
+    }
+  },
+  "objects": [
+    {
+      "id": "chest",
+      "prefab": "box@1",
+      "position": [0, 0.04, 0],
+      "size": [0.584, 0.08, 0.584],
+      "physics": {
+        "type": "fixed",
+        "material": "wood",
+        "collider": {"shape": "cylinder", "size": [0.584, 0.08, 0.584]}
+      }
+    },
+    {
+      "id": "s1",
+      "prefab": "box@1",
+      "position": [-0.0773021, 0.091, -0.1866237],
+      "rotation": [-90, -90, 0],
+      "size": [0.022, 0.09, 0.08999],
+      "physics": {
+        "type": "fixed",
+        "material": "plastic"
+      },
+      "controls": [
+        {
+          "id": "rocker",
+          "part": "rocker",
+          "type": "toggle",
+          "min": -15,
+          "max": 0,
+          "initial": -15
+        }
+      ]
+    },
+    {
+      "id": "s2",
+      "prefab": "box@1",
+      "position": [0.0773021, 0.091, -0.1866237],
+      "rotation": [-90, -90, 0],
+      "size": [0.022, 0.09, 0.08999],
+      "physics": {
+        "type": "fixed",
+        "material": "plastic"
+      },
+      "controls": [
+        {
+          "id": "rocker",
+          "part": "rocker",
+          "type": "toggle",
+          "min": -15,
+          "max": 0,
+          "initial": -15
+        }
+      ]
+    },
+    {
+      "id": "s3",
+      "prefab": "box@1",
+      "position": [0.1866237, 0.091, -0.0773021],
+      "rotation": [-90, -90, 0],
+      "size": [0.022, 0.09, 0.08999],
+      "physics": {
+        "type": "fixed",
+        "material": "plastic"
+      },
+      "controls": [
+        {
+          "id": "rocker",
+          "part": "rocker",
+          "type": "toggle",
+          "min": -15,
+          "max": 0,
+          "initial": -15
+        }
+      ]
+    },
+    {
+      "id": "s4",
+      "prefab": "box@1",
+      "position": [0.1866237, 0.091, 0.0773021],
+      "rotation": [-90, -90, 0],
+      "size": [0.022, 0.09, 0.08999],
+      "physics": {
+        "type": "fixed",
+        "material": "plastic"
+      },
+      "controls": [
+        {
+          "id": "rocker",
+          "part": "rocker",
+          "type": "toggle",
+          "min": -15,
+          "max": 0,
+          "initial": -15
+        }
+      ]
+    },
+    {
+      "id": "s5",
+      "prefab": "box@1",
+      "position": [0.0773021, 0.091, 0.1866237],
+      "rotation": [-90, -90, 0],
+      "size": [0.022, 0.09, 0.08999],
+      "physics": {
+        "type": "fixed",
+        "material": "plastic"
+      },
+      "controls": [
+        {
+          "id": "rocker",
+          "part": "rocker",
+          "type": "toggle",
+          "min": -15,
+          "max": 0,
+          "initial": -15
+        }
+      ]
+    },
+    {
+      "id": "s6",
+      "prefab": "box@1",
+      "position": [-0.0773021, 0.091, 0.1866237],
+      "rotation": [-90, -90, 0],
+      "size": [0.022, 0.09, 0.08999],
+      "physics": {
+        "type": "fixed",
+        "material": "plastic"
+      },
+      "controls": [
+        {
+          "id": "rocker",
+          "part": "rocker",
+          "type": "toggle",
+          "min": -15,
+          "max": 0,
+          "initial": -15
+        }
+      ]
+    },
+    {
+      "id": "s7",
+      "prefab": "box@1",
+      "position": [-0.1866237, 0.091, 0.0773021],
+      "rotation": [-90, -90, 0],
+      "size": [0.022, 0.09, 0.08999],
+      "physics": {
+        "type": "fixed",
+        "material": "plastic"
+      },
+      "controls": [
+        {
+          "id": "rocker",
+          "part": "rocker",
+          "type": "toggle",
+          "min": -15,
+          "max": 0,
+          "initial": -15
+        }
+      ]
+    },
+    {
+      "id": "s8",
+      "prefab": "box@1",
+      "position": [-0.1866237, 0.091, -0.0773021],
+      "rotation": [-90, -90, 0],
+      "size": [0.022, 0.09, 0.08999],
+      "physics": {
+        "type": "fixed",
+        "material": "plastic"
+      },
+      "controls": [
+        {
+          "id": "rocker",
+          "part": "rocker",
+          "type": "toggle",
+          "min": -15,
+          "max": 0,
+          "initial": -15
+        }
+      ]
+    }
+  ],
+  "zones": [],
+  "signals": [
+    {
+      "id": "switch1",
+      "kind": "input",
+      "object": "s1",
+      "control": "rocker",
+      "property": "on"
+    },
+    {
+      "id": "active1",
+      "kind": "input",
+      "object": "s1",
+      "control": "rocker",
+      "property": "active"
+    },
+    {
+      "id": "off1",
+      "kind": "not",
+      "sources": ["switch1"]
+    },
+    {
+      "id": "switch2",
+      "kind": "input",
+      "object": "s2",
+      "control": "rocker",
+      "property": "on"
+    },
+    {
+      "id": "active2",
+      "kind": "input",
+      "object": "s2",
+      "control": "rocker",
+      "property": "active"
+    },
+    {
+      "id": "off2",
+      "kind": "not",
+      "sources": ["switch2"]
+    },
+    {
+      "id": "switch3",
+      "kind": "input",
+      "object": "s3",
+      "control": "rocker",
+      "property": "on"
+    },
+    {
+      "id": "active3",
+      "kind": "input",
+      "object": "s3",
+      "control": "rocker",
+      "property": "active"
+    },
+    {
+      "id": "off3",
+      "kind": "not",
+      "sources": ["switch3"]
+    },
+    {
+      "id": "switch4",
+      "kind": "input",
+      "object": "s4",
+      "control": "rocker",
+      "property": "on"
+    },
+    {
+      "id": "active4",
+      "kind": "input",
+      "object": "s4",
+      "control": "rocker",
+      "property": "active"
+    },
+    {
+      "id": "off4",
+      "kind": "not",
+      "sources": ["switch4"]
+    },
+    {
+      "id": "switch5",
+      "kind": "input",
+      "object": "s5",
+      "control": "rocker",
+      "property": "on"
+    },
+    {
+      "id": "active5",
+      "kind": "input",
+      "object": "s5",
+      "control": "rocker",
+      "property": "active"
+    },
+    {
+      "id": "off5",
+      "kind": "not",
+      "sources": ["switch5"]
+    },
+    {
+      "id": "switch6",
+      "kind": "input",
+      "object": "s6",
+      "control": "rocker",
+      "property": "on"
+    },
+    {
+      "id": "active6",
+      "kind": "input",
+      "object": "s6",
+      "control": "rocker",
+      "property": "active"
+    },
+    {
+      "id": "off6",
+      "kind": "not",
+      "sources": ["switch6"]
+    },
+    {
+      "id": "switch7",
+      "kind": "input",
+      "object": "s7",
+      "control": "rocker",
+      "property": "on"
+    },
+    {
+      "id": "active7",
+      "kind": "input",
+      "object": "s7",
+      "control": "rocker",
+      "property": "active"
+    },
+    {
+      "id": "off7",
+      "kind": "not",
+      "sources": ["switch7"]
+    },
+    {
+      "id": "switch8",
+      "kind": "input",
+      "object": "s8",
+      "control": "rocker",
+      "property": "on"
+    },
+    {
+      "id": "active8",
+      "kind": "input",
+      "object": "s8",
+      "control": "rocker",
+      "property": "active"
+    },
+    {
+      "id": "off8",
+      "kind": "not",
+      "sources": ["switch8"]
+    },
+    {
+      "id": "cross",
+      "kind": "select",
+      "sources": ["switch1", "off5", "switch5"]
+    },
+    {
+      "id": "lamp1",
+      "kind": "select",
+      "sources": ["switch1", "off2", "switch2"]
+    },
+    {
+      "id": "lamp2",
+      "kind": "select",
+      "sources": ["switch2", "off3", "switch3"]
+    },
+    {
+      "id": "lamp3",
+      "kind": "select",
+      "sources": ["switch3", "off4", "switch4"]
+    },
+    {
+      "id": "lamp4",
+      "kind": "select",
+      "sources": ["cross", "off4", "switch4"]
+    },
+    {
+      "id": "dark4",
+      "kind": "not",
+      "sources": ["lamp4"]
+    },
+    {
+      "id": "lamp5",
+      "kind": "select",
+      "sources": ["switch5", "off6", "switch6"]
+    },
+    {
+      "id": "dark5",
+      "kind": "not",
+      "sources": ["lamp5"]
+    },
+    {
+      "id": "lamp6",
+      "kind": "select",
+      "sources": ["switch6", "off7", "switch7"]
+    },
+    {
+      "id": "dark6",
+      "kind": "not",
+      "sources": ["lamp6"]
+    },
+    {
+      "id": "lamp7",
+      "kind": "select",
+      "sources": ["switch7", "off8", "switch8"]
+    },
+    {
+      "id": "lamp8",
+      "kind": "select",
+      "sources": ["cross", "off8", "switch8"]
+    },
+    {
+      "id": "dark8",
+      "kind": "not",
+      "sources": ["lamp8"]
+    },
+    {
+      "id": "allTargets",
+      "kind": "and",
+      "sources": ["lamp1", "lamp2", "lamp3", "lamp7"]
+    },
+    {
+      "id": "noExtras",
+      "kind": "and",
+      "sources": ["dark4", "dark5", "dark6", "dark8"]
+    },
+    {
+      "id": "matched",
+      "kind": "and",
+      "sources": ["allTargets", "noExtras"]
+    }
+  ],
+  "outputs": [
+    {
+      "type": "indicator",
+      "mode": "lamp",
+      "source": "lamp1",
+      "object": "s1",
+      "control": "rocker",
+      "label": "灯 1",
+      "color": "#FFAD2B"
+    },
+    {
+      "type": "indicator",
+      "mode": "lamp",
+      "source": "lamp2",
+      "object": "s2",
+      "control": "rocker",
+      "label": "灯 2",
+      "color": "#FFAD2B"
+    },
+    {
+      "type": "indicator",
+      "mode": "lamp",
+      "source": "lamp3",
+      "object": "s3",
+      "control": "rocker",
+      "label": "灯 3",
+      "color": "#FFAD2B"
+    },
+    {
+      "type": "indicator",
+      "mode": "lamp",
+      "source": "lamp4",
+      "object": "s4",
+      "control": "rocker",
+      "label": "灯 4",
+      "color": "#FB482F"
+    },
+    {
+      "type": "indicator",
+      "mode": "lamp",
+      "source": "lamp5",
+      "object": "s5",
+      "control": "rocker",
+      "label": "灯 5",
+      "color": "#FB482F"
+    },
+    {
+      "type": "indicator",
+      "mode": "lamp",
+      "source": "lamp6",
+      "object": "s6",
+      "control": "rocker",
+      "label": "灯 6",
+      "color": "#FB482F"
+    },
+    {
+      "type": "indicator",
+      "mode": "lamp",
+      "source": "lamp7",
+      "object": "s7",
+      "control": "rocker",
+      "label": "灯 7",
+      "color": "#FFAD2B"
+    },
+    {
+      "type": "indicator",
+      "mode": "lamp",
+      "source": "lamp8",
+      "object": "s8",
+      "control": "rocker",
+      "label": "灯 8",
+      "color": "#FB482F"
+    },
+    {
+      "type": "indicator",
+      "mode": "text",
+      "source": "allTargets",
+      "label": "双圈全亮"
+    },
+    {
+      "type": "indicator",
+      "mode": "text",
+      "source": "noExtras",
+      "label": "单圈全灭"
+    }
+  ],
+  "winCondition": {
+    "type": "state",
+    "source": "matched",
+    "op": "==",
+    "value": true
+  },
+  "onWin": [
+    {
+      "type": "showSuccess",
+      "message": "四盏灯点亮，谜盒开锁！"
+    }
+  ]
+}

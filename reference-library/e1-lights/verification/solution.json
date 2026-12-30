@@ -1,0 +1,15 @@
+{
+  "schemaVersion": 1,
+  "levelId": "e1-lights",
+  "revision": 1,
+  "seed": 5501,
+  "timeoutMs": 19000,
+  "steps": [
+    {"type": "click", "view": "whole", "durationMs": 0, "timeoutMs": 6000},
+    {"type": "click", "target": "s1", "part": "rocker", "durationMs": 90, "timeoutMs": 6000},
+    {"type": "click", "target": "s3", "part": "rocker", "durationMs": 90, "timeoutMs": 6000},
+    {"type": "click", "target": "s5", "part": "rocker", "durationMs": 90, "timeoutMs": 6000},
+    {"type": "click", "target": "s6", "part": "rocker", "durationMs": 90, "timeoutMs": 6000},
+    {"type": "click", "target": "s7", "part": "rocker", "durationMs": 90, "timeoutMs": 6000}
+  ]
+}

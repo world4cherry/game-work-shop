@@ -1,0 +1,353 @@
+{
+  "schemaVersion": 1,
+  "id": "e3-air-hockey",
+  "revision": 1,
+  "seed": 5503,
+  "scene": {
+    "template": "studio@1",
+    "art": "art@1",
+    "title": "桌上气垫球",
+    "task": "拖动橙色击槌，擦过蓝球一侧，借边板打进对面球槽。松开击槌，等球停稳。",
+    "gravity": [0, -9.81, 0],
+    "camera": "perspective",
+    "framing": {
+      "profile": "mild@1",
+      "min": [-2.1, -0.48, -2.97],
+      "max": [2.1, 0.48, 2.1]
+    },
+    "orbit": {
+      "center": [0, 0.04, -0.425],
+      "yawLimit": 115,
+      "minPitch": 22,
+      "maxPitch": 89,
+      "minZoom": 0.8,
+      "maxZoom": 3,
+      "pan": {
+        "limit": 1.7
+      },
+      "views": [
+        {
+          "id": "whole",
+          "label": "全台",
+          "center": [0, 0.04, -0.425],
+          "yaw": 0,
+          "pitch": 61,
+          "zoom": 1.25
+        },
+        {
+          "id": "top",
+          "label": "俯看",
+          "center": [0, 0.06, -0.185],
+          "yaw": 0,
+          "pitch": 88,
+          "zoom": 1.24
+        },
+        {
+          "id": "shot",
+          "label": "开球",
+          "center": [0, 0.07, 0.6],
+          "yaw": 0,
+          "pitch": 85,
+          "zoom": 1.98
+        }
+      ]
+    }
+  },
+  "objects": [
+    {
+      "id": "hand",
+      "prefab": "box@1",
+      "position": [0, 0.155, 1.15],
+      "size": [0.45, 0.3, 0.45],
+      "physics": {
+        "type": "kinematic",
+        "material": "plastic",
+        "friction": 0.015,
+        "restitution": 0.65,
+        "collider": {"shape": "cylinder", "size": [0.45, 0.3, 0.45]},
+        "translations": [true, false, true]
+      },
+      "behaviors": [
+        {
+          "type": "drag",
+          "plane": "XZ",
+          "canPush": true,
+          "maxPushForce": 35
+        }
+      ],
+      "tags": ["equipment"]
+    },
+    {
+      "id": "puck",
+      "prefab": "box@1",
+      "position": [0, 0.04, 0.47],
+      "size": [0.28, 0.08, 0.28],
+      "physics": {
+        "type": "dynamic",
+        "material": "plastic",
+        "friction": 0.01,
+        "restitution": 0.68,
+        "collider": {"shape": "cylinder", "size": [0.28, 0.08, 0.28]},
+        "mass": 0.1,
+        "pushable": true,
+        "damping": 0.14,
+        "angularDamping": 3,
+        "rotations": [false, true, false]
+      },
+      "tags": ["play", "equipment"]
+    },
+    {
+      "id": "floor",
+      "prefab": "box@1",
+      "position": [0, -0.07, 0.025],
+      "size": [4, 0.14, 3.95],
+      "physics": {
+        "type": "fixed",
+        "material": "plastic",
+        "friction": 0.01,
+        "restitution": 0
+      }
+    },
+    {
+      "id": "beam",
+      "prefab": "box@1",
+      "position": [0, 0.2, 0],
+      "size": [4, 0.12, 0.09],
+      "physics": {
+        "type": "fixed",
+        "material": "metal",
+        "friction": 0.025,
+        "restitution": 0.3
+      }
+    },
+    {
+      "id": "wallA",
+      "prefab": "box@1",
+      "position": [-2.05, 0.2, 0],
+      "size": [0.1, 0.55, 4.1],
+      "physics": {
+        "type": "fixed",
+        "material": "metal",
+        "friction": 0.025,
+        "restitution": 0.85
+      }
+    },
+    {
+      "id": "wallB",
+      "prefab": "box@1",
+      "position": [2.05, 0.2, 0],
+      "size": [0.1, 0.55, 4.1],
+      "physics": {
+        "type": "fixed",
+        "material": "metal",
+        "friction": 0.025,
+        "restitution": 0.85
+      }
+    },
+    {
+      "id": "near",
+      "prefab": "box@1",
+      "position": [0, 0.2, 2.05],
+      "size": [4, 0.55, 0.1],
+      "physics": {
+        "type": "fixed",
+        "material": "metal",
+        "friction": 0.025,
+        "restitution": 0.85
+      }
+    },
+    {
+      "id": "farA",
+      "prefab": "box@1",
+      "position": [-1.4, 0.1, -2],
+      "size": [1.2, 0.6, 0.1],
+      "physics": {
+        "type": "fixed",
+        "material": "metal",
+        "friction": 0.025,
+        "restitution": 0.85
+      }
+    },
+    {
+      "id": "farB",
+      "prefab": "box@1",
+      "position": [1.4, 0.1, -2],
+      "size": [1.2, 0.6, 0.1],
+      "physics": {
+        "type": "fixed",
+        "material": "metal",
+        "friction": 0.025,
+        "restitution": 0.85
+      }
+    },
+    {
+      "id": "tray",
+      "prefab": "box@1",
+      "position": [0, -0.42, -2.43],
+      "size": [1.6, 0.12, 0.96],
+      "physics": {
+        "type": "fixed",
+        "material": "rubber",
+        "friction": 0.8,
+        "restitution": 0
+      }
+    },
+    {
+      "id": "trayA",
+      "prefab": "box@1",
+      "position": [-0.845, 0, -2.4575],
+      "size": [0.1, 0.86, 0.815],
+      "physics": {
+        "type": "fixed",
+        "material": "rubber",
+        "friction": 0.8,
+        "restitution": 0
+      }
+    },
+    {
+      "id": "trayB",
+      "prefab": "box@1",
+      "position": [0.845, 0, -2.4575],
+      "size": [0.1, 0.86, 0.815],
+      "physics": {
+        "type": "fixed",
+        "material": "rubber",
+        "friction": 0.8,
+        "restitution": 0
+      }
+    },
+    {
+      "id": "end",
+      "prefab": "box@1",
+      "position": [0, 0, -2.915],
+      "size": [1.6, 0.86, 0.1],
+      "physics": {
+        "type": "fixed",
+        "material": "rubber",
+        "friction": 0.8,
+        "restitution": 0
+      }
+    },
+    {
+      "id": "post",
+      "prefab": "box@1",
+      "position": [0, 0.16, -0.88],
+      "size": [0.42, 0.32, 0.42],
+      "physics": {
+        "type": "fixed",
+        "material": "rubber",
+        "friction": 0.015,
+        "restitution": 0.65,
+        "collider": {"shape": "cylinder", "size": [0.42, 0.32, 0.42]}
+      }
+    }
+  ],
+  "zones": [],
+  "signals": [
+    {
+      "id": "puckX",
+      "kind": "input",
+      "object": "puck",
+      "property": "x",
+      "unit": "m"
+    },
+    {
+      "id": "puckY",
+      "kind": "input",
+      "object": "puck",
+      "property": "y",
+      "unit": "m"
+    },
+    {
+      "id": "puckZ",
+      "kind": "input",
+      "object": "puck",
+      "property": "z",
+      "unit": "m"
+    },
+    {
+      "id": "across",
+      "kind": "between",
+      "sources": ["puckX"],
+      "range": [-0.66, 0.66]
+    },
+    {
+      "id": "onTray",
+      "kind": "between",
+      "sources": ["puckY"],
+      "range": [-0.345, -0.28]
+    },
+    {
+      "id": "through",
+      "kind": "between",
+      "sources": ["puckZ"],
+      "range": [-2.73, -2.09]
+    },
+    {
+      "id": "inSlot",
+      "kind": "and",
+      "sources": ["across", "onTray", "through"]
+    },
+    {
+      "id": "held",
+      "kind": "input",
+      "object": "hand",
+      "property": "dragging"
+    },
+    {
+      "id": "released",
+      "kind": "not",
+      "sources": ["held"]
+    }
+  ],
+  "outputs": [
+    {
+      "type": "indicator",
+      "source": "inSlot",
+      "label": "球已入槽",
+      "mode": "text"
+    },
+    {
+      "type": "indicator",
+      "source": "released",
+      "label": "已松槌",
+      "mode": "text"
+    }
+  ],
+  "winCondition": {
+    "type": "hold",
+    "seconds": 0.25,
+    "child": {
+      "type": "all",
+      "children": [
+        {
+          "type": "state",
+          "source": "inSlot",
+          "op": "==",
+          "value": true
+        },
+        {
+          "type": "targetsValid",
+          "tag": "play",
+          "requirePresent": true
+        },
+        {
+          "type": "allReleased",
+          "tag": "equipment"
+        },
+        {
+          "type": "still",
+          "tag": "play",
+          "linear": 0.08,
+          "angular": 0.4
+        }
+      ]
+    }
+  },
+  "onWin": [
+    {
+      "type": "showSuccess",
+      "message": "球已落稳，漂亮的一击！"
+    }
+  ]
+}

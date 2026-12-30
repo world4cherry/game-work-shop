@@ -1,4 +1,5 @@
 /** D 系列试玩装配。仅打包指定原生配置、模型、应用代码与许可。 */
+import {lesson, selectSeries} from '../catalog.mjs'
 import { createRequire } from 'node:module'
 import { createServer } from 'node:http'
 import { createHash } from 'node:crypto'
@@ -22,16 +23,13 @@ const args = parseArgs({ options: {
   check: { type: 'boolean' }, only: { type: 'string' }
 } }).values
 
-const lessons = { d1: ['d1-radio', 4401], d2: ['d2-toaster', 4402], d3: ['d3-harbor', 4413] }
-if (args.only && !Object.hasOwn(lessons,args.only)) throw Error('请指定 d2、d3 或 d1')
+const lessons = selectSeries('D',args.only)
 if ([args.check, args.out, args.offline].filter(Boolean).length > 1) throw Error('每次只选择一种输出')
 const index = json(join(catalog, 'assets.json')).assets
 const files = new Map(), models = new Map(), games = {}
-for (const [key, [id, seed]] of Object.entries(lessons)) {
-  if (args.only && key !== args.only) continue
-  const dir = resolve(here, '..', id, 'example')
-  const level = json(join(dir, 'level.json')), layout = json(join(dir, 'layout.json'))
-  if (level.id !== id || level.revision !== 1 || level.seed !== seed) throw Error('请核对案例版本及种子 '+id)
+for (const entry of lessons) {
+  const key = entry.code.toLowerCase()
+  const {level,layout} = lesson(entry)
   validate('Level', level)
   const rows = [...new Set(layout.placements.map(p => p.asset))].map(id => {
     const a = index.find(m => m.id === id)

@@ -1,4 +1,5 @@
-/** C 系列独立应用。只读取当前三份案例、目录资源和已安装的工坊模块。 */
+/** C 系列试玩。按参考库登记装配，媒体只由收录机应用读取。 */
+import {lesson, selectSeries} from '../catalog.mjs'
 import {createRequire} from 'node:module'
 import {createServer} from 'node:http'
 import {createHash} from 'node:crypto'
@@ -20,14 +21,12 @@ const json = path => JSON.parse(readFileSync(path, 'utf8'))
 const sha = bytes => createHash('sha256').update(bytes).digest('hex')
 const options = parseArgs({options:{port:{type:'string',default:'4286'},out:{type:'string'},check:{type:'boolean'}}}).values
 const assets = json(resolve(root, 'art-review/catalog/assets.json')).assets
-const sets = [['c1-pumps',4301],['c2-kettle',4302],['c3-radio',4303]]
+const sets=selectSeries('C')
 const files = new Map()
 const models = new Map()
 const games = {}
-for (const [id, seed] of sets) {
-  const dir = resolve(here,'..',id,'example')
-  const level = json(join(dir,'level.json')), layout = json(join(dir,'layout.json'))
-  if (level.id!==id || level.revision!==1 || level.seed!==seed) throw Error('案例修订或种子不匹配 '+id)
+for (const entry of sets) {
+  const {level,layout}=lesson(entry)
   validate('Level',level)
   const rows = [...new Set(layout.placements.map(p=>p.asset))].map(key=>{
     const a = assets.find(x=>x.id===key)
@@ -41,7 +40,7 @@ for (const [id, seed] of sets) {
   })
   const art = {...layout,assets:withPartDigests(layout.placements,rows)}
   validateArt(art,level)
-  games[id.slice(0,2)]={level,art}
+  games[entry.code.toLowerCase()]={level,art}
 }
 for(const key of ['intro','weather','story','science','letter','sample']){
   const path = 'programs/'+key+'.mp3'
@@ -58,7 +57,7 @@ const {outputFiles} = await local('esbuild').build({
 })
 for(const file of outputFiles)files.set('player'+extname(file.path),file.contents)
 const bytes=[...files.values()].reduce((a,b)=>a+b.length,0)
-console.log('C1 / C2 / C3   '+files.size+' files · '+(bytes/1048576).toFixed(1)+' MiB')
+console.log('C 系列 · '+Object.keys(games).join(' / ')+' · '+files.size+' files · '+(bytes/1048576).toFixed(1)+' MiB')
 if (options.out) {
   const out=resolve(options.out)
   mkdirSync(out) // Only create a new directory, never touch an earlier build.

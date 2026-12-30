@@ -2,75 +2,9 @@
   "schemaVersion": 1,
   "series": "A+B+C+D+E+F",
   "baseline": "f80911831f53735b18d1039a07f448e3e1729acc",
-  "scope": "十八份独立关卡教材，不登记生产。原生规则见 examples，回放取点见 byReplayUsage，试玩扩展见 applications。",
+  "scope": "按 examples 登记当前主关，supplements 单列兼容变体。两类均不登记生产。byUsage 与 byReplayUsage 统计主关，byCapability 也可返回变体代码。",
   "capabilityGuide": "CAPABILITIES.md",
   "examples": [
-    {
-      "code": "A1",
-      "id": "a1-marble",
-      "revision": 2,
-      "seed": 4101,
-      "title": "弹珠清场",
-      "task": "两颗弹珠都拖出蓝框，松手停稳。拖空白处转视角。",
-      "topic": "拖出边界并停稳",
-      "keywords": [
-        "清空区域",
-        "去重计数",
-        "持续判定",
-        "掉落保护",
-        "拖放",
-        "物理碰撞",
-        "压线",
-        "转镜",
-        "自然透视",
-        "俯看",
-        "缩放"
-      ],
-      "geometry": "中央矩形与双重边框同界，小熊和箭头是静态装饰。",
-      "guide": "a1-marble/README.md",
-      "level": "a1-marble/example/level.json",
-      "layout": "a1-marble/example/layout.json",
-      "verification": {
-        "solution": "a1-marble/verification/solution.json",
-        "cases": "a1-marble/verification/acceptance.json",
-        "expectedSettlements": {
-          "idle": 0,
-          "one-left": 0,
-          "edge-overlap": 0,
-          "held-outside": 0,
-          "reacquire-after-view": 0
-        }
-      },
-      "capabilities": [
-        "studio@1",
-        "orbit@1",
-        "pointer@1",
-        "box@1",
-        "solid@1",
-        "impact@1",
-        "ball@1",
-        "drag@1",
-        "rock@1",
-        "hold@1",
-        "all@1",
-        "targetsValid@1",
-        "allReleased@1",
-        "still@1",
-        "countInZone@1",
-        "compare@1",
-        "showSuccess@1"
-      ],
-      "dependencyOnly": [
-        "pointer@1",
-        "solid@1"
-      ],
-      "models": [
-        "cozy-parts/tabletop@1",
-        "cozy-parts/marble@1"
-      ],
-      "parentRevision": 1,
-      "parentDirectory": "a1-marble/revisions/1/"
-    },
     {
       "code": "A2",
       "id": "a2-train",
@@ -137,7 +71,36 @@
         "cozy-parts/railway@1"
       ],
       "parentRevision": 1,
-      "parentDirectory": "a2-train/revisions/1/"
+      "parentDirectory": "a2-train/revisions/1/",
+      "teaching": [
+        {
+          "goal": "沿单轴停靠，松手后检查实际站位",
+          "paths": [
+            "/scene/template",
+            "/objects/0/behaviors/0/rail",
+            "/winCondition/children/0"
+          ],
+          "cases": [
+            "idle",
+            "still-holding",
+            "reacquire-after-view"
+          ]
+        },
+        {
+          "goal": "信号互斥，左右两站均为合法解",
+          "paths": [
+            "/objects/1/behaviors/0",
+            "/objects/2/behaviors/0",
+            "/winCondition/children/1"
+          ],
+          "cases": [
+            "wrong-side",
+            "both-lit",
+            "dark-station",
+            "restore-right"
+          ]
+        }
+      ]
     },
     {
       "code": "A3",
@@ -198,7 +161,33 @@
         "cozy-animals/cute-bee@1"
       ],
       "parentRevision": 1,
-      "parentDirectory": "a3-garden/revisions/1/"
+      "parentDirectory": "a3-garden/revisions/1/",
+      "teaching": [
+        {
+          "goal": "移动中点选并消除同类目标",
+          "paths": [
+            "/objects/0/behaviors/0",
+            "/objects/0/behaviors/1",
+            "/winCondition/children/0"
+          ],
+          "cases": [
+            "waiting",
+            "one-left",
+            "reacquire-after-view"
+          ]
+        },
+        {
+          "goal": "误碰后解除警示，保留送蝶进度",
+          "paths": [
+            "/objects/3/behaviors",
+            "/winCondition/children/1"
+          ],
+          "cases": [
+            "all-away-still-alert",
+            "calm-keeps-progress"
+          ]
+        }
+      ]
     },
     {
       "code": "B1",
@@ -280,7 +269,9 @@
           ],
           "cases": [
             "corner-push",
-            "retry-on-shelf"
+            "retry-on-shelf",
+            "idle",
+            "tap-only"
           ]
         },
         {
@@ -295,7 +286,8 @@
             "staircase",
             "wide-gap",
             "swap-and-shift",
-            "last-held"
+            "last-held",
+            "two-only"
           ]
         }
       ]
@@ -387,7 +379,9 @@
             "outside-wall",
             "one-in",
             "take-back",
-            "free-swap"
+            "free-swap",
+            "idle",
+            "side-push"
           ]
         },
         {
@@ -479,6 +473,7 @@
             "/scene/framing/max"
           ],
           "cases": [
+            "waiting",
             "push-only",
             "two-layers",
             "unreleased-top"
@@ -497,212 +492,6 @@
             "third-beside",
             "other-order",
             "rebuild"
-          ]
-        }
-      ]
-    },
-    {
-      "code": "C1",
-      "id": "c1-pumps",
-      "revision": 1,
-      "seed": 4301,
-      "title": "双泵配方",
-      "task": "按泵头取样。高粉瓶两次，矮青瓶一次，等泵头弹回再按。",
-      "topic": "独立计量、回程限制与满额停用",
-      "keywords": [
-        "泵头",
-        "按压",
-        "原处松手",
-        "移出取消",
-        "回弹",
-        "计数",
-        "限额",
-        "多种顺序",
-        "局部角色",
-        "弱透视",
-        "转镜",
-        "特写"
-      ],
-      "geometry": "两瓶各绑一个固定机身。同名泵头使用各自的关节端点，托盘和色点只提示用量。",
-      "guide": "c1-pumps/README.md",
-      "level": "c1-pumps/example/level.json",
-      "layout": "c1-pumps/example/layout.json",
-      "verification": {
-        "solution": "c1-pumps/verification/solution.json",
-        "cases": "c1-pumps/verification/acceptance.json",
-        "expectedSettlements": {
-          "idle": 0,
-          "holding": 0,
-          "slide-out": 0,
-          "long-once": 0,
-          "tall-full": 0,
-          "missing-last": 0,
-          "tall-first": 1,
-          "short-first": 1,
-          "switch-between": 1
-        }
-      },
-      "capabilities": [
-        "studio@1",
-        "orbit@1",
-        "pointer@1",
-        "box@1",
-        "solid@1",
-        "press@1",
-        "link@1",
-        "indicator@1",
-        "all@1",
-        "state@1",
-        "showSuccess@1"
-      ],
-      "dependencyOnly": [
-        "pointer@1",
-        "solid@1"
-      ],
-      "models": [
-        "nvidia-simready/cleaning-soapdispenser-d01@1",
-        "nvidia-simready/cleaning-soapdispenser-e01@1"
-      ],
-      "teaching": [
-        {
-          "goal": "区分按住、移出和有效激活，按机身分别计数",
-          "paths": [
-            "/objects/0/controls/0",
-            "/objects/1/controls/0",
-            "/links/0",
-            "/links/2",
-            "/signals/0",
-            "/signals/3",
-            "/outputs/0",
-            "/outputs/1"
-          ],
-          "cases": [
-            "idle",
-            "holding",
-            "slide-out",
-            "long-once"
-          ]
-        },
-        {
-          "goal": "限制用量，等两泵实际弹回，允许交换取样次序",
-          "paths": [
-            "/signals/1",
-            "/signals/2",
-            "/signals/4",
-            "/signals/5",
-            "/links/1",
-            "/links/3",
-            "/winCondition"
-          ],
-          "cases": [
-            "tall-full",
-            "missing-last",
-            "tall-first",
-            "short-first",
-            "switch-between"
-          ]
-        }
-      ]
-    },
-    {
-      "code": "C2",
-      "id": "c2-kettle",
-      "revision": 1,
-      "seed": 4302,
-      "title": "合盖再通电",
-      "task": "拖住壶盖边缘合严，松手后点手柄顶端的开关，保持通电。",
-      "topic": "沿弧合盖、松手提交与双向互锁",
-      "keywords": [
-        "壶盖",
-        "铰链",
-        "端点吸合",
-        "开关",
-        "点按切换",
-        "实时位置",
-        "提交值",
-        "输入许可",
-        "互锁",
-        "持续通电",
-        "弱透视",
-        "转镜",
-        "特写"
-      ],
-      "geometry": "壶盖和手柄开关是同一固定壶身上的两个可动部件。底座红窗不接收输入。",
-      "guide": "c2-kettle/README.md",
-      "level": "c2-kettle/example/level.json",
-      "layout": "c2-kettle/example/layout.json",
-      "verification": {
-        "solution": "c2-kettle/verification/solution.json",
-        "cases": "c2-kettle/verification/acceptance.json",
-        "expectedSettlements": {
-          "idle": 0,
-          "partly-closed": 0,
-          "preview-at-end": 0,
-          "closed-only": 0,
-          "switch-held": 0,
-          "switch-outside": 0,
-          "switch-off": 0,
-          "switch-on": 1
-        }
-      },
-      "capabilities": [
-        "studio@1",
-        "orbit@1",
-        "pointer@1",
-        "box@1",
-        "solid@1",
-        "hinge@1",
-        "toggle@1",
-        "link@1",
-        "indicator@1",
-        "hold@1",
-        "all@1",
-        "state@1",
-        "showSuccess@1"
-      ],
-      "dependencyOnly": [
-        "pointer@1",
-        "solid@1"
-      ],
-      "models": [
-        "nvidia-simready/kitchenware-kettle-x01@1"
-      ],
-      "teaching": [
-        {
-          "goal": "合盖时区分预览和提交，松手合严才开放电源",
-          "paths": [
-            "/objects/0/controls/0",
-            "/signals/0",
-            "/signals/1",
-            "/signals/2",
-            "/signals/3",
-            "/signals/4",
-            "/links/0",
-            "/outputs/0"
-          ],
-          "cases": [
-            "idle",
-            "partly-closed",
-            "preview-at-end",
-            "closed-only"
-          ]
-        },
-        {
-          "goal": "通电锁盖，断电解锁，点按结束后才累计保持时间",
-          "paths": [
-            "/objects/0/controls/1",
-            "/signals/5",
-            "/signals/6",
-            "/signals/7",
-            "/links/1",
-            "/outputs/1",
-            "/winCondition"
-          ],
-          "cases": [
-            "switch-held",
-            "switch-outside",
-            "switch-off",
-            "switch-on"
           ]
         }
       ]
@@ -2308,16 +2097,31 @@
       ]
     }
   ],
+  "supplements": [
+    {
+      "code": "F2-rock",
+      "id": "f2-rock",
+      "revision": 1,
+      "base": "F2",
+      "baseRevision": 1,
+      "seed": 5602,
+      "object": "blueL",
+      "from": "ball@1",
+      "to": "rock@1",
+      "guide": "f2-beads/README.md",
+      "topic": "在同一落珠关卡内比较球体与兼容别名，沿用原正解、错层和双珠反例"
+    }
+  ],
   "byCapability": {
+    "railway@1": [
+      "A2"
+    ],
     "studio@1": [
-      "A1",
       "A2",
       "A3",
       "B1",
       "B2",
       "B3",
-      "C1",
-      "C2",
       "C3",
       "D1",
       "D2",
@@ -2330,14 +2134,11 @@
       "F3"
     ],
     "orbit@1": [
-      "A1",
       "A2",
       "A3",
       "B1",
       "B2",
       "B3",
-      "C1",
-      "C2",
       "C3",
       "D1",
       "D2",
@@ -2350,14 +2151,11 @@
       "F3"
     ],
     "pointer@1": [
-      "A1",
       "A2",
       "A3",
       "B1",
       "B2",
       "B3",
-      "C1",
-      "C2",
       "C3",
       "D1",
       "D2",
@@ -2370,14 +2168,11 @@
       "F3"
     ],
     "box@1": [
-      "A1",
       "A2",
       "A3",
       "B1",
       "B2",
       "B3",
-      "C1",
-      "C2",
       "C3",
       "D1",
       "D2",
@@ -2390,14 +2185,11 @@
       "F3"
     ],
     "solid@1": [
-      "A1",
       "A2",
       "A3",
       "B1",
       "B2",
       "B3",
-      "C1",
-      "C2",
       "C3",
       "D1",
       "D2",
@@ -2408,25 +2200,8 @@
       "F1",
       "F2",
       "F3"
-    ],
-    "impact@1": [
-      "A1",
-      "B2",
-      "B3",
-      "D1",
-      "D2",
-      "D3",
-      "E1",
-      "E2",
-      "E3",
-      "F2"
-    ],
-    "ball@1": [
-      "A1",
-      "F2"
     ],
     "drag@1": [
-      "A1",
       "A2",
       "B1",
       "B2",
@@ -2435,99 +2210,6 @@
       "E2",
       "E3",
       "F1"
-    ],
-    "rock@1": [
-      "A1"
-    ],
-    "hold@1": [
-      "A1",
-      "B1",
-      "B2",
-      "B3",
-      "C2",
-      "D3",
-      "E3",
-      "F1",
-      "F2",
-      "F3"
-    ],
-    "all@1": [
-      "A1",
-      "A2",
-      "A3",
-      "B1",
-      "B2",
-      "B3",
-      "C1",
-      "C2",
-      "D3",
-      "E3",
-      "F1",
-      "F2",
-      "F3"
-    ],
-    "targetsValid@1": [
-      "A1",
-      "B1",
-      "B2",
-      "B3",
-      "D3",
-      "E3",
-      "F1",
-      "F2"
-    ],
-    "allReleased@1": [
-      "A1",
-      "A2",
-      "B1",
-      "B2",
-      "B3",
-      "D3",
-      "E3",
-      "F1"
-    ],
-    "still@1": [
-      "A1",
-      "B1",
-      "B2",
-      "B3",
-      "D3",
-      "E3",
-      "F2"
-    ],
-    "countInZone@1": [
-      "A1",
-      "B2"
-    ],
-    "compare@1": [
-      "A1",
-      "A2",
-      "A3",
-      "B1",
-      "B2"
-    ],
-    "showSuccess@1": [
-      "A1",
-      "A2",
-      "A3",
-      "B1",
-      "B2",
-      "B3",
-      "C1",
-      "C2",
-      "C3",
-      "D1",
-      "D2",
-      "D3",
-      "E1",
-      "E2",
-      "E3",
-      "F1",
-      "F2",
-      "F3"
-    ],
-    "railway@1": [
-      "A2"
     ],
     "click@1": [
       "A2",
@@ -2537,8 +2219,6 @@
     "indicator@1": [
       "A2",
       "A3",
-      "C1",
-      "C2",
       "C3",
       "D1",
       "D2",
@@ -2549,9 +2229,36 @@
       "F2",
       "F3"
     ],
+    "all@1": [
+      "A2",
+      "A3",
+      "B1",
+      "B2",
+      "B3",
+      "D3",
+      "E3",
+      "F1",
+      "F2",
+      "F3"
+    ],
+    "allReleased@1": [
+      "A2",
+      "B1",
+      "B2",
+      "B3",
+      "D3",
+      "E3",
+      "F1"
+    ],
     "any@1": [
       "A2",
       "F2"
+    ],
+    "compare@1": [
+      "A2",
+      "A3",
+      "B1",
+      "B2"
     ],
     "not@1": [
       "A2",
@@ -2563,6 +2270,23 @@
       "F1",
       "F2"
     ],
+    "showSuccess@1": [
+      "A2",
+      "A3",
+      "B1",
+      "B2",
+      "B3",
+      "C3",
+      "D1",
+      "D2",
+      "D3",
+      "E1",
+      "E2",
+      "E3",
+      "F1",
+      "F2",
+      "F3"
+    ],
     "wander@1": [
       "A3",
       "E2"
@@ -2573,10 +2297,51 @@
     "book@1": [
       "B1"
     ],
+    "hold@1": [
+      "B1",
+      "B2",
+      "B3",
+      "D3",
+      "E3",
+      "F1",
+      "F2",
+      "F3"
+    ],
+    "targetsValid@1": [
+      "B1",
+      "B2",
+      "B3",
+      "D3",
+      "E3",
+      "F1",
+      "F2"
+    ],
+    "still@1": [
+      "B1",
+      "B2",
+      "B3",
+      "D3",
+      "E3",
+      "F2"
+    ],
     "row@1": [
       "B1"
     ],
+    "impact@1": [
+      "B2",
+      "B3",
+      "D1",
+      "D2",
+      "D3",
+      "E1",
+      "E2",
+      "E3",
+      "F2"
+    ],
     "snap@1": [
+      "B2"
+    ],
+    "countInZone@1": [
       "B2"
     ],
     "angle@1": [
@@ -2587,40 +2352,9 @@
       "B3"
     ],
     "press@1": [
-      "C1",
       "C3",
       "D2",
       "E2"
-    ],
-    "link@1": [
-      "C1",
-      "C2",
-      "C3",
-      "D2",
-      "E2",
-      "F3"
-    ],
-    "state@1": [
-      "C1",
-      "C2",
-      "C3",
-      "D1",
-      "D2",
-      "D3",
-      "E1",
-      "E2",
-      "E3",
-      "F2",
-      "F3"
-    ],
-    "hinge@1": [
-      "C2",
-      "F3"
-    ],
-    "toggle@1": [
-      "C2",
-      "E1",
-      "F3"
     ],
     "rotate@1": [
       "C3",
@@ -2632,30 +2366,42 @@
       "C3",
       "D2"
     ],
+    "link@1": [
+      "C3",
+      "D2",
+      "E2",
+      "F3"
+    ],
     "signalAudio@1": [
       "C3",
       "D1"
+    ],
+    "state@1": [
+      "C3",
+      "D1",
+      "D2",
+      "D3",
+      "E1",
+      "E2",
+      "E3",
+      "F2",
+      "F3"
+    ],
+    "toggle@1": [
+      "E1",
+      "F3"
+    ],
+    "ball@1": [
+      "F2"
+    ],
+    "hinge@1": [
+      "F3"
+    ],
+    "rock@1": [
+      "F2-rock"
     ]
   },
   "byAsset": {
-    "cozy-parts/tabletop@1": {
-      "source": "https://grab3d.com/models/furniture/kids-desk-and-chair/",
-      "license": "CC0-1.0",
-      "examples": [
-        "A1",
-        "B1",
-        "B2",
-        "B3",
-        "C3"
-      ]
-    },
-    "cozy-parts/marble@1": {
-      "source": "https://grab3d.com/models/tools/ball-bearing/",
-      "license": "CC0-1.0",
-      "examples": [
-        "A1"
-      ]
-    },
     "cozy-parts/locomotive@1": {
       "source": "https://grab3d.com/models/toys/wooden-train/",
       "license": "CC0-1.0",
@@ -2676,6 +2422,16 @@
       "examples": [
         "A3",
         "E2"
+      ]
+    },
+    "cozy-parts/tabletop@1": {
+      "source": "https://grab3d.com/models/furniture/kids-desk-and-chair/",
+      "license": "CC0-1.0",
+      "examples": [
+        "B1",
+        "B2",
+        "B3",
+        "C3"
       ]
     },
     "cozy-parts/crayon-a@1": {
@@ -2711,27 +2467,6 @@
       "license": "CC0-1.0",
       "examples": [
         "B3"
-      ]
-    },
-    "nvidia-simready/cleaning-soapdispenser-d01@1": {
-      "source": "https://huggingface.co/datasets/nvidia/simready-assets/tree/c87614185fef57102b9c9dc1d44b5fa7a2a5d844/cleaning_soapDispenser_d01",
-      "license": "CC-BY-4.0",
-      "examples": [
-        "C1"
-      ]
-    },
-    "nvidia-simready/cleaning-soapdispenser-e01@1": {
-      "source": "https://huggingface.co/datasets/nvidia/simready-assets/tree/c87614185fef57102b9c9dc1d44b5fa7a2a5d844/cleaning_soapDispenser_e01",
-      "license": "CC-BY-4.0",
-      "examples": [
-        "C1"
-      ]
-    },
-    "nvidia-simready/kitchenware-kettle-x01@1": {
-      "source": "https://huggingface.co/datasets/nvidia/simready-assets/tree/c87614185fef57102b9c9dc1d44b5fa7a2a5d844/kitchenware_kettle_x01",
-      "license": "CC-BY-4.0",
-      "examples": [
-        "C2"
       ]
     },
     "nvidia-simready/appliance-radio-old-a01@1": {
@@ -2857,52 +2592,6 @@
     }
   },
   "byPart": {
-    "nvidia-simready/cleaning-soapdispenser-d01@1": {
-      "pump": [
-        {
-          "code": "C1",
-          "object": "tall",
-          "role": "pump",
-          "control": "pump",
-          "capability": "press@1",
-          "path": "/objects/0/controls/0"
-        }
-      ]
-    },
-    "nvidia-simready/cleaning-soapdispenser-e01@1": {
-      "pump": [
-        {
-          "code": "C1",
-          "object": "short",
-          "role": "pump",
-          "control": "pump",
-          "capability": "press@1",
-          "path": "/objects/1/controls/0"
-        }
-      ]
-    },
-    "nvidia-simready/kitchenware-kettle-x01@1": {
-      "lid": [
-        {
-          "code": "C2",
-          "object": "kettle",
-          "role": "lid",
-          "control": "lid",
-          "capability": "hinge@1",
-          "path": "/objects/0/controls/0"
-        }
-      ],
-      "power": [
-        {
-          "code": "C2",
-          "object": "kettle",
-          "role": "power",
-          "control": "power",
-          "capability": "toggle@1",
-          "path": "/objects/0/controls/1"
-        }
-      ]
-    },
     "nvidia-simready/appliance-radio-old-a01@1": {
       "button1": [
         {
@@ -3446,22 +3135,17 @@
     "checks": "c-series/TESTING.md",
     "examples": [
       {
-        "code": "C1",
-        "title": "双泵配方",
-        "scope": "应用识别泵头下拖松手，复用工坊的计数、回程和胜利条件。",
-        "source": "c1-pumps/app/press.ts"
-      },
-      {
-        "code": "C2",
-        "title": "合盖再通电",
-        "scope": "读取 powerOn，单独点亮壶底红窗。互锁和判胜仍由工坊完成。",
-        "source": "c2-kettle/app/lamp.ts"
-      },
-      {
         "code": "C3",
         "title": "给电台的声音来信",
         "scope": "复用收录机的机械控件，应用按已生效档位切换音源，负责换带、节目与杂音、录音或示例、倒带回听和任务结算。",
-        "guide": "c3-radio/app/README.md"
+        "guide": "c3-radio/app/README.md",
+        "source": "c3-radio/app/studio.ts",
+        "sources": {
+          "scene": "c-series/scene.ts",
+          "panel": "c3-radio/app/panel.ts",
+          "audio": "c3-radio/app/audio.ts",
+          "result": "c-series/app.ts"
+        }
       },
       {
         "code": "D1",
@@ -3597,6 +3281,13 @@
     }
   },
   "byUsage": {
+    "physics.pushable": [
+      "B1",
+      "B2",
+      "B3",
+      "D3",
+      "E3"
+    ],
     "drag.canPush": [
       "B1",
       "B2",
@@ -3604,12 +3295,27 @@
       "D3",
       "E3"
     ],
-    "physics.pushable": [
+    "drag.liftMode=vertical": [
       "B1",
       "B2",
       "B3",
-      "D3",
-      "E3"
+      "D3"
+    ],
+    "angle.axis=up": [
+      "B2",
+      "D3"
+    ],
+    "drag.releaseSpeed>0": [
+      "B3",
+      "D3"
+    ],
+    "input.latched": [
+      "C3",
+      "D2"
+    ],
+    "link.on.unlatched": [
+      "C3",
+      "D2"
     ],
     "orbit.pan": [
       "D1",
@@ -3644,14 +3350,26 @@
       "D1",
       "F3"
     ],
+    "rotate.stops.descending": [
+      "D2"
+    ],
     "slide.latch": [
       "D2"
     ],
     "latch.completeSignal": [
       "D2"
     ],
+    "latch.cancelControl": [
+      "D2"
+    ],
     "input.returning": [
       "D2"
+    ],
+    "or": [
+      "D2",
+      "E2",
+      "F2",
+      "F3"
     ],
     "indicator.mode=lamp": [
       "D2",
@@ -3659,12 +3377,30 @@
       "E2",
       "F3"
     ],
+    "link.on.latched": [
+      "D2"
+    ],
+    "link.set.when": [
+      "D2",
+      "E2",
+      "F3"
+    ],
     "link.on.returned": [
       "D2"
+    ],
+    "pushLift.lockZ": [
+      "D3"
+    ],
+    "angle.axis=y": [
+      "D3"
     ],
     "input.x": [
       "D3",
       "E2",
+      "E3"
+    ],
+    "input.y": [
+      "D3",
       "E3"
     ],
     "input.z": [
@@ -3680,60 +3416,8 @@
       "D3",
       "F1"
     ],
-    "pushLift.lockZ": [
-      "D3"
-    ],
-    "input.y": [
-      "D3",
-      "E3"
-    ],
     "motion.finish.-z": [
       "D3"
-    ],
-    "drag.liftMode=vertical": [
-      "B1",
-      "B2",
-      "B3",
-      "D3"
-    ],
-    "drag.releaseSpeed>0": [
-      "B3",
-      "D3"
-    ],
-    "angle.axis=up": [
-      "B2",
-      "D3"
-    ],
-    "angle.axis=y": [
-      "D3"
-    ],
-    "input.latched": [
-      "C3",
-      "D2"
-    ],
-    "link.on.unlatched": [
-      "C3",
-      "D2"
-    ],
-    "rotate.stops.descending": [
-      "D2"
-    ],
-    "latch.cancelControl": [
-      "D2"
-    ],
-    "link.on.latched": [
-      "D2"
-    ],
-    "link.set.when": [
-      "D2",
-      "E2",
-      "F3"
-    ],
-    "or": [
-      "D2",
-      "E2",
-      "F2",
-      "F3"
     ],
     "select.boolean": [
       "E1"
@@ -3745,10 +3429,10 @@
     "drag+press": [
       "E2"
     ],
-    "input.activations": [
+    "wander+input.x": [
       "E2"
     ],
-    "wander+input.x": [
+    "input.activations": [
       "E2"
     ],
     "link.activate.when=stable": [
@@ -3756,6 +3440,9 @@
     ],
     "link.activate.multiWhen": [
       "E2"
+    ],
+    "physics.translations=XZ": [
+      "E3"
     ],
     "drag.canPush.kinematic": [
       "E3"
@@ -3766,16 +3453,13 @@
     "physics.rotations=Y": [
       "E3"
     ],
-    "physics.translations=XZ": [
-      "E3"
+    "views.focus.object.keepAngles": [
+      "F1"
     ],
     "physics.translations=Z": [
       "F1"
     ],
     "drag.rail.X+Z": [
-      "F1"
-    ],
-    "views.focus.object.keepAngles": [
       "F1"
     ],
     "motion.finish.+x": [
@@ -3787,19 +3471,25 @@
     "click.eliminate.fixed": [
       "F2"
     ],
-    "input.alive": [
+    "any.all.at.swap": [
       "F2"
     ],
-    "any.all.at.swap": [
+    "input.alive": [
       "F2"
     ],
     "rotate.steps": [
       "F3"
     ],
+    "rotate.driver=link": [
+      "F3"
+    ],
+    "state.gte.deg": [
+      "F3"
+    ],
     "input.index": [
       "F3"
     ],
-    "rotate.driver=link": [
+    "stable.released.multiObject": [
       "F3"
     ],
     "link.drive": [
@@ -3808,19 +3498,13 @@
     "link.on.changed": [
       "F3"
     ],
-    "link.on.released": [
-      "F3"
-    ],
     "link.changed.when=stable": [
       "F3"
     ],
     "link.changed.multiWhen": [
       "F3"
     ],
-    "stable.released.multiObject": [
-      "F3"
-    ],
-    "state.gte.deg": [
+    "link.on.released": [
       "F3"
     ]
   },

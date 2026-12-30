@@ -32,6 +32,8 @@
 
 这些条件配合实体盒壁判断当前尺寸的摆放。若变更笔长、壁高或允许倾斜的角度，需重测跨沿和悬空，不能把区域相交当作任意形状的完全包含。
 
+**迁移到清空区域**　当前目标是 8 支都放进盒内。若另做清空桌面的题，可用 `{"type":"countInZone","tag":"crayons","zone":"liner","op":"==","value":0}` 检查指定区。按新区域调整 `liner` 的范围，用它替换盒内计数和归位条件。保留 `targetsValid`（`requirePresent: true`）、松手、静稳和持续时间，另测掉出场外、越线又滚回、仍有一支相交三种反例。
+
 ## 复用时先跑哪几条
 
 [正解](verification/solution.json) 在默认视角按色标放好八支。复核[验收用例](verification/acceptance.json)时，按[总指南](../README.md)查看连续帧。`side-push`、`outside-wall` 和 `take-back` 的末帧断言在开局未操作时也可能成立，因此要核对动作过程。

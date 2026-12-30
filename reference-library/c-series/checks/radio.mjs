@@ -521,9 +521,10 @@ async function exercise(browser,touch) {
     await until(()=>document.querySelector('meter').value>.2)
     assert.deepEqual((await media()).tracks.at(-1),'live')
     if (touch) {
-      await tap('a[href="#c1"]')
-      await el('.lesson.c1').waitFor()
-      await tap('a[href="#c3"]')
+      await tap('.lesson .brand')
+      await el('.home').waitFor()
+      await until(()=>location.hash===''&&!document.querySelector('#world'))
+      await tap('.home a[href="#c3"]')
     } else await tap('#reset')
     await canvas.waitFor({timeout:30000})
     assert.equal((await check(touch?'离开关卡后重进':'录音中重开关卡',0)).tape,'未装带')

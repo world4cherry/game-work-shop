@@ -17,5 +17,5 @@
       "@dimforge/rapier3d-compat": ["../../workshop/node_modules/@dimforge/rapier3d-compat"]
     }
   },
-  "include": ["*.ts","../c1-pumps/app/*.ts","../c2-kettle/app/*.ts","../c3-radio/app/*.ts","../../workshop/node_modules/vite/client.d.ts"]
+  "include": ["*.ts","../c3-radio/app/*.ts","../../workshop/node_modules/vite/client.d.ts"]
 }

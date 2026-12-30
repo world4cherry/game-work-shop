@@ -68,10 +68,12 @@ node tools/level.mjs author refs ../reference-library/f3-pizza/example/level.jso
 - **确认**　两段就绪信号取 `or` 得 `canConfirm`，同时驱动开关灯和开关的 `enable`。在同一段就绪期间按下并在开关上松开，拨杆的 `changed` 分别经 `when: "crustReady"`、`when: "finishReady"` 写入 `crust`、`off`。第 35 步提前按下，等到亮灯才松手不会补记。移出开关再松手或取消后，须重新按下确认。停火后 `off` 解锁炉门。
 - **出炉**　从上方门把向右下方画弧，拉到至少 80° 再松手。`hold` 内同时检查 `crust`、`off`、`doorAngle ≥ 80°` 和 `doorActive == false`，连续 0.25 秒即 15 步。若第 14 步又抓住门，旧的 `committed` 可能仍为 90°。把 `active` 放在持续条件内，才能从重新松手开始计时。
 
+**互锁从哪儿读**　`links[4..7]` 的 `enable` 控制实际操作权限。初始 `off=false`，`live=not(off)` 为真，两只手调盘可操作，炉门锁住。第二次合格确认后 `off=true`，炉门解锁，两盘禁用。确认开关另看 `canConfirm`。只在应用层改变按钮颜色无法阻止玩家直接拖模型，复用时要分别验证控件的启用状态和指示灯。
+
 | 从目标找到配置 | 与旧案例对照 | 怎样验证 |
 |---|---|---|
 | **跨机身松手**　`/signals/29/released` 和 `/signals/33/released` 各列 `power.dial`、`share.dial`、`oven.door`。把 `switch.rocker` 留在名单外，避免一按就丢失确认资格 | [D1](../d1-radio/example/level.json) 的 `/signals/17/released` 有四个控件，`object` 都是 `radio`。按同一名单里互不相同的 `object` 计数，F3 有三个 | 比较 `preview-drive` 和 `first-ready`。两表都达标时，占比盘仍被抓住就不能进入就绪状态 |
-| **门角下限**　`/signals/21` 从 `oven.door` 读 `committed`，单位 `deg`。`/winCondition/child/children/3` 写 `{"type":"state","source":"doorAngle","op":">=","value":80,"unit":"deg"}`。`/signals/22` 读 `active`，同级 `children[2]` 要求它为假 | [C1](../c1-pumps/example/level.json) 用 `==` 比较计数与位置。[C2](../c2-kettle/example/level.json) 将壶盖提交角送入 `between`。[D3](../d3-harbor/example/level.json) 的 `angle` 检查整个刚体的朝向 | 比较 `ajar` 和 `door-held`。再用固定步检查确认停火后放开在 79.9° 不累计，放开在 80° 才开始累计 |
+| **门角下限**　`/signals/21` 从 `oven.door` 读 `committed`，单位 `deg`。`/winCondition/child/children/3` 写 `{"type":"state","source":"doorAngle","op":">=","value":80,"unit":"deg"}`。`/signals/22` 读 `active`，同级 `children[2]` 要求它为假 | 本关前两段先用 `between` 将门角转为闭合状态。[D3](../d3-harbor/example/level.json) 的 `angle` 检查整个刚体的朝向 | 比较 `ajar` 和 `door-held`。再用固定步检查确认停火后放开在 79.9° 不累计，放开在 80° 才开始累计 |
 
 ## 用反例检查改编
 

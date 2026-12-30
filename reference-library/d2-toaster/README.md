@@ -28,7 +28,7 @@ node tools/level.mjs author inspect rotate@1 slide@1 press@1 link@1 indicator@1 
 
 ## 为什么在脱扣时记资格，在回顶时交单
 
-1. **调档。** `grade → correct` 严格检查 4 档。`busy = latched 或 returning`，`idle` 取反后用 `link.enable` 限制旋钮。回程中也不能补改档。`indicator.mode=lamp` 直接给压杆和旋钮着色，对照 [C2 的独立壶底灯](../c2-kettle/README.md)。
+1. **调档。** `grade → correct` 严格检查 4 档。`busy = latched 或 returning`，`idle` 取反后用 `link.enable` 限制旋钮。回程中也不能补改档。`indicator.mode=lamp` 直接给压杆和旋钮着色，另与[应用绘制的吐司烤色](app/toast.ts)对照。
 2. **锁住。** `latched` 事件令 `cycles` 加一。`stable(busy, 3 秒)` 产生 `baked`，同时用作 `latch.completeSignal`，让所有档位都能正常脱扣。只给 4 档脱扣会把烤错档的玩家留在锁定状态。
 3. **脱扣。** 只在 `on.event=unlatched` 且 `when=ready` 时写 `qualified`。这里 `ready = baked 且 correct`。`busy` 跨越脱扣与回程，保证事件取值时不因锁扣刚释放而丢失计时。提前取消后回程也可能经过满 3 秒的时点，不能再补发这次脱扣。
 4. **回顶。** `returned` 令 `arrivals` 加一。另一条 `returned` 链在 `qualified` 为真时设置 `served`。`winCondition.type=state` 读取它，工坊还会检查是否仍握着控件。若将 CANCEL 一直按到自然烤完，回顶时 `served` 已为真，松开按键后才结算。若改为多份订单，需要在下一轮前另行清除上一轮资格。

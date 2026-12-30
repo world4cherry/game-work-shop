@@ -112,9 +112,6 @@ footer,
 nav,
 .pitch,
 .pitch > div,
-.amount,
-.statusrow,
-.stability,
 .solid,
 .library .caption div,
 .cover-title .kicker,
@@ -143,8 +140,6 @@ footer span {
 header,
 footer,
 .pitch,
-.statusrow,
-.amount,
 .headrow,
 .tape-position,
 .fm-limits,
@@ -216,20 +211,6 @@ footer {
   text-decoration: underline;
   text-underline-offset: 4px;
 }
-.c1 {
-  --tint:#f4e3dc;
-  --accent:#913c30;
-  --wash:#fceee9;
-  --beam:#c05139;
-  --edge:#e9c0b3;
-}
-.c2 {
-  --tint:#d9ebe2;
-  --accent:#1f6557;
-  --wash:#e8f3ed;
-  --beam:#278470;
-  --edge:#b6d9c9;
-}
 .c3 {
   --tint:#f4e6ca;
   --accent:#86491b;
@@ -254,7 +235,7 @@ footer {
 
 /* Case selection */
 .home {
-  max-width: 1440px;
+  max-width: 1024px;
 }
 .cover-title {
   margin: clamp(38px, 7vh, 96px) 0 32px;
@@ -279,7 +260,7 @@ footer {
 }
 .library {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-columns: 1fr;
   gap: 21px;
 }
 .cover {
@@ -366,7 +347,7 @@ footer {
 }
 .theatre,
 
-/* Pump and kettle readouts */
+/* Studio stage and controls */
 #panel {
   display: flex;
   flex-direction: column;
@@ -511,73 +492,6 @@ footer {
   padding: 26px;
   overflow: visible;
 }
-.dose {
-  margin: 16px 0 0;
-}
-.amount,
-.statusrow {
-  padding: 18px 0;
-  font-size: 17px;
-  border-bottom: 1px solid var(--line);
-}
-.amount i {
-  position: relative;
-  width: 25px;
-  height: 37px;
-  margin: 8px 6px 0 2px;
-  background: #eea3a1;
-  box-shadow: inset 0 0 0 1px #19272417;
-  border-radius: 5px;
-}
-.amount i:before,
-.amount i:after {
-  content: "";
-  position: absolute;
-  left: 7px;
-  top: -8px;
-  width: 11px;
-  height: 9px;
-  background: #333b3b;
-  border-radius: 3px 3px 1px 1px;
-}
-.amount i:after {
-  width: 18px;
-  height: 5px;
-  top: -12px;
-  left: 3px;
-  border-radius: 3px;
-}
-.amount.short i {
-  background: #accac3;
-  border-radius: 11px 11px 6px 6px;
-  height: 30px;
-}
-.amount div,
-.statusrow b {
-  flex: 1;
-}
-.amount strong {
-  font: bold 29px Arial;
-}
-.amount span,
-.statusrow span {
-  color: var(--quiet);
-  font-size: 15px;
-}
-.amount p {
-  display: flex;
-  gap: 4px;
-  margin-top: 6px;
-}
-.amount em {
-  width: 28px;
-  height: 5px;
-  background: #e7e9e2;
-  border-radius: 9px;
-}
-.amount .filled {
-  background: var(--beam);
-}
 .hint {
   padding: 13px 15px;
   border-radius: 12px;
@@ -586,63 +500,9 @@ footer {
   background: var(--wash);
   font-size: 15px;
 }
-.directions {
-  margin-top: auto;
-  color: var(--quiet);
-  font-size: 15px;
-}
-.directions div {
-  font-weight: bold;
-  color: var(--ink);
-  margin: 10px 0 6px;
-}
-.directions svg {
-  margin-right: 6px;
-  color: var(--accent);
-}
-.statusrow i {
-  display: grid;
-  place-items: center;
-  width: 30px;
-  height: 30px;
-  border-radius: 50%;
-  background: #eeefe7;
-  font: 700 16px Arial;
-}
-.statusrow.done i,
 .solid {
   background: var(--accent);
   color: white;
-}
-.statusrow.done span {
-  color: var(--accent);
-  font-weight: bold;
-}
-.stability {
-  margin: 20px 0 0;
-  font-size: 14px;
-}
-#lamp-led {
-  height: 11px;
-  width: 16px;
-  background: #67322c;
-  border-radius: 6px;
-}
-#lamp-led.lit {
-  background: #ff3627;
-  box-shadow: 0 0 8px #fc695e;
-}
-.rail {
-  height: 6px;
-  border-radius: 8px;
-  overflow: hidden;
-  background: #ecebe3;
-  flex: 1;
-}
-.rail div {
-  height: 100%;
-  background: var(--beam);
-  width: 0;
 }
 #success {
   margin-top: 17px;
@@ -1281,25 +1141,6 @@ dialog a {
   #views {
     padding: 10px 13px;
   }
-  .directions {
-    display: none;
-  }
-  .dose {
-    display: flex;
-    gap: 18px;
-    margin: 0;
-  }
-  .amount,
-  .statusrow {
-    flex: 1;
-    border: 0;
-    padding: 6px 0;
-    font-size: 16px;
-    gap: 7px;
-  }
-  .statusrow span {
-    font-size: 14px;
-  }
   .hint {
     margin: 10px 0 0;
   }
@@ -1308,9 +1149,6 @@ dialog a {
   }
   #success {
     margin-top: 12px;
-  }
-  .stability {
-    margin-top: 10px;
   }
   .c3 #advice {
     margin: 10px 0;
@@ -1467,30 +1305,6 @@ dialog a {
     font-size: 12px;
     white-space: nowrap;
   }
-  .dose {
-    gap: 15px;
-  }
-  .amount,
-  .statusrow {
-    font-size: 14px;
-    gap: 4px;
-  }
-  .amount strong {
-    font-size: 23px;
-  }
-  .amount i {
-    width: 22px;
-    margin-left: 0;
-  }
-  .amount span,
-  .statusrow span {
-    font-size: 13px;
-  }
-  .statusrow i {
-    width: 24px;
-    height: 24px;
-    font-size: 14px;
-  }
   .hint,
   .c3 #advice {
     font-size: 14px;
@@ -1578,75 +1392,6 @@ dialog a {
     font-size: 13px;
   }
 }
-@media (max-width: 360px) {
-  .c1 #views,
-  .c2 #views {
-    display: grid;
-    grid-template-columns: .8fr 1.1fr 1.1fr 1.1fr;
-    padding-inline: 6px;
-    gap: 4px;
-  }
-  .c1 #views button,
-  .c2 #views button {
-    padding-inline: 0;
-    font-size: 13px;
-  }
-  .c1 #views .icon,
-  .c2 #views .icon {
-    display: none;
-  }
-  .c1 .dose {
-    gap: 12px;
-  }
-  .c1 .amount {
-    gap: 3px;
-    white-space: nowrap;
-  }
-  .c1 .amount > span {
-    flex-shrink: 0;
-  }
-  .c1 .amount em {
-    width: 19px;
-  }
-  .c1 .amount i {
-    margin-right: 3px;
-  }
-}
-
-/* Keyboard access and camera shortcuts */
-.assist {
-  position: absolute;
-  display: flex;
-  align-items: center;
-  gap: 14px;
-  flex-wrap: wrap;
-  left: 12px;
-  bottom: 12px;
-  right: 12px;
-  padding: 12px;
-  border-radius: 15px;
-  background: var(--paper);
-  z-index: 5;
-  font-size: 14px;
-}
-.assist:not(:focus-within) {
-  width: 1px;
-  height: 1px;
-  clip-path: inset(50%);
-  overflow: hidden;
-  padding: 0;
-  pointer-events: none;
-}
-.assist button {
-  border: 1px solid var(--line);
-  padding: 9px 12px;
-  border-radius: 10px;
-}
-.assist input {
-  vertical-align: middle;
-  accent-color: var(--accent);
-  max-width: 26vw;
-}
 .c3 .theatre {
   container-type: inline-size;
 }
@@ -1718,4 +1463,10 @@ dialog a {
 }
 [hidden] {
   display: none !important;
+}
+
+@media (min-width: 871px) {
+  .home .cover:only-child { display:grid; grid-template-columns:54% 46%; align-items:stretch; }
+  .home .cover:only-child .caption { display:flex; flex-direction:column; justify-content:center; padding:clamp(24px,4vw,54px); }
+  .home .cover:only-child .caption h2 { font-size:clamp(25px,2.4vw,34px); }
 }

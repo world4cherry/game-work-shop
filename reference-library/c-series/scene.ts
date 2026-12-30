@@ -9,11 +9,9 @@ import { controls } from '../../workshop/player/input'
 import { miniature, type Model } from '../../workshop/player/miniatures'
 import { studioLight } from '../../workshop/player/studio-light'
 import { buildEffects } from '../../workshop/player/effects'
-import { pumpPress } from '../c1-pumps/app/press'
-import { kettleLamp } from '../c2-kettle/app/lamp'
 import { createCassettes } from '../c3-radio/app/cassettes'
 
-export type CaseID = 'c1' | 'c2' | 'c3'
+export type CaseID = 'c3'
 type Placement = { asset:string, bind?:string, extent:number, pivot:string, yaw:number, position:XYZ, partBindings?:Record<string,string> }
 type Asset = {id:string, sha256:string, bytes:number}
 export type Lesson = {level:Level, art:{models?:Model[], placements:Placement[], assets:Asset[]}}
@@ -75,18 +73,15 @@ function pose(item:T.Object3D, p:Placement) {
 
 // The art follows the same verified hierarchy and scaling as the workshop's gallery.
 // The application retains references to its own instances only.
-export async function createScene(id:CaseID,lesson:Lesson,canvas:HTMLCanvasElement,signal:AbortSignal,
+export async function createScene(lesson:Lesson,canvas:HTMLCanvasElement,signal:AbortSignal,
   tapTape:(t:'intro'|'message')=>void,blocked:()=>boolean) {
   const {art} = lesson, level = structuredClone(lesson.level)
   // The enhanced story ends on a media receipt, independent of the recorder exercise.
-  if(id==='c3') {
-    level.signals!.push({id:'externalFinish',kind:'flag',initial:false})
-    level.winCondition={type:'state',source:'externalFinish',op:'==',value:true}
-  }
+  level.signals!.push({id:'externalFinish',kind:'flag',initial:false})
+  level.winCondition={type:'state',source:'externalFinish',op:'==',value:true}
   const views=level.scene.orbit!.views!
-  const front:{c1:XYZ,c2:XYZ,c3:XYZ}={c1:[0,1.51,0],c2:[0,2.17,0],c3:[0,1.26,.35]}
-  views.push({id:'wide',label:'全景',center:front[id],yaw:0,pitch:{c1:25,c2:18,c3:28}[id],zoom:1})
-  if(id==='c3') views.push({id:'tapes',label:'桌上磁带',center:[0,.28,1.32],yaw:0,pitch:54,zoom:2})
+  views.push({id:'wide',label:'全景',center:[0,1.26,.35],yaw:0,pitch:28,zoom:1})
+  views.push({id:'tapes',label:'桌上磁带',center:[0,.28,1.32],yaw:0,pitch:54,zoom:2})
   const templates=new Map(await Promise.all(art.assets.map(async a=>[a.id,await asset(a,signal)] as const)))
   signal.throwIfAborted()
   const sim=simulate(level)
@@ -94,13 +89,12 @@ export async function createScene(id:CaseID,lesson:Lesson,canvas:HTMLCanvasEleme
   const stage=setup(canvas,level,signal,[...templates.values()].map(x=>x.model))
   const {scene,gl}=stage
   // Controls and captions are outside the viewport in this app.
-  if(id==='c3')stage.framing!.select(level.scene.framing!.profile,{insets:{top:4,bottom:4,left:4,right:4}})
+  stage.framing!.select(level.scene.framing!.profile,{insets:{top:4,bottom:4,left:4,right:4}})
   lights(scene,gl)
   const bodies=sim.items.map(item=>{
     const group=new T.Group();group.userData.item=item.s.id;scene.add(group);return group
   })
   const visuals:T.Object3D[]=[],targets:PartTarget[]=[]
-  let lamp:ReturnType<typeof kettleLamp>|undefined
   const owner=(bind?:string)=>bind?bodies[sim.items.findIndex(o=>o.s.id===bind)]:scene
   for (const m of art.models??[]) {
     const group=miniature(m)
@@ -116,24 +110,22 @@ export async function createScene(id:CaseID,lesson:Lesson,canvas:HTMLCanvasEleme
     if(p.bind&&p.partBindings) {
       const object=sim.items.find(item=>item.s.id===p.bind)!
       targets.push(...bindParts(model,t.routes,partRecord(p.asset)!,p.bind,p.partBindings,object.s.controls))
-      if(id==='c2'&&p.bind==='kettle')lamp=kettleLamp(model)
     }
     owner(p.bind).add(holder);visuals.push(holder)
   }
   const ui=bindView(stage,sim,bodies,visuals,[],targets)
-  const deck=id==='c3'? createCassettes(scene,targets.find(t=>t.part==='door')!.node):undefined
-  if(deck)signal.addEventListener('abort',()=>deck.dispose(),{once:true})
+  const deck=createCassettes(scene,targets.find(t=>t.part==='door')!.node)
+  signal.addEventListener('abort',()=>deck.dispose(),{once:true})
   const effects=buildEffects(document.createElement('button'),document.createElement('div'))
-  const pumps=id==='c1'?pumpPress(canvas,sim,ui,()=>input):undefined
-  const input:ReturnType<typeof controls>=controls(canvas,signal,pumps?.pointer??sim,ui,effects,blocked)
+  const input:ReturnType<typeof controls>=controls(canvas,signal,sim,ui,effects,blocked)
 
-  if(deck){
+  {
     let press:{t:'intro'|'message',id:number,x:number,y:number}|undefined
     const ray=new T.Raycaster()
     function pick(e:PointerEvent){
       const r=canvas.getBoundingClientRect()
       ray.setFromCamera(new T.Vector2(2*(e.clientX-r.left)/r.width-1,1-2*(e.clientY-r.top)/r.height),stage.camera)
-      return deck!.pick(ray)
+      return deck.pick(ray)
     }
     canvas.addEventListener('pointerdown',e=>{
       if(press||blocked()||input.busy()||!e.isPrimary||e.button!==0)return
@@ -153,10 +145,7 @@ export async function createScene(id:CaseID,lesson:Lesson,canvas:HTMLCanvasEleme
   let revision=-1
   // CSS keeps the controls outside the canvas. Fit each named shot to its real
   // available rectangle instead of assuming a particular phone or sidebar size.
-  const spans:Record<string,[number,number]>=id==='c1'
-    ? {wide:[5.55,4.75],near:[4.68,2.8],tall:[1.88,1.53],short:[1.78,1.52]}
-    :id==='c2'?{wide:[4.72,5.48],lid:[3.28,2.82],power:[1.73,1.49],lamp:[2.68,2.25]}
-    :{wide:[6.16,4.6],tapes:[3.69,2.04],door:[2.64,2.34],keys:[1.24,.94],source:[1.45,1.04],dial:[1.33,1.15],audio:[1.87,1.54],antenna:[5.92,5.66],mast:[2.34,2.18]}
+  const spans:Record<string,[number,number]>={wide:[6.16,4.6],tapes:[3.69,2.04],door:[2.64,2.34],keys:[1.24,.94],source:[1.45,1.04],dial:[1.33,1.15],audio:[1.87,1.54],antenna:[5.92,5.66],mast:[2.34,2.18]}
   function resizeShots(){
     const lens=stage.framing!.read()
     if(revision===lens.revision)return
@@ -176,7 +165,6 @@ export async function createScene(id:CaseID,lesson:Lesson,canvas:HTMLCanvasEleme
   function draw(){
     if(!ui.drawable())return
     resizeShots()
-    lamp?.(sim.signals.values.powerOn===true)
     ui.render(undefined,0,input.pressed,input.carryPointer,input.activePart)
   }
   const seen=new Map<string,{x:number,y:number,z:number,visible:boolean}>()
@@ -204,18 +192,18 @@ export async function createScene(id:CaseID,lesson:Lesson,canvas:HTMLCanvasEleme
   draw()
   stage.orbit!.select('wide',ui.resolveFocus)
   draw()
-  return {sim,stage,ui,input,draw,views,select,tab,deck,pumps}
+  return {sim,stage,ui,input,draw,views,select,tab,deck}
 }
 export type PlayScene=Awaited<ReturnType<typeof createScene>>
 
-// Three single-frame stills from the same GLBs. No scene script or player
+// Single-frame stills from the same GLBs. No scene script or player
 // is kept alive behind the menu.
 export async function covers(data:Data,signal:AbortSignal) {
   const canvas=document.createElement('canvas')
   const gl=new T.WebGLRenderer({canvas,alpha:true,antialias:true})
   gl.setSize(860,558,false)
   try {
-    for(const id of ['c1','c2','c3'] as const){
+    for(const id of Object.keys(data.games) as CaseID[]){
       signal.throwIfAborted()
       const {level,art}=data.games[id]
       const scene=new T.Scene()
@@ -229,11 +217,10 @@ export async function covers(data:Data,signal:AbortSignal) {
           const parts=bindParts(model,routes,partRecord(p.asset)!,p.bind!,p.partBindings!,item.controls)
           for(const t of parts)t.motion?.apply(item.controls!.find(c=>c.part===t.part)!.initial)
           holder.position.fromArray(item.position)
-          if(id==='c2')kettleLamp(model)(false)
           scene.add(holder)
-          if(id==='c3')tapes=createCassettes(scene,parts.find(t=>t.part==='door')!.node)
+          tapes=createCassettes(scene,parts.find(t=>t.part==='door')!.node)
         }
-        const [h,y,pitch,yaw]=({c1:[4.23,1.48,22,0],c2:[5.25,2.22,18,0],c3:[4.45,1.08,27,-10]})[id]
+        const [h,y,pitch,yaw]=[4.45,1.08,27,-10]
         const camera=new T.PerspectiveCamera(23,860/558,.005,90)
         const at=new T.Vector3(0,y,0)
         camera.position.setFromSphericalCoords(h/(2*Math.tan(T.MathUtils.degToRad(11.5))),T.MathUtils.degToRad(90-pitch),T.MathUtils.degToRad(yaw)).add(at)

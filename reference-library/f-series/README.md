@@ -27,12 +27,12 @@ node reference-library/f-series/play.mjs --out .cache/f-site
 
 ## 给 AI 作者的迁移路线
 
-对照 A–E 的 15 份现行原例和 7 份保留修订，F1 和 F2 各首次展示 4 种原生用法，F3 首次展示 10 种，合计 18 种。另有两种首次出现的回放选项。已登记的 38 个能力 ID 保持不变。用[能力表](../CAPABILITIES.md#f-系列怎样处理互挡落料与从动仪表)看语义，用[机器索引](../case-index.json)按能力、用法、模型或部件找例子。`byUsage` 记录选列的原生用法，`byReplayUsage` 单列验证手势，`applications` 指向试玩实现。
+对照 A–E 的主关和保留修订，F1 和 F2 各首次展示 4 种原生用法，F3 首次展示 10 种，合计 18 种。另有两种首次出现的回放选项。已登记的 38 个能力 ID 保持不变。用[能力表](../CAPABILITIES.md#f-系列怎样处理互挡落料与从动仪表)看语义，用[机器索引](../case-index.json)按能力、用法、模型或部件找例子。`byUsage` 记录选列的原生用法，`byReplayUsage` 单列验证手势，`applications` 指向试玩实现。
 
 | 原例与对照 | 工坊在四份原生文件中演示的内容 | 回放中值得复查的差异 | 只在试玩应用中出现 |
 |---|---|---|---|
 | [F2 教材](../f2-beads/README.md) · [A3](../a3-garden/README.md)、[B3](../b3-tower/README.md) | [规则](../f2-beads/example/level.json) · [布局](../f2-beads/example/layout.json)　固定承重体 `eliminate` 和 `input.alive`。只绕 Z 滚动。蓝、金两组各用 `any → all → at` 接受同色互换 | [正解](../f2-beads/verification/solution.json) · [反例](../f2-beads/verification/acceptance.json)　先拆上片、久置后下落、连续拆两片、六颗全到却错层 | [逐颗出料](beads.ts)和[面板](panel.ts)只开放当前可取的托片，观察实测落位再解锁，识别死路。[外观](art/beads.ts)加玻璃管与撕片动画 |
-| [F3 教材](../f3-pizza/README.md) · [C2](../c2-kettle/README.md)、[D1](../d1-radio/README.md)、[D2](../d2-toaster/README.md) | [规则](../f3-pizza/example/level.json) · [布局](../f3-pizza/example/layout.json)　`rotate.steps` 和 `input.index` 分档。`op="drive"` 带动两块 `driver="link"` 表。分别订阅 `changed`、`released`。三处机身松手后，按两个稳定窗口分流同一摇臂的变化。出炉直接比较已提交门角与 80° | [正解](../f3-pizza/verification/solution.json) · [反例](../f3-pizza/verification/acceptance.json)　在预览达标时保持按住，再对照原档松手、折返和换段。显式 `click.anchor="center"` 点击拨杆属于回放 | [火力面板](panel.ts)转发单档调节、确认和切换镜头。[厨房外观](art/pizza.ts)画铭牌、热管、火候与滑出托盘。没有模拟热传导 |
+| [F3 教材](../f3-pizza/README.md) · [D1](../d1-radio/README.md)、[D2](../d2-toaster/README.md) | [规则](../f3-pizza/example/level.json) · [布局](../f3-pizza/example/layout.json)　`rotate.steps` 和 `input.index` 分档。`op="drive"` 带动两块 `driver="link"` 表。分别订阅 `changed`、`released`。三处机身松手后，按两个稳定窗口分流同一摇臂的变化。出炉直接比较已提交门角与 80° | [正解](../f3-pizza/verification/solution.json) · [反例](../f3-pizza/verification/acceptance.json)　在预览达标时保持按住，再对照原档松手、折返和换段。显式 `click.anchor="center"` 点击拨杆属于回放 | [火力面板](panel.ts)转发单档调节、确认和切换镜头。[厨房外观](art/pizza.ts)画铭牌、热管、火候与滑出托盘。没有模拟热传导 |
 | [F1 教材](../f1-dispatch/README.md) · [A2](../a2-train/README.md)、[D3](../d3-harbor/README.md) | [规则](../f1-dispatch/example/level.json) · [布局](../f1-dispatch/example/layout.json)　仅开 Z 平移的纵车与 X 轨道交叉。整物 `focus.object` 保留观察角度。单车沿 +X 按可见车尾越线结束 | [正解](../f1-dispatch/verification/solution.json) · [反例](../f1-dispatch/verification/acceptance.json)　半格两侧、先到再退、终点抓持、`click.view="pan"` 和移车后重取特写。撤销另用实际按钮验证 | [面板](panel.ts)调用原生撤销，读取步数做最短路评价。[车库外观](art/dispatch.ts)补随车底座、阻挡提示、灯光与救护车的离场演示 |
 
 按[空白作者包复现方法](../README.md#在空白作者包中复现原例)取同一修订的四份 JSON。以 F3 为例，先核对文件之间的对应关系。

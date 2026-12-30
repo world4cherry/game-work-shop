@@ -1,24 +1,22 @@
 import R from '@dimforge/rapier3d-compat'
 import { dt } from '../../workshop/engine/world'
-import { createScene, covers, type Data, type CaseID, type PlayScene } from './scene'
+import { createScene, covers, type Data, type CaseID } from './scene'
 import { Studio } from '../c3-radio/app/studio'
 import { createAudio } from '../c3-radio/app/audio'
 import { checkMicrophone } from '../c3-radio/app/mic-check'
 import { panel, hookRadio } from '../c3-radio/app/panel'
 import { tracks } from '../c3-radio/app/programs'
-import { keyboardParts } from './keyboard'
-import { brand, button, cards, el, icon, list, put, setPressed, cameraAction } from './ui'
+import { brand, button, cards, el, icon, put, setPressed, cameraAction } from './ui'
 import './styles.css'
 
 const doc=el('#shell'),sheet=el<HTMLDialogElement>('#sheet')
 const info=fetch('./lessons.json').then(r=>r.json() as Promise<Data>)
 let physics:Promise<void>
 let current:AbortController|undefined
-let active:CaseID|undefined
 let silent=false
 let quickCheck=location.hash==='#c3'&&new URLSearchParams(location.search).get('mic')==='1'
 const finished=new Set<CaseID>()
-const names={c1:'配方',c2:'水壶',c3:'电台'}
+const keys=(data:Data)=>Object.keys(data.games) as CaseID[]
 
 function report(error:unknown){
   console.error(error)
@@ -28,7 +26,7 @@ function report(error:unknown){
 }
 function credits(data:Data) {
   sheet.innerHTML='<form method="dialog"><h2>作品与素材</h2>'+button('dismiss','关闭','close')+'</form>'+
-    '<p>三关采用互动工坊的物理、部件和镜头控制。模型保持原始资产 ID，应用调整摆放、光照、灯窗材质和机械姿态。</p>'+
+    '<p>收录机采用工坊的部件和镜头控制。应用提供磁带、广播、录音与回听。</p>'+
     '<ul>'+data.models.map(m=>'<li><a rel="noreferrer" target="_blank" href="'+m.source+'">'+m.id+'</a><br>'+m.author+' · '+m.license+'</li>').join('')+'</ul>'+
     '<p><a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noreferrer">CC BY 4.0</a>　·　<a href="https://creativecommons.org/publicdomain/zero/1.0/" target="_blank" rel="noreferrer">CC0 1.0</a></p>'+
     '<p>六段节目为本作原创，由 Sound 生成中文配音。四个模拟电台均使用本地音轨。本局麦克风录音仅存在当前页面内存中。</p>'+
@@ -47,74 +45,29 @@ function help(id:CaseID,check?:()=>void){
 
 function home(data:Data,signal:AbortSignal) {
   doc.innerHTML='<main class="home"><header>'+brand()+'<button id="credit">作品与素材</button></header>'+
-    '<section class="cover-title"><div class="kicker"><i></i>互动工坊　/　C 系列</div><h1>会动的部件</h1><p>按一按泵头，合上壶盖，再用一盘磁带给明天的自己留句话。</p></section>'+
-    '<div class="library">'+list.map(id=>'<a href="#'+id+'" class="cover '+id+'"><div class="picture"><b class="tag">'+id.toUpperCase()+'</b><span>'+cards[id].tag+'</span><img hidden data-cover="'+id+'" alt="'+cards[id].title+'的模型"></div>'+
+    '<section class="cover-title"><div class="kicker"><i></i>互动工坊　/　C 系列</div><h1>声音工作室</h1><p>转动调谐旋钮，听听电台的问题，再用磁带留下一段回答。</p></section>'+
+    '<div class="library">'+keys(data).map(id=>'<a href="#'+id+'" class="cover '+id+'"><div class="picture"><b class="tag">'+id.toUpperCase()+'</b><span>'+cards[id].tag+'</span><img hidden data-cover="'+id+'" alt="'+cards[id].title+'的模型"></div>'+
       '<div class="caption"><h2>'+cards[id].title+'</h2><p>'+cards[id].summary+'</p><div>'+(finished.has(id)?'再玩一次':'开始试玩')+icon('arrow')+'</div></div></a>').join('')+'</div>'+
     '<footer>'+icon('orbit')+'<span>拖动空白转镜　·　滚轮或双指缩放　·　点击场景中的实物操作</span></footer></main>'
   el('#credit').onclick=()=>credits(data)
   void covers(data,signal).catch(e=>{if(!signal.aborted)console.warn('封面加载失败',e)})
 }
 
-function c12Panel(id:CaseID) {
-  if(id==='c1')return '<div class="kicker">取样配方</div><div class="dose">'+
-    ['tall','short'].map((x,i)=>'<div class="amount '+x+'"><i></i><div><b>'+(i?'矮青瓶':'高粉瓶')+'</b><p>'+Array.from({length:i?1:2},(_,k)=>'<em id="'+x+k+'"></em>').join('')+'</p></div><strong id="count-'+x+'">0</strong><span>/ '+(i?1:2)+'</span></div>').join('')+
-    '</div><p class="hint" id="advice">轻点泵头或按住向下拖，松手计一次。</p>'
-  return '<div class="kicker">水壶状态</div><div class="dose"><div class="statusrow"><i>1</i><b>壶盖</b><span id="ready">已打开</span></div>'+
-    '<div class="statusrow"><i>2</i><b>电源</b><span id="power-status">等待合盖</span></div></div>'+
-    '<div class="stability"><i id="lamp-led"></i>底座红灯<div class="rail"><div id="steady"></div></div></div><p id="advice" class="hint"></p>'
-}
-
-function drawC12(id:CaseID,world:PlayScene){
-  const sim=world.sim, values=sim.signals.values
-  if(id==='c1'){
-    for(const tag of ['short','tall']){
-      const n=Number(values[tag+'Count'])
-      put('#count-'+tag,String(n))
-      for(let i=0;i<(tag==='tall'?2:1);i++)el('#'+tag+i).classList.toggle('filled',n>i)
-    }
-    const both=values.tallCount===2&&values.shortCount===1
-    const bouncing=sim.items.some(o=>{
-      const p=sim.controls.get(o.s.id,'pump')!
-      return p.q!==p.spec.initial
-    })
-    const gesture=world.pumps?.gesture()
-    put('#advice',gesture==='outside'?'已偏离泵头，松手取消。':gesture?'已压下，松手取样。横向移出可取消。':
-      both?'已取足，等两个泵头回弹。':bouncing?'泵头回位后，可以再按。':values.tallCount===2?'高瓶已满，请按矮青瓶。':values.shortCount===1?'矮瓶已满，请按高粉瓶。':'轻点泵头或按住向下拖，松手计一次。')
-  }else{
-    const lid=sim.controls.get('kettle','lid')!,on=!!values.powerOn,ready=!!values.ready
-    put('#ready',on?'已锁定':ready?'已合严':lid.active?'合盖中':lid.committed<=-69?'已打开':'未合严')
-    put('#power-status',on?'已通电':ready?'可以通电':'等待合盖')
-    el('#ready').closest('.statusrow')!.classList.toggle('done',ready)
-    el('#power-status').closest('.statusrow')!.classList.toggle('done',on)
-    el('#lamp-led').classList.toggle('lit',on)
-    el('#steady').style.width=(on?Math.min(sim.hold.elapsed*dt/.6*100,100):0)+'%'
-    put('#advice',on?'灯已亮。保持通电 0.6 秒。':ready?'点手柄顶端的拨片，留意底座红灯。':lid.active?'沿弧线向壶口拖动，接近壶口时松手。':'抓住壶盖外缘，沿弧线拖向壶嘴。')
-  }
-  for (const key of id==='c1'?['tall','short']:['power','lid']) {
-    const n=el('[data-anchor="'+key+'"]'),p=world.tab(key)
-    const enabled=id==='c1'?!!values[key+'Available']:key==='power'?values.ready:!values.ready
-    n.classList.toggle('highlight',!!enabled&&!!p?.visible&&!sim.hold.events)
-    n.hidden=!p
-    if(p){n.style.left=p.x+'px';n.style.top=p.y+'px'}
-  }
-}
-
 function layout(id:CaseID) {
   const card=cards[id]
   doc.innerHTML='<main class="lesson '+id+'"><header>'+brand()+
-    '<nav>'+list.map(k=>'<a href="#'+k+'" '+(k===id?'aria-current="page"':'')+'><b>'+k.toUpperCase()+'</b><span>'+names[k]+'</span></a>').join('')+'</nav>'+
-    '<div class="tools">'+(id==='c3'?button('sound','关闭声音','sound'):'')+button('guide','操作帮助','help')+button('reset','重新开始','reset')+'</div></header>'+
+    '<nav><a href="#" aria-label="返回选关">'+icon('home')+'<span>选关</span></a></nav>'+
+    '<div class="tools">'+button('sound','关闭声音','sound')+button('guide','操作帮助','help')+button('reset','重新开始','reset')+'</div></header>'+
     '<div class="pitch"><div><b class="tag">'+id.toUpperCase()+'</b><h1>'+card.title+'</h1></div><p>'+card.intro+'</p></div>'+
     '<section class="desk"><div class="theatre"><div id="stage"><canvas id="world" aria-label="'+card.title+' 三维操作区"></canvas>'+
-    (id==='c3'?'<div id="source-preview" hidden role="status"></div>':'')+
-    (id==='c3'?['antenna','source']:id==='c1'?['tall','short']:['lid','power']).map(x=>'<i hidden class="pin" data-anchor="'+x+'"></i>').join('')+
+    '<div id="source-preview" hidden role="status"></div>'+
+    ['antenna','source'].map(x=>'<i hidden class="pin" data-anchor="'+x+'"></i>').join('')+
     '<div class="veil">正在布置场景…</div><div id="notice" hidden role="status"></div>'+
     '<div class="zoom-controls">'+button('plus','放大','focus')+'<button id="minus" aria-label="缩小" class="tool">−</button></div>'+
-    '</div>'+(id==='c3'?'<div id="screen"><b id="signal-badge">TAPE</b><span id="transcript"></span><i><u></u><u></u><u></u><u></u><u></u></i></div>':'')+
+    '</div>'+'<div id="screen"><b id="signal-badge">TAPE</b><span id="transcript"></span><i><u></u><u></u><u></u><u></u><u></u></i></div>'+
     '<div id="views" role="group" aria-label="切换视角"></div></div>'+
-    '<aside id="panel">'+(id==='c3'?panel():c12Panel(id))+
-    '<section id="success" hidden aria-live="polite"><b>'+icon('check')+card.success+'</b><p></p><a class="solid" href="'+(id==='c1'?'#c2':id==='c2'?'#c3':'#')+'">'+(id==='c3'?'回到选关':'下一关')+icon('arrow')+'</a></section>'+
-    (id==='c3'?'':'<section class="directions"><div>'+icon('bulb')+'操作提示</div><p>'+card.tips[1]+'</p></section>')+
+    '<aside id="panel">'+panel()+
+    '<section id="success" hidden aria-live="polite"><b>'+icon('check')+card.success+'</b><p></p><a class="solid" href="#">回到选关'+icon('arrow')+'</a></section>'+
     '</aside></section><footer><span>'+icon('orbit')+'拖空白转镜 · 滚轮或双指缩放</span><button id="credit">作品与素材</button></footer></main>'
 }
 
@@ -135,35 +88,32 @@ async function play(id:CaseID,data:Data,signal:AbortSignal) {
   doc.addEventListener('keydown',dismiss,{signal,capture:true})
   el('#reset').onclick=()=>void start()
   el('#credit').onclick=()=>credits(data)
-  const audio=id==='c3'?createAudio(tracks):undefined
+  const audio=createAudio(tracks)
   let studio:Studio|undefined
-  const check=audio?()=>checkMicrophone(sheet,signal,audio):undefined
+  const check=()=>checkMicrophone(sheet,signal,audio)
   el('#guide').onclick=()=>help(id,check)
-  if(audio) {
-    const refresh=()=>{
-      const b=el('#sound')
-      audio.setMuted(silent)
-      b.innerHTML=icon(silent?'muted':'sound')
-      b.title=silent?'开启声音':'关闭声音'
-      b.setAttribute('aria-label',b.title)
-    }
-    refresh()
-    el('#sound').onclick=()=>{silent=!silent;refresh()}
-    const unlock=()=>void audio.unlock()
-    window.addEventListener('pointerdown',unlock,{signal,capture:true})
-    window.addEventListener('keydown',unlock,{signal,capture:true})
-    signal.addEventListener('abort',()=>studio?studio.dispose():audio.dispose(),{once:true})
+  const refresh=()=>{
+    const b=el('#sound')
+    audio.setMuted(silent)
+    b.innerHTML=icon(silent?'muted':'sound')
+    b.title=silent?'开启声音':'关闭声音'
+    b.setAttribute('aria-label',b.title)
   }
-  await Promise.all([physics??=R.init(),audio?.load()])
+  refresh()
+  el('#sound').onclick=()=>{silent=!silent;refresh()}
+  const unlock=()=>void audio.unlock()
+  window.addEventListener('pointerdown',unlock,{signal,capture:true})
+  window.addEventListener('keydown',unlock,{signal,capture:true})
+  signal.addEventListener('abort',()=>studio?studio.dispose():audio.dispose(),{once:true})
+  await Promise.all([physics??=R.init(),audio.load()])
   signal.throwIfAborted()
-  const world=await createScene(id,data.games[id],canvas,signal,tape=>studio?.insert(tape),locked)
+  const world=await createScene(data.games[id],canvas,signal,tape=>studio?.insert(tape),locked)
   signal.throwIfAborted()
   const {sim,stage,input}=world
-  studio=audio?new Studio(sim,audio,notify,world.deck!.seated):undefined
-  const drawRadio=studio?hookRadio(studio,()=>locked()||input.busy(),signal):undefined
-  const updateKeyboard=id==='c3'?undefined:keyboardParts(id,world,signal,locked)
-  const order=id==='c3'?['wide','tapes','door','keys','source','dial','audio','mast','antenna']:
-    ['wide',...world.views.filter(v=>v.id!=='wide').map(v=>v.id)]
+  const radio=new Studio(sim,audio,notify,world.deck.seated)
+  studio=radio
+  const drawRadio=hookRadio(radio,()=>locked()||input.busy(),signal)
+  const order=['wide','tapes','door','keys','source','dial','audio','mast','antenna']
   el('#views').innerHTML=order.map(k=>world.views.find(v=>v.id===k)).filter(Boolean)
     .map(v=>'<button data-view="'+v!.id+'">'+(v!.id==='wide'?icon('focus'):'')+v!.label+'</button>').join('')
   const views=Array.from(document.querySelectorAll<HTMLButtonElement>('[data-view]'))
@@ -181,7 +131,7 @@ async function play(id:CaseID,data:Data,signal:AbortSignal) {
     const view=b.dataset.view!
     if(!world.select(view)){notify('先松开当前部件，再切换视角。');return}
     b.scrollIntoView({inline:'nearest',block:'nearest'})
-    if(studio&&tips[view]&&!shown.has(view)&&!(view==='mast'&&studio.part('antenna').q<-45)){
+    if(tips[view]&&!shown.has(view)&&!(view==='mast'&&radio.part('antenna').q<-45)){
       shown.add(view)
       notify(tips[view])
       toastUntil+=1300
@@ -194,7 +144,7 @@ async function play(id:CaseID,data:Data,signal:AbortSignal) {
   let last=performance.now(),pending=0,partNotice='',previousState='',lastToast=0
   function suspend(){
     input.cancel()
-    studio?.pause(locked())
+    radio.pause(locked())
     last=performance.now()
     pending=0
   }
@@ -211,35 +161,32 @@ async function play(id:CaseID,data:Data,signal:AbortSignal) {
         input.cancelStale()
         sim.step()
         input.sync()
-        if(studio)studio.tick(sim.snapshot().controlEvents??[],dt)
+        radio.tick(sim.snapshot().controlEvents??[],dt)
         pending-=dt
       }
-      world.deck?.update(studio!.destination,studio!.speed,delta)
+      world.deck.update(radio.destination,radio.speed,delta)
       world.draw()
-      if(drawRadio)drawRadio()
-      else drawC12(id,world)
-      updateKeyboard?.()
+      drawRadio()
       const name=stage.orbit!.read().view??'wide'
-      if(studio)for(const tag of ['antenna','source']){
+      for(const tag of ['antenna','source']){
         const n=el('[data-anchor="'+tag+'"]')
         const p=(tag==='antenna'?name==='mast'||name==='antenna':name==='source')?world.tab(tag):undefined
-        n.hidden=!p?.visible||!studio.part(tag).enabled
+        n.hidden=!p?.visible||!radio.part(tag).enabled
         if(p){n.classList.add('highlight');n.style.left=p.x+'px';n.style.top=p.y+'px'}
       }
       for(const b of views)setPressed(b,b.dataset.view===name)
-      const state=studio?[studio.open,studio.closed,studio.source,studio.choosing,studio.recording].join('/'):
-        id==='c2'?[sim.signals.values.ready,sim.signals.values.powerOn].join('/'):[sim.signals.values.tallCount,sim.signals.values.shortCount].join('/')
+      const state=[radio.open,radio.closed,radio.source,radio.choosing,radio.recording].join('/')
       if(previousState!==state&&toastUntil===lastToast)dismiss()
       previousState=state
       lastToast=toastUntil
       const note=input.partNotice||''
-      if(note&&partNotice!==note&&(!win||studio)){
-        const recordingLock=name==='source'&&studio?.recording&&note==='部件已锁定，暂不可操作'
+      if(note&&partNotice!==note){
+        const recordingLock=name==='source'&&radio.recording&&note==='部件已锁定，暂不可操作'
         notify(recordingLock?'请先停止录音，再切换音源。':note)
       }
       partNotice=note
       if(now>toastUntil)notice.hidden=true
-      const done=studio?studio.step===3:!!sim.hold.events
+      const done=radio.step===3
       if(win&&!done){
         win=false
         success.hidden=true
@@ -250,10 +197,8 @@ async function play(id:CaseID,data:Data,signal:AbortSignal) {
         dismiss()
         finished.add(id)
         success.hidden=false
-        if(!studio)el('#advice').hidden=true
-        document.querySelector('.directions')?.setAttribute('hidden','')
-        put('#success p',studio?studio.result:cards[id].final)
-        if(studio&&innerWidth<=870)notify(cards[id].success)
+        put('#success p',radio.result)
+        if(innerWidth<=870)notify(cards[id].success)
       }
     }
     raf=requestAnimationFrame(frame)
@@ -262,7 +207,7 @@ async function play(id:CaseID,data:Data,signal:AbortSignal) {
   frame(performance.now())
   canvas.dataset.ready='1'
   el('.veil').hidden=true
-  if(check&&quickCheck){quickCheck=false;check();suspend()}
+  if(quickCheck){quickCheck=false;check();suspend()}
 }
 
 async function start(){
@@ -270,12 +215,12 @@ async function start(){
   if(sheet.open)sheet.close()
   current=new AbortController()
   const {signal}=current
-  document.title='小小物境 · 会动的部件'
-  active=list.find(id=>location.hash==='#'+id)
+  document.title='小小物境 · 声音工作室'
   window.scrollTo(0,0)
   try {
     const data=await info
     if(signal.aborted)return
+    const active=keys(data).find(id=>location.hash==='#'+id)
     if(active)await play(active,data,signal)
     else home(data,signal)
   }catch(e){if(!signal.aborted){current?.abort();report(e)}}

@@ -1,10 +1,10 @@
 # 从能力找到配置和验证方法
 
-基础交互看 [A1 弹珠清场](a1-marble/README.md)、[A2 小火车选站](a2-train/README.md)、[A3 温室送蝶](a3-garden/README.md)。空间摆放看 [B1 彩书上架](b1-books/README.md)、[B2 八色蜡笔收纳](b2-crayons/README.md)、[B3 三层积木塔](b3-tower/README.md)。机械操作看 [C1 双泵配方](c1-pumps/README.md)、[C2 合盖再通电](c2-kettle/README.md)、[C3 录放键试机](c3-radio/README.md)。组合联动看 [D1 静夜寻台](d1-radio/README.md)、[D2 早餐订单](d2-toaster/README.md) 和 [D3 港口吊装](d3-harbor/README.md)。接线、同机身分区操作与冲量传递看 [E1 环灯谜盒](e1-lights/README.md)、[E2 晨雾苗圃](e2-garden/README.md) 和 [E3 桌上气垫球](e3-air-hockey/README.md)。
+基础交互看 [A2 小火车选站](a2-train/README.md)、[A3 温室送蝶](a3-garden/README.md)。空间摆放看 [B1 彩书上架](b1-books/README.md)、[B2 八色蜡笔收纳](b2-crayons/README.md)、[B3 三层积木塔](b3-tower/README.md)。机械操作看 [C3 录放键试机](c3-radio/README.md)。组合联动看 [D1 静夜寻台](d1-radio/README.md)、[D2 早餐订单](d2-toaster/README.md) 和 [D3 港口吊装](d3-harbor/README.md)。接线、同机身分区操作与冲量传递看 [E1 环灯谜盒](e1-lights/README.md)、[E2 晨雾苗圃](e2-garden/README.md) 和 [E3 桌上气垫球](e3-air-hockey/README.md)。
 
 交叉轨道、抽片落珠与从动仪表看 [F1 双车出勤](f1-dispatch/README.md)、[F2 彩珠装管](f2-beads/README.md) 和 [F3 脆底披萨](f3-pizza/README.md)。
 
-十八关共引用本版全部 **38 个注册 ID**。36 个由示例直接选择或通过字段启用，`pointer@1` 和 `solid@1` 仅作为依赖出现。A、B、C 九关已经覆盖这 38 个 ID，D 至 F 系列侧重这些能力的组合。统计按 ID 去重，一个 ID 可以有多种手势、选项或兼容用法。C1 沿泵头行程下拖后松手的判定、C2 的壶底红灯和 C3 的磁带、收音节目与录制功能属于[关卡应用](c-series/README.md)，不计入工坊能力。D2 的[吐司和托架随动](d2-toaster/app/toast.ts)与 D3 的[控摆、风力和连续调车](d-series/port/shift.ts)也单列在应用层。
+主关覆盖 **37 个注册 ID**，补充 [F2-rock](f2-beads/README.md#兼容变体) 后覆盖本版全部 **38 个注册 ID**。其中 `pointer@1` 和 `solid@1` 仅作为依赖出现。兼容变体使用独立 ID，由主关副本生成，复现后可单独验证。统计按能力 ID 去重。C3 的[磁带、节目与录制](c-series/README.md)、D2 的[吐司和托架随动](d2-toaster/app/toast.ts)与 D3 的[控摆、风力和连续调车](d-series/port/shift.ts)均属于关卡应用。
 
 ## 先查一种操作，再看整关
 
@@ -40,16 +40,16 @@ node tools/level.mjs author refs ../reference-library/f3-pizza/example/level.jso
 
 | 注册 ID | 示例与路径 | 怎样使用和检查 |
 |---|---|---|
-| `studio@1` | A1 `/scene/template` | Y 向上，桌面为 XZ 平面。A1 的重力沿负 Y，球落在固定桌面上。 |
+| `studio@1` | F2 `/scene/template` | Y 向上，重力沿负 Y。托片移除后动态球体才下落。 |
 | `railway@1` | A2 `/scene/template` | 兼容场景，依赖 studio。另查机车的 `rail` 和布局中的两段铁轨，模板自身不限制车位。 |
-| `orbit@1` | A1 `/scene/orbit` | 空白处拖动转镜。示例使用固定中心和命名视图，`yawLimit: 180` 允许全周旋转。切换后重新拾取目标。 |
+| `orbit@1` | A2 `/scene/orbit` | 空白处起手转镜，切换视角后重新拾取车身和信号灯。 |
 | `pointer@1` | A2 `/objects/0/behaviors/0/type` | 自动依赖。拖动、点击和转镜共用主指针输入，无需再写一个行为。分别从物体和空白处起手。 |
 | `box@1` | A2 `/objects/0/prefab` | 长方体决定机车的默认碰撞形状。改车模后用叠图核对 `size` 与车身轮廓。 |
-| `ball@1` | A1 `/objects/5/prefab` | 球体的三个尺寸均为直径 1.03 m。判断压线用半径 0.515 m。 |
-| `rock@1` | A1 `/objects/6/prefab` | 球体兼容别名，依赖 ball。两颗球按同一套几何规则判定。 |
+| `ball@1` | F2 `/objects/0/prefab` | 三轴尺寸均为直径 0.36 m。球心到支撑面的理想距离为半径 0.18 m。 |
+| `rock@1` | [F2-rock](f2-beads/README.md#兼容变体) `/objects/0/prefab` | `blueL` 使用球体兼容别名，依赖 `ball@1`。和主关使用相同的承重、下落、错层、静稳预期。 |
 | `book@1` | B1 `/objects/5/prefab` | 按长方体处理书的宽、厚、深。模型尺寸和碰撞尺寸分别设置，换书后重算相邻净距。 |
 | `solid@1` | A2 `/objects/0/prefab` | 预制体自动引入的基础着色依赖。可见机车另由布局绑定，物理材质也独立配置。 |
-| `drag@1` | A1 `/objects/5/behaviors/0/type` | A1 动态球可以沿 XZ 平面拖动。对照 A2，车是运动学体，仅开放 X 平移，并指定整站间距。 |
+| `drag@1` | A2 `/objects/0/behaviors/0/type` | 车身在 XZ 平面接受拖动，运动学体仅开放 X 平移。对照 E3 的二维击槌。 |
 | `snap@1` | B2 `/objects/2/behaviors/1/type` | 同色位只提供辅助。检查松手位置、净空和 `viaTop` 路径，`lock: false` 保留取回能力。锁定版见[修订对照](VARIANTS.md)。 |
 | `click@1` | A3 `/objects/0/behaviors/0/type` | 读同一项的 `action`。蝴蝶用 `eliminate` 离场，蜂与 A2 车灯用 `toggle` 可反复切换。 |
 | `wander@1` | A3 `/objects/2/behaviors/1/type` | 运动学体用 `min`、`max` 限定移动范围。按当前帧点选，检查边缘和最后一个目标的移动。 |
@@ -58,29 +58,29 @@ node tools/level.mjs author refs ../reference-library/f3-pizza/example/level.jso
 
 | 注册 ID | 示例与路径 | 怎样使用和检查 |
 |---|---|---|
-| `press@1` | C1 `/objects/0/controls/0/type` | 用泵头各自的 `initial`、`pressed` 和 `returnSteps` 限定行程与回弹。`long-once` 长按只计一次。对照 C3 `/objects/0/pressGroups`，观察录音带动播放保持。 |
-| `hinge@1` | C2 `/objects/0/controls/0/type` | 从盖缘沿弧线拖动。`strict` 要求有效轨迹，`snap` 为关节端点吸合比例，和 B2 的整物 `snap@1` 分开。用 `preview-at-end` 检查未松手状态。 |
-| `toggle@1` | C2 `/objects/0/controls/1/type` | 在机身开关上有效点按后切换。用 `switch-outside` 验证移出取消，`switch-off` 验证再次切换。A2 的灯使用整物 `click` 的 `toggle` 动作。 |
+| `press@1` | E2 `/objects/0/controls/0/type` | 扳机的 `requireReturn` 限制再按时机。对照 C3 `/objects/0/pressGroups`，检查录音带动播放保持。 |
+| `hinge@1` | F3 `/objects/5/controls/0/type` | 从炉门把手起手画弧，区分 `q`、`committed` 和 `active`。只开到约 72° 或抓住不放均不出炉。 |
+| `toggle@1` | F3 `/objects/4/controls/0/type` | 开关需在同一就绪窗口内完成按放。A2 两盏灯采用整物 `click` 的 `toggle` 动作，选材和输入目标不同。 |
 | `rotate@1` | C3 `/objects/0/controls/6/type` | 音源用 `axisDrag` 沿轴拨到三个非等距 `stops`。对比下一个控件的 `arcDrag`、`reverse` 和 `map`，转动调频旋钮看连续读数。 |
 | `slide@1` | C3 `/objects/0/controls/11/type` | 沿标定轴拉仓门，机身保持不动。`door-open` 中试停通过且三键保持，仓门敞开仍不能完成。 |
-| `link@1` | C1 `/links/0/type` | C1 用 `activate` 触发 `increment`，C2 两条 `enable` 构成互锁，C3 监听录音键的 `unlatched`，用 `clear` 记录试停。对照 `controlEvents` 和 `writes`。 |
-| `state@1` | C1 `/winCondition/children/0/type` | C1 同时检查次数和实际位置。C2 在 `hold` 内要求许可、通电且开关未被按住。C3 检查派生的 `ready`。用 `three-without-test` 排除只看三键状态的误判。 |
+| `link@1` | F3 `/links/4/type` | `enable` 决定摇臂能否操作。E2 按 `activate` 检查本盆是否符合条件。C3 监听录音键的 `unlatched` 记录试停。对照 `controlEvents` 和 `writes`。 |
+| `state@1` | F3 `/winCondition/child/children/3/type` | 直接检查门角下限，并在同级条件中排除抓持。C3 检查派生信号 `ready`，用 `three-without-test` 排除只看三键状态的误判。 |
 | `signalAudio@1` | C3 `/outputs/5/type`、`/outputs/6/type` | `gain` 和 `noise` 控制同一条程序噪声。另行试玩时开启声音、切到 RADIO，靠近 87.6 MHz 并抬天线，比较杂音条与实际声音。试机回放不验证节目播放或录音。 |
 
 `author refs` 的 `featurePaths` 还能定位 C3 的 `pressGroups`、`partProfile`、`stops`、`mechanicalEvents` 等选项。复用时按所选部件重查档案。C3 的 `switch2` 同时允许切换和旋转，本关需要三个档位，因此给它绑定一个带 `stops` 的旋转控件。
 
-**部件验证范围**　C1、C2 的回放操作了两只泵头、壶盖和开关。C3 的回放操作了六个按键、音源拨杆和仓门。调频、音量、麦克风旋钮与天线另按索引 C3 的 `verification.manual` 实操。原生试机里转动麦克风旋钮只改变读数，不申请麦克风。
+**部件验证范围**　C3 的回放操作了六个按键、音源拨杆和仓门。调频、音量、麦克风旋钮与天线另按索引 C3 的 `verification.manual` 实操。原生试机里转动麦克风旋钮只改变读数，不申请麦克风。
 
 ## D 系列怎样组合已有能力
 
-以 A、B、C 的九个当前关卡和七个保留修订为对照。[机器索引](case-index.json)的 `byUsage` 在 A 至 D 中选了 31 种原生字段或组合，其中 24 种在这套教材里首次见于 D。这里按用法计数，同一配置可命中多个标签。可用 `author refs` 的 `signalPlan` 核对信号顺序与单位，用 `featurePaths` 核对机械选项。下面的路径相对各关的 `example/level.json`。
+以 A、B、C 的主关和保留修订为对照。[机器索引](case-index.json)的 `byUsage` 在 A 至 D 中选了 31 种原生字段或组合，其中 24 种在这套教材里首次见于 D。这里按用法计数，同一配置可命中多个标签。可用 `author refs` 的 `signalPlan` 核对信号顺序与单位，用 `featurePaths` 核对机械选项。下面的路径相对各关的 `example/level.json`。
 
 | 学习目标 | 从配置追到结果 | 和旧例对照、检验误用 |
 |---|---|---|
 | [D1 双表和限幅](d1-radio/README.md) | `/signals/3` 读天线的 `q`，经角度和接收率映射影响信号。两条 `progress` 输出在 `/outputs/2`、`/outputs/3`。`/signals/19` 用 `clamp` 限制试听增益 | C3 已演示调谐和程序杂音。D1 的 `high-volume` 说明限幅不会改变 `/signals/13` 判断的原始音量。`nearby-frequency` 验证双表合格仍可能偏台 |
 | D1 移动部件特写与指名松手 | `/scene/orbit/views/2/focus/part` 在选镜时重新聚焦天线。`/signals/17` 从 `matched` 开始判稳，`released` 指名音源、调频、音量与天线 | C 系列已有命名特写。D1、D2 加了部件定位，三关均支持 `orbit.pan`。D1 的 `held-on-target` 数值合格但仍握着天线，放手后须连续 60 步 |
 | [D2 反向档表和锁扣](d2-toaster/README.md) | `/objects/0/controls/0/stops` 随 `q` 增大从 5 降到 1。`controls/1/latch` 设置两段阈值、`cancelControl` 和 `completeSignal`。`/signals/4` 用 `or` 合并锁住、回程两段忙碌期 | C3 保持键组已有 `input.latched` 和 `unlatched` 事件。在 D2，`latched` 状态持续多步，`/links/1` 只在锁住事件到达时加一次轮次。观察 `back-before-release` 和 `deep-second-pull` |
-| D2 条件写入与控件灯 | `/links/2` 在脱扣时检查 `ready` 并写 `qualified`，`/links/4` 回顶时再按资格写 `served`。`/outputs/4` 和 `/outputs/5` 用 `lamp` 分别着色压杆和旋钮 | C2 壶底红窗由应用绘制。D2 的灯可在原生单关复现，两片吐司由应用绘制。对照 `cancel-before-done` 和 `wrong-grade-then-adjust`，回顶和事后改档都不能补发资格 |
+| D2 条件写入与控件灯 | `/links/2` 在脱扣时检查 `ready` 并写 `qualified`，`/links/4` 回顶时再按资格写 `served`。`/outputs/4` 和 `/outputs/5` 用 `lamp` 分别着色压杆和旋钮 | D2 的灯可在原生单关复现，两片吐司由应用绘制。对照 `cancel-before-done` 和 `wrong-grade-then-adjust`，回顶和事后改档都不能补发资格 |
 | [D3 限制移动和姿态](d3-harbor/README.md) | `/objects/4/physics/translations` 锁 Z，`/objects/4/behaviors/0` 设竖提和松手余速。`/signals/0` 至 `/signals/8` 从整物 X、Y、Z 和抓取状态算落位。`/winCondition/child/children/4` 与 `5` 分别限倾斜和偏航 | B 系列已有推挤和竖提，B3 已保留松手速度，B2 已限制直立角。D3 加查绕 Y 轴偏航。对照 `moving-release` 和 `lift-again`，看松手后箱心是否漂出范围、是否连续稳定 21 步 |
 | D3 过线与三车发运 | 原生 `/onWin/0/motion/finish` 沿负 Z 出线，以可见包围盒最大 Z 检查箱尾。它发生在单箱胜利之后 | 应用的[班次逻辑](d-series/port/shift.ts)自行处理吊具、风、预测、换车及车箱共同离场。三份单箱结果由应用汇总，不能把绿区或演出当成落稳判据 |
 
@@ -90,7 +90,7 @@ node tools/level.mjs author refs ../reference-library/f3-pizza/example/level.jso
 
 ## E 系列怎样复用信号和碰撞
 
-以 A 至 D 十二个当前案例及七个保留修订为对照。E 首次展示以下 11 种原生配置用法，另有 1 个回放选项。这里的英文检索标签用于 [case-index.json](case-index.json) 的 `byUsage`。实际写法查该关配置和 `teaching[].paths`，不要把组合标签当成字段或注册 ID。
+以 A 至 D 的主关及保留修订为对照。E 首次展示以下 11 种原生配置用法，另有 1 个回放选项。这里的英文检索标签用于 [case-index.json](case-index.json) 的 `byUsage`。实际写法查该关配置和 `teaching[].paths`，不要把组合标签当成字段或注册 ID。
 
 | 想做的机制 | 新用法与原生配置 | 检查一个容易误判的场景 |
 | --- | --- | --- |
@@ -109,7 +109,7 @@ node tools/level.mjs author refs ../reference-library/f3-pizza/example/level.jso
 
 ## F 系列怎样处理互挡、落料与从动仪表
 
-对照 A 至 E 十五个当前案例和七个保留修订，[索引](case-index.json)的 `byUsage` 新列 18 种首次出现的原生用法，F1、F2 各 4 种，F3 有 10 种。标签只用于检索，配置以单关 `level.json` 为准。全库累计选列 60 种用法，仍对应 38 个已登记的能力 ID。`byReplayUsage` 另列两个首次使用的回放选项。模型数量、脚本效果和验收用例均单独统计。
+对照 A 至 E 的主关和保留修订，[索引](case-index.json)的 `byUsage` 新列 18 种首次出现的原生用法，F1、F2 各 4 种，F3 有 10 种。标签只用于检索，配置以单关 `level.json` 为准。全库累计选列 60 种用法，仍对应 38 个已登记的能力 ID。`byReplayUsage` 另列两个首次使用的回放选项。模型数量、脚本效果和验收用例均单独统计。
 
 | 想做的机制 | 检索标签与实际配置 | 容易误判的地方 |
 |---|---|---|
@@ -122,7 +122,7 @@ node tools/level.mjs author refs ../reference-library/f3-pizza/example/level.jso
 | F3 区分改档与松手 | `link.on.changed`、`link.on.released`。`links[8..9]` 监听同一 `power.dial`，各写一个计数器，计数不参与判胜 | `no-change` 和 `turn-back` 都只记一次松手。只有提交到另一档才同时记一次换档 |
 | [F3 按阶段拨动同一开关](f3-pizza/README.md#让预览松手和确认各司其职) | `link.changed.when=stable`、`link.changed.multiWhen`。E2 为同一 `activate` 写不同盆。F3 用两个互斥的 `stable` 窗口筛选同一摇臂的 `changed`，分别写入 `crust` 和 `off` | `second-first` 无法跳过第一段。`finish-ready` 还没停火。`stable.released` 应列两只手调盘与炉门，若列确认开关，按下时会取消自己的资格 |
 | [F3 跨机身同时松手](f3-pizza/example/level.json) | `stable.released.multiObject`。[D1](d1-radio/example/level.json) 的 `signals[17].released` 有四个控件，都在一台收音机上。F3 的 `signals[29]` 和 `signals[33]` 各自列出 `power.dial`、`share.dial` 和 `oven.door`。按同一份名单中的不同 `object` 计数 | `preview-drive` 已有目标读数，但占比盘仍被抓住。`first-ready` 中三处均放开，持续达标 36 步才允许确认 |
-| [F3 已提交门角的下限](f3-pizza/README.md#让预览松手和确认各司其职) | `state.gte.deg`。`signals[21]` 读 `committed`，`winCondition.child.children[3]` 用 `state` 和 `>=` 直接比较 80°，两端单位均为 `deg`。[C1](c1-pumps/example/level.json) 比较数值相等，[C2](c2-kettle/example/level.json) 将盖角经 `between` 转成布尔量，[D3](d3-harbor/example/level.json) 用 `angle` 查刚体朝向 | `ajar` 松手但开度不足，`door-held` 拉开仍未松手。`swap-knobs` 完成两段后开门松手，门角和 `doorActive == false` 同时保持 15 步才结算 |
+| [F3 已提交门角的下限](f3-pizza/README.md#让预览松手和确认各司其职) | `state.gte.deg`。`signals[21]` 读 `committed`，`winCondition.child.children[3]` 用 `state` 和 `>=` 直接比较 80°，两端单位均为 `deg`。对照本关前两段的 `between` 闭门区间，[D3](d3-harbor/example/level.json) 用 `angle` 查刚体朝向 | `ajar` 松手但开度不足，`door-held` 拉开仍未松手。`swap-knobs` 完成两段后开门松手，门角和 `doorActive == false` 同时保持 15 步才结算 |
 
 **回放专用**　`click.view=pan` 见 [F1 验收](f1-dispatch/verification/acceptance.json) 的 `refocus-and-finish`。步骤下标 1 和 5 切换平移模式，中间的手势从车库外空白处起手。`click.anchor=center` 见 [F3 正解](f3-pizza/verification/solution.json) 的步骤 11 和 23，点击开关中心。盘与门则从 `down.anchor=center` 起手接 `move`、`up`，这项取点 D1 已用过。
 
@@ -132,13 +132,13 @@ node tools/level.mjs author refs ../reference-library/f3-pizza/example/level.jso
 
 | 注册 ID | 示例与路径 | 怎样使用和检查 |
 |---|---|---|
-| `hold@1` | A1 `/winCondition/type` | 整组条件连续成立 0.5 秒才通过。中断后重新计时，回放的 `wait` 只负责等待。 |
-| `all@1` | A1 `/winCondition/child/type` | 所有 `children` 同时成立。拿着最后一颗球时，框虽空，松手条件仍为假。 |
-| `targetsValid@1` | A1 `/winCondition/child/children/0/type` | 用 `marbles` 和 `requirePresent: true` 防止失效或缺失的对象被算作清空。 |
+| `hold@1` | B2 `/winCondition/type` | 整组条件连续成立 0.5 秒才通过。中断后重新计时，回放的 `wait` 只负责等待。 |
+| `all@1` | B2 `/winCondition/child/type` | 全体有效、已松手、静稳、入盒数量和每支笔的姿态必须同时合格。 |
+| `targetsValid@1` | B2 `/winCondition/child/children/0/type` | `crayons` 配 `requirePresent: true`，防止缺失、失效或复位中的对象用于结算。 |
 | `allReleased@1` | A2 `/winCondition/children/0/type` | 把车辆松手条件置于左右两条分支外，两条路径都要受它约束。 |
-| `still@1` | A1 `/winCondition/child/children/2/type` | 按线速度、角速度阈值判稳。物体仍在移动时要看实际速度，单帧位置不能证明停稳。 |
-| `countInZone@1` | A1 `/winCondition/child/children/3/type` | 区域按相交对象去重。用 `edge-overlap` 对照完整移出的正解，并核实球确实移动。 |
-| `compare@1` | A1 `/winCondition/child/children/4/type` | A1 比较坐标范围，A2、A3 比较整物的布尔属性 `on`。对象 ID 填在 `target`。 |
+| `still@1` | B2 `/winCondition/child/children/2/type` | 全部蜡笔线速不超过 0.07 m/s，角速不超过 0.13 rad/s。 |
+| `countInZone@1` | B2 `/winCondition/child/children/3/type` | `liner` 中按对象计数，目标值为 8。复合碰撞体只算一支。完整入盒还要看姿态与位置。 |
+| `compare@1` | B2 `/winCondition/child/children/6/type` | 红笔中心高度 `y` 落在 `[0.226,0.51]` 内。对照 A2 信号灯的布尔比较。 |
 | `any@1` | A2 `/winCondition/children/1/type` | 每站写一组完整条件，任一组成立即可。左站看正解，右站看 `restore-right`。 |
 | `not@1` | A3 `/winCondition/children/1/type` | 对单个 `child` 取反。三蝶离场但蜂仍警戒时，最后一项阻止结算。 |
 | `at@1` | A2 `/winCondition/children/1/children/0/children/2/type` | 查车心到世界坐标目标的距离，容差 0.15 m。指针落点与车心可能有偏差。 |
@@ -147,25 +147,21 @@ node tools/level.mjs author refs ../reference-library/f3-pizza/example/level.jso
 | `stack@1` | B3 `/winCondition/child/children/0/type` | 沿指定底座逐层检查实际接触和支撑。使用推提手势时还要检查每层上方的组合重心。 |
 | `eliminated@1` | A3 `/winCondition/children/0/type` | 按 `butterflies` 标签统计离场的不同对象。蜂不在该组，增减蝴蝶需同步修改目标数。 |
 | `indicator@1` | A2 `/outputs/0/type` | 本例 `mode` 为 `text`，`source` 引用输入信号 `leftLit`。核对画面文字、灯态和判胜一致。 |
-| `impact@1` | A1 `/objects/5/physics/material` | 材质字段引入碰撞音色。开启声音，让球撞击边栏。轻贴或持续抵住不保证发声。摩擦和恢复系数另行配置。 |
+| `impact@1` | F2 `/objects/0/physics/material` | `ceramic` 引入碰撞音色。开声音后观察落珠触底，轻贴不保证发声。摩擦和恢复系数另行配置。 |
 | `showSuccess@1` | A3 `/onWin/0/type` | 在成功时显示 `message`。核对正解只结算一次，反例不出现成功页。 |
 
 ## 从模型追到互动对象
 
-在 [A1 布局](a1-marble/example/layout.json)、[A2 布局](a2-train/example/layout.json)、[A3 布局](a3-garden/example/layout.json) 中先查下表的项。用 `bind` 对照同关 `level.json` 的 `objects[].id`。有行为的对象需要外观绑定，同一对象在 `placements` 与 `models` 合计只能绑定一次。
+在 [A2 布局](a2-train/example/layout.json)、[A3 布局](a3-garden/example/layout.json) 中先查下表的项。用 `bind` 对照同关 `level.json` 的 `objects[].id`。有行为的对象需要外观绑定，同一对象在 `placements` 与 `models` 合计只能绑定一次。
 
 | 布局入口 | 外观 | 玩法由谁负责 |
 |---|---|---|
-| A1 `placements[0]` | `cozy-parts/tabletop@1`，顶面对齐 | 固定对象 `table` 和四条边栏承接碰撞，蓝框另由 `zones` 检测 |
-| A1 `placements[1..2]` | 两个 `cozy-parts/marble@1` 实例 | 分别绑定 `pearl`、`berry`，同一标签供规则分组 |
 | A2 `placements[0]` 和 `placements[1..2]` | `cozy-parts/locomotive@1` 和两段 `cozy-parts/railway@1` | 只有机车绑定 `train`，两段铁轨按世界坐标摆放 |
 | A2 `models[1..2]` | 两组几何灯头 | 分别绑定 `left`、`right`，两灯独立可点 |
 | A3 `placements[0]` 和 `models[6..8]` | `cozy-animals/cute-bee@1` 与三组几何蝴蝶 | 蜂绑定 `bee`，蝶绑定 `west`、`east`、`south`。局部 `flutter` 振翅，整体 `wander` 移动 |
 | [B1 布局](b1-books/example/layout.json) | 桌面、木架和三本图案书 | 书用 `models[].bind` 绑定动态体，竖立书脊为零姿态。书架用底板、侧板和背板承托。横放书模见修订对照。 |
 | [B2 布局](b2-crayons/example/layout.json) | `crayon-a`、`crayon-b`、六支组合几何笔和桌面 | 八支笔各绑定独立刚体。盒底和四壁是同一固定体的五个分件，彩色标记只用来提示。 |
 | [B3 布局](b3-tower/example/layout.json) | 三色 `block-*` 和桌面 | 三个动态箱体独立受力。后沿小塔和箭头仅提示目标，任意颜色均能作为底块。 |
-| [C1 布局](c1-pumps/example/layout.json) `placements[0..1]` | `nvidia-simready/cleaning-soapdispenser-d01@1`、`nvidia-simready/cleaning-soapdispenser-e01@1` | 分别绑定 `tall`、`short`。两者的原始部件名都是 `pump`，压入行程约为 11 mm 和 4 mm。 |
-| [C2 布局](c2-kettle/example/layout.json) `placements[0]` | `nvidia-simready/kitchenware-kettle-x01@1` | 固定机身 `kettle` 上的 `lid` 和 `power` 分别开合与切换。[红灯脚本](c2-kettle/app/lamp.ts)只接收通电结果。 |
 | [C3 布局](c3-radio/example/layout.json) `placements[1]` | `nvidia-simready/appliance-radio-old-a01@1` | `radio` 绑定 12 个部件，`placements[0]` 的桌面仅作布景。带子、音轨和收听进度见[应用说明](c3-radio/app/README.md)。 |
 | [D1 布局](d1-radio/example/layout.json) `placements[0]` | 同一台 `appliance-radio-old-a01@1` | 只绑定 `switch2`、`knob6`、`knob2`、`antenna`。可以从 `byPart` 反查这四个原件在 C3 和 D1 的不同手势上下文 |
 | [D2 布局](d2-toaster/example/layout.json) `placements[0]` | `nvidia-simready/appliance-toaster-a01@1` | `dial`、`lever`、`cancel` 是可驱动部件。面包和托架随动不列为原生操作 |
@@ -194,9 +190,9 @@ node tools/level.mjs author refs ../reference-library/f3-pizza/example/level.jso
    node tools/level.mjs author parts cozy-home/oven@1
    ```
 
-2. **核对原件与版本。** `author parts` 返回的顶层 `installed` 列出工具包装配的控件版本。在 `parts[]` 按 `partId` 找到部件，核对 `status=verified`、`access=drive`，再取它的 `supports` 与 `installed` 的交集。关节端点按原件的米或度填写，不随布局的显示倍率放大。初值还须符合游戏开局，见[水壶初值](c2-kettle/README.md#先找两个不同的命中区)。
+2. **核对原件与版本。** `author parts` 返回的顶层 `installed` 列出工具包装配的控件版本。在 `parts[]` 按 `partId` 找到部件，核对 `status=verified`、`access=drive`，再取它的 `supports` 与 `installed` 的交集。关节端点按原件的米或度填写，不随布局的显示倍率放大。初值还须符合游戏开局，见[F3 机械档位](f3-pizza/README.md#从机械档位算两路火力)。
 3. **找配置和反例。** 查 `byPart["nvidia-simready/appliance-radio-old-a01@1"]["button2"]`，按返回的 `path` 在本关规则里找到控件。用 `play-stop` 和 `trial-only` 对照，确认哪种释放事件才会完成试停。
-4. **从案例反查其他模型。** 查 `byCapability["press@1"]` 得到 C1 和 C3。换模型前重新执行 `assets … --action press@1` 与 `author parts`。索引只覆盖已绑定部件，完整候选以作者包为准。替换后重算特写、命中点、正解和差一步用例。来源和许可见 `byAsset`，复用 NVIDIA SimReady 模型时按作者包的 `licenses/ASSETS.md` 保留署名。
+4. **从案例反查其他模型。** 查 `byCapability["press@1"]` 得到 C3、D2 和 E2。换模型前重新执行 `assets … --action press@1` 与 `author parts`。索引只覆盖已绑定部件，完整候选以作者包为准。替换后重算特写、命中点、正解和差一步用例。来源和许可见 `byAsset`，复用 NVIDIA SimReady 模型时按作者包的 `licenses/ASSETS.md` 保留署名。
 
 以 C3 的红圈键为例，沿 `button2 → rec → press@1` 核对下面四处。
 
@@ -218,7 +214,7 @@ node tools/level.mjs author refs ../reference-library/f3-pizza/example/level.jso
 
 ## 转镜和验证的边界
 
-十八关的 `camera` 都是 `perspective`。`natural@1` 和 `mild@1` 是 `framing.profile` 的取景选项，`art@1` 是美术配置标识。改变活动范围后同时核对 `framing.min/max`、`orbit.center` 和各视图的中心与角度。竖提时还要看最高位置是否出屏。C 系列用命名特写靠近小部件，切镜后按当前表面重新取点。D 至 F 系列原生配置用 `orbit.pan` 平移，D1、D2、E2 通过 `views[].focus.part` 在选择特写时重新定位部件，F1 通过 `focus.object` 重新定位整车。移动物体后再点同一特写可验证聚焦点发生改变。D3 试玩的[港口镜头](d-series/port/view.ts)根据实景取景，单独处理投影、吊机遮挡和换车。
+主关的 `camera` 都是 `perspective`。`natural@1` 和 `mild@1` 是 `framing.profile` 的取景选项，`art@1` 是美术配置标识。改变活动范围后同时核对 `framing.min/max`、`orbit.center` 和各视图的中心与角度。竖提时还要看最高位置是否出屏。C 系列用命名特写靠近小部件，切镜后按当前表面重新取点。D 至 F 系列原生配置用 `orbit.pan` 平移，D1、D2、E2 通过 `views[].focus.part` 在选择特写时重新定位部件，F1 通过 `focus.object` 重新定位整车。移动物体后再点同一特写可验证聚焦点发生改变。D3 试玩的[港口镜头](d-series/port/view.ts)根据实景取景，单独处理投影、吊机遮挡和换车。
 
 A 系列的 `reacquire-after-view` 依次点击近看、斜看，操作目标，再点俯看和重置。B 系列可对照 B1 的 `swap-and-shift`、B2 的 `free-swap` 和 B3 的 `other-order`。对照末帧检查游戏状态。要检查构图恢复，应比较固定地标。要检查自由转镜和缩放，另从空白处拖动，用滚轮或双指缩放后再点选。
 

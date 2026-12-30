@@ -25,7 +25,7 @@ node reference-library/e-series/play.mjs --out .cache/e-site
 
 ## 教给 AI 的新用法
 
-制作基线为 `d93faec`。与 A 至 D 的 12 个当前例和 7 个保留修订对照，E 系列首次示范[11 种原生配置用法和 1 种回放用法](../CAPABILITIES.md#e-系列怎样复用信号和碰撞)。工坊仍有 38 个能力 ID。用 [case-index.json](../case-index.json) 从 `byUsage`、`byPart` 或 `byAsset` 找例子，再用 `examples[].teaching[].paths` 查配置、`cases` 查预期。建议按 E3、E2、E1 的顺序，先观察物体怎样运动，再追踪操作事件，最后推演整组信号。
+制作基线为 `d93faec`。与 A 至 D 的主关和保留修订对照，E 系列首次示范[11 种原生配置用法和 1 种回放用法](../CAPABILITIES.md#e-系列怎样复用信号和碰撞)。工坊仍有 38 个能力 ID。用 [case-index.json](../case-index.json) 从 `byUsage`、`byPart` 或 `byAsset` 找例子，再用 `examples[].teaching[].paths` 查配置、`cases` 查预期。建议按 E3、E2、E1 的顺序，先观察物体怎样运动，再追踪操作事件，最后推演整组信号。
 
 1. **[E3 击球](../e3-air-hockey/README.md)**　先对照 B3 的长按提举。查 `hand.behaviors` 里的普通拖动、`puck.physics` 的受推条件和绕 Y 轴转动限制。跟踪球饼经过低梁、擦过门线和真正落槽三个时刻。比较 `held` 与 `release-after-hold`，找出最后一次输入怎样改变胜利计时。
 2. **[E2 喷雾](../e2-garden/README.md)**　同一个瓶子有整物和部件两种取点。由 `bottleX`、`beeX` 和 `free` 追到各盆的 `ready` 窗口，沿三条 `activate` 订阅检查 `wet1` 至 `wet3`。比较 `bee-crossing` 与 `same-twice`，说明机械事件成功和新进度产生的区别。

@@ -55,7 +55,7 @@ node tools/level.mjs author inspect rotate@1 orbit@1 indicator@1 signalAudio@1 s
 
 1. 调频和音量分别在 `steps[1]`、`steps[6]` 按下，取 `anchor: "rim"`。沿旋钮外缘分段写 `move.world`，最后在末点 `up`。从圆心穿过时弧拖方向不可靠。换模型或转动机身后应重采路径。应用精调滑杆的频率步距为 0.05 MHz，原生调频旋钮保持连续映射。
 2. `steps[11]` 用 `click` 和 `view: "back"` 返回，随后点天线特写。`steps[13]` 用 `anchor: "center"` 在可见杆身取点，别把取点理解成机械转轴。先向下拖得过低并松手。`steps[18]` 重选特写，`steps[19]` 按当前杆身位置重新拾取，再沿弧抬回有效区间。
-3. 对照[连续帧](../README.md#怎样从验收用例查到连续帧)的 `controls.radio.antenna`、`signals` 与 `windows.ready`。在 `held-on-target` 末帧，预览 `q ≈ −45°`，已提交角度仍为 `−90°`。虽然 `matched=true`，但 `active=true`，计时为 0 步。正解全松手后达到 60 步。对比 [C2](../c2-kettle/README.md)，C2 直接用已提交位置控制互锁，D1 让双表实时反映当前角度，另外检查松手和稳定时间。
+3. 对照[连续帧](../README.md#怎样从验收用例查到连续帧)的 `controls.radio.antenna`、`signals` 与 `windows.ready`。在 `held-on-target` 末帧，预览 `q ≈ −45°`，已提交角度仍为 `−90°`。虽然 `matched=true`，但 `active=true`，计时为 0 步。正解全松手后达到 60 步。对比 [F3](../f3-pizza/README.md)，F3 读取已提交门角并排除抓持，D1 让双表实时反映当前角度，另外检查松手和稳定时间。
 
 ## 正解与六种差一步
 

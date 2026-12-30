@@ -21,3 +21,5 @@
 [正解](verification/solution.json) · [反例](verification/acceptance.json)　空等、剩一只、全部放飞但仍有警示、安抚后保留进度。
 
 **还要观察什么**　`calm-keeps-progress` 只查安抚后的末帧。两次都没点中蜜蜂也可能得到关闭状态。可在第一次点击后核对 `objects/bee/on` 和 `signals/alert` 均为真，再点一次核对两者恢复为假。另一条补验路径从 `all-away-still-alert` 的操作末尾继续，三蝶离场时警示仍在，点蜂后应恰好成功一次。当前的 `one-left` 只证明剩余数量，验证提速需要比较同一只蝶在加速前后的连续帧位移，避开转折点。
+
+`waiting` 让昆虫自行移动，确认不会自动完成。`reacquire-after-view` 切换近景和斜视角，在等待后重新定位移动中的东、西两只蝴蝶，最后切俯视并复位。

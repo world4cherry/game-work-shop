@@ -81,3 +81,9 @@ node tools/level.mjs author refs ../reference-library/f2-beads/example/level.jso
 原生 `click` 配在整物上，部件的 `link.enable` 不能禁用它。[逐颗出料](../f-series/beads.ts)只接纳各匣当前最下方的托片。每步按实际高度排序已释放的珠子，核对球心与速度，连续 8 个合格步才显示该层并开放下一次选择。游戏按目标前缀提示错层，目标颜色仍被其他珠子压住时提示重装。8 步用于应用反馈，最后一颗仍由原生 `hold` 检查 18 步。
 
 [绘制层](../f-series/art/beads.ts)添加透明罩、光泽、拉片动画和可用托片的亮度变化。[场景接入](../f-series/scene.ts)把试玩点击交给出料逻辑，再调用工坊操作原物体。动画副本没有刚体，不会延迟珠子的下落。标准作者包单关不包含这些脚本。
+
+## 兼容变体
+
+`F2-rock` 单独演示工坊的 `rock@1`。它是 `ball@1` 的兼容别名。以本关第 1 版为基准，只替换 `blueL` 的预制体，并为四份输入设置新项目身份。外观仍由布局决定，承重、重力和判定都沿用原关。应用层的珠子材质和面板不参与这个实验。
+
+在研发工程根目录运行 `node reference-library/variant.mjs F2-rock .cache/f2-rock-01`，目标须为新目录。在空白作者包运行 `node tools/level.mjs create f2-rock 5602`，把新目录中 `example` 和 `verification` 下的四份 JSON 直接复制到 `projects/f2-rock/data/levels/f2-rock/1/`。按[空包复现步骤](../README.md#在空白作者包中复现原例)用 `f2-rock@1` 运行 compose 到 verified。对比 1 条正解和 8 条验收在鼠标、触摸下的 18 条结果，包括错层和两珠同时下落。变体不替换主关，不增加试玩卡片。

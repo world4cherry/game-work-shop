@@ -151,13 +151,15 @@ npm run workshop -- validate --dir .cache/try/levels/lab/1
 npm run workshop -- diff --from ../qa/fixtures/levels/lab/1 --to .cache/try/levels/lab/1
 ```
 
+**独立发行完整工坊**　生产清单合法为空也可运行 `npm run release:workshop -- <版本> <仓外新目录>`，对生成的待审材料单独执行 `npm run verify:workshop -- <可信提交> <可信完整包SHA256> <本轮目录>`。先读[工坊独立发行与复核](docs/07-构建与发布规范.md#工坊独立发行与复核)。两条命令仅供研发和复核人员使用，AI 作者照常使用一个完整 ZIP。
+
 **出现 `E_NO_PRODUCTION` 时**，先检查[生产登记](workshop/tools/suites.json)。当前生产清单为空，`npm run preview`、`npm run test:play`、`npm run qa:dual`、`npm run test:acceptance` 和根目录的 `npm run release:author` 会按设计停止。已有作品可在作者包内预览。`npm run verify:author` 用于核验正式流程装配的待审包，不能用来批准研发候选。
 
 | 要查的内容 | 入口 |
 | --- | --- |
 | 引擎与数据 | [系统架构](docs/03-系统架构设计.md) · [能力实现](workshop/capabilities/) · [数据协议](docs/05-数据协议设计.md) · [协议源文件](workshop/contracts/) |
 | 关卡设计与画面 | [玩法设计](workshop/author/docs/LEVEL-DESIGN.md) · [布局与碰撞](workshop/author/docs/LAYOUT.md) · [美术复核](workshop/author/docs/VISUAL-QUALITY.md) |
-| 正式验收与发行 | [测试方案](docs/06-测试与验证方案.md) · [构建发布](docs/07-构建与发布规范.md)。登记生产内容和独立计划后再执行完整流程 |
+| 正式验收与发行 | [测试方案](docs/06-测试与验证方案.md) · [构建发布](docs/07-构建与发布规范.md)。游戏完整验收另需正式生产登记和独立计划 |
 | 协作与交接 | [仓库约定](AGENTS.md) · [协作规范](docs/11-研发团队及协作规范.md) · [验收交接](workshop/workbench/catalog/README.md) |
 
 [产品需求](docs/01-产品需求规格.md)定义交付对象，[模块说明](docs/04-功能模块设计.md)解释操作与反馈，[已知问题与待验项目](docs/10-已知问题及后续计划.md)列出当前限制。学习最小关卡的判断逻辑可看[包裹入位](workshop/contracts/README.md#示例包裹入位)，对照松手、擦边和停稳三个条件。

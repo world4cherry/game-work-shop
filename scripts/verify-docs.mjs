@@ -55,7 +55,8 @@ const example=data.replaceAll('\r','').split('## 最小关卡示例\n')[1]?.spli
 assert.equal(example,read('workshop/contracts/examples/level.json').replaceAll('\r',''),'protocol example differs')
 for(const schema of schemas)assert(data.includes('contracts/'+schema+')'),'missing '+schema)
 const scripts=json('package.json').scripts
-for(const id of ['setup','check','build','test','test:acceptance','verify:author','release:author','workbench','preview']){
+for(const id of ['setup','check','build','test','test:acceptance','verify:author','release:author',
+                 'release:workshop','verify:workshop','workbench','preview']){
   assert(scripts[id]&&read('README.md').includes('npm '+(id==='test'?'':'run ')+id),'missing command '+id)
 }
 const trials=json('qa/trials/questions.json').tasks

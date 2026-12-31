@@ -111,6 +111,9 @@ class Execution:
         self.logs = run / 'logs'
         self.logs.mkdir()
         self.checks.mkdir()
+        # Read the executable via the OS mapping before copying the child
+        # environment. On Windows the plain dict only has upper-case keys.
+        self.npm_cli = os.environ['npm_execpath']
         self.env = {k: v for k, v in os.environ.items() if k.upper() not in {
             'NODE_PATH', 'NODE_OPTIONS', 'WORKSHOP_BROWSER_PATH', 'WORKSHOP_APPROVED_NAV',
             'WORKSHOP_APPROVED_ORIGIN', 'CATALOG', 'LEVELS', 'LEVEL_BUDGET', 'KIT_HASH', 'ATTEMPT'}}
@@ -133,7 +136,7 @@ class Execution:
         require(proc.returncode == 0, f'{key} exited {proc.returncode}. See {path}')
 
     def npm(self, key, cwd, name, *args):
-        self.step(key, cwd, 'node', self.env['npm_execpath'], 'run', name, *(['--', *args] if args else []))
+        self.step(key, cwd, 'node', self.npm_cli, 'run', name, *(['--', *args] if args else []))
 
     def build(self, side):
         source = self.run / ('source-' + side)

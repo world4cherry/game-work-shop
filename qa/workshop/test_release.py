@@ -1,5 +1,6 @@
 """Isolated controls. The in-memory records here are not release evidence."""
 import ast
+import os
 import subprocess
 from pathlib import Path
 import sys
@@ -38,8 +39,11 @@ class WorkshopControls(unittest.TestCase):
         # Intercept every external process, including clone. Check planned
         # invocations without either constructing a release or minting a result.
         opening = dict(version='1.0.0-rc.1', source=dict(commit='b' * 40), batch='test')
-        job = Execution(self.area, opening)
-        job.env['npm_execpath'] = 'npm-cli.js'
+        # Feed the process environment before Execution snapshots it. Directly
+        # editing job.env would mask the upper-case keys used by Windows.
+        npm_cli = str(self.area / 'node tools' / 'npm-cli.js')
+        with patch.dict(os.environ, npm_execpath=npm_cli):
+            job = Execution(self.area, opening)
         with patch('workflow.subprocess.run', return_value=subprocess.CompletedProcess([], 0)), \
                 patch('workflow.subprocess.check_output', return_value=b''), \
                 patch('workflow.checkout', return_value=opening['source']):
@@ -54,6 +58,9 @@ class WorkshopControls(unittest.TestCase):
             self.assertIn('--no-local', calls['clone-' + side])
             self.assertIn('--no-hardlinks', calls['clone-' + side])
             self.assertIn('standard', calls['standard-' + side])
+            for task in ('setup', 'check', 'build'):
+                self.assertEqual(calls[task + '-' + side], ['node', npm_cli, 'run', task])
+        self.assertEqual(calls['test'][:4], ['node', npm_cli, 'run', 'test'])
         self.assertEqual(calls['test:handoff'][-1], 'test:handoff')
         self.assertEqual(calls['tools'][-1], '0' * 64)
         for name in ('rebuild', 'reopen', 'practice'):

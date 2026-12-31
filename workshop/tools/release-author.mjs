@@ -10,7 +10,8 @@ import {buildCatalog,authorFiles} from './release-catalog.mjs'
 import {buildPlayers} from './release-players.mjs'
 import {buildTools} from './release-tools.mjs'
 import {archive,auditPublicFile} from './author-archive.mjs'
-import {requireProduction} from './project-paths.mjs'
+import {requireProduction,inspectContent} from './project-paths.mjs'
+import {verifyCheckout} from '../../scripts/verify-clean.mjs'
 
 const {file,tree,manifest,sha,json}=await tsImport('../workbench/catalog/manifest.ts',import.meta.url)
 const {schemas,dependencies}=await tsImport('./kit-materials.ts',import.meta.url)
@@ -127,6 +128,23 @@ async function main(){
   assert.equal(process.versions.node.split('.')[0],'24','E_NODE build on Node 24')
   const {version,dest,candidate}=options(process.argv.slice(2))
   if(!candidate)requireProduction()
+  await writeStandard({version,dest,candidate})
+}
+
+// Internal standard component only. The existing CLI always takes the production
+// gate above. A component alone is never a workshop release receipt.
+export async function workshopStandard(version,out){
+  assert.equal(process.versions.node.split('.')[0],'24')
+  const opts=options(['--version',version,'--out',out])
+  const before=verifyCheckout()
+  inspectContent()
+  await writeStandard(opts)
+  const after=verifyCheckout()
+  inspectContent()
+  assert.deepEqual([after.commit,after.content],[before.commit,before.content])
+}
+
+async function writeStandard({version,dest,candidate}){
   const origin=source(candidate)
   const stage=mkdtempSync(join(dirname(dest),'.building-author-'))
   console.log('staging',stage)

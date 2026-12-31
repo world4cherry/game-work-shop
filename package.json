@@ -10,6 +10,8 @@
     "verify:source": "node scripts/verify-source.mjs",
     "verify:docs": "node scripts/verify-docs.mjs",
     "verify:clean": "node scripts/verify-clean.mjs",
+    "release:workshop": "node scripts/python.mjs qa/workshop/workflow.py release",
+    "verify:workshop": "node scripts/python.mjs qa/workshop/workflow.py verify",
     "release:author": "node scripts/release.mjs",
     "verify:author": "node scripts/python.mjs qa/release/verify.py",
     "test:acceptance": "node scripts/acceptance.mjs",

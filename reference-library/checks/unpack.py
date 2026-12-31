@@ -86,12 +86,19 @@ def check_art(full):
 
 
 def load(folder, target, trusted):
-    require(not target.exists(), "E_EXISTS")
-    require(not any((p / ".git").exists() for p in target.parents), "E_CHECKOUT")
     report = json.loads((folder / "build.json").read_bytes())
     require(report["state"] == "engineering-candidate", "E_STATE")
+    require(re.fullmatch(r"\d+\.\d+\.\d+-rc\.[1-9]\d*", report["version"]), "E_VERSION")
+    inspect_zip(folder, report, trusted, target)
+
+
+def inspect_zip(folder, report, trusted, target=None):
+    """Shared content checks. The two callers enforce distinct admission policies."""
+    if target is not None:
+        require(not target.exists(), "E_EXISTS")
+        require(not any((p / ".git").exists() for p in target.parents), "E_CHECKOUT")
     version = report["version"]
-    require(re.fullmatch(r"\d+\.\d+\.\d+-rc\.[1-9]\d*", version), "E_VERSION")
+    require(re.fullmatch(r"\d+\.\d+\.\d+(-rc\.[1-9]\d*)?", version), "E_VERSION")
     archive = folder / f"AI-Workshop-v{version}.zip"
     base = folder / "standard" / f"AI-Level-Authoring-v{version}.zip"
     require(digest(archive.read_bytes()) == trusted == report["sha256"], "E_ZIP")
@@ -124,11 +131,14 @@ def load(folder, target, trusted):
         require(digest(manifest) == report["contents"], "E_MANIFEST")
         require(manifest == "".join(f"{h}  {p}\n" for p, h in sorted(actual.items())).encode(), "E_SUMS")
         check_art(full)
+        if target is None:
+            return actual
         target.mkdir(parents=True)
         full.extractall(target)
     for name, checksum in actual.items():
         require(digest((target / name).read_bytes()) == checksum, "E_FILE " + name)
     print(trusted, len(paths), len(author), target)
+    return actual
 
 
 if __name__ == "__main__":

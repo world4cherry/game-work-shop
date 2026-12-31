@@ -16,6 +16,9 @@ def write(f,d):f.write_text(json.dumps(d,ensure_ascii=False,indent=2)+'\n',encod
 log=base/(name+'-cli.json')
 assert not log.exists(), 'Use a fresh extraction directory'
 events=[]
+children={}
+parents={}
+failures=[]
 def call(*args,fail=None,env=None):
  t=time.time()
  r=subprocess.run(['node','tools/level.mjs',*args],cwd=out,text=True,encoding='utf8',capture_output=True,env=env,timeout=400)
@@ -27,17 +30,34 @@ def call(*args,fail=None,env=None):
  print(len(events),args,ok,r.returncode,round(time.time()-t,1),flush=True)
  assert ok,(r.stdout[-380:],r.stderr[-980:])
  return e.get('result')
+# Bind each command to registered QA inputs, never to the most recent
+# production content. Prove both the first edit and its actual child.
+exports=['lab@1','gallery@1','gallery@2','gallery@3','gallery@4']
+children_to_check=['lab@2','gallery@5']
+negative={'lab@1':['idle','edge','held'],'lab@2':['idle','edge','held','partial'],
+          **{'gallery@'+str(n):['held'] for n in range(1,6)}}
+def verify(key):
+ report=call('check',key)
+ assert report==call('verified',key)
+ cases=['author/'+case for case in negative[key]]+['solution/solve']
+ expected=[mode+'/'+case for mode in ['mouse','touch'] for case in cases]
+ assert report['selfcheck']['cases']==expected
+ return report
 def run(key):
  id,rev=key.split('@')
  work=out/'projects'/id
- candidates=[root/'levels'/id/rev for root in [source/'production',source/'qa'/'fixtures']]
- src,=[p for p in candidates if p.is_dir()]
+ src=source/'qa'/'fixtures'/'levels'/id/rev
+ assert src.is_dir() and read(src/'level.json')['revision']==int(rev)
  payload_y=next(o['size'][1]/2 for o in read(src/'level.json')['objects'] if o['id']=='payload') if id=='gallery' else None
- first=call('create',id,'42')
- dst=out/first['path']
- if rev!='1':
-  dst.rename(dst.parent/rev)
-  dst=dst.parent/rev
+ # Each later edition must consume the actual child of the previous
+ # successful revise. Never recreate a project or rename revision 1.
+ if rev=='1':
+  entry=call('create',id,'42')
+ else:
+  entry=children.pop(key)
+  assert entry['from']==id+'@'+str(int(rev)-1)
+ dst=out/entry['path']
+ assert dst==work/'data'/'levels'/id/rev and dst.is_dir()
  for f in ['level.json','solution.json','acceptance.json','layout.json']:
   if not (src/f).exists():continue
   d=read(src/f)
@@ -48,7 +68,7 @@ def run(key):
       step['world']=[(step.pop('x')-195)*9.5/390,0.6 if id=='lab' else payload_y,0]
       del step['y']
   write(dst/f,d)
- if id=='lab':
+ if key=='lab@1':
   call('create',id,fail='已存在')
   call('export',key,fail='E_')
   (work/'budget.json').write_text('{')
@@ -64,7 +84,7 @@ def run(key):
   call('diagnose',key)
  if (dst/'layout.json').exists():
   call('compose',key)
-  if id=='gallery':
+  if id=='gallery' and key in exports:
    path=dst/'layout.json';valid=read(path)
    bad=read(path);bad['title']='changed';write(path,bad)
    call('preview',key,fail='E_STALE')
@@ -72,9 +92,11 @@ def run(key):
  call('draft',key)
  call('layout',key)
  call('cover',key)
- report=call('check',key)
- assert report==call('verified',key)
- if id=='lab':
+ report=verify(key)
+ if key in children_to_check:
+  assert all(path.read_bytes()==saved for path,saved in parents.items()),'parent revision changed'
+  return
+ if key=='lab@1':
   doc=dst/'level.json'
   saved=doc.read_bytes();doc.write_bytes(saved+b' ')
   call('export',key,fail='E_')
@@ -86,25 +108,41 @@ def run(key):
   call('verified',key)
   call('cover',key)
   call('verified',key,fail='E_STALE')
-  report=call('check',key)
-  assert report==call('verified',key)
+  verify(key)
  game=call('export',key)
  assert Path(game['html']).exists()
  call('export',key,fail='E_EXISTS')
- call('revise',key)
- call('list')
-for key in ['doctor','lab@1','gallery@1','gallery@2','gallery@3','gallery@4']:
+ for f in ['level.json','solution.json','acceptance.json','layout.json']:
+  if (dst/f).exists():parents[dst/f]=(dst/f).read_bytes()
+ child=call('revise',key)
+ assert child['from']==key and child['key']==id+'@'+str(int(rev)+1)
+ children[child['key']]=child
+ listed=call('list')
+ assert [r['revisions'] for r in listed if r['id']==id]==[list(range(1,int(rev)+2))]
+ assert all(path.read_bytes()==saved for path,saved in parents.items()),'parent revision changed'
+for key in ['doctor',*exports,*children_to_check]:
  try:
   if key=='doctor':
    call('doctor','--static')
    call('doctor',fail='browserType',env={**os.environ,'WORKSHOP_BROWSER_PATH':str(out/'missing-browser.exe')})
    call('doctor')
   else:run(key)
- except Exception as e:traceback.print_exc()
+ except Exception:
+  failures.append(key)
+  traceback.print_exc()
 print('TOTAL',len(events),'failed',len([x for x in events if not x['pass']]),flush=True)
 print([x['command'] for x in events if not x['pass']])
+assert not failures,failures
 assert not any(not x['pass'] for x in events)
 assert Counter(x['command'][0] for x in events if x['exit']==0)['export']==5
 
-assert len(events)==71 and sum(bool(e['expectedRejection']) for e in events)==15
+# Original five-export matrix. All four editable gallery layouts must
+# independently reject stale previews. The three retired games had none.
+edits=[e for e in events if len(e['command'])>1 and e['command'][1] in children_to_check]
+assert len(events)-len(edits)==71 and len(edits)==11
+rejects=Counter((e['command'][0],e['expectedRejection']) for e in events if e['expectedRejection'])
+assert rejects==Counter({('doctor','browserType'):1,('create','已存在'):1,('export','E_'):2,
+ ('draft','JSON'):1,('draft','E_BUDGET'):1,('draft','E_NEGATIVE'):1,('export','E_STALE'):1,
+ ('verified','E_STALE'):1,('export','E_EXISTS'):5,('preview','E_STALE'):4})
+assert [e['command'][1] for e in events if e['command'][0]=='check']==['lab@1',*exports,*children_to_check]
 assert sum(len(e['result']['selfcheck']['cases']) for e in events if e['command'][0]=='check')==46

@@ -5,6 +5,7 @@ import {pathToFileURL} from 'node:url'
 import {once} from 'node:events'
 import {spawn} from 'node:child_process'
 import assert from 'node:assert/strict'
+import {withCredits} from '../author/tools/play.mjs'
 // QA only. Run on the same tested extraction, outside any Git worktree.
 assert(process.argv.length===3,'node check-author-player.mjs <tested author directory>')
 const root=resolve(process.argv[2])
@@ -130,8 +131,27 @@ for(const [id,revision] of [['lab',1],['gallery',1]]){
     const directory=join(detached,id)
     cp(event.result.directory,directory,{recursive:true})
     const game={directory,html:join(directory,'game.html'),site:join(directory,'site'),start:join(directory,'start.mjs'),hash:event.result.hash}
-    for(const n of ['index.html',...readdirSync(join(root,'runtime/dist/assets')).map(n=>'assets/'+n)])
-      assert.deepEqual(read(join(game.site,n)),read(join(root,'runtime/dist',n)))
+    // The exported page includes the credits of the seven registered gallery
+    // assets. Verify the exact page against the trusted catalog and template.
+    // The graybox has no credits and must retain its original page bytes.
+    const original=read(join(root,'runtime/dist/index.html'))
+    const catalog=JSON.parse(read(new URL('../../art-review/catalog/assets.json',import.meta.url))).assets
+    const rows=(art?.assets??[]).map(asset=>{
+      const approved=catalog.find(r=>r.id===asset.id)
+      assert(approved&&approved.sha256===asset.sha256&&approved.bytes===asset.bytes)
+      assert.equal(approved.license,'CC0-1.0')
+      assert.equal(asset.license,approved.license)
+      return approved
+    })
+    assert.equal(rows.length,id==='lab'?0:7)
+    const html=read(join(game.site,'index.html'))
+    assert.deepEqual(html,rows.length?Buffer.from(withCredits(original.toString(),rows,'')):original)
+    assert.equal(html.includes('id="model-credits"'),rows.length>0)
+    for(const row of rows)assert(html.includes('<strong>'+row.id+'</strong>'))
+    const assets=join(root,'runtime/dist/assets')
+    assert.deepEqual(readdirSync(join(game.site,'assets')).sort(),readdirSync(assets).sort())
+    for(const n of readdirSync(assets))
+      assert.deepEqual(read(join(game.site,'assets',n)),read(join(assets,n)))
     assert.equal(hash(read(join(game.directory,'manifest.json'))),game.hash)
     const manifest=JSON.parse(read(join(game.directory,'manifest.json')))
     for(const row of manifest.files)assert.equal(hash(read(join(game.directory,row.path))),row.sha256)

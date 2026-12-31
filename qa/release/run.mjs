@@ -5,12 +5,14 @@ import {execFileSync} from 'node:child_process'
 import {existsSync, mkdirSync, readFileSync, realpathSync, writeFileSync} from 'node:fs'
 import {dirname, isAbsolute, join, relative, resolve} from 'node:path'
 import {verifyCheckout, root} from '../../scripts/verify-clean.mjs'
+import {requireProduction} from '../../scripts/paths.mjs'
 import {recorder} from '../dual/record.mjs'
 import {sha} from '../dual/digest.mjs'
 
 const [version, destination, ...extra] = process.argv.slice(2)
 assert(/^(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)(-rc\.[1-9]\d*)?$/.test(version)
   && destination && !extra.length, 'npm run qa:release -- X.Y.Z[-rc.N] <new external directory>')
+requireProduction()
 const source = realpathSync.native(root)
 const run = resolve(destination)
 const rel = relative(source,run).replaceAll('\\','/')

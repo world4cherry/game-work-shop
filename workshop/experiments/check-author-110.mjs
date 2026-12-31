@@ -35,7 +35,28 @@ function setup(id,rev){
   const {path}=call('create',id)
   const target=resolve(root,path,'..',String(rev))
   if(rev!==1)renameSync(join(root,path),target)
-  const payload=read(resolve(regressionLevels,id,''+rev,'level.json')).objects.find(o=>o.id==='payload')
+  const source=resolve(regressionLevels,id,String(rev))
+  const level=read(join(source,'level.json'))
+  assert.deepEqual([level.id,level.revision],[id,rev])
+  const payload=level.objects.find(o=>o.id==='payload')
+  // interaction@3 is a visual fixture, with no author replay. Replace the
+  // starter's empty revision-1 documents in the scratch copy only. Supply
+  // an inspection gesture and idle control at the actual revision and seed.
+  // These are only draft inputs for compose and views, never game evidence.
+  if(id==='interaction'){
+    assert.equal(rev,3)
+    for(const name of ['solution.json','acceptance.json'])assert(!existsSync(join(source,name)))
+    assert(level.objects.some(o=>o.id==='cube-1'))
+    const identity={schemaVersion:1,levelId:id,revision:rev,seed:level.seed}
+    const wait=durationMs=>({type:'wait',durationMs,timeoutMs:3000})
+    put(join(target,'solution.json'),{...identity,timeoutMs:15000,steps:[
+      wait(1500),{type:'down',target:'cube-1',durationMs:0,timeoutMs:2000},wait(820),
+      {type:'up',target:'cube-1',durationMs:0,timeoutMs:2000}]})
+    put(join(target,'acceptance.json'),{...identity,cases:[{id:'idle',source:'author',initial:'reset',
+      steps:[],observeMs:1000,expected:{raw:{inZone:0},tolerance:0,settlements:0}}]})
+  }else{
+    for(const name of ['solution.json','acceptance.json'])assert(existsSync(join(source,name)))
+  }
   for(const file of ['level.json','solution.json','acceptance.json','layout.json']){
     const from=resolve(regressionLevels,id,''+rev,file)
     if(!existsSync(from))continue
@@ -219,7 +240,7 @@ for(const [id,rev,target] of [['gallery',1,'payload'],['interaction',3,'cube-1']
   const r=JSON.parse(run.stdout)
   assert.equal(r.subjects[0],target)
   assert(id==='gallery'?r.models>0:r.angles.length>0)
-  probes.push(r)
+  probes.push({...r,scope:'visual-only'})
   log()
 }
 outcome.probes=probes

@@ -1,0 +1,31 @@
+{
+  "schema": 1,
+  "target": "workshop",
+  "sources": {
+    "reference-library/case-index.json": "cb1e884cf744e0b0b849df885af7cd0c8fb1a64dac80a4c21c75584b3c6a2a68",
+    "workshop/contracts/registry.json": "f5b9db2f0c6b799b9a0b94323378e2a4cc48fb358ca7c7b8007b67468cd7df24",
+    "reference-library/art-resources/sources.json": "f60920adf3c8b189928249c8d76d535b62bea139135bd27011df6ebdd1b097c8"
+  },
+  "inventory": {
+    "primary": 15, "supplements": 1, "capabilities": 38, "applications": 10,
+    "art": {"sources": 6, "items": 7464, "installed": 515, "external-glb": 3026, "convert": 3697, "review": 226}
+  },
+  "replays": {"mouse": 140, "touch": 140},
+  "toolGroups": {
+    "author": ["static", "matrix", "audit"],
+    "docs": ["docs"],
+    "cover": ["unpack-covers", "cover"],
+    "cli": ["cli", "detached"],
+    "transfer": ["transfer"],
+    "batch": ["batch"],
+    "handoff": ["submit", "original-run", "original-resume", "original-feedback", "revise", "repair-run", "export"],
+    "repair": ["intake", "alt", "alt-read", "repair"],
+    "framing": ["framing"],
+    "rehearsal": ["send", "receive"],
+    "screen": ["screen", "wrong-archive", "wrong-contents", "operator"],
+    "desk": ["desk-submit", "desk-original", "desk-revise", "desk-repair", "desk-reopen", "desk-holds"]
+  },
+  "expectedRejections": ["original-run", "original-resume", "wrong-archive", "wrong-contents"],
+  "gameOnly": ["browser", "touch"],
+  "independentReview": ["N11-selection", "N11-transfer", "N11-repair", "N20-author", "N20-player", "second-host", "devices", "human-art", "licenses", "distribution-approval"]
+}

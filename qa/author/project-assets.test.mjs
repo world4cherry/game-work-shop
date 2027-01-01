@@ -1,20 +1,135 @@
 // Deterministic, offline controls for the author extension. Run from workshop/
 // with node --import tsx --test ../qa/author/project-assets.test.mjs.
 import assert from 'node:assert/strict'
+import {installed,legacy,additions,promoted,proposal,documents,modelBytes} from '../../art-review/author/edition.mjs'
+import {records} from '../../workshop/contracts/parts/records.ts'
 import test from 'node:test'
-import {readFileSync} from 'node:fs'
+import {mkdirSync,mkdtempDisposableSync,readFileSync,writeFileSync} from 'node:fs'
+import {fileURLToPath} from 'node:url'
+import {join} from 'node:path'
+import {permittedAsset,permittedSource} from '../../workshop/contracts/parts.ts'
+import {approvedCatalog,auditCatalog} from '../../workshop/tools/intake-assets.ts'
+import {provenanceFor} from '../../workshop/tools/project-assets/release.mjs'
 import {createHash} from 'node:crypto'
 import {crc32,deflateSync,inflateSync} from 'node:zlib'
 import {checkDestination,verifyBytes,acquire} from '../../workshop/tools/project-assets/acquire.ts'
 import {checkModelSize,inspectGlb,optimize} from '../../workshop/tools/project-assets/glb.ts'
 import {reduceMap,textureInfo} from '../../workshop/tools/project-assets/texture.ts'
 import {allowSize,pin,checkRow} from '../../workshop/tools/project-assets/project.ts'
-import {objectProof} from '../../workshop/tools/project-assets/identity.ts'
+import {objectProof,projectIdentity} from '../../workshop/tools/project-assets/identity.ts'
 import {catalogBytes} from '../../reference-library/delivery/resources.mjs'
 import {verifyPins} from '../../reference-library/delivery/intake.mjs'
+import {workshopOrder} from '../../workshop/tools/project-assets/ranking.ts'
 const sha=data=>createHash('sha256').update(data).digest('hex')
 const read=name=>JSON.parse(readFileSync(new URL('../../'+name,import.meta.url)))
 const align=n=>Math.ceil(n/4)*4
+
+test('The default Cozy set is exactly the lessons, retained variants and registered mechanisms',()=>{
+  const index=read('reference-library/case-index.json'),parts=records()
+  const required=new Set([...Object.keys(index.byAsset),...Object.keys(index.byVariantAsset),...parts.map(r=>r.id)])
+  const cozy=installed.filter(r=>r.proof==='grab3d.json')
+  assert.deepEqual(cozy.map(r=>r.id).sort(),[...required].filter(id=>id.startsWith('cozy-')).sort())
+  for(const id of required)assert(installed.some(r=>r.id===id),id)
+  for(const part of parts)assert.equal(installed.find(r=>r.id===part.id).sha256,part.sha256)
+  assert.deepEqual([cozy.length,legacy.length,installed.length,additions.length],[29,470,65,20])
+  assert.equal(installed.filter(r=>r.style==='realistic').length,36)
+  assert.deepEqual(proposal,read('workshop/tools/author-pins.json'))
+  const before=read('art-review/catalog/assets.json').assets
+  const restored=installed.filter(r=>!additions.includes(r)).concat(legacy)
+  assert.deepEqual(new Map(restored.map(r=>[r.id,r])),new Map(before.map(r=>[r.id,r])))
+  assert(legacy.some(a=>a.id==='cozy-home/apple@1')&&legacy.some(a=>a.id==='cozy-parts/saucer@1'))
+  assert(legacy.every(a=>a.proof==='grab3d.json'&&!required.has(a.id)))
+})
+
+test('Workbench recognises only pinned author deliveries and retains the baseline audit',()=>{
+  const cache=fileURLToPath(new URL('../../.cache/',import.meta.url))
+  mkdirSync(cache,{recursive:true})
+  const temp=mkdtempDisposableSync(join(cache,'author-receipt-'))
+  try{
+    const root=join(temp.path,'runtime/catalog'),models=join(temp.path,'project/data/models')
+    const base=fileURLToPath(new URL('../../art-review/catalog',import.meta.url))
+    mkdirSync(join(root,'objects'),{recursive:true})
+    mkdirSync(models,{recursive:true})
+    for(const [name,bytes] of documents)writeFileSync(join(root,name),bytes)
+    const archived=legacy.find(a=>a.id==='cozy-home/apple@1')
+    writeFileSync(join(models,archived.sha256+'.glb'),modelBytes(archived))
+    const project=approvedCatalog(root,models)
+    assert.deepEqual(project.entries,[...installed,archived])
+    assert.equal(project.verify(archived).id,archived.id)
+    assert.equal(approvedCatalog(base,models).entries.length,515)
+    assert.throws(()=>approvedCatalog(base,models,true),/E_CATALOG/)
+    assert.throws(()=>approvedCatalog(root,models,false),/E_CATALOG/)
+    assert.throws(()=>auditCatalog(root),/E_CATALOG/)
+    for(const row of additions){
+      writeFileSync(join(root,'objects',row.sha256+'.glb'),modelBytes(row))
+      assert.equal(project.verify(row).id,row.id)
+      assert(permittedSource(row))
+      assert(!permittedSource({...row,inputHash:'0'.repeat(64)}))
+      assert(!permittedAsset({...row,license:'CC0-1.0'}))
+      assert(!permittedAsset({...row,id:'other/test@1'}))
+    }
+    const altered=Buffer.concat([documents.get('assets.json'),Buffer.from(' ')])
+    writeFileSync(join(root,'assets.json'),altered)
+    writeFileSync(join(root,'pins.json'),JSON.stringify({...proposal,'assets.json':sha(altered)}))
+    assert.throws(()=>approvedCatalog(root,models),/E_CATALOG/)
+  }finally{temp.remove()}
+})
+
+test('Preinstalling a reviewed GLB preserves its earlier exact project identity only',()=>{
+  const {items}=JSON.parse(catalogBytes(installed))
+  assert.equal(promoted.length,12)
+  const {entries}=read('workshop/tools/project-assets/pins.json')
+  const key=promoted[0].code,pin=entries[key]
+  assert.throws(()=>provenanceFor({'XX-9999':pin}),/E_PROJECT_PIN/)
+  for(const change of [{license:'CC0-1.0'},{bytes:1},{sha256:'0'.repeat(64)}])
+    assert.throws(()=>provenanceFor({[key]:{...pin,...change}}),/E_PROJECT_PIN/)
+  for(const {code,model} of promoted){
+    const row=items.find(r=>r.id===code)
+    assert.equal(row.builtIn.id,model.id)
+    assert.equal(row.status,'installed')
+    assert.deepEqual(row.builtIn.parts,[])
+    const old=projectIdentity(row,promoted)
+    assert.equal(old.status,'external-glb')
+    assert.equal(old.builtIn,null)
+    assert.equal(checkRow(objectProof(old)).sha256,model.sha256)
+    for(const [field,value] of [['id','unknown/other@1'],['sha256','a'.repeat(64)],['bytes',1]]){
+      const bad=structuredClone(row)
+      bad.builtIn[field]=value
+      assert.throws(()=>projectIdentity(bad,promoted),/E_PROMOTION/)
+    }
+  }
+})
+
+test('Cross-source matches precede repeated variants and retain every row across pages',()=>{
+  const make=(source,i)=>({id:source+'-'+String(i).padStart(4,'0'),name:'杯子 '+i,source,category:'餐具'})
+  const local=Array.from({length:27},(_,i)=>({...make('AA',i),builtIn:{id:'cups/'+i+'@1',tags:[]}}))
+  const external=make('BB',2),other=make('CC',1),blocked={...make('DD',0),name:'杯'}
+  const rows=[blocked,...local,external,other]
+  const order=(rows,q)=>workshopOrder(rows,q,r=>r!==blocked)
+  const ranked=order(rows,'杯')
+  assert.deepEqual(new Set(ranked.slice(0,3).map(r=>r.source)),new Set(['AA','BB','CC']))
+  assert.deepEqual(ranked,order([...rows].reverse(),'杯'))
+  assert.deepEqual(new Set(ranked),new Set(rows))
+  assert.equal(ranked.length,rows.length)
+  assert.equal(ranked.at(-1),blocked)
+  assert.equal(order(rows,'dd-0000')[0],blocked)
+  assert.equal(order(rows,'cups/23@1')[0],local[23])
+  assert.equal(order(rows,'杯子 22')[0],local[22])
+})
+
+test('A matching fine category outranks a shorter accidental substring without vendor exceptions',()=>{
+  const objects=[
+    {id:'X-001',source:'x',name:'干手机',category:'卫浴',subcategory:'卫浴电器'},
+    {id:'Y-001',source:'y',name:'手机支架',category:'数码',subcategory:'配件'},
+    {id:'X-002',source:'x',name:'翻盖手机 00002',category:'数码',subcategory:'手机'},
+    {id:'Y-002',source:'y',name:'直板手机 00011',category:'数码',subcategory:'手机'}
+  ]
+  for(const items of [objects,[...objects].reverse()]){
+    const ranked=workshopOrder(items,'手机',()=>true)
+    assert.deepEqual(ranked.map(r=>r.id),['X-002','Y-002','X-001','Y-001'])
+    assert.equal(workshopOrder(items,'X-001',()=>true)[0].id,'X-001')
+  }
+})
 
 test('The player file limit and the independent author budgets are inclusive',()=>{
   assert.doesNotThrow(()=>checkModelSize(12_000_000,'model'))
@@ -108,7 +223,7 @@ test('Static GLB checks reject external data, unsupported geometry and invalid b
 })
 
 test('A workshop row cannot upgrade its own licence, href, conversion or runtime digest',()=>{
-  const b=catalogBytes(read('art-review/catalog/assets.json').assets)
+  const b=catalogBytes(installed)
   verifyPins(b)
   const {items}=JSON.parse(b)
   const find=id=>items.find(r=>r.id===id)

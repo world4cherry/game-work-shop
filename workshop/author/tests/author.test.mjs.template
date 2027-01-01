@@ -26,7 +26,7 @@ function run(expected,...params){
 const id='unit-scratch',project=join(cwd,'projects',id)
 const file=path=>join(project,path)
 test('空目录离线静态预检与素材核对',()=>{
-  assert.deepEqual(run(null,'doctor','--static').audit,{assets:515,models:515,bytes:371155016})
+  assert.deepEqual(run(null,'doctor','--static').audit,{assets:65,models:65,bytes:85771544})
 })
 test('查询、能力缺口与组合错误',()=>{
   assert.ok(run(null,'capabilities','rule').length)
@@ -77,7 +77,7 @@ test('修订不覆盖旧关卡，不带入已生成证据',()=>{
   }
 })
 test('素材选择超额和未知词均被拒绝',()=>{
-  const plan={slots:[{keywords:['chair'],position:[0,0,0],extent:1}],maxBytes:1}
+  const plan={slots:[{keywords:['doorbell'],position:[0,0,0],extent:1}],maxBytes:1}
   const p=file('selfcheck/selection.json')
   writeFileSync(p,JSON.stringify(plan))
   run(/E_BUDGET/,'choose',p)

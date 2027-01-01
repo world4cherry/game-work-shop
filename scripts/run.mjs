@@ -37,6 +37,7 @@ switch (task) {
     // These checks need real unpacked projects for execution. Always parse
     // their entry points even when a source check has no package to inspect.
     node(root, '--check', 'qa/author/project-assets.mjs')
+    node(root, '--check', 'qa/author/edition.mjs')
     node(workshop, '--check', 'experiments/author-docs.mjs')
     node(root, 'reference-library/checks/library.mjs')
     node(root, '--test', 'reference-library/checks/catalog.test.mjs', 'reference-library/checks/delivery.test.mjs',

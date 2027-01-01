@@ -10,7 +10,7 @@ import {fileURLToPath} from 'node:url'
 import {selection,preflight,captureViews,type Choice,type Doc} from './author-capture'
 import {capabilityReferences} from '../contracts/validate'
 import {deliveryUsage,verifyDelivery} from './production'
-import {digest} from './intake-assets'
+import {approvedCatalog,digest} from './intake-assets'
 import {projectAssets} from './project-assets/project'
 import {config,settings,measure,subjects} from './author-quality'
 import {visualPicks} from './visual-picks'
@@ -33,7 +33,7 @@ function verify(s:Choice,draft=false){
   return verifyDelivery(s.dir,{draft,catalog,budget,installationBytes,project:projectAssets(process.cwd(),s.id,s.revision)})
 }
 function fitRows(s:Choice){
-  return [...read(join(catalog,'assets.json')).assets,...projectAssets(process.cwd(),s.id,s.revision).entries]
+  return [...approvedCatalog(catalog,resolve('data/models')).entries,...projectAssets(process.cwd(),s.id,s.revision).entries]
 }
 async function capture(s:Choice,doc:Doc){
   const result=await captureViews(s,doc,verify,{touch:plan.touch,viewports})

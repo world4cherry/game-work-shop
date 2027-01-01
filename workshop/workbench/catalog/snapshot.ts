@@ -33,7 +33,7 @@ export async function snapshot(levels:string,id:string,revision:number,draft=fal
   if(art){
     validateArt(art,level)
     const intake=(experiment||draft)&&art.assets.length
-      ?approvedCatalog(resolve(catalog??process.env.CATALOG??'../art-review/catalog')):undefined
+      ?approvedCatalog(resolve(catalog??process.env.CATALOG??'../art-review/catalog'),resolve(levels,'../models')):undefined
     for(const asset of art.assets){
       intake?.verify(asset)
       const name='models/'+asset.sha256+'.glb'

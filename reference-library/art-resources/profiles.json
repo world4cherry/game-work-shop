@@ -12,6 +12,7 @@
     "match": "page"
   },
   "neoworld-10k": {
+    "match": "page",
     "intake": "manifest",
     "path": "objects/{directory}/object.glb",
     "author": "Doxi-AI / NeoWorld-10K · Zijian Niu, Jiajun Ma, Jinghui Zhong, Ning He, Sijia Li, Haoran Zhao",

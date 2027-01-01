@@ -1,15 +1,17 @@
 {
   "sources": {
     "artvip": {"prefix":"AV","statuses":{"review":226,"convert":337}},
-    "grab3d-cozy": {"prefix":"CZ","statuses":{"installed":499,"external-glb":126},"match":"digest","admission":"exact","license":"CC0-1.0","author":"Grab3D","declaration":"/license/"},
+    "grab3d-cozy": {"prefix":"CZ","statuses":{"installed":29,"external-glb":596},"match":"digest","admission":"exact","license":"CC0-1.0","author":"Grab3D","declaration":"/license/"},
     "marso-simready": {"prefix":"MS","statuses":{"convert":91}},
-    "neoworld-10k": {"prefix":"NW","statuses":{"external-glb":1324},"admission":"file","license":"CC-BY-4.0","author":"Doxi-AI / NeoWorld-10K · Zijian Niu, Jiajun Ma, Jinghui Zhong, Ning He, Sijia Li, Haoran Zhao","declaration":"/LICENSE"},
-    "nvidia-simready": {"prefix":"SR","statuses":{"convert":3269,"installed":16},"match":"page","pack":"nvidia-simready"},
+    "neoworld-10k": {"prefix":"NW","statuses":{"installed":12,"external-glb":1312},"match":"page","pack":"neoworld-10k","admission":"file","license":"CC-BY-4.0","author":"Doxi-AI / NeoWorld-10K · Zijian Niu, Jiajun Ma, Jinghui Zhong, Ning He, Sijia Li, Haoran Zhao","declaration":"/LICENSE"},
+    "nvidia-simready": {"prefix":"SR","statuses":{"convert":3261,"installed":24},"match":"page","pack":"nvidia-simready"},
     "robocasa365-glb": {"prefix":"RC","statuses":{"external-glb":1576},"admission":"hold","directory":"engine","declaration":"/LICENSES.md"}
   },
+  "archive": {"count":470,"bytes":333413928,"ids":"44f68df2c43702983e164360211e37b0ec98f3a86d3078abd639a63da8fb660b"},
+  "promoted": ["NW-0045","NW-0054","NW-0322","NW-0330","NW-0365","NW-0384","NW-0477","NW-0901","NW-0908","NW-1033","NW-1098","NW-1163"],
   "mechanics": {"calibrated":11,"parts":37,"drivable":32},
-  "modes": {"original":321,"exact-match":125,"source-changed":1,"optimize":2,"needs-optimization":999,"source-limit":2,"license-review":1576},
-  "budgets": {"large":1003,"fits":1910,"missing":113},
+  "modes": {"original":309,"catalog-only":470,"exact-match":125,"source-changed":1,"optimize":2,"needs-optimization":999,"source-limit":2,"license-review":1576},
+  "budgets": {"large":1003,"fits":1898,"missing":113},
   "conflicts": {"CZ-0500":[1522996,"13730075ba44796f8d3c2604b095b58ae07d495ce5f2f287a7befd404d8b0cc8"]},
   "bytes": {"NW-1060":2104220,"NW-1194":37734312},
   "reductions": {

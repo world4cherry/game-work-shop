@@ -1,5 +1,5 @@
 // Engineering-only exercise using existing Lab data. Never distributed.
-import {readFileSync,writeFileSync,existsSync,mkdirSync,readdirSync,renameSync} from 'node:fs'
+import {readFileSync,writeFileSync,existsSync,lstatSync,mkdirSync,readdirSync,renameSync} from 'node:fs'
 import {join,resolve} from 'node:path'
 import {spawnSync} from 'node:child_process'
 import {createHash} from 'node:crypto'
@@ -13,6 +13,13 @@ const hash=file=>createHash('sha256').update(readFileSync(file)).digest('hex')
 assert.notEqual(source,receiver)
 for(const root of [source,receiver])assert(!existsSync(join(root,'projects')))
 assert.equal(hash(join(source,'CONTENTS.sha256')),hash(join(receiver,'CONTENTS.sha256')))
+// Measure the fresh receiver before any project or self-check can add files.
+// Keep this independent of the planner and its actual allocation result.
+const installedBytes=readdirSync(receiver,{recursive:true,withFileTypes:true}).reduce((n,entry)=>{
+  if(entry.isDirectory())return n
+  assert(entry.isFile(),entry.name)
+  return n+lstatSync(join(entry.parentPath,entry.name)).size
+},0)
 mkdirSync(base)
 const events=[]
 function run(cwd,args,exit=0,match,env={}){
@@ -60,15 +67,31 @@ save(input,{schemaVersion:1,levelId:'lab',revision:2,seed:42,
 const bad=call('transfer','create','lab@2',b)
 assert.equal(bad.sha256,hash(b))
 const first={file:'a.json',sha256:hash(a)},second={file:'b.json',sha256:hash(b)}
-function plan(name,items,reserveBytes=0){
+// Each job reserves an installation, three copies of the transfer and
+// trace space per task and second. A fixed GiB ceases to exercise the second
+// volume as soon as the installation shrinks. Test both sides of the boundary.
+const estimates=[a,b].map(file=>{
+  const {tasks}=read(file).manifest
+  const seconds=tasks.reduce((n,t)=>n+Math.ceil((t.durationMs+t.observeMs)/1000),0)
+  return installedBytes+3*lstatSync(file).size+(128+16*tasks.length+seconds)*1024**2
+})
+const total=estimates[0]+estimates[1]
+function plan(name,items,reserveBytes=0,volumeBytes=total-1){
   const file=join(base,name+'.json')
-  save(file,{schemaVersion:1,volumeBytes:1024**3,reserveBytes,items})
+  save(file,{schemaVersion:1,volumeBytes,reserveBytes,items})
   return file
 }
 const full=plan('full',[first,second]),out=join(base,'both')
 const batch=(op,file,dest)=>['batch',op,file,hash(file),dest]
 const inspect=(op='status')=>recv(...batch(op,full,out))
-assert.equal(recv('batch','plan',full).volumes,2)
+const fits=plan('fits',[first,second],0,total)
+for(const [file,volumes] of [[fits,1],[full,2]]){
+  const preview=recv('batch','plan',file)
+  assert.equal(preview.totalBytes,total)
+  assert.deepEqual(preview.rows.map(r=>r.bytes),estimates)
+  assert.equal(preview.volumes,volumes)
+  assert.deepEqual(preview.rows.map(r=>r.volume),[1,volumes])
+}
 run(receiver,['batch','plan',plan('duplicate',[first,first])],1,/E_DUPLICATE/)
 const large=plan('large',[first],2**50)
 const space=join(base,'space')

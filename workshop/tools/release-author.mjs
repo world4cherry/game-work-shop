@@ -25,7 +25,7 @@ function source(candidate){
   assert.equal(realpathSync('..'),realpathSync(git('rev-parse','--show-toplevel').trim()),'E_ROOT')
   const paths=git('ls-files','-z','--cached','--others','--exclude-standard','--',
     'author','author-player','player','capabilities','contracts','engine','tools','workbench',
-    'package.json','package-lock.json','tsconfig.json','../art-review/catalog/choose.mjs').split('\0').filter(Boolean)
+    'package.json','package-lock.json','tsconfig.json','../art-review/catalog/choose.mjs','../art-review/author').split('\0').filter(Boolean)
   // A candidate can intentionally remove old internal scripts before the source commit.
   const removed=new Set(candidate?git('ls-files','--deleted','-z').split('\0'):[])
   const inputs=new Map(paths.filter(p=>!removed.has(p)).map(p=>[relative(resolve('..'),resolve(p)).replaceAll('\\','/'),file(p)]))
@@ -81,7 +81,7 @@ async function assemble(root,version){
   for(const f of ['tools/hash.mjs','contracts/registry.json',...schemas.map(n=>'contracts/'+n)])
     put('runtime/'+f,file(f))
   const audit=buildCatalog(runtime)
-  const pins=json(file('tools/intake-pins.json'))
+  const pins=json(file('tools/author-pins.json'))
   for(const f of [...Object.keys(pins),'choose.mjs','pins.json'])
     expected.add(relative(root,resolve(runtime,'catalog',f)).replaceAll('\\','/'))
   for(const row of json(file(join(runtime,'catalog/assets.json'))).assets)
@@ -121,7 +121,7 @@ async function assemble(root,version){
   assert.deepEqual(tree(root),entries,'E_CHANGED staging')
   const protocols=manifest(new Map([...entries].filter(([p])=>p.startsWith('runtime/contracts/')&&p.endsWith('.json')))).hash
   return {entries,players,audit,protocols,authorLock:sha(entries.get('package-lock.json')),
-    pins:sha(file('tools/intake-pins.json')),contents:sha(contents)}
+    pins:sha(file('tools/author-pins.json')),contents:sha(contents)}
 }
 
 async function main(){

@@ -5,6 +5,7 @@ import {createRequire} from 'node:module'
 import {copyFileSync,mkdirSync,readFileSync,writeFileSync} from 'node:fs'
 import {dirname,join} from 'node:path'
 import {buildTools} from '../../workshop/tools/release-tools.mjs'
+import {documents as editionFiles} from '../../art-review/author/edition.mjs'
 
 export const id='probe',revision=7,key=id+'@'+revision,seed=35
 const prefix='data/levels/'+id+'/'+revision+'/'
@@ -22,8 +23,7 @@ export async function kit(root){
   for(const name of ['package.json','runtime/package.json'])put(name,{type:'module',version:'1.2.0-rc.2'})
   put('runtime/kit.json',{players:{release:sha('release'),observe:sha('observe')},budget:{}})
   mkdirSync(join(out,'catalog'),{recursive:true})
-  for(const file of Object.keys(JSON.parse(readFileSync('tools/intake-pins.json','utf8'))))
-    copyFileSync(join('../art-review/catalog',file),join(out,'catalog',file))
+  for(const [name,bytes] of editionFiles)writeFileSync(join(out,'catalog',name),bytes)
   put('node_modules/playwright-core/package.json',{})
   put('node_modules/playwright/package.json',{type:'module',main:'index.mjs'})
   put('node_modules/playwright/index.mjs','export const chromium={}')

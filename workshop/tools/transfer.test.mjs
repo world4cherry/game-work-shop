@@ -6,6 +6,7 @@ import {copyFileSync,cpSync,existsSync,linkSync,mkdirSync,mkdtempDisposableSync,
   readFileSync,readdirSync,symlinkSync,writeFileSync} from 'node:fs'
 import {dirname,join,resolve} from 'node:path'
 import {buildTools} from './release-tools.mjs'
+import {documents as editionFiles} from '../../art-review/author/edition.mjs'
 import {createTransfer,verifyTransfer,receiveTransfer,transferCLI} from './transfer.mjs'
 import {auditPublicFile} from './author-archive.mjs'
 
@@ -27,11 +28,10 @@ async function kit(root){
   const put=(path,data)=>save(join(root,path),data)
   for(const name of ['package.json','runtime/package.json'])put(name,{type:'module',version:'1.2.0-rc.2'})
   put('runtime/kit.json',{players:{release:sha('release'),observe:sha('observe')},budget:{}})
-  for(const name of Object.keys(JSON.parse(text('tools/intake-pins.json')))){
-    const dest=join(out,'catalog',name)
-    mkdirSync(dirname(dest),{recursive:true})
-    copyFileSync(join('../art-review/catalog',name),dest)
-  }
+  // The synthetic layout has no model placements. Only the actual author
+  // edition documents are needed to run the real catalog checks.
+  mkdirSync(join(out,'catalog'),{recursive:true})
+  for(const [name,bytes] of editionFiles)writeFileSync(join(out,'catalog',name),bytes)
   put('node_modules/playwright-core/package.json',{})
   put('node_modules/playwright/package.json',{type:'module',main:'index.mjs'})
   put('node_modules/playwright/index.mjs','export const chromium={}')

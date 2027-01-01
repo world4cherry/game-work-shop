@@ -36,7 +36,7 @@ SCOPE = STATIC | {'CONTENTS.sha256', 'runtime-manifest.json', 'package.json', 'p
                   'runtime/dist.tsv', 'runtime/dist-test.tsv',
                   *('runtime/' + f + '.mjs' for f in 'contracts/author contracts/cli tools/serve tools/compose tools/kit tools/replay tools/project-assets tools/project-reducer'.split()),
                   *('runtime/contracts/' + f for f in [*SCHEMAS, 'registry.json']),
-                  *('runtime/catalog/' + f for f in 'assets.json approved.json grab3d.json simready.json CC-BY-4.0.txt choose.mjs pins.json'.split())}
+                  *('runtime/catalog/' + f for f in 'assets.json legacy.json approved.json grab3d.json simready.json simready-extra.json manifest.json CC-BY-4.0.txt choose.mjs pins.json'.split())}
 
 
 def sha(data):
@@ -68,7 +68,7 @@ def source_identity(commit):
     assert re.fullmatch(r'[0-9a-f]{40}', commit)
     paths = ['workshop/' + name for name in ('author', 'author-player', 'player', 'capabilities',
              'contracts', 'engine', 'tools', 'workbench', 'package.json', 'package-lock.json', 'tsconfig.json')]
-    paths.append('art-review/catalog/choose.mjs')
+    paths.extend(['art-review/catalog/choose.mjs', 'art-review/author'])
     raw = subprocess.check_output(['git', '--no-replace-objects', 'ls-tree', '-rz', commit, '--', *paths],
                                   cwd=PROJECT)
     rows = {}
@@ -89,6 +89,13 @@ def check_catalog(z, models):
     # Independent review points. Pin the complete original Grab3D subset and
     # reconstruct the expected source URI rather than trusting packaged labels.
     grab = [m for m in models if m['proof'] == 'grab3d.json']
+    assert len(grab) == 29 and sum(m['bytes'] for m in grab) == 14160860
+    assert sha(('\n'.join(sorted(m['id'] for m in grab)) + '\n').encode()) == (
+        '3821660e5628ed73b0d2c63bd32cc44cda4a99ad540bc87ffeeb8664639e5357')
+    archived = json.loads(z.read('runtime/catalog/legacy.json'))['assets']
+    assert len(archived) == 470 and all(m['proof'] == 'grab3d.json' for m in archived)
+    assert not {r['sha256'] for r in archived}.intersection(r['sha256'] for r in models)
+    grab += archived
     assert len(grab) == 499 and sum(m['bytes'] for m in grab) == 347574788
     assert all(m['author'] == 'Grab3D' and m['license'] == 'CC0-1.0' and
                m['source'].startswith('https://grab3d.com/models/') for m in grab)
@@ -126,8 +133,14 @@ def check_catalog(z, models):
     # Independent source inventory for the 15 v2 conversions. Each sorted row
     # binds the original case, package identity and [path, sha256, byte count]
     # of every selected upstream file, checked against the native packages.
-    inventory = []
-    for model in sim:
+    extra = json.loads(z.read('runtime/catalog/simready-extra.json'))
+    assert (extra['license'], extra['terms'], extra['schemaVersion']) == (radio['license'], evidence['terms'], 1)
+    newer = [m for m in models if m['proof'] == 'simready-extra.json']
+    assert len(newer) == len(extra['records']) == 8 and sum(m['bytes'] for m in newer) == 8484732
+    records.update({r['id']: r for r in extra['records']})
+    assert len(records) == 24
+    inventory, extra_inventory = [], []
+    for model in sim + newer:
         r = records[model['id']]
         assert all(r[key] == value for key, value in model.items())
         assert (r['version'], r['pack'], r['author'], r['license']) == (1, 'nvidia-simready', 'NVIDIA', 'CC-BY-4.0')
@@ -156,10 +169,31 @@ def check_catalog(z, models):
         assert r['original'] == src + 'resolve/' + rev + '/' + name + '/' + root
         assert files[root]['sha256'] == r['inputHash']
         witness = sorted([item['path'], item['sha256'], item['bytes']] for item in r['files'])
-        inventory.append([name, r['packageId'], r['packageHash'], witness])
+        group = inventory if model['proof'] == 'simready.json' else extra_inventory
+        group.append([name, r['packageId'], r['packageHash'], witness])
     assert len(inventory) == 15 and sum(len(row[3]) for row in inventory) == 444
     assert sha(json.dumps(sorted(inventory), separators=(',', ':')).encode()) == (
         'e74b57436e5c6b2becedf9e1b520714d74403798da2ba918476fbed20d5d0422')
+    assert len(extra_inventory) == 8 and sum(len(row[3]) for row in extra_inventory) == 236
+    assert sha(json.dumps(sorted(extra_inventory), separators=(',', ':')).encode()) == (
+        'c47ec462899e37a157b67b33cb3ba85c1706437968dfd416ca3df8db553a5f69')
+    raw = json.loads(z.read('runtime/catalog/manifest.json'))
+    glbs = [m for m in models if m['proof'] == 'manifest.json']
+    assert len(glbs) == len(raw['records']) == 12 and sum(m['bytes'] for m in glbs) == 39545724
+    assert raw['schemaVersion'] == 1 and [r['model'] for r in raw['records']] == glbs
+    assert [r['code'] for r in raw['records']] == [
+        'NW-' + n for n in '0045 0054 0322 0330 0365 0384 0477 0901 0908 1033 1098 1163'.split()]
+    inventory = json.loads((PROJECT / 'reference-library/art-resources/glb-files.json').read_bytes())
+    source = 'https://huggingface.co/datasets/' + inventory['origins']['NW']
+    for record in raw['records']:
+        code, m, intake = record['code'], record['model'], record['intake']
+        path, size, digest = inventory['files'][code]
+        assert m['id'] == 'neoworld-10k/' + code.lower() + '@1' and m['style'] == 'realistic'
+        assert m['license'] == intake['license'] == 'CC-BY-4.0' and m['notice'] and m['changes']
+        assert m['author'] == intake['author'] and 'Doxi-AI' in m['author']
+        assert m['original'] == source + '/' + path + '?download=true'
+        assert m['source'] == source.replace('/resolve/', '/tree/') + '/' + path.rsplit('/', 1)[0]
+        assert m['bytes'] == size == intake['bytes'] and m['inputHash'] == m['sha256'] == digest == intake['sha256']
     return records
 
 
@@ -171,7 +205,7 @@ def verify(folder, commit, staged):
     assert origin['inputs'] == source_identity(commit), 'Release inputs differ from trusted source'
     assert origin['lock'] == sha((SHOP / 'package-lock.json').read_bytes())
     assert meta['state'] == 'built-pending-review'
-    assert meta['audit'] == {'assets': 515, 'models': 515, 'bytes': 371155016}
+    assert meta['audit'] == {'assets': 65, 'models': 65, 'bytes': 85771544}
     assert meta['players']['release'] != meta['players']['observe']
     version = meta['version']
     assert re.fullmatch(r'(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)(-rc\.[1-9]\d*)?', version)
@@ -180,13 +214,13 @@ def verify(folder, commit, staged):
         files = set(z.namelist())
         assert SCOPE <= files, sorted(SCOPE - files)
         pins = json.loads(z.read('runtime/catalog/pins.json'))
-        assert pins == json.loads((SHOP / 'tools/intake-pins.json').read_bytes())
+        assert pins == json.loads((SHOP / 'tools/author-pins.json').read_bytes())
         assert sha(z.read('runtime/catalog/pins.json')) == meta['pins']
         for key, pin in pins.items():
             assert sha(z.read('runtime/catalog/' + key)) == pin
         models = json.loads(z.read('runtime/catalog/assets.json'))['assets']
-        assert len(models) == len({r['id'] for r in models}) == len({r['sha256'] for r in models}) == 515
-        assert sum(m['bytes'] for m in models) == 371155016
+        assert len(models) == len({r['id'] for r in models}) == len({r['sha256'] for r in models}) == 65
+        assert sum(m['bytes'] for m in models) == 85771544
         assert all(0 < m['bytes'] <= 12000000 for m in models)
         sim = check_catalog(z, models)
         paths = {'runtime/catalog/objects/' + m['sha256'] + '.glb': m for m in models}

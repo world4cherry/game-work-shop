@@ -5,6 +5,7 @@ import {execFileSync} from 'node:child_process'
 import {createRequire} from 'node:module'
 import {join,resolve} from 'node:path'
 import {root} from '../catalog.mjs'
+import {additions} from '../../art-review/author/edition.mjs'
 import {file,sha} from './files.mjs'
 import {attachFiles,verifyPins} from './intake.mjs'
 import {books as sources,registry,label} from './sources.mjs'
@@ -12,7 +13,7 @@ import {books as sources,registry,label} from './sources.mjs'
 const folder=join(root,'art-resources')
 const workshop=resolve(root,'../workshop')
 const {require:load}=createRequire(join(workshop,'package.json'))('tsx/cjs/api')
-const {queryParts}=load(join(workshop,'contracts/parts.ts'),import.meta.url)
+const {queryParts,partRecord}=load(join(workshop,'contracts/parts.ts'),import.meta.url)
 const prefix='art-resources/'
 const inventory='author/runtime/catalog/assets.json'
 const reader=join(import.meta.dirname,'read-catalogs.py')
@@ -74,7 +75,12 @@ export function connect(rows,assets,registered=registry){
       (match==='digest'?row.sourceBytes===bytes:asset.source.endsWith('/'+row.directory)),
       'E_ART_IDENTITY '+row.id)
     available.delete(asset)
-    const record=queryParts(assets,id)
+    // The research runtime only knows its own licensed set. The release
+    // bundles the additional approved whole objects into both author players.
+    // Never infer parts for an uncalibrated import, even with upstream joints.
+    const extra=additions.find(a=>a.id===id)
+    if(extra)assert.deepEqual(asset,extra,'E_ART_SOURCE '+id)
+    const record=extra&&!partRecord(id)?{status:'pending',parts:[]}:queryParts(assets,id)
     const builtIn={id,bytes,sha256,style,tags,roles,partStatus:record.status,parts:installedParts(record)}
     return {...row,status,builtIn}
   })

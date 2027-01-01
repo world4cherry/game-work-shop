@@ -3,10 +3,19 @@ import assert from 'node:assert/strict'
 import {resolve} from 'node:path'
 import {file,sha} from './files.mjs'
 import {registry,label,terms} from './sources.mjs'
-import {objectProof} from '../../workshop/tools/project-assets/identity.ts'
+import {objectProof,projectIdentity} from '../../workshop/tools/project-assets/identity.ts'
+import {legacy,promoted} from '../../art-review/author/edition.mjs'
 import {recipeFor} from '../../workshop/tools/project-assets/recipes.ts'
 
 const folder=resolve(import.meta.dirname,'../art-resources')
+const retired=new Map(legacy.map(a=>[a.sha256,a]))
+// A re-saved workbook changes the outer catalogue digest. A promotion
+// retains its per-object evidence, including the original source revision.
+function priorIdentity(row,registered){
+  const prior=projectIdentity(row,promoted)
+  if(prior===row)return row
+  return {...prior,intake:{...prior.intake,workbook:registered.get(row.source).book.sha256}}
+}
 const inventory=JSON.parse(file(folder,'glb-files.json'))
 const hash=/^[a-f0-9]{64}$/
 const rawLimit=64*1024*1024,limit=12_000_000
@@ -56,6 +65,14 @@ export function attachFiles(items,registered=registry,data=inventory){
     const p=registered.get(row.source),{id}=row
     assert(p&&id.startsWith(p.book.prefix+'-')&&row.builtIn===null,'E_INTAKE '+id)
     const {book,license,author}=p
+    const archived=retired.get(row.modelSha256)
+    if(archived){
+      assert(p.match==='digest'&&archived.source===row.sourceUrl&&archived.bytes===row.sourceBytes&&
+        archived.license===row.license,'E_ARCHIVE '+id)
+      // The old local conversions (including extracted parts) are not
+      // necessarily the original GLB at the upstream download link.
+      return {workbook:book.sha256,route:'catalog-only'}
+    }
     if(p.intake==='catalog')return {workbook:book.sha256,route:'catalog-only'}
     const exact=p.intake==='workbook'
     const info=exact?direct(row,p,data,conflicts):fromFile(row,p,data,remaining)
@@ -70,6 +87,11 @@ export function attachFiles(items,registered=registry,data=inventory){
   const result=items.map(row=>{
     assert(!seen.has(row.id),'E_ART_DUPLICATE '+row.id)
     seen.add(row.id)
+    if(row.status==='installed'&&registered.get(row.source)?.intake==='manifest'){
+      const prior=priorIdentity(row,registered)
+      assert(prior!==row,'E_PROMOTION '+row.id)
+      assert.deepEqual(classify(prior),prior.intake,'E_PROMOTION_SOURCE '+row.id)
+    }
     return row.status==='external-glb'?{...row,intake:classify(row)}:row
   })
   assert(data.schemaVersion===1&&!remaining.size&&!recipes.size&&!conflicts.size&&!origins.size,'E_ORPHAN_GLBS')
@@ -80,7 +102,8 @@ export function attachFiles(items,registered=registry,data=inventory){
 // digest, not every proof in that book. The build cannot grant new approvals.
 export function pinProposal(bytes,registered=registry){
   const entries={}
-  for(const row of JSON.parse(bytes).items){
+  for(const item of JSON.parse(bytes).items){
+    const row=priorIdentity(item,registered)
     const info=row.intake
     if(!info||!['original','exact-match','optimize'].includes(info.route))continue
     const model=info.reduced??info,p=registered.get(row.source)

@@ -1,5 +1,5 @@
 {
-  "catalog": "04f9178b06802d1d93f572caf8ff6cd19824b6b3746b4e3d4e2681f83f6aa31a",
+  "catalog": "2865818d88e4476267188eceb65fdd9b700cbf3429b5a4324219d3180c293dbf",
   "entries": {
     "CZ-0501": {"record":"2dd6f97338d578be50e3ee869e747621ad52f7a51b3115cdd9bf927fb0e48766","sha256":"e8c2f7411df1ce4e2e4e53471354a3d0e4cde21cf412dd333032b35033c1519d","bytes":398192,"license":"CC0-1.0","style":"cozy"},
     "CZ-0502": {"record":"b14842037c71acf2ee656ab30f2842ed0219bcc75d4ee210549f0fae0cadb84d","sha256":"94589e781d2d840ccef24e6e5fc5776f2f9bd3e3bd0c863f5444076357322c26","bytes":756336,"license":"CC0-1.0","style":"cozy"},

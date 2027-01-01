@@ -1,9 +1,11 @@
 """Authoring tests shared by two independently gated issuers. No admission policy here."""
 from datetime import datetime, timezone
 import re
+import json
 import subprocess
+from zipfile import ZipFile
 import sys
-from evidence import read, digest, unpack, write, verify_tree, require
+from evidence import read, digest, hash_bytes, unpack, write, verify_tree, require
 
 
 def tools(*, app, pair, a, b, meta, pin, out, tag, env, rows, alternate, cover_command, batch_id=None):
@@ -45,9 +47,10 @@ def tools(*, app, pair, a, b, meta, pin, out, tag, env, rows, alternate, cover_c
         # Trust only the already verified pair. The administrator process does not read the release receipt.
         result = command('screen', [*python, 'experiments/check-r11-cloud.py', archive])
         audit = read(result)
-        catalog = app / 'art-review/catalog/assets.json'
-        require(digest(catalog) == read(shop / 'tools/intake-pins.json')['assets.json'], 'Changed model catalog')
-        expected = {row['sha256'] for row in read(catalog)['assets']}
+        with ZipFile(archive) as package:
+            catalog = package.read('runtime/catalog/assets.json')
+        require(hash_bytes(catalog) == read(shop / 'tools/author-pins.json')['assets.json'], 'Changed model catalog')
+        expected = {row['sha256'] for row in json.loads(catalog)['assets']}
         require(expected and audit['sha256'] == pin and audit['entries'] == meta['files'] and
                 audit['counts']['glb'] == len(expected) and audit['knownByteMatches'] == 0, 'Archive screening')
 
@@ -165,13 +168,30 @@ def tools(*, app, pair, a, b, meta, pin, out, tag, env, rows, alternate, cover_c
     def framing():
         driver('framing', 'author-framing', fresh('views'), out / 'views', contents)
 
+    def with_legacy_media(label):
+        # Rehearse the exact older gallery handoff. No models travel in v1.
+        # Give each clean recipient only the approved optional data it needs.
+        root = fresh(label)
+        optional = root / 'optional-models'
+        optional.mkdir()
+        retired = {r['sha256'] for r in read(root / 'runtime/catalog/legacy.json')['assets']}
+        gallery = read(app / 'qa/fixtures/levels/gallery/1/art.json')
+        for row in gallery['assets']:
+            name = row['sha256']
+            if name in retired:
+                raw = (app / 'production/models' / (name + '.glb')).read_bytes()
+                require(hash_bytes(raw) == name, 'Changed gallery asset')
+                with (optional / (name + '.glb')).open('xb') as stream:
+                    stream.write(raw)
+        return root
+
     def rehearsal():
         path = out / 'rehearsal'
-        log = driver('send', 'author-cross', 'rehearse-send', fresh('static'), path,
+        log = driver('send', 'author-cross', 'rehearse-send', with_legacy_media('static'), path,
                      app / 'qa/fixtures/levels', contents)
         pins = re.findall(r'^labHash galleryHash ([0-9a-f]{64}) ([0-9a-f]{64})\s*$', log.read_text('utf8'), re.M)
         require(len(pins) == 1, 'Missing sender pins')
-        driver('receive', 'author-cross', 'rehearse-receive', fresh('graphics'), path, contents, *pins[0])
+        driver('receive', 'author-cross', 'rehearse-receive', with_legacy_media('graphics'), path, contents, *pins[0])
 
     groups = dict(author=author, docs=docs, cover=cover, cli=commands, transfer=transfer, batch=batch,
                   handoff=handoff, repair=repair, framing=framing, rehearsal=rehearsal, screen=screen, desk=desk)

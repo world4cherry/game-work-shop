@@ -3,6 +3,7 @@ Never ship this driver or reference projects with the author distribution.
 """
 import json, os, subprocess, sys, time, traceback
 from collections import Counter
+from hashlib import sha256
 from pathlib import Path
 if not __debug__ or len(sys.argv)!=2:
  raise SystemExit('python -X utf8 check-author-cli.py <freshly extracted author directory>')
@@ -83,6 +84,19 @@ def run(key):
   write(path,valid)
   call('diagnose',key)
  if (dst/'layout.json').exists():
+  # Restore only the old project's own deployed bytes. Preserve the source
+  # and the real author compose/check/export path for every revision.
+  retired={row['sha256'] for row in read(out/'runtime/catalog/legacy.json')['assets']}
+  for row in read(src/'art.json')['assets']:
+   digest=row['sha256']
+   if digest not in retired:continue
+   filename=digest+'.glb'
+   path=work/'data/models'/filename
+   raw=(source/'production/models'/filename).read_bytes()
+   assert sha256(raw).hexdigest()==digest
+   if path.exists():assert path.read_bytes()==raw
+   else:
+    with path.open('xb') as stream:stream.write(raw)
   call('compose',key)
   if id=='gallery' and key in exports:
    path=dst/'layout.json';valid=read(path)

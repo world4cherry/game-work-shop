@@ -161,7 +161,7 @@ function snapshot(dir:string,options?:Verification){
     parts=art.models?.reduce((n:number,m:{parts:unknown[]})=>n+m.parts.length,0)??0
     if(assets.length){
       checkLocation(dir,level,true)
-      const catalog=approvedCatalog(resolve(options?.catalog||process.env.CATALOG||(typeof __AUTHOR_KIT__!=='undefined'&&__AUTHOR_KIT__?'catalog':'../art-review/catalog')))
+      const catalog=approvedCatalog(resolve(options?.catalog||process.env.CATALOG||(typeof __AUTHOR_KIT__!=='undefined'&&__AUTHOR_KIT__?'catalog':'../art-review/catalog')),resolve(dir,'../../../models'))
       for(const [i,asset] of assets.entries()){
         check('art.json/assets/'+i+' '+asset.id,()=>externalAssets.push({
           ...(project&&asset.id.startsWith('project/')?project:catalog).verify(asset),...(asset.parts?{parts:asset.parts}:{})

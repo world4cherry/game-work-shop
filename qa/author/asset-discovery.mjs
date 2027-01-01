@@ -136,7 +136,16 @@ function identity(){
   return {files:readdirSync(kit).sort(),manifest:digest(join(kit,'runtime-manifest.json'))}
 }
 const before=identity()
-eq(digest(join(kit,'runtime/catalog/assets.json')),digest(join(catalog,'assets.json')),'catalog mismatch')
+// The distribution is a reviewed subset with its own pinned additions.
+// Compare the two byte identities separately, then compare every common row.
+const read=file=>JSON.parse(readFileSync(file))
+const shipped=join(kit,'runtime/catalog/assets.json'),sourceCatalog=join(catalog,'assets.json')
+eq(digest(shipped),read(join(workshop,'tools/author-pins.json'))['assets.json'])
+eq(digest(sourceCatalog),read(join(workshop,'tools/intake-pins.json'))['assets.json'])
+const original=new Map(read(sourceCatalog).assets.map(r=>[r.id,r]))
+const shared=read(shipped).assets.filter(r=>original.has(r.id))
+eq([original.size,shared.length],[515,45])
+for(const row of shared)eq(row,original.get(row.id),row.id)
 for(const source of [true,false]){
   const controls=command(source,[...(source?[]:['author']),'search','control','rotate@1'])
   eq(controls.results.find(r=>r.id==='rotate'&&r.version===1)?.assetsCommand,
@@ -174,7 +183,10 @@ const model=assets('恒温器','--action','rotate','--drivable')
 eq([model.drivable,model.action],[true,'rotate@1'])
 eq(entries(model),[thermostat+'/dial'])
 eq(entries(assets('收音机 旋钮')),numbered(radio+'/knob',6))
-const bananas=assets('香蕉')
+const banana=sim+'food-produce-banana-r01@1'
+const bananas=assets(banana)
+eq(names(command(true,['assets','香蕉'])),['cozy-home/banana@1',banana])
+eq(names(command(false,['assets','香蕉'])),[banana])
 assert(bananas.matched>0&&bananas.results.every(r=>r.state==='decorative'&&!r.parts.length))
 for(const [id,blocked] of [[oven,{glass:'readOnly',drawer:'pending'}],[radio,{screen:'readOnly',monitor:'readOnly',manipulator:'pending'}]]){
   const row=get(assets(id),id)
@@ -184,7 +196,7 @@ for(const [args,code] of [
   [['旋钮','--action','press'],'E_NO_MATCHING_PART'],
   [['托架','--action','rotate'],'E_NO_MATCHING_PART'],
   [['铰链','--action','toggle'],'E_NO_MATCHING_PART'],
-  [['香蕉','--drivable'],'E_NO_MATCHING_PART'],
+  [[banana,'--drivable'],'E_NO_MATCHING_PART'],
   [['拆卸'],'E_ACTION_UNAVAILABLE'],
   [['--action','拆卸'],'E_ACTION_UNAVAILABLE'],
   [['--action','press@99'],'E_ACTION_UNAVAILABLE'],

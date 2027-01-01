@@ -8,7 +8,7 @@
   },
   "inventory": {
     "primary": 15, "supplements": 1, "capabilities": 38, "applications": 10,
-    "art": {"sources": 6, "items": 7464, "installed": 515, "external-glb": 3026, "convert": 3697, "review": 226}
+    "art": {"sources": 6, "items": 7464, "installed": 65, "external-glb": 3484, "convert": 3689, "review": 226}
   },
   "replays": {"mouse": 140, "touch": 140},
   "toolGroups": {

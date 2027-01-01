@@ -1,5 +1,6 @@
 // No network or checkout edits. A seventh source is just additional registration
 // and file data. Use two different identities with the same display name.
+import {installed} from '../../art-review/author/edition.mjs'
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import {readFileSync} from 'node:fs'
@@ -68,7 +69,7 @@ test('No duplicate prefixes, cross-source claims, implicit approvals, unreviewed
 })
 
 test('A book-only change or an additional source leaves existing approvals and legacy lock identities intact',()=>{
-  const raw=catalogBytes(read('art-review/catalog/assets.json').assets)
+  const raw=catalogBytes(installed)
   const prior=pinProposal(raw)
   const original=JSON.parse(raw)
   const model=original.items.find(v=>v.id==='NW-1193')

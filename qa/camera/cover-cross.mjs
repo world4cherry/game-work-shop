@@ -81,7 +81,7 @@ function manifest(base,omit=[]){
 // supplying openArt. A build from the wrong tree must fail before any browser starts.
 function sourceIdentity(){
   const scope=['author','author-player','player','capabilities','contracts','engine','tools','workbench',
-    'package.json','package-lock.json','tsconfig.json','../art-review/catalog/choose.mjs']
+    'package.json','package-lock.json','tsconfig.json','../art-review/catalog/choose.mjs','../art-review/author']
   const git=(...args)=>execFileSync('git',['--no-optional-locks',...args],{cwd:workshop,env,
     windowsHide:true,encoding:'utf8',maxBuffer:8*1024*1024})
   const files=git('ls-files','-z','--cached','--others','--exclude-standard','--',...scope).split('\0').filter(Boolean)
@@ -158,7 +158,10 @@ assert.equal(placements.length,1,'one bound dynamic sample required')
 const [placement]=placements,subject=placement.bind
 const catalog=read(join(kit,'runtime/catalog/assets.json'))
 assert.equal(sha(catalog),inventory.get('runtime/catalog/assets.json'))
-const asset=json(catalog).assets.find(a=>a.id===placement.asset)
+const previous=read(join(kit,'runtime/catalog/legacy.json'))
+assert.equal(sha(previous),inventory.get('runtime/catalog/legacy.json'))
+const archived=json(previous).assets
+const asset=[...json(catalog).assets,...archived].find(a=>a.id===placement.asset)
 assert(asset&&asset.size.length===3&&asset.size.every(x=>x>0))
 const sample={schemaVersion:1,id,revision,stage:'sample',instances:[{id:subject,sample:'specimen'}],
   samples:[{id:'specimen',category:asset.id.split('/').at(-1).split('@')[0],size:asset.size.map(x=>placement.extent*x/Math.max(...asset.size)),
@@ -351,6 +354,12 @@ function prepare(p){
   for(const name of sourceFiles){
     if(name==='level.json')save(join(p.level,name),levels[p.code])
     else put(join(p.level,name),read(join(source,name)))
+  }
+  for(const row of load(join(source,'art.json')).assets){
+    if(!archived.some(a=>a.id===row.id&&a.sha256===row.sha256))continue
+    const name=row.sha256+'.glb',bytes=read(join(repo,'production/models',name))
+    assert.equal(sha(bytes),row.sha256)
+    put(join(p.project,'data/models',name),bytes)
   }
   save(join(p.work,key+'.visual.json'),sample)
   assert.deepEqual(cli(p,'list'),[{id,revisions:[revision]}])

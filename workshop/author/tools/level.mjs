@@ -14,7 +14,7 @@ const help=[
   'environment [--static] | transfer create <id>@<revision> <out.json> | transfer verify|receive <file.json> <sha256>',
   'batch plan <plan.json> | batch run|resume|status|feedback <plan.json> <sha256> <out> [limit]  见 docs/TRANSFER.md',
   'capabilities [category] | choose <file.json> [--project <id>@<revision>]',
-  'assets 摄影三脚架 --workshop .. [--page 1]  完整包跨库选材。只查已安装可省略 --workshop ..',
+  'assets 收纳 --workshop .. [--page 1]  完整包跨库选材。只查已安装可省略 --workshop ..',
   'asset add <id>@<revision> <编号> --workshop .. [--optimize] [--offline]  仅此动作可能联网',
   'assets <关键词> --project <id>@<revision> [--page 1]  已安装及本修订核验过的整物',
   'author list [category] [term] | author search <category|*> <term> （跨类别请写 author search "*" <term>）',
@@ -173,7 +173,7 @@ async function main(){
     const {work,id,revision}=projectTarget(args[2])
     const {approvedCatalog,projectAssets}=await assetTools()
     const {selectModels}=await import('../runtime/catalog/choose.mjs')
-    const builtin=approvedCatalog(join(runtime,'catalog')),project=projectAssets(work,id,revision)
+    const builtin=approvedCatalog(join(runtime,'catalog'),join(work,'data/models')),project=projectAssets(work,id,revision)
     const result=selectModels(json(normal(resolve(args[0]))),[...builtin.entries,...project.entries])
     for(const row of result.items)(row.id.startsWith('project/')?project:builtin).verify(row)
     return say(result)

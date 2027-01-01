@@ -71,15 +71,25 @@ function setup(id,rev){
     }
     put(join(target,file),d)
   }
+  if(level.scene.art){
+    const archived=read(join(root,'runtime/catalog/legacy.json')).assets
+    const models=join(root,'projects',id,'data/models')
+    for(const row of read(join(source,'art.json')).assets){
+      if(!archived.some(a=>a.id===row.id&&a.sha256===row.sha256))continue
+      const name=row.sha256+'.glb',path=resolve(regressionLevels,'../models',name)
+      assert.equal(sha(path),row.sha256)
+      writeFileSync(join(models,name),readFileSync(path),{flag:'wx'})
+    }
+  }
   return join(root,'projects',id,'selfcheck')
 }
 const key='lab@1',work=setup('lab',1),project=resolve(work,'..')
 const query=join(work,key+'.fit.json')
-put(query,{category:'bear',style:'cozy',size:[.2195,.3217,.2242],space:[.51,.6,.6],maxBytes:372320,tolerance:.01})
+put(query,{category:'cute-bee',style:'cozy',size:[.0603453,.0585964,.0842763],space:[.51,.6,.6],maxBytes:556736,tolerance:.01})
 const match=call('fit',key)
-assert.equal(match.candidates.find(x=>x.id==='cozy-kids-room-toys/teddy-bear@1')?.bytes,372320)
-put(query,{...read(query),maxBytes:372319})
-assert(call('fit',key).rejected.some(x=>x.id==='cozy-kids-room-toys/teddy-bear@1'&&x.reasons.includes('预算')))
+assert.equal(match.candidates.find(x=>x.id==='cozy-animals/cute-bee@1')?.bytes,556736)
+put(query,{...read(query),maxBytes:556735})
+assert(call('fit',key).rejected.some(x=>x.id==='cozy-animals/cute-bee@1'&&x.reasons.includes('预算')))
 const old=call('visual',key)
 assert.equal(old.stage,'graybox')
 assert(old.issues.some(x=>x.code==='missing-sample'))

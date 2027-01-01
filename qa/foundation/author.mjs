@@ -49,9 +49,11 @@ const receive=(...args)=>run(receiver,args)
 function sources(){
   const catalog=join(sender,'runtime','catalog')
   const rows=read(join(catalog,'assets.json')).assets
-  assert.equal(rows.length,515)
+  assert.equal(rows.length,65)
+  assert.equal(rows.filter(r=>r.proof==='manifest.json').length,12)
+  assert.equal(rows.filter(r=>r.proof==='simready-extra.json').length,8)
   assert.equal(rows.filter(r=>r.proof==='simready.json').length,16)
-  assert.equal(rows.filter(r=>r.proof==='grab3d.json').length,499)
+  assert.equal(rows.filter(r=>r.proof==='grab3d.json').length,29)
   const records=[bell,radio].map(id=>rows.find(r=>r.id===id))
   const proof=read(join(catalog,'simready.json')).records.find(r=>r.id===radio)
   assert.deepEqual(records.map(r=>r.author),['Grab3D','NVIDIA'])
@@ -73,7 +75,7 @@ function sources(){
   }
   summary.sources=records.map(r=>({...r,descriptor:descriptors[r.id],proofDigest:sha(join(catalog,r.proof))}))
   for(const [asset,status,code] of [
-    ['cozy-home/apple@1','pending','E_PART_PENDING'],
+    ['cozy-animals/cute-bee@1','pending','E_PART_PENDING'],
     ['cozy-home/absent-probe@1','missing','E_PART_MISSING'],
     [radio.replace('@1','@2'),'missing','E_PART_VERSION']
   ]){
@@ -86,11 +88,18 @@ function sources(){
   const fixture=join(out,'untrusted-catalog')
   fs.mkdirSync(join(fixture,'objects'),{recursive:true})
   const source=file=>copy(join(catalog,file),join(fixture,file))
-  source('assets.json')
+  // Reproduce the verified metadata set. Only the radio proof is absent
+  // in the first control. Another missing index must not mask a bad GLB.
+  const pins=read(join(catalog,'pins.json'))
+  assert(Object.hasOwn(pins,'simready.json'))
+  for(const name of fs.readdirSync(catalog)){
+    if(!Object.hasOwn(pins,name))continue
+    assert.equal(sha(join(catalog,name)),pins[name])
+    if(name!=='simready.json')source(name)
+  }
   for(const missing of [true,false]){
     if(!missing){
       source('simready.json')
-      source('CC-BY-4.0.txt')
       const name=join('objects',proof.sha256+'.glb')
       const modified=fs.readFileSync(join(catalog,name))
       modified[modified.length-1]^=1
@@ -101,6 +110,7 @@ function sources(){
     const data=JSON.parse(response.stdout)
     assert.equal(data.status,'forbidden');assert(data.next)
     assert.match(data.reason,new RegExp(code))
+    assert(data.reason.includes(missing?'simready.json':proof.sha256+'.glb'),data.reason)
   }
   const request=join(out,'choose.json')
   const plan={pack:'nvidia-simready',maxBytes:proof.bytes-1,slots:[{keywords:['收音机'],position:[0,0,0],extent:1}]}

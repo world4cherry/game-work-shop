@@ -2,6 +2,7 @@ import assert from 'node:assert/strict'
 import {lstatSync,mkdirSync,readFileSync,realpathSync,writeFileSync} from 'node:fs'
 import {dirname,resolve} from 'node:path'
 import {tsImport} from 'tsx/esm/api'
+import {documents as catalogFiles,installed,modelBytes,proposal} from '../../art-review/author/edition.mjs'
 
 // A change to the internal catalogue or a new file in author/ does not grant
 // permission to distribute it. Only these named files enter the author kit.
@@ -19,8 +20,7 @@ export const authorFiles=Object.freeze(Object.fromEntries([
   ...['environment','transfer','batch'].map(n=>['tools/'+n+'.mjs','tools/'+n+'.mjs'])
 ]))
 
-const {auditCatalog,digest}=await tsImport('./intake-assets.ts',import.meta.url)
-const proofs=['assets.json','approved.json','grab3d.json','simready.json','CC-BY-4.0.txt']
+const {auditCatalog}=await tsImport('./intake-assets.ts',import.meta.url)
 
 function file(path){
   const stat=lstatSync(path)
@@ -32,9 +32,9 @@ function file(path){
 // source archives. Audit the staged bytes using the same rules as intake.
 export function buildCatalog(out){
   const source=resolve('../art-review/catalog'),dest=resolve(out,'catalog')
-  const index=file(resolve('tools/intake-pins.json'))
+  const index=file(resolve('tools/author-pins.json'))
   const pins=JSON.parse(index)
-  assert.deepEqual(new Set(Object.keys(pins)),new Set(proofs),'E_PROOF unexpected catalogue evidence')
+  assert.deepEqual(pins,proposal,'E_PROOF review the author edition and compatibility index')
   function put(name,bytes){
     const path=resolve(dest,name)
     mkdirSync(dirname(path),{recursive:true})
@@ -43,23 +43,9 @@ export function buildCatalog(out){
   }
   put('pins.json',index)
   put('choose.mjs',file(resolve(source,'choose.mjs')))
-  for(const name of proofs){
-    const bytes=file(resolve(source,name))
-    assert.equal(digest(bytes),pins[name],'E_PROOF '+name)
-    put(name,bytes)
-  }
-  const {assets}=JSON.parse(file(resolve(dest,'assets.json')))
-  assert.equal(new Set(assets.map(row=>row.id)).size,assets.length,'E_ASSET duplicate ID')
-  for(const {sha256} of assets){
-    assert.match(sha256,/^[a-f0-9]{64}$/)
-    const name='objects/'+sha256+'.glb'
-    put(name,file(resolve(source,name)))
-  }
-  const audit=auditCatalog(dest)
-  assert.deepEqual(audit,{assets:515,models:515,bytes:371155016},'E_CATALOG approved release scope')
-  const grab=assets.filter(row=>row.proof==='grab3d.json')
-  assert.equal(grab.length,499,'E_CATALOG Grab3D scope')
-  assert.equal(grab.reduce((sum,row)=>sum+row.bytes,0),347574788,'E_CATALOG Grab3D bytes')
-  assert.equal(assets.filter(row=>row.proof==='simready.json').length,16,'E_CATALOG SimReady scope')
+  for(const [name,bytes] of catalogFiles)put(name,bytes)
+  for(const row of installed)put('objects/'+row.sha256+'.glb',modelBytes(row))
+  const audit=auditCatalog(dest,true)
+  assert.deepEqual(audit,{assets:65,models:65,bytes:85771544},'E_CATALOG approved release scope')
   return audit
 }

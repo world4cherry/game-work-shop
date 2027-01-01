@@ -316,14 +316,14 @@ def catalog(run):
         from reconcile import usage
         run.cli('usage-' + name, ['author', 'search', *args],
                 partial(usage, name, args, registry))
-    asset = 'cozy-home/acoustic-guitar@1'
+    asset = 'cozy-animals/cute-bee@1'
 
     def authorized(value):
         same((value['matched'], value['restricted'], value['status']), (1, 0, '需验证'))
         same(len(value['results']), 1)
         model = value['results'][0]
-        same((model['id'], model['license'], model['bytes']), (asset, 'CC0-1.0', 837536))
-        same(model['sha256'], '77a05077600be5d19402c1b0fedadde0d470bcdad02eeeea558abb0a263532ea')
+        same((model['id'], model['license'], model['bytes']), (asset, 'CC0-1.0', 556736))
+        same(model['sha256'], '4c93593b89f8e789defd834b464ec9a8bb74333d8a004573465da1b7dd1a7d17')
         require(model['source'] and 'ref' not in model and asset not in lookup, 'Asset confused with API')
 
     run.cli('asset-licensed', ['author', 'assets', asset], authorized)

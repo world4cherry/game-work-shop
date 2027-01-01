@@ -7,8 +7,10 @@ import {acquire,verifyBytes} from './acquire'
 import {inputLimit,optimize} from './glb'
 import {allowSize,assetId,checkRow,describe,directory,fileFor,lockFor,lockText,pixelCount,projectAssets,proofFor,reference,regular,type Proof} from './project'
 import pins from './pins.json'
-import {objectProof} from './identity'
+import {objectProof,projectIdentity} from './identity'
+import authorPins from '../author-pins.json'
 import {recipeFor} from './recipes'
+import {matches,workshopOrder} from './ranking'
 export {projectAssets,lockFor,lockText,fileFor} from './project'
 export {approvedCatalog}
 
@@ -27,8 +29,8 @@ const reasons:Record<string,string>={
   'exact-match':'须与工作簿的模型字节完全一致，上游可能返回未处理的原件。'
 }
 type Item=Omit<Proof,'intake'|'status'|'builtIn'>&{status:string,intake?:Proof['intake'],builtIn?:{
-  id:string,bytes:number,tags:string[],parts:{partId:string,tags:string[],actions:string[]}[]
-}|null,format:string,license:string,sourceBytes:number,jointCount?:number,actionHints?:string,suggestedUse?:string}
+  id:string,bytes:number,sha256:string,style:string,tags:string[],parts:{partId:string,tags:string[],actions:string[]}[]
+}|null,format:string,license:string,sourceBytes:number,modelSha256?:string,jointCount?:number,actionHints?:string,suggestedUse?:string}
 function catalog(root:string,path:string):Item[]{
   if(resolve(path,'author')!==root||!existsSync(resolve(path,'art-resources/catalog.json')))
     throw Error('E_WORKSHOP 需要同版完整工坊的 author 目录和 --workshop ..。单独作者工具只带已安装目录。')
@@ -38,11 +40,6 @@ function catalog(root:string,path:string):Item[]{
   return JSON.parse(data.toString()).items
 }
 
-const words=(s:string)=>s.trim().toLowerCase().split(/\s+/).filter(Boolean)
-function matches(term:string,fields:(string|undefined)[]){
-  const values=fields.map(s=>s?.toLowerCase()??'')
-  return words(term).every(t=>values.some(v=>v.includes(t)))
-}
 export function query(root:string,args:string[],project?:{work:string,id:string,revision:number}){
   const {values:v,positionals}=parseArgs({args,allowPositionals:true,options:{
     workshop:{type:'string'},project:{type:'string'},action:{type:'string'},drivable:{type:'boolean'},page:{type:'string'}
@@ -51,7 +48,7 @@ export function query(root:string,args:string[],project?:{work:string,id:string,
   if(positionals.length>1||(!term&&!v.action&&!v.drivable)||!!v.project===!!v.workshop||
     (v.project&&(!project||v.project!==project.id+'@'+project.revision))||
     !Number.isSafeInteger(page)||page<1||page>10000)throw Error('E_ARGS assets [关键词] --workshop .. 或 --project 项目@修订 [--page 1]')
-  const builtin=approvedCatalog(join(root,'runtime/catalog'))
+  const builtin=approvedCatalog(join(root,'runtime/catalog'),project&&join(project.work,'data/models'))
   const native=searchAssets(builtin.entries,term,v)
   const mechanical=!!v.action||native.drivable
   if(native.code==='E_ACTION_UNAVAILABLE')throw Error(native.code+' '+native.reason)
@@ -71,8 +68,13 @@ export function query(root:string,args:string[],project?:{work:string,id:string,
     const added=mechanical?[]:rows.filter(a=>matches(term,[a.id,...a.tags,...a.roles]))
       .map(a=>({...a,state:'whole-object',parts:[],choose:{keywords:[a.id],exact:true}}))
     const selected=[...added,...hits]
+    const pageRows=selected.slice(offset,offset+12)
+    for(const match of pageRows){
+      const restored=builtin.legacy.find(r=>r.id===match.id)
+      if(restored)builtin.verify(restored)
+    }
     return {scope:'project',key:v.project,matched:selected.length,projectMatches:added.length,
-      builtInMatches:hits.length,page,results:selected.slice(offset,offset+12),
+      builtInMatches:hits.length,page,results:pageRows,
       nextPage:offset+12<selected.length?page+1:null,next:'项目件只支持整物。按 nextPage 翻页。'}
   }
   if(!v.workshop)throw Error('E_ARGS --workshop')
@@ -86,27 +88,30 @@ export function query(root:string,args:string[],project?:{work:string,id:string,
     const hit=searchAssets(builtin.entries,model.id,v).results.find(r=>r.id===model.id)
     if(hit)installed.set(model.id,hit)
   }
-  const selected=all.filter(r=>{
+  const candidates=all.filter(r=>{
+    const look=r.builtIn?.style
     if(mechanical)return !!r.builtIn&&installed.has(r.builtIn.id)
-    return !!r.builtIn&&installed.has(r.builtIn.id)||matches(term,[r.id,r.name,r.source,r.category,r.subcategory,r.pack,r.directory,r.actionHints,r.suggestedUse,
+    return !!r.builtIn&&installed.has(r.builtIn.id)||matches(term,[look??'',look==='realistic'?'写实':'',r.id,r.name,r.source,r.category,r.subcategory,r.pack,r.directory,r.actionHints,r.suggestedUse,
       r.builtIn?.id,...r.builtIn?.tags??[],...r.builtIn?.parts.flatMap(p=>[p.partId,...p.tags])??[]])
   })
-  const rank=(r:Item)=>r.id.toLowerCase()===term.toLowerCase()?0:matches(term,[r.name])?1:2
-  selected.sort((a,b)=>rank(a)-rank(b))
+  const selected=workshopOrder(candidates,term,r=>!!r.builtIn||Object.hasOwn(pins.entries,r.id))
   const counts:Record<string,number>={installed:0,'external-glb':0,convert:0,review:0}
   const sources=Object.fromEntries(all.map(r=>[r.source,0]))
   for(const r of selected){counts[r.status]++;sources[r.source]++}
+  const archive=new Map(builtin.legacy.map(row=>[row.sha256,row]))
   const results=selected.slice(offset,offset+12).map(r=>{
     const f=r.intake,route=f?.route??r.status,b=r.builtIn
     const parts=(mechanical?installed.get(b!.id)!.parts:b?.parts??[]).filter(p=>p.actions.length)
-    const permit=Object.hasOwn(pins.entries,r.id)
+    const permit=!b&&Object.hasOwn(pins.entries,r.id)
+    const previous=archive.get(r.modelSha256??'')
     return {id:r.id,name:r.name,source:r.source,category:r.category,format:r.format,status:r.status,route,
       sourceUrl:r.sourceUrl,listedBytes:r.sourceBytes,fileBytes:f?.bytes??null,fileSha256:f?.sha256??null,
       runtimeBytes:b?.bytes??f?.reduced?.bytes??(permit?f?.bytes:null),asset:b?.id??null,
       license:r.license,licenseSource:f?.declaration??null,upstreamJointHints:r.jointCount??null,
       upstreamMotion:r.actionHints??null,wholeObject:b?'installed':permit?'verify-first':'unavailable',
       ...(f?.reduced?{recipe:f.reduced.recipe,change:recipeFor(f.reduced.recipe).summary}:{}),
-      drivable:parts.map(({partId,actions})=>({partId,actions})),next:reasons[route],
+      drivable:parts.map(({partId,actions})=>({partId,actions})),
+      next:previous?'旧版模型 '+previous.id+'。复用原项目 data/models 或同版 optional-models，再按原 ID 组合。':reasons[route],
       ...(permit?{add:'node tools/level.mjs asset add GAME@1 '+r.id+' --workshop ..'+(f?.reduced?' --optimize':'')}:{}),
       ...(f&&!f.sha256?{missing:'SHA-256'}:{})}
   })
@@ -129,8 +134,10 @@ function candidate(root:string,args:string[]){
   }})
   if(positionals.length!==1||!values.workshop)throw Error('E_ARGS asset add GAME@1 编号 --workshop .. [--optimize] [--offline]')
   const id=positionals[0]
-  const row=catalog(root,values.workshop).find(r=>r.id===id)
-  if(!row)throw Error('E_UNKNOWN_ASSET '+id)
+  const item=catalog(root,values.workshop).find(r=>r.id===id)
+  if(!item)throw Error('E_UNKNOWN_ASSET '+id)
+  const row=item.builtIn&&Object.hasOwn(pins.entries,id)?projectIdentity(item,JSON.parse(regular(
+    join(root,'runtime/catalog/manifest.json'),8*1024*1024,authorPins['manifest.json']).toString()).records) as Item:item
   if(row.builtIn)throw Error('E_INSTALLED 请直接使用 '+row.builtIn.id)
   const f=row.intake,route=f?.route??row.status
   if(!f||!Object.hasOwn(pins.entries,id))throw Error('E_APPROVAL '+id+' '+route+' '+reasons[route])

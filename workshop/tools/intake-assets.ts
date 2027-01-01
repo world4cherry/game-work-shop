@@ -2,7 +2,11 @@ import {createHash} from 'node:crypto'
 import {lstatSync,readFileSync,readdirSync,realpathSync} from 'node:fs'
 import {resolve} from 'node:path'
 import {isDeepStrictEqual} from 'node:util'
-import pins from './intake-pins.json'
+import originalPins from './intake-pins.json'
+import authorPins from './author-pins.json'
+declare const __AUTHOR_KIT__:boolean
+const authorEdition=typeof __AUTHOR_KIT__!=='undefined'&&__AUTHOR_KIT__
+type ProofFile=keyof typeof authorPins
 
 // Hashes belong to the approved catalogue version, outside the author's data.
 // Pin the conversion records as well as the output bytes. The original Grab3D
@@ -11,7 +15,7 @@ export const digest=(data:Buffer|string)=>createHash('sha256').update(data).dige
 type Asset={id:string,sha256:string,license:string,bytes:number}
 type RecordRow=Asset & {
   tags:string[],roles:string[],triangles:number,
-  pack:string,style:string,conversion:string,version:number,inputHash:string,proof:keyof typeof pins,source:string,original:string,
+  pack:string,style:string,conversion:string,version:number,inputHash:string,proof:ProofFile,source:string,original:string,
   size:number[],center:number[],units:string,suggestedCollider:string,author:string
 }
 type SimRecord=RecordRow & {
@@ -51,7 +55,7 @@ function validHierarchy(nodes:SimRecord['converter']['nodes'],physics:boolean){
 
 // The licence belongs to the pinned source and revision, never to the layout.
 // Converted bytes and their original package are independently identified.
-export function checkSimReady(entries:RecordRow[],proof:SimProof){
+export function checkSimReady(entries:RecordRow[],proof:SimProof,proofFile:ProofFile='simready.json'){
   const fail=(id:string):never=>{throw Error('E_PROOF /catalog/'+id+' inconsistent SimReady provenance')}
   if(proof.schemaVersion!==1||proof.license!==by||proof.terms!=='https://creativecommons.org/licenses/by/4.0/'||
      !Array.isArray(proof.records)||proof.records.length!==entries.length)fail('simready.json')
@@ -64,7 +68,7 @@ export function checkSimReady(entries:RecordRow[],proof:SimProof){
     const slug=legacy?'appliance_radio_old_a01':r.slug
     if(!slug||!/^[A-Za-z0-9]+(?:_[A-Za-z0-9]+)*$/.test(slug)||row.version!==1||
        row.id!==simPack+'/'+slug.toLowerCase().replaceAll('_','-')+'@1'||
-       row.pack!==simPack||row.style!=='realistic'||row.author!=='NVIDIA'||row.license!==by||row.proof!=='simready.json'||
+       row.pack!==simPack||row.style!=='realistic'||row.author!=='NVIDIA'||row.license!==by||row.proof!==proofFile||
        r.revision!==simRevision||row.source!==simRoot+'tree/'+simRevision+'/'+slug||
        Object.keys(row).some(k=>!isDeepStrictEqual(row[k as keyof RecordRow],r[k as keyof RecordRow]))||
        !r.notice?.includes('NVIDIA')||!r.notice.includes(slug)||!r.changes?.trim()||!hashPattern.test(r.packageHash)||
@@ -80,7 +84,7 @@ export function checkSimReady(entries:RecordRow[],proof:SimProof){
     if(files.size!==r.files.length||r.files.some(f=>!hashPattern.test(f.sha256)||!Number.isSafeInteger(f.bytes)||f.bytes<=0||
        typeof f.path!=='string'||f.path.split('/').some(part=>!part||part==='.'||part==='..'||/[\\:\x00-\x1f]/.test(part)))||
        roots.length!==1||legacy&&roots[0]!==base+'a'||row.original!==simRoot+'resolve/'+simRevision+'/'+slug+'/'+roots[0]||
-       files.get(roots[0])?.sha256!==row.inputHash||files.get('.metadata/LICENSE.txt')?.sha256!==pins['CC-BY-4.0.txt']||
+       files.get(roots[0])?.sha256!==row.inputHash||files.get('.metadata/LICENSE.txt')?.sha256!==originalPins['CC-BY-4.0.txt']||
        !files.has('com.nvidia.simready.packaging.json')||!files.has('.metadata/com.nvidia.simready.packaging.bom.json')||
        !r.files.some(f=>/^simready_usd\/(?:source_assets|materials)\/.+\.mdl$/.test(f.path))||
        legacy&&!files.has(physicsLayer)||!validHierarchy(r.converter.nodes,files.has(physicsLayer)))fail(row.id)
@@ -112,32 +116,76 @@ export function checkGlb(b:Buffer,id:string){
   }
 }
 
-function exact(file:string,expected:string,code:string){
+function pinnedFile(file:string,code:string){
   const entry=lstatSync(file,{throwIfNoEntry:false})
   if(!entry?.isFile()||entry.nlink!==1||realpathSync(file)!==file)throw Error(code+' '+file+' missing or redirected')
-  const raw=readFileSync(file),actual=digest(raw)
+  const raw=readFileSync(file)
+  return {raw,actual:digest(raw)}
+}
+function exact(file:string,expected:string,code:string,{raw,actual}=pinnedFile(file,code)){
   if(actual!==expected)throw Error(code+' '+file+' expected '+expected+' got '+actual)
   return raw
 }
-export function approvedCatalog(root:string){
-  const entries:RecordRow[]=JSON.parse(exact(resolve(root,'assets.json'),pins['assets.json'],'E_CATALOG').toString()).assets
+export function approvedCatalog(root:string,projectModels?:string,edition?:boolean){
+  const path=resolve(root,'assets.json'),index=pinnedFile(path,'E_CATALOG')
+  // Development can inspect projects from either approved distribution.
+  // An author executable, a baseline audit or an explicit edition stays pinned.
+  // Never select trust roots from a project's pins.json or its model count.
+  const author=authorEdition||(edition??(projectModels!==undefined&&index.actual===authorPins['assets.json']))
+  const pins:Partial<typeof authorPins>=author?authorPins:originalPins
   const checked=new Map<string,Buffer>()
-  let sim:ReturnType<typeof checkSimReady>|undefined,grabChecked=false
-  function prove(file:keyof typeof pins){
+  function prove(file:ProofFile){
+    if(!pins[file])throw Error('E_PROOF '+file)
     if(!checked.has(file))checked.set(file,exact(resolve(root,file),pins[file],'E_PROOF'))
     return checked.get(file)!
   }
+  const installed:RecordRow[]=JSON.parse(exact(path,pins['assets.json']!,'E_CATALOG',index).toString()).assets
+  const legacy:RecordRow[]=author?JSON.parse(prove('legacy.json').toString()).assets:[]
+  const old=new Set(legacy.map(row=>row.id))
+  const media=resolve(root,'../../optional-models')
+  // Enumerate only on project-aware paths. Plain inventory and global
+  // searches never depend on a sibling folder or report archived rows.
+  function names(dir:string){
+    const stat=lstatSync(dir,{throwIfNoEntry:false})
+    if(!stat)return new Set<string>()
+    if(!stat.isDirectory()||realpathSync(dir)!==dir)throw Error('E_PATH '+dir)
+    return new Set(readdirSync(dir))
+  }
+  const active=legacy.length>0&&projectModels!==undefined
+  const local=active?names(projectModels):new Set<string>()
+  const optional=active?names(media):new Set<string>()
+  // A known ID and digest are required. A damaged project file cannot
+  // silently fall back to the optional archive or to another version.
+  function modelPath(row:Pick<RecordRow,'id'|'sha256'>){
+    const name=row.sha256+'.glb'
+    if(!old.has(row.id))return resolve(root,'objects',name)
+    return resolve(projectModels&&local.has(name)?projectModels:media,name)
+  }
+  const entries=installed.concat(legacy.filter(row=>{
+    const name=row.sha256+'.glb'
+    return local.has(name)||optional.has(name)
+  }))
+  const sim=new Map<string,SimRecord>()
+  let grabChecked=false
   function origin(row:RecordRow){
     if(row.pack===simPack){
-      if(!sim){
-        const proof=JSON.parse(prove('simready.json').toString())
+      if(!sim.has(row.id)){
+        const proof=JSON.parse(prove(row.proof).toString())
         prove('CC-BY-4.0.txt')
-        sim=checkSimReady(entries.filter(e=>e.pack===simPack),proof)
+        for(const [id,r] of checkSimReady(installed.filter(e=>e.proof===row.proof),proof,row.proof))sim.set(id,r)
       }
       return sim.get(row.id)!
     }
+    if(row.proof==='manifest.json'){
+      const records=JSON.parse(prove(row.proof).toString()).records
+      const record=records.find((r:{model:RecordRow})=>r.model.id===row.id)
+      if(!record||!isDeepStrictEqual(row,record.model)||record.intake.sha256!==row.inputHash||
+         record.intake.license!==row.license)throw Error('E_PROOF '+row.id)
+      prove('CC-BY-4.0.txt')
+      return
+    }
     if(!grabChecked){
-      checkOrigins(entries.filter(e=>e.pack!==simPack),JSON.parse(prove('grab3d.json').toString()),
+      checkOrigins([...installed,...legacy].filter(e=>e.proof==='grab3d.json'),JSON.parse(prove('grab3d.json').toString()),
         JSON.parse(prove('approved.json').toString()))
       grabChecked=true
     }
@@ -145,14 +193,14 @@ export function approvedCatalog(root:string){
   function verify(asset:Asset){
     const row=entries.find(r=>r.id===asset.id)
     if(!row||row.sha256!==asset.sha256||asset.bytes!==row.bytes||asset.license!==row.license||
-       row.license!==(row.pack===simPack?by:cc0)||!row.id.endsWith('@'+row.version)||!hashPattern.test(row.inputHash)||
+       row.license!==(row.proof==='grab3d.json'?cc0:by)||!row.id.endsWith('@'+row.version)||!hashPattern.test(row.inputHash)||
        !hashPattern.test(row.sha256)||!Number.isSafeInteger(row.bytes)||row.bytes<1||row.bytes>12000000||
        row.size.length!==3||row.size.some(n=>!Number.isFinite(n)||n<=0)||
        row.center.length!==3||!row.center.every(Number.isFinite)||row.units!=='gltf metres; verify physical scale'||
        !['box','ball'].includes(row.suggestedCollider)||!Object.hasOwn(pins,row.proof))
       throw Error('E_ASSET '+asset.id+' expected approved ID, version, dimensions and digest')
     const sourceRecord=origin(row)
-    const model=exact(resolve(root,'objects',row.sha256+'.glb'),row.sha256,'E_HASH')
+    const model=exact(modelPath(row),row.sha256,'E_HASH')
     if(model.length!==row.bytes)throw Error('E_HASH '+row.id+' bytes '+model.length)
     checkGlb(model,row.id)
     if(sourceRecord){
@@ -163,13 +211,14 @@ export function approvedCatalog(root:string){
            (!Array.isArray(n.translation)||n.translation.length!==3||!n.translation.every(Number.isFinite)||
             !isDeepStrictEqual(n.translation,gltf.nodes[i].translation))))throw Error('E_GLB /models/'+row.id+'/nodes')
     }
+    const credit=sourceRecord??(row.proof==='manifest.json'?row as RecordRow&Pick<SimRecord,'notice'|'revision'|'changes'>:undefined)
     const {id,version,source,author,original,inputHash,sha256,bytes,license,proof,size,center,suggestedCollider}=row
-    return {id,version,source,author,original,inputHash,sha256,bytes,license,proof,proofHash:pins[proof],
+    return {id,version,source,author,original,inputHash,sha256,bytes,license,proof,proofHash:pins[proof]!,
       conversion:row.conversion,size,center,suggestedCollider,
-      ...(sourceRecord?{notice:sourceRecord.notice,revision:sourceRecord.revision,changes:sourceRecord.changes,
+      ...(credit?{notice:credit.notice,revision:credit.revision,changes:credit.changes,
         terms:'https://creativecommons.org/licenses/by/4.0/'}:{})}
   }
-  return {entries,verify}
+  return {entries,verify,modelPath,installed,legacy}
 }
 type Relation={slug:string,pack:string,page:string,kit:string}
 type Conversion=Pick<RecordRow,'id'|'original'|'inputHash'|'sha256'|'conversion'> & {part?:{source:string}}
@@ -208,8 +257,8 @@ export function checkOrigins(entries:RecordRow[],proof:{license:string,terms:str
   for(const {part,id,inputHash} of conversions.values())
     if(part&&full.get(part.source)?.inputHash!==inputHash)fail(id)
 }
-export function auditCatalog(root:string){
-  const {entries,verify}=approvedCatalog(root)
+export function auditCatalog(root:string,edition=authorEdition){
+  const {installed:entries,verify}=approvedCatalog(root,undefined,edition)
   const names=readdirSync(resolve(root,'objects'))
   const expected=new Set(entries.map(r=>r.sha256+'.glb'))
   if(expected.size!==entries.length||names.length!==expected.size||names.some(name=>!expected.has(name)))

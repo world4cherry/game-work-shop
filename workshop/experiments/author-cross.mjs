@@ -68,6 +68,14 @@ function inventory(base,skip=new Set()){
   visit(base)
   return rows.sort((a,b)=>a.path<b.path?-1:1)
 }
+function media(){
+  const path=join(kit,'optional-models')
+  if(!existsSync(path))return []
+  const approved=new Set(json(join(kit,'runtime/catalog/legacy.json')).assets.map(a=>a.sha256))
+  const rows=inventory(path)
+  for(const r of rows)assert(approved.has(r.sha256)&&r.path===r.sha256+'.glb','E_MEDIA '+r.path)
+  return rows
+}
 function verifyKit(after=false){
   directory(kit)
   const list=join(kit,'CONTENTS.sha256')
@@ -75,7 +83,10 @@ function verifyKit(after=false){
   assert.equal(hash(list),trusted)
   const generated=['projects','output','.author-check']
   if(!after)for(const name of [...generated,'.git'])assert(!existsSync(join(kit,name)),'Use a fresh extraction')
-  const rows=inventory(kit,new Set(after?generated:[])).filter(r=>r.path!=='CONTENTS.sha256')
+  const optional=media()
+  if(!after)report.optional=optional
+  else assert.deepEqual(optional,report.optional,'E_MEDIA_CHANGED')
+  const rows=inventory(kit,new Set(['optional-models',...(after?generated:[])])).filter(r=>r.path!=='CONTENTS.sha256')
   assert.equal(sha(rows.map(r=>r.sha256+'  '+r.path+'\n').join('')),trusted,'E_INSTALLATION')
   return rows.length+1
 }
@@ -479,7 +490,7 @@ try{
   assert(initial.staticReady&&!initial.graphicsReady&&initial.graphics==='pending')
   const doctor=run(['doctor','--static'])
   assert.equal(doctor.kitHash,initial.kitHash)
-  assert.deepEqual(doctor.audit,{assets:515,models:515,bytes:371155016})
+  assert.deepEqual(doctor.audit,{assets:65,models:65,bytes:85771544})
   report.host=initial.host
   report.version=initial.version
   report.runtime=initial.kitHash

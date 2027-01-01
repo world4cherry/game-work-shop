@@ -38,6 +38,28 @@ def check_glbs(full, items, sources):
     require(catalogue in runtime and catalogue not in reducer and b"project-reducer.mjs" in runtime,
             "E_PROJECT_CATALOG")
     require(set(probes) | set(conflicts) <= items.keys(), "E_MISSING_PROBE")
+    model_dir = "author/runtime/catalog/"
+    archived = json.loads(full.read(model_dir + "legacy.json"))["assets"]
+    reserve = {a["sha256"]: a for a in archived}
+    policy = EXPECTED["archive"]
+    require(len(archived) == len(reserve) == policy["count"]
+            and sum(a["bytes"] for a in archived) == policy["bytes"]
+            and digest(("\n".join(sorted(a["id"] for a in archived)) + "\n").encode()) == policy["ids"],
+            "E_LEGACY_SCOPE")
+    promoted = json.loads(full.read(model_dir + "manifest.json"))["records"]
+    require([r["code"] for r in promoted] == EXPECTED["promoted"], "E_PROMOTIONS")
+    for entry in promoted:
+        row = items[entry["code"]]
+        model, source = entry["model"], entry["intake"]
+        require(row["status"] == "installed" and row["builtIn"]["id"] == model["id"] and
+                model["sha256"] == source["sha256"] == row["builtIn"]["sha256"] and
+                model["source"] == row["sourceUrl"] and model["original"] == row["downloadUrl"] and
+                source["route"] == "original" and source["license"] == model["license"] and
+                source["workbook"] == sources[row["source"]]["sha256"], "E_PROMOTED_IDENTITY")
+        prior = dict(row, status="external-glb", builtIn=None,
+                     intake={k: v for k, v in source.items() if k != "workbook"})
+        require(digest(json.dumps(prior, ensure_ascii=False, separators=(",", ":")).encode()).encode()
+                in approved, "E_ORIGINAL_IDENTITY")
     for key, row in items.items():
         if row["status"] != "external-glb":
             require("intake" not in row, "E_INTAKE_SCOPE " + key)
@@ -47,6 +69,14 @@ def check_glbs(full, items, sources):
         route, admission = file["route"], rule.get("admission", "catalog")
         require(file["workbook"] == source["sha256"], "E_WORKBOOK " + key)
         modes[route] += 1
+        if admission == "exact" and row.get("modelSha256") in reserve:
+            model = reserve.pop(row["modelSha256"])
+            require(file == {"workbook": source["sha256"], "route": "catalog-only"} and
+                    model["bytes"] == row["sourceBytes"] and model["source"] == row["sourceUrl"] and
+                    model["license"] == row["license"] and
+                    model_dir + "objects/" + model["sha256"] + ".glb" not in full.namelist(),
+                    "E_LEGACY_IDENTITY " + key)
+            continue
         if admission == "catalog":
             require(route == "catalog-only" and set(file) == {"route", "workbook"}, "E_CATALOG_ONLY " + key)
             continue
@@ -89,6 +119,7 @@ def check_glbs(full, items, sources):
         require((fingerprint in approved) == eligible, "E_PROJECT_PROOF " + key)
         if eligible:
             require(file.get("reduced", file)["sha256"].encode() in approved, "E_PROJECT_OUTPUT " + key)
+    require(not reserve, "E_UNMATCHED_ARCHIVE")
     require(modes == EXPECTED["modes"], "E_GLB_CLASS")
     require(budgets == EXPECTED["budgets"], "E_GLB_BUDGET")
     for key, size in EXPECTED["bytes"].items():

@@ -14,7 +14,7 @@ const json=(p:string)=>JSON.parse(readFileSync(p,'utf8').replace(/^\uFEFF/,''))
 const [dir,mode,...extra]=process.argv.slice(2)
 if(!dir||mode && mode!=='--check'||extra.length)throw Error((typeof __AUTHOR_KIT__!=='undefined'&&__AUTHOR_KIT__?'node tools/compose.mjs <level directory> [--check]':'tsx tools/compose.ts <level directory> [--check]'))
 const root=process.env.CATALOG || (typeof __AUTHOR_KIT__!=='undefined'&&__AUTHOR_KIT__?'catalog':'../art-review/catalog')
-const {entries:index,verify}=approvedCatalog(root)
+const {entries:index,verify,modelPath,legacy}=approvedCatalog(root,resolve(dir,'../../../models'))
 const layoutText=readFileSync(join(dir,'layout.json'),'utf8').replace(/^\uFEFF/,'')
 const level=json(join(dir,'level.json')),layout=JSON.parse(layoutText)
 validate('Level',level)
@@ -35,11 +35,12 @@ const project=extension?.projectAssets(process.cwd(),level.id,level.revision)
 for(const id of ids){
  const local=id.startsWith('project/')?project:undefined
  const entry=(local?.entries??index).find(x=>x.id===id)
+ if(!entry&&legacy.some(row=>row.id===id))throw Error('E_MISSING '+id+' 请恢复原项目 data/models 或同版 optional-models 离线资源')
  if(!entry)throw Error('E_UNKNOWN_ASSET '+id)
  const {sha256,bytes,license}=entry
  if(local)local.verify(entry)
  else verify(entry)
- const data=readFileSync(local?extension!.fileFor(process.cwd(),sha256):join(root,'objects',sha256+'.glb'))
+ const data=readFileSync(local?extension!.fileFor(process.cwd(),sha256):modelPath(entry))
  if(createHash('sha256').update(data).digest('hex')!==sha256||bytes!==data.length)throw Error('E_HASH '+id)
  assets.push({id,sha256,bytes,license});files.set(sha256,data)
 }

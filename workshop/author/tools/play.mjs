@@ -64,7 +64,7 @@ function approvedNotices(root, assets, project) {
     }
     return loaded.get(name)
   }
-  const rows=evidence('assets.json').assets
+  const rows=[...evidence('assets.json').assets,...(pins['legacy.json']?evidence('legacy.json').assets:[])]
   return assets.map(asset=>{
     if(project&&asset.id.startsWith('project/'))return project.verify(asset)
     const row=rows.find(r=>r.id===asset.id)
@@ -77,8 +77,14 @@ function approvedNotices(root, assets, project) {
          !evidence('grab3d.json').records.some(r=>r.page===row.source))throw Error('E_PROOF '+row.id)
       return row
     }
-    if(row.license==='CC-BY-4.0' && row.author==='NVIDIA' && row.proof==='simready.json'){
-      const proof=evidence('simready.json')
+    if(row.license==='CC-BY-4.0'&&row.proof==='manifest.json'){
+      const record=evidence(row.proof).records.find(r=>r.model.id===row.id)
+      if(!record||!isDeepStrictEqual(record.model,row)||record.intake.license!==row.license||
+         !row.notice||!row.changes||row.terms!==record.intake.terms)throw Error('E_PROOF '+row.id)
+      return row
+    }
+    if(row.license==='CC-BY-4.0' && row.author==='NVIDIA' && ['simready.json','simready-extra.json'].includes(row.proof)){
+      const proof=evidence(row.proof)
       const rec=proof.records.find(r=>r.id===row.id)
       if(!rec || Object.keys(row).some(k=>!isDeepStrictEqual(row[k],rec[k])) ||
          proof.license!==row.license || !rec.notice || !rec.changes ||

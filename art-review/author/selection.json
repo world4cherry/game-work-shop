@@ -1,0 +1,181 @@
+{
+  "keep": [
+    "cozy-alchemy/herb-garden-pot@1",
+    "cozy-animals/cute-bee@1",
+    "cozy-bathroom/pump-bottle@1",
+    "cozy-cars/compact-car@1",
+    "cozy-cars/minivan@1",
+    "cozy-home/doorbell@1",
+    "cozy-home/oven@1",
+    "cozy-home/spray-bottle@1",
+    "cozy-home/thermostat@1",
+    "cozy-kitchen-food/pizza@1",
+    "cozy-parts/block-blue@1",
+    "cozy-parts/block-green@1",
+    "cozy-parts/block-red@1",
+    "cozy-parts/book-blue@1",
+    "cozy-parts/book-green@1",
+    "cozy-parts/book-red@1",
+    "cozy-parts/crayon-a@1",
+    "cozy-parts/crayon-b@1",
+    "cozy-parts/locomotive@1",
+    "cozy-parts/pencil-pot@1",
+    "cozy-parts/railway@1",
+    "cozy-parts/tabletop@1",
+    "cozy-vehicles/ambulance@1",
+    "cozy-vehicles/city-bus@1",
+    "cozy-vehicles/fire-truck@1",
+    "cozy-vehicles/hatchback@1",
+    "cozy-vehicles/school-bus@1",
+    "cozy-vehicles/sedan@1",
+    "cozy-vehicles/taxi@1"
+  ],
+  "simready": {
+    "decor_vase_a01": {
+      "tags": [
+        "花瓶",
+        "摆件",
+        "插花",
+        "vase"
+      ]
+    },
+    "dishware_cup_tea_a01": {
+      "tags": [
+        "茶杯",
+        "杯子",
+        "杯",
+        "水杯",
+        "茶具",
+        "tea",
+        "cup"
+      ]
+    },
+    "dishware_mug_a01": {
+      "tags": [
+        "马克杯",
+        "杯子",
+        "杯",
+        "水杯",
+        "咖啡杯",
+        "mug"
+      ]
+    },
+    "dishware_plate_a01": {
+      "tags": [
+        "餐盘",
+        "盘子",
+        "碟",
+        "餐具",
+        "plate"
+      ]
+    },
+    "dishware_teaPot_taiwaneseCeramic_a01": {
+      "tags": [
+        "台式陶瓷茶壶",
+        "茶壶",
+        "水壶",
+        "茶具",
+        "陶瓷",
+        "teapot"
+      ]
+    },
+    "food_packaged_bread_danish_a01": {
+      "tags": [
+        "丹麦面包",
+        "面包",
+        "面包圈",
+        "早餐",
+        "甜品",
+        "bread"
+      ]
+    },
+    "food_prepared_cake_a01": {
+      "tags": [
+        "蛋糕",
+        "甜品",
+        "甜点",
+        "cake"
+      ]
+    },
+    "food_produce_apple_b01": {
+      "tags": [
+        "苹果",
+        "水果",
+        "红苹果",
+        "apple"
+      ],
+      "collider": "ball"
+    }
+  },
+  "glb": {
+    "NW-0045": [
+      "乐器",
+      "琴键",
+      "键盘",
+      "keyboard"
+    ],
+    "NW-0054": [
+      "唱片机",
+      "唱盘",
+      "留声机",
+      "turntable"
+    ],
+    "NW-0322": [
+      "相框",
+      "照片",
+      "photo frame"
+    ],
+    "NW-0330": [
+      "电脑支架",
+      "支架",
+      "laptop stand"
+    ],
+    "NW-0365": [
+      "手机",
+      "智能手机",
+      "phone"
+    ],
+    "NW-0384": [
+      "平板",
+      "电脑",
+      "tablet"
+    ],
+    "NW-0477": [
+      "收纳柜",
+      "柜子",
+      "抽屉",
+      "储物",
+      "cabinet"
+    ],
+    "NW-0901": [
+      "量勺",
+      "烘焙",
+      "勺子",
+      "measuring spoon"
+    ],
+    "NW-0908": [
+      "咖啡机",
+      "咖啡",
+      "coffee machine"
+    ],
+    "NW-1033": [
+      "瓶子",
+      "饮料",
+      "牛奶瓶",
+      "饮料瓶",
+      "bottle"
+    ],
+    "NW-1098": [
+      "时钟",
+      "闹钟",
+      "电子钟",
+      "clock"
+    ],
+    "NW-1163": [
+      "画板",
+      "绘图板",
+      "文具",
+      "drawing board"
+    ]
+  }
+}

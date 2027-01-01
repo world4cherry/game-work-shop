@@ -1,6 +1,6 @@
 # 美术资源库
 
-[运行目录](assets.json) 登记 515 份不同的 GLB，共 371,155,016 字节。Grab3D 的 17 个来源有 481 条收录关系，其中玩具熊由两个来源共用，得到 480 份不同的原模型，另有 19 件拆分模型。NVIDIA SimReady 收录 16 件，其中 15 件按[本轮转换流程](../simready/README.md)入库。部署副本按当前修订引用重算。运行时只使用本仓文件。
+[研发基线目录](assets.json) 登记 515 份不同的 GLB，共 371,155,016 字节。Grab3D 的 17 个来源有 481 条收录关系，其中玩具熊由两个来源共用，得到 480 份不同的原模型，另有 19 件拆分模型。NVIDIA SimReady 收录 16 件，其中 15 件按[本轮转换流程](../simready/README.md)入库。部署副本按当前修订引用重算。运行时只使用本仓文件。
 
 ## 浏览与校验
 
@@ -22,7 +22,7 @@ node production/gallery.mjs
 
 ## 怎么判断能否操作
 
-先看外观、尺寸与方向，再按版本查询部件。作者包中可执行 `node tools/level.mjs author parts nvidia-simready/appliance-radio-old-a01@1`。当前[部件表](../../workshop/contracts/parts/records.ts)覆盖 5 件 Cozy 和 6 件 NVIDIA 模型。37 个部件中 32 个已验证且可驱动。模型库共有 515 件，模型总数、标定件数与实际部署数量分别统计。
+先看外观、尺寸与方向，再按版本查询部件。作者包中可执行 `node tools/level.mjs author parts nvidia-simready/appliance-radio-old-a01@1`。当前[部件表](../../workshop/contracts/parts/records.ts)覆盖 5 件 Cozy 和 6 件 NVIDIA 模型。37 个部件中 32 个已验证且可驱动。研发基线的 515 件与作者版的预装范围分开核验。[作者版](../author/README.md)复用 45 件，补充 20 件。另 470 件保留原始证明和成品。标定件数与实际部署数量分别统计。
 
 绑定前核对 `partId`、局部轴、枢轴和端点。只有 `verified`、`drive` 且动作版本受支持并已装配时才能驱动。整物可用的模型未必支持单独操作内部零件。真实方向和刻度还须看面板与实测。见[部件指南](../../workshop/author/docs/PARTS.md)。
 

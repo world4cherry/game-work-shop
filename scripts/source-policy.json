@@ -7,6 +7,7 @@
   "capabilities": 38,
   "categories": 9,
   "models": 515,
+  "author": {"models":65,"legacy":470,"bytes":85771544},
   "bytes": 371155016,
   "deployed": 40,
   "revisions": 11,

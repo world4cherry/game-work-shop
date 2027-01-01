@@ -371,6 +371,12 @@ if __name__ == '__main__':
     parser.add_argument('--select', nargs='+')
     args = parser.parse_args()
     specs = load(Path(__file__).with_name('selection.json'))
+    # Additional whole objects are opt-in. Default reproduction of the original
+    # calibrated selection must retain its exact scope.
+    if args.select:
+        extra = load(Path(__file__).parents[1] / 'author/selection.json')['simready']
+        check(not (specs.keys() & extra.keys()), 'Duplicate SimReady selection')
+        specs.update(extra)
     args.destination.mkdir(parents=True, exist_ok=False)
     for slug in args.select or specs:
         convert(args.source/slug, args.destination, specs[slug])

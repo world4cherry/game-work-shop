@@ -1,0 +1,756 @@
+{
+  "schemaVersion": 1,
+  "records": [
+    {
+      "code": "NW-0045",
+      "model": {
+        "id": "neoworld-10k/nw-0045@1",
+        "version": 1,
+        "pack": "neoworld-10k",
+        "style": "realistic",
+        "tags": [
+          "NW-0045",
+          "MIDI键盘 00001",
+          "MIDI键盘",
+          "影音与乐器",
+          "音乐控制器",
+          "aud_midi_keyboard-a7cfa579f4--00001",
+          "乐器",
+          "琴键",
+          "键盘",
+          "keyboard"
+        ],
+        "roles": [
+          "prop",
+          "decoration"
+        ],
+        "size": [
+          0.3659999966621399,
+          0.05129000172019005,
+          0.1379999928176403
+        ],
+        "center": [
+          0,
+          0.025645000860095024,
+          -1.862645149230957e-9
+        ],
+        "triangles": 36220,
+        "suggestedCollider": "box",
+        "units": "gltf metres; verify physical scale",
+        "source": "https://huggingface.co/datasets/Doxi-AI/NeoWorld-10K/tree/2ce0608fac64c3f35b084447deaf395f1a1a9b66/objects/aud_midi_keyboard-a7cfa579f4--00001",
+        "author": "Doxi-AI / NeoWorld-10K · Zijian Niu, Jiajun Ma, Jinghui Zhong, Ning He, Sijia Li, Haoran Zhao",
+        "original": "https://huggingface.co/datasets/Doxi-AI/NeoWorld-10K/resolve/2ce0608fac64c3f35b084447deaf395f1a1a9b66/objects/aud_midi_keyboard-a7cfa579f4--00001/object.glb?download=true",
+        "inputHash": "46c440bdf33aca72872ecd2e1001c718834083dd2e056d8a69d896c13499d40f",
+        "sha256": "46c440bdf33aca72872ecd2e1001c718834083dd2e056d8a69d896c13499d40f",
+        "bytes": 3350256,
+        "license": "CC-BY-4.0",
+        "proof": "manifest.json",
+        "conversion": "original",
+        "notice": "Doxi-AI / NeoWorld-10K · Zijian Niu, Jiajun Ma, Jinghui Zhong, Ning He, Sijia Li, Haoran Zhao · MIDI键盘 00001 (NW-0045)",
+        "terms": "https://creativecommons.org/licenses/by/4.0/",
+        "revision": "2ce0608fac64c3f35b084447deaf395f1a1a9b66",
+        "changes": "原件未修改。只展示整物初始姿态。"
+      },
+      "intake": {
+        "workbook": "70b92be3e96c02b9eaa138155aedc61af0bda3b0784e2614b99e0a837ac1dc31",
+        "bytes": 3350256,
+        "sha256": "46c440bdf33aca72872ecd2e1001c718834083dd2e056d8a69d896c13499d40f",
+        "reference": "lfs",
+        "revision": "2ce0608fac64c3f35b084447deaf395f1a1a9b66",
+        "route": "original",
+        "author": "Doxi-AI / NeoWorld-10K · Zijian Niu, Jiajun Ma, Jinghui Zhong, Ning He, Sijia Li, Haoran Zhao",
+        "license": "CC-BY-4.0",
+        "terms": "https://creativecommons.org/licenses/by/4.0/",
+        "declaration": "https://huggingface.co/datasets/Doxi-AI/NeoWorld-10K/blob/2ce0608fac64c3f35b084447deaf395f1a1a9b66/LICENSE"
+      }
+    },
+    {
+      "code": "NW-0054",
+      "model": {
+        "id": "neoworld-10k/nw-0054@1",
+        "version": 1,
+        "pack": "neoworld-10k",
+        "style": "realistic",
+        "tags": [
+          "NW-0054",
+          "黑胶唱机 00012",
+          "黑胶唱机",
+          "影音与乐器",
+          "音乐播放机",
+          "aud_record_turntable-437490fe35--00012",
+          "唱片机",
+          "唱盘",
+          "留声机",
+          "turntable"
+        ],
+        "roles": [
+          "prop",
+          "decoration"
+        ],
+        "size": [
+          0.46000000834465027,
+          0.18199999263882638,
+          0.38499999046325684
+        ],
+        "center": [
+          7.450580596923828e-9,
+          0.09199999462068081,
+          0
+        ],
+        "triangles": 34476,
+        "suggestedCollider": "box",
+        "units": "gltf metres; verify physical scale",
+        "source": "https://huggingface.co/datasets/Doxi-AI/NeoWorld-10K/tree/2ce0608fac64c3f35b084447deaf395f1a1a9b66/objects/aud_record_turntable-437490fe35--00012",
+        "author": "Doxi-AI / NeoWorld-10K · Zijian Niu, Jiajun Ma, Jinghui Zhong, Ning He, Sijia Li, Haoran Zhao",
+        "original": "https://huggingface.co/datasets/Doxi-AI/NeoWorld-10K/resolve/2ce0608fac64c3f35b084447deaf395f1a1a9b66/objects/aud_record_turntable-437490fe35--00012/object.glb?download=true",
+        "inputHash": "405e5dcb62890e0d3d04c07064e961f0b4ee22b6f50b827804c552843a082673",
+        "sha256": "405e5dcb62890e0d3d04c07064e961f0b4ee22b6f50b827804c552843a082673",
+        "bytes": 4279160,
+        "license": "CC-BY-4.0",
+        "proof": "manifest.json",
+        "conversion": "original",
+        "notice": "Doxi-AI / NeoWorld-10K · Zijian Niu, Jiajun Ma, Jinghui Zhong, Ning He, Sijia Li, Haoran Zhao · 黑胶唱机 00012 (NW-0054)",
+        "terms": "https://creativecommons.org/licenses/by/4.0/",
+        "revision": "2ce0608fac64c3f35b084447deaf395f1a1a9b66",
+        "changes": "原件未修改。只展示整物初始姿态。"
+      },
+      "intake": {
+        "workbook": "70b92be3e96c02b9eaa138155aedc61af0bda3b0784e2614b99e0a837ac1dc31",
+        "bytes": 4279160,
+        "sha256": "405e5dcb62890e0d3d04c07064e961f0b4ee22b6f50b827804c552843a082673",
+        "reference": "lfs",
+        "revision": "2ce0608fac64c3f35b084447deaf395f1a1a9b66",
+        "route": "original",
+        "author": "Doxi-AI / NeoWorld-10K · Zijian Niu, Jiajun Ma, Jinghui Zhong, Ning He, Sijia Li, Haoran Zhao",
+        "license": "CC-BY-4.0",
+        "terms": "https://creativecommons.org/licenses/by/4.0/",
+        "declaration": "https://huggingface.co/datasets/Doxi-AI/NeoWorld-10K/blob/2ce0608fac64c3f35b084447deaf395f1a1a9b66/LICENSE"
+      }
+    },
+    {
+      "code": "NW-0322",
+      "model": {
+        "id": "neoworld-10k/nw-0322@1",
+        "version": 1,
+        "pack": "neoworld-10k",
+        "style": "realistic",
+        "tags": [
+          "NW-0322",
+          "可调数码相框 00001",
+          "可调数码相框",
+          "数码与通信",
+          "数码相框",
+          "ce_adjustable_digital_picture_frame-4e756c6d05--00001",
+          "相框",
+          "照片",
+          "photo frame"
+        ],
+        "roles": [
+          "prop",
+          "decoration"
+        ],
+        "size": [
+          0.33399471640586853,
+          0.2628799685239792,
+          0.13199999928474426
+        ],
+        "center": [
+          0,
+          0.1314399842619896,
+          0
+        ],
+        "triangles": 16172,
+        "suggestedCollider": "box",
+        "units": "gltf metres; verify physical scale",
+        "source": "https://huggingface.co/datasets/Doxi-AI/NeoWorld-10K/tree/2ce0608fac64c3f35b084447deaf395f1a1a9b66/objects/ce_adjustable_digital_picture_frame-4e756c6d05--00001",
+        "author": "Doxi-AI / NeoWorld-10K · Zijian Niu, Jiajun Ma, Jinghui Zhong, Ning He, Sijia Li, Haoran Zhao",
+        "original": "https://huggingface.co/datasets/Doxi-AI/NeoWorld-10K/resolve/2ce0608fac64c3f35b084447deaf395f1a1a9b66/objects/ce_adjustable_digital_picture_frame-4e756c6d05--00001/object.glb?download=true",
+        "inputHash": "be4f384b98e372a7a03d5805d2553ca7a67565991f2a2827fcc17c073eb59186",
+        "sha256": "be4f384b98e372a7a03d5805d2553ca7a67565991f2a2827fcc17c073eb59186",
+        "bytes": 6012836,
+        "license": "CC-BY-4.0",
+        "proof": "manifest.json",
+        "conversion": "original",
+        "notice": "Doxi-AI / NeoWorld-10K · Zijian Niu, Jiajun Ma, Jinghui Zhong, Ning He, Sijia Li, Haoran Zhao · 可调数码相框 00001 (NW-0322)",
+        "terms": "https://creativecommons.org/licenses/by/4.0/",
+        "revision": "2ce0608fac64c3f35b084447deaf395f1a1a9b66",
+        "changes": "原件未修改。只展示整物初始姿态。"
+      },
+      "intake": {
+        "workbook": "70b92be3e96c02b9eaa138155aedc61af0bda3b0784e2614b99e0a837ac1dc31",
+        "bytes": 6012836,
+        "sha256": "be4f384b98e372a7a03d5805d2553ca7a67565991f2a2827fcc17c073eb59186",
+        "reference": "lfs",
+        "revision": "2ce0608fac64c3f35b084447deaf395f1a1a9b66",
+        "route": "original",
+        "author": "Doxi-AI / NeoWorld-10K · Zijian Niu, Jiajun Ma, Jinghui Zhong, Ning He, Sijia Li, Haoran Zhao",
+        "license": "CC-BY-4.0",
+        "terms": "https://creativecommons.org/licenses/by/4.0/",
+        "declaration": "https://huggingface.co/datasets/Doxi-AI/NeoWorld-10K/blob/2ce0608fac64c3f35b084447deaf395f1a1a9b66/LICENSE"
+      }
+    },
+    {
+      "code": "NW-0330",
+      "model": {
+        "id": "neoworld-10k/nw-0330@1",
+        "version": 1,
+        "pack": "neoworld-10k",
+        "style": "realistic",
+        "tags": [
+          "NW-0330",
+          "可调笔记本支架 00001",
+          "可调笔记本支架",
+          "数码与通信",
+          "数码支架",
+          "ce_adjustable_laptop_stand-a9a28e71f0--00001",
+          "电脑支架",
+          "支架",
+          "laptop stand"
+        ],
+        "roles": [
+          "prop",
+          "decoration"
+        ],
+        "size": [
+          0.30000001192092896,
+          0.23323994493484498,
+          0.2719878529310227
+        ],
+        "center": [
+          0,
+          0.11661997246742249,
+          -0.025993927061557773
+        ],
+        "triangles": 39868,
+        "suggestedCollider": "box",
+        "units": "gltf metres; verify physical scale",
+        "source": "https://huggingface.co/datasets/Doxi-AI/NeoWorld-10K/tree/2ce0608fac64c3f35b084447deaf395f1a1a9b66/objects/ce_adjustable_laptop_stand-a9a28e71f0--00001",
+        "author": "Doxi-AI / NeoWorld-10K · Zijian Niu, Jiajun Ma, Jinghui Zhong, Ning He, Sijia Li, Haoran Zhao",
+        "original": "https://huggingface.co/datasets/Doxi-AI/NeoWorld-10K/resolve/2ce0608fac64c3f35b084447deaf395f1a1a9b66/objects/ce_adjustable_laptop_stand-a9a28e71f0--00001/object.glb?download=true",
+        "inputHash": "b2977c3d9b06c64c37478a979bb3ca8f4de3c3efce9846bd229892d920ed5bb8",
+        "sha256": "b2977c3d9b06c64c37478a979bb3ca8f4de3c3efce9846bd229892d920ed5bb8",
+        "bytes": 2380316,
+        "license": "CC-BY-4.0",
+        "proof": "manifest.json",
+        "conversion": "original",
+        "notice": "Doxi-AI / NeoWorld-10K · Zijian Niu, Jiajun Ma, Jinghui Zhong, Ning He, Sijia Li, Haoran Zhao · 可调笔记本支架 00001 (NW-0330)",
+        "terms": "https://creativecommons.org/licenses/by/4.0/",
+        "revision": "2ce0608fac64c3f35b084447deaf395f1a1a9b66",
+        "changes": "原件未修改。只展示整物初始姿态。"
+      },
+      "intake": {
+        "workbook": "70b92be3e96c02b9eaa138155aedc61af0bda3b0784e2614b99e0a837ac1dc31",
+        "bytes": 2380316,
+        "sha256": "b2977c3d9b06c64c37478a979bb3ca8f4de3c3efce9846bd229892d920ed5bb8",
+        "reference": "lfs",
+        "revision": "2ce0608fac64c3f35b084447deaf395f1a1a9b66",
+        "route": "original",
+        "author": "Doxi-AI / NeoWorld-10K · Zijian Niu, Jiajun Ma, Jinghui Zhong, Ning He, Sijia Li, Haoran Zhao",
+        "license": "CC-BY-4.0",
+        "terms": "https://creativecommons.org/licenses/by/4.0/",
+        "declaration": "https://huggingface.co/datasets/Doxi-AI/NeoWorld-10K/blob/2ce0608fac64c3f35b084447deaf395f1a1a9b66/LICENSE"
+      }
+    },
+    {
+      "code": "NW-0365",
+      "model": {
+        "id": "neoworld-10k/nw-0365@1",
+        "version": 1,
+        "pack": "neoworld-10k",
+        "style": "realistic",
+        "tags": [
+          "NW-0365",
+          "直板手机 00001",
+          "直板手机",
+          "数码与通信",
+          "手机",
+          "ce_fixed_body_cellular_phone-95b5ed9617--00001",
+          "智能手机",
+          "phone"
+        ],
+        "roles": [
+          "prop",
+          "decoration"
+        ],
+        "size": [
+          0.07244999777078628,
+          0.008369999675778672,
+          0.1599999964237213
+        ],
+        "center": [
+          0.00022500043511390622,
+          0.004334999845013954,
+          0
+        ],
+        "triangles": 19936,
+        "suggestedCollider": "box",
+        "units": "gltf metres; verify physical scale",
+        "source": "https://huggingface.co/datasets/Doxi-AI/NeoWorld-10K/tree/2ce0608fac64c3f35b084447deaf395f1a1a9b66/objects/ce_fixed_body_cellular_phone-95b5ed9617--00001",
+        "author": "Doxi-AI / NeoWorld-10K · Zijian Niu, Jiajun Ma, Jinghui Zhong, Ning He, Sijia Li, Haoran Zhao",
+        "original": "https://huggingface.co/datasets/Doxi-AI/NeoWorld-10K/resolve/2ce0608fac64c3f35b084447deaf395f1a1a9b66/objects/ce_fixed_body_cellular_phone-95b5ed9617--00001/object.glb?download=true",
+        "inputHash": "8a26f5105bfabd40f4eb28eb05a1b04797c30cc98f3f488c672924ef2be4bf99",
+        "sha256": "8a26f5105bfabd40f4eb28eb05a1b04797c30cc98f3f488c672924ef2be4bf99",
+        "bytes": 1369368,
+        "license": "CC-BY-4.0",
+        "proof": "manifest.json",
+        "conversion": "original",
+        "notice": "Doxi-AI / NeoWorld-10K · Zijian Niu, Jiajun Ma, Jinghui Zhong, Ning He, Sijia Li, Haoran Zhao · 直板手机 00001 (NW-0365)",
+        "terms": "https://creativecommons.org/licenses/by/4.0/",
+        "revision": "2ce0608fac64c3f35b084447deaf395f1a1a9b66",
+        "changes": "原件未修改。只展示整物初始姿态。"
+      },
+      "intake": {
+        "workbook": "70b92be3e96c02b9eaa138155aedc61af0bda3b0784e2614b99e0a837ac1dc31",
+        "bytes": 1369368,
+        "sha256": "8a26f5105bfabd40f4eb28eb05a1b04797c30cc98f3f488c672924ef2be4bf99",
+        "reference": "lfs",
+        "revision": "2ce0608fac64c3f35b084447deaf395f1a1a9b66",
+        "route": "original",
+        "author": "Doxi-AI / NeoWorld-10K · Zijian Niu, Jiajun Ma, Jinghui Zhong, Ning He, Sijia Li, Haoran Zhao",
+        "license": "CC-BY-4.0",
+        "terms": "https://creativecommons.org/licenses/by/4.0/",
+        "declaration": "https://huggingface.co/datasets/Doxi-AI/NeoWorld-10K/blob/2ce0608fac64c3f35b084447deaf395f1a1a9b66/LICENSE"
+      }
+    },
+    {
+      "code": "NW-0384",
+      "model": {
+        "id": "neoworld-10k/nw-0384@1",
+        "version": 1,
+        "pack": "neoworld-10k",
+        "style": "realistic",
+        "tags": [
+          "NW-0384",
+          "支架式平板电脑 00001",
+          "支架式平板电脑",
+          "数码与通信",
+          "计算机",
+          "ce_kickstand_tablet_computer-55a99557ef--00001",
+          "平板",
+          "电脑",
+          "tablet"
+        ],
+        "roles": [
+          "prop",
+          "decoration"
+        ],
+        "size": [
+          0.29075000276565555,
+          0.20287265779916197,
+          0.10845293772290276
+        ],
+        "center": [
+          0.0003750055551528936,
+          0.10267225204734132,
+          -0.04902990403061175
+        ],
+        "triangles": 12832,
+        "suggestedCollider": "box",
+        "units": "gltf metres; verify physical scale",
+        "source": "https://huggingface.co/datasets/Doxi-AI/NeoWorld-10K/tree/2ce0608fac64c3f35b084447deaf395f1a1a9b66/objects/ce_kickstand_tablet_computer-55a99557ef--00001",
+        "author": "Doxi-AI / NeoWorld-10K · Zijian Niu, Jiajun Ma, Jinghui Zhong, Ning He, Sijia Li, Haoran Zhao",
+        "original": "https://huggingface.co/datasets/Doxi-AI/NeoWorld-10K/resolve/2ce0608fac64c3f35b084447deaf395f1a1a9b66/objects/ce_kickstand_tablet_computer-55a99557ef--00001/object.glb?download=true",
+        "inputHash": "dfeb33dcc58a7f57d8b55631d98bbe38d6813873411b9815e44577c35d47e14e",
+        "sha256": "dfeb33dcc58a7f57d8b55631d98bbe38d6813873411b9815e44577c35d47e14e",
+        "bytes": 1191516,
+        "license": "CC-BY-4.0",
+        "proof": "manifest.json",
+        "conversion": "original",
+        "notice": "Doxi-AI / NeoWorld-10K · Zijian Niu, Jiajun Ma, Jinghui Zhong, Ning He, Sijia Li, Haoran Zhao · 支架式平板电脑 00001 (NW-0384)",
+        "terms": "https://creativecommons.org/licenses/by/4.0/",
+        "revision": "2ce0608fac64c3f35b084447deaf395f1a1a9b66",
+        "changes": "原件未修改。只展示整物初始姿态。"
+      },
+      "intake": {
+        "workbook": "70b92be3e96c02b9eaa138155aedc61af0bda3b0784e2614b99e0a837ac1dc31",
+        "bytes": 1191516,
+        "sha256": "dfeb33dcc58a7f57d8b55631d98bbe38d6813873411b9815e44577c35d47e14e",
+        "reference": "lfs",
+        "revision": "2ce0608fac64c3f35b084447deaf395f1a1a9b66",
+        "route": "original",
+        "author": "Doxi-AI / NeoWorld-10K · Zijian Niu, Jiajun Ma, Jinghui Zhong, Ning He, Sijia Li, Haoran Zhao",
+        "license": "CC-BY-4.0",
+        "terms": "https://creativecommons.org/licenses/by/4.0/",
+        "declaration": "https://huggingface.co/datasets/Doxi-AI/NeoWorld-10K/blob/2ce0608fac64c3f35b084447deaf395f1a1a9b66/LICENSE"
+      }
+    },
+    {
+      "code": "NW-0477",
+      "model": {
+        "id": "neoworld-10k/nw-0477@1",
+        "version": 1,
+        "pack": "neoworld-10k",
+        "style": "realistic",
+        "tags": [
+          "NW-0477",
+          "抽屉式储物柜 00011",
+          "抽屉式储物柜",
+          "家具与收纳",
+          "储物柜",
+          "fur_drawer_storage_unit-c7fa4c7f84--00011",
+          "收纳柜",
+          "柜子",
+          "抽屉",
+          "储物",
+          "cabinet"
+        ],
+        "roles": [
+          "prop",
+          "decoration"
+        ],
+        "size": [
+          0.46000395715236664,
+          0.6630000220611691,
+          0.5309999883174896
+        ],
+        "center": [
+          3.725290298461914e-8,
+          0.33350001042708755,
+          0.0005000084638595581
+        ],
+        "triangles": 49914,
+        "suggestedCollider": "box",
+        "units": "gltf metres; verify physical scale",
+        "source": "https://huggingface.co/datasets/Doxi-AI/NeoWorld-10K/tree/2ce0608fac64c3f35b084447deaf395f1a1a9b66/objects/fur_drawer_storage_unit-c7fa4c7f84--00011",
+        "author": "Doxi-AI / NeoWorld-10K · Zijian Niu, Jiajun Ma, Jinghui Zhong, Ning He, Sijia Li, Haoran Zhao",
+        "original": "https://huggingface.co/datasets/Doxi-AI/NeoWorld-10K/resolve/2ce0608fac64c3f35b084447deaf395f1a1a9b66/objects/fur_drawer_storage_unit-c7fa4c7f84--00011/object.glb?download=true",
+        "inputHash": "401153fc00bc23f2d6176581eea0a71741dad27d2ea9be8b4162b3c5d4748fcc",
+        "sha256": "401153fc00bc23f2d6176581eea0a71741dad27d2ea9be8b4162b3c5d4748fcc",
+        "bytes": 4022796,
+        "license": "CC-BY-4.0",
+        "proof": "manifest.json",
+        "conversion": "original",
+        "notice": "Doxi-AI / NeoWorld-10K · Zijian Niu, Jiajun Ma, Jinghui Zhong, Ning He, Sijia Li, Haoran Zhao · 抽屉式储物柜 00011 (NW-0477)",
+        "terms": "https://creativecommons.org/licenses/by/4.0/",
+        "revision": "2ce0608fac64c3f35b084447deaf395f1a1a9b66",
+        "changes": "原件未修改。只展示整物初始姿态。"
+      },
+      "intake": {
+        "workbook": "70b92be3e96c02b9eaa138155aedc61af0bda3b0784e2614b99e0a837ac1dc31",
+        "bytes": 4022796,
+        "sha256": "401153fc00bc23f2d6176581eea0a71741dad27d2ea9be8b4162b3c5d4748fcc",
+        "reference": "lfs",
+        "revision": "2ce0608fac64c3f35b084447deaf395f1a1a9b66",
+        "route": "original",
+        "author": "Doxi-AI / NeoWorld-10K · Zijian Niu, Jiajun Ma, Jinghui Zhong, Ning He, Sijia Li, Haoran Zhao",
+        "license": "CC-BY-4.0",
+        "terms": "https://creativecommons.org/licenses/by/4.0/",
+        "declaration": "https://huggingface.co/datasets/Doxi-AI/NeoWorld-10K/blob/2ce0608fac64c3f35b084447deaf395f1a1a9b66/LICENSE"
+      }
+    },
+    {
+      "code": "NW-0901",
+      "model": {
+        "id": "neoworld-10k/nw-0901@1",
+        "version": 1,
+        "pack": "neoworld-10k",
+        "style": "realistic",
+        "tags": [
+          "NW-0901",
+          "可调量勺 00001",
+          "可调量勺",
+          "厨房与餐饮",
+          "量具",
+          "kit_adjustable_measuring_spoon-6a9ef505e2--00001",
+          "量勺",
+          "烘焙",
+          "勺子",
+          "measuring spoon"
+        ],
+        "roles": [
+          "prop",
+          "decoration"
+        ],
+        "size": [
+          0.051600001752376556,
+          0.028799999576993286,
+          0.20999999344348907
+        ],
+        "center": [
+          0,
+          0.015399999835994094,
+          0
+        ],
+        "triangles": 25602,
+        "suggestedCollider": "box",
+        "units": "gltf metres; verify physical scale",
+        "source": "https://huggingface.co/datasets/Doxi-AI/NeoWorld-10K/tree/2ce0608fac64c3f35b084447deaf395f1a1a9b66/objects/kit_adjustable_measuring_spoon-6a9ef505e2--00001",
+        "author": "Doxi-AI / NeoWorld-10K · Zijian Niu, Jiajun Ma, Jinghui Zhong, Ning He, Sijia Li, Haoran Zhao",
+        "original": "https://huggingface.co/datasets/Doxi-AI/NeoWorld-10K/resolve/2ce0608fac64c3f35b084447deaf395f1a1a9b66/objects/kit_adjustable_measuring_spoon-6a9ef505e2--00001/object.glb?download=true",
+        "inputHash": "88cff6b27918960f8cd57122a24eca9708ae1e2998fa072e4484c14434c6f73f",
+        "sha256": "88cff6b27918960f8cd57122a24eca9708ae1e2998fa072e4484c14434c6f73f",
+        "bytes": 1278348,
+        "license": "CC-BY-4.0",
+        "proof": "manifest.json",
+        "conversion": "original",
+        "notice": "Doxi-AI / NeoWorld-10K · Zijian Niu, Jiajun Ma, Jinghui Zhong, Ning He, Sijia Li, Haoran Zhao · 可调量勺 00001 (NW-0901)",
+        "terms": "https://creativecommons.org/licenses/by/4.0/",
+        "revision": "2ce0608fac64c3f35b084447deaf395f1a1a9b66",
+        "changes": "原件未修改。只展示整物初始姿态。"
+      },
+      "intake": {
+        "workbook": "70b92be3e96c02b9eaa138155aedc61af0bda3b0784e2614b99e0a837ac1dc31",
+        "bytes": 1278348,
+        "sha256": "88cff6b27918960f8cd57122a24eca9708ae1e2998fa072e4484c14434c6f73f",
+        "reference": "lfs",
+        "revision": "2ce0608fac64c3f35b084447deaf395f1a1a9b66",
+        "route": "original",
+        "author": "Doxi-AI / NeoWorld-10K · Zijian Niu, Jiajun Ma, Jinghui Zhong, Ning He, Sijia Li, Haoran Zhao",
+        "license": "CC-BY-4.0",
+        "terms": "https://creativecommons.org/licenses/by/4.0/",
+        "declaration": "https://huggingface.co/datasets/Doxi-AI/NeoWorld-10K/blob/2ce0608fac64c3f35b084447deaf395f1a1a9b66/LICENSE"
+      }
+    },
+    {
+      "code": "NW-0908",
+      "model": {
+        "id": "neoworld-10k/nw-0908@1",
+        "version": 1,
+        "pack": "neoworld-10k",
+        "style": "realistic",
+        "tags": [
+          "NW-0908",
+          "全自动咖啡机 00004",
+          "全自动咖啡机",
+          "厨房与餐饮",
+          "饮品设备",
+          "kit_automatic_bean_to_cup_machine-5b2638119d--00004",
+          "咖啡机",
+          "咖啡",
+          "coffee machine"
+        ],
+        "roles": [
+          "prop",
+          "decoration"
+        ],
+        "size": [
+          0.2800000011920929,
+          0.43470001220703125,
+          0.5599999874830246
+        ],
+        "center": [
+          0,
+          0.21735000610351562,
+          7.450580596923828e-9
+        ],
+        "triangles": 60072,
+        "suggestedCollider": "box",
+        "units": "gltf metres; verify physical scale",
+        "source": "https://huggingface.co/datasets/Doxi-AI/NeoWorld-10K/tree/2ce0608fac64c3f35b084447deaf395f1a1a9b66/objects/kit_automatic_bean_to_cup_machine-5b2638119d--00004",
+        "author": "Doxi-AI / NeoWorld-10K · Zijian Niu, Jiajun Ma, Jinghui Zhong, Ning He, Sijia Li, Haoran Zhao",
+        "original": "https://huggingface.co/datasets/Doxi-AI/NeoWorld-10K/resolve/2ce0608fac64c3f35b084447deaf395f1a1a9b66/objects/kit_automatic_bean_to_cup_machine-5b2638119d--00004/object.glb?download=true",
+        "inputHash": "456b564cc655afd67f9fe5bda0ba15590b9801838d8d18875a383960a6ce1a9c",
+        "sha256": "456b564cc655afd67f9fe5bda0ba15590b9801838d8d18875a383960a6ce1a9c",
+        "bytes": 4055540,
+        "license": "CC-BY-4.0",
+        "proof": "manifest.json",
+        "conversion": "original",
+        "notice": "Doxi-AI / NeoWorld-10K · Zijian Niu, Jiajun Ma, Jinghui Zhong, Ning He, Sijia Li, Haoran Zhao · 全自动咖啡机 00004 (NW-0908)",
+        "terms": "https://creativecommons.org/licenses/by/4.0/",
+        "revision": "2ce0608fac64c3f35b084447deaf395f1a1a9b66",
+        "changes": "原件未修改。只展示整物初始姿态。"
+      },
+      "intake": {
+        "workbook": "70b92be3e96c02b9eaa138155aedc61af0bda3b0784e2614b99e0a837ac1dc31",
+        "bytes": 4055540,
+        "sha256": "456b564cc655afd67f9fe5bda0ba15590b9801838d8d18875a383960a6ce1a9c",
+        "reference": "lfs",
+        "revision": "2ce0608fac64c3f35b084447deaf395f1a1a9b66",
+        "route": "original",
+        "author": "Doxi-AI / NeoWorld-10K · Zijian Niu, Jiajun Ma, Jinghui Zhong, Ning He, Sijia Li, Haoran Zhao",
+        "license": "CC-BY-4.0",
+        "terms": "https://creativecommons.org/licenses/by/4.0/",
+        "declaration": "https://huggingface.co/datasets/Doxi-AI/NeoWorld-10K/blob/2ce0608fac64c3f35b084447deaf395f1a1a9b66/LICENSE"
+      }
+    },
+    {
+      "code": "NW-1033",
+      "model": {
+        "id": "neoworld-10k/nw-1033@1",
+        "version": 1,
+        "pack": "neoworld-10k",
+        "style": "realistic",
+        "tags": [
+          "NW-1033",
+          "旋盖饮料瓶 00003",
+          "旋盖饮料瓶",
+          "厨房与餐饮",
+          "饮水用具",
+          "kit_screw_cap_packaged_beverage_bottle-bd02f55468--00003",
+          "瓶子",
+          "饮料",
+          "牛奶瓶",
+          "饮料瓶",
+          "bottle"
+        ],
+        "roles": [
+          "prop",
+          "decoration"
+        ],
+        "size": [
+          0.1080000028014183,
+          0.19849999065417798,
+          0.09300000220537186
+        ],
+        "center": [
+          0,
+          0.10024999537458644,
+          0
+        ],
+        "triangles": 73744,
+        "suggestedCollider": "box",
+        "units": "gltf metres; verify physical scale",
+        "source": "https://huggingface.co/datasets/Doxi-AI/NeoWorld-10K/tree/2ce0608fac64c3f35b084447deaf395f1a1a9b66/objects/kit_screw_cap_packaged_beverage_bottle-bd02f55468--00003",
+        "author": "Doxi-AI / NeoWorld-10K · Zijian Niu, Jiajun Ma, Jinghui Zhong, Ning He, Sijia Li, Haoran Zhao",
+        "original": "https://huggingface.co/datasets/Doxi-AI/NeoWorld-10K/resolve/2ce0608fac64c3f35b084447deaf395f1a1a9b66/objects/kit_screw_cap_packaged_beverage_bottle-bd02f55468--00003/object.glb?download=true",
+        "inputHash": "1f537d82fe5e3e32cb8004cf3a811bc20ae56efbd7ffcf2a9aa70a9327e835bd",
+        "sha256": "1f537d82fe5e3e32cb8004cf3a811bc20ae56efbd7ffcf2a9aa70a9327e835bd",
+        "bytes": 3181324,
+        "license": "CC-BY-4.0",
+        "proof": "manifest.json",
+        "conversion": "original",
+        "notice": "Doxi-AI / NeoWorld-10K · Zijian Niu, Jiajun Ma, Jinghui Zhong, Ning He, Sijia Li, Haoran Zhao · 旋盖饮料瓶 00003 (NW-1033)",
+        "terms": "https://creativecommons.org/licenses/by/4.0/",
+        "revision": "2ce0608fac64c3f35b084447deaf395f1a1a9b66",
+        "changes": "原件未修改。只展示整物初始姿态。"
+      },
+      "intake": {
+        "workbook": "70b92be3e96c02b9eaa138155aedc61af0bda3b0784e2614b99e0a837ac1dc31",
+        "bytes": 3181324,
+        "sha256": "1f537d82fe5e3e32cb8004cf3a811bc20ae56efbd7ffcf2a9aa70a9327e835bd",
+        "reference": "lfs",
+        "revision": "2ce0608fac64c3f35b084447deaf395f1a1a9b66",
+        "route": "original",
+        "author": "Doxi-AI / NeoWorld-10K · Zijian Niu, Jiajun Ma, Jinghui Zhong, Ning He, Sijia Li, Haoran Zhao",
+        "license": "CC-BY-4.0",
+        "terms": "https://creativecommons.org/licenses/by/4.0/",
+        "declaration": "https://huggingface.co/datasets/Doxi-AI/NeoWorld-10K/blob/2ce0608fac64c3f35b084447deaf395f1a1a9b66/LICENSE"
+      }
+    },
+    {
+      "code": "NW-1098",
+      "model": {
+        "id": "neoworld-10k/nw-1098@1",
+        "version": 1,
+        "pack": "neoworld-10k",
+        "style": "realistic",
+        "tags": [
+          "NW-1098",
+          "家用闹钟 00001",
+          "家用闹钟",
+          "测量与计时",
+          "时钟",
+          "ml_household_alarm_clock-4d013fe6e3--00001",
+          "闹钟",
+          "电子钟",
+          "clock"
+        ],
+        "roles": [
+          "prop",
+          "decoration"
+        ],
+        "size": [
+          0.23239525735378264,
+          0.1519999952316284,
+          0.11706177145242691
+        ],
+        "center": [
+          0.009652381539344779,
+          0.0759999976158142,
+          0.003013302106410265
+        ],
+        "triangles": 37446,
+        "suggestedCollider": "box",
+        "units": "gltf metres; verify physical scale",
+        "source": "https://huggingface.co/datasets/Doxi-AI/NeoWorld-10K/tree/2ce0608fac64c3f35b084447deaf395f1a1a9b66/objects/ml_household_alarm_clock-4d013fe6e3--00001",
+        "author": "Doxi-AI / NeoWorld-10K · Zijian Niu, Jiajun Ma, Jinghui Zhong, Ning He, Sijia Li, Haoran Zhao",
+        "original": "https://huggingface.co/datasets/Doxi-AI/NeoWorld-10K/resolve/2ce0608fac64c3f35b084447deaf395f1a1a9b66/objects/ml_household_alarm_clock-4d013fe6e3--00001/object.glb?download=true",
+        "inputHash": "5d890a390875e35ead064e728d418057336b197933e486817a1abc86db659080",
+        "sha256": "5d890a390875e35ead064e728d418057336b197933e486817a1abc86db659080",
+        "bytes": 5550212,
+        "license": "CC-BY-4.0",
+        "proof": "manifest.json",
+        "conversion": "original",
+        "notice": "Doxi-AI / NeoWorld-10K · Zijian Niu, Jiajun Ma, Jinghui Zhong, Ning He, Sijia Li, Haoran Zhao · 家用闹钟 00001 (NW-1098)",
+        "terms": "https://creativecommons.org/licenses/by/4.0/",
+        "revision": "2ce0608fac64c3f35b084447deaf395f1a1a9b66",
+        "changes": "原件未修改。只展示整物初始姿态。"
+      },
+      "intake": {
+        "workbook": "70b92be3e96c02b9eaa138155aedc61af0bda3b0784e2614b99e0a837ac1dc31",
+        "bytes": 5550212,
+        "sha256": "5d890a390875e35ead064e728d418057336b197933e486817a1abc86db659080",
+        "reference": "lfs",
+        "revision": "2ce0608fac64c3f35b084447deaf395f1a1a9b66",
+        "route": "original",
+        "author": "Doxi-AI / NeoWorld-10K · Zijian Niu, Jiajun Ma, Jinghui Zhong, Ning He, Sijia Li, Haoran Zhao",
+        "license": "CC-BY-4.0",
+        "terms": "https://creativecommons.org/licenses/by/4.0/",
+        "declaration": "https://huggingface.co/datasets/Doxi-AI/NeoWorld-10K/blob/2ce0608fac64c3f35b084447deaf395f1a1a9b66/LICENSE"
+      }
+    },
+    {
+      "code": "NW-1163",
+      "model": {
+        "id": "neoworld-10k/nw-1163@1",
+        "version": 1,
+        "pack": "neoworld-10k",
+        "style": "realistic",
+        "tags": [
+          "NW-1163",
+          "便携绘图板 00001",
+          "便携绘图板",
+          "办公与教学",
+          "绘图工具",
+          "oe_portable_drafting_board-c3d7281637--00001",
+          "画板",
+          "绘图板",
+          "文具",
+          "drawing board"
+        ],
+        "roles": [
+          "prop",
+          "decoration"
+        ],
+        "size": [
+          0.6000000238418579,
+          0.0729999989271164,
+          0.44999998807907104
+        ],
+        "center": [
+          0,
+          0.0364999994635582,
+          0
+        ],
+        "triangles": 26336,
+        "suggestedCollider": "box",
+        "units": "gltf metres; verify physical scale",
+        "source": "https://huggingface.co/datasets/Doxi-AI/NeoWorld-10K/tree/2ce0608fac64c3f35b084447deaf395f1a1a9b66/objects/oe_portable_drafting_board-c3d7281637--00001",
+        "author": "Doxi-AI / NeoWorld-10K · Zijian Niu, Jiajun Ma, Jinghui Zhong, Ning He, Sijia Li, Haoran Zhao",
+        "original": "https://huggingface.co/datasets/Doxi-AI/NeoWorld-10K/resolve/2ce0608fac64c3f35b084447deaf395f1a1a9b66/objects/oe_portable_drafting_board-c3d7281637--00001/object.glb?download=true",
+        "inputHash": "426b57f2d83f2ad451b6d7c6f3f0ef6d25d3d4b0437ea445de9e4a316731af1e",
+        "sha256": "426b57f2d83f2ad451b6d7c6f3f0ef6d25d3d4b0437ea445de9e4a316731af1e",
+        "bytes": 2874052,
+        "license": "CC-BY-4.0",
+        "proof": "manifest.json",
+        "conversion": "original",
+        "notice": "Doxi-AI / NeoWorld-10K · Zijian Niu, Jiajun Ma, Jinghui Zhong, Ning He, Sijia Li, Haoran Zhao · 便携绘图板 00001 (NW-1163)",
+        "terms": "https://creativecommons.org/licenses/by/4.0/",
+        "revision": "2ce0608fac64c3f35b084447deaf395f1a1a9b66",
+        "changes": "原件未修改。只展示整物初始姿态。"
+      },
+      "intake": {
+        "workbook": "70b92be3e96c02b9eaa138155aedc61af0bda3b0784e2614b99e0a837ac1dc31",
+        "bytes": 2874052,
+        "sha256": "426b57f2d83f2ad451b6d7c6f3f0ef6d25d3d4b0437ea445de9e4a316731af1e",
+        "reference": "lfs",
+        "revision": "2ce0608fac64c3f35b084447deaf395f1a1a9b66",
+        "route": "original",
+        "author": "Doxi-AI / NeoWorld-10K · Zijian Niu, Jiajun Ma, Jinghui Zhong, Ning He, Sijia Li, Haoran Zhao",
+        "license": "CC-BY-4.0",
+        "terms": "https://creativecommons.org/licenses/by/4.0/",
+        "declaration": "https://huggingface.co/datasets/Doxi-AI/NeoWorld-10K/blob/2ce0608fac64c3f35b084447deaf395f1a1a9b66/LICENSE"
+      }
+    }
+  ]
+}

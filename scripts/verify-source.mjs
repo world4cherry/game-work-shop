@@ -1,3 +1,4 @@
+import {installed,legacy,modelBytes,proposal} from '../art-review/author/edition.mjs'
 import assert from 'node:assert/strict'
 import { readdirSync, existsSync, lstatSync, realpathSync } from 'node:fs'
 import { execFileSync } from 'node:child_process'
@@ -37,6 +38,9 @@ for (const [name, hash] of Object.entries(policy.locks)) {
 const contract = read('workshop/contracts/registry.json')
 assert.equal(contract.length, policy.capabilities)
 assert.equal(new Set(contract.map(c => c.category)).size, policy.categories)
+assert.deepEqual(proposal,read('workshop/tools/author-pins.json'),'E_AUTHOR_EDITION')
+assert.deepEqual({models:installed.length,legacy:legacy.length,bytes:installed.reduce((n,row)=>n+modelBytes(row).length,0)},
+  policy.author,'E_AUTHOR_EDITION')
 const catalog = resolve(root, 'art-review/catalog')
 const pins = read('workshop/tools/intake-pins.json')
 assert.deepEqual(Object.keys(pins).sort(), ['CC-BY-4.0.txt','approved.json','assets.json','grab3d.json','simready.json'])

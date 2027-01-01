@@ -1,16 +1,18 @@
 # 从素材库选模型
 
-在工具包根目录运行。离线查询无需访问来源网站。先列场景中的主体、配景、运动部位、尺度和材质，按需求找候选。可参考 [NVIDIA SimReady 原件](#按操作选择-nvidia-原件)与其他内置模型。若同时拿到跨库清单，可按名称、类别和用途扩展搜索。清单里的下载状态、风格标签和关节数量都不能证明本版可摆放或可驱动，按完整模型 ID 在下面的命令中复核。
+先按画面列出主体、配景、运动部位、尺度和材质。完整工坊先查解压根的 `art-resources/catalog.json`，用 `art-resources/README.md` 中的例子按名称、类别和用途找候选。在设计依据中说明选用或放弃的原因。写实程度要看实际模型和镜头效果，不能只看品牌。
 
-用户限定只用内置原件时不自行生成模型。其他情形可按布局规范用 `models` 补结构。基础预制体可用于非渲染物理体，按[关卡格式](LEVEL-FORMAT.md)编写。外部模型的取得、转换、本地加载、授权和复测由自制应用负责。下载文件不会注册模型或新增部件，`choose`、`fit`、`compose` 和标准导出仍按本包目录工作。
+以下命令在作者工具包根目录运行，只查已安装的 [NVIDIA SimReady 原件](#按操作选择-nvidia-原件)及其他内置模型。单独的作者包仅提供这个范围。离线查询无需访问来源网站。原生布局只填本版内置模型 ID，部件和动作单独复核。风格标签和来源关节数不能证明可驱动。
+
+用户限定只用内置原件时不自行生成模型。允许程序建模时，比较候选后可按布局规范用 `models` 补结构。基础预制体可用于非渲染物理体，按[关卡格式](LEVEL-FORMAT.md)编写。外部模型的取得、转换、本地加载、授权和复测由自制应用负责。下载文件不会注册模型或新增部件，`choose`、`fit`、`compose` 和标准导出仍按本包目录工作。
 
 ## 1. 搜索名称和标签
 
 ```sh
-node tools/level.mjs assets nvidia-simready
 node tools/level.mjs assets 给皂器
 node tools/level.mjs assets 家具
 node tools/level.mjs assets chair
+node tools/level.mjs assets nvidia-simready
 ```
 
 `assets` 是 `author assets` 的简写。关键词可以是模型 ID、标签、角色、部件名或常用别名。查特定版本时用[完整目录](../runtime/catalog/assets.json)中的 `id`，保留包名前缀和 `@版本`。
@@ -78,12 +80,12 @@ Grab3D 的 499 件使用 `cozy` 风格，NVIDIA 的 16 件使用 `realistic` 风
 
 ## 2. 在预算内选型
 
-在已创建项目的 `selfcheck/choose.json` 写入需求。下例是**单个装饰槽位**的参数示例，不包含玩法。实际使用时重新设计坐标、尺寸和预算。
+`style` 和 `pack` 都是精确过滤条件。只有明确限定目录标签或来源时才填写。本版填 `style` 为 `realistic` 或 `pack` 为 `nvidia-simready`，都会把初始候选缩小到 16 件。用户要求画面写实时，先按物件检索六库，再按实际效果和交付要求筛选。省略过滤条件也只能在本包已安装的模型中执行 `choose`。
+
+在已创建项目的 `selfcheck/choose.json` 写入需求。下例按物件及用途找一个装饰槽位，保留所有内置来源。实际使用时重新设计关键词、坐标、尺寸和预算。
 
 ```json
 {
-  "style": "realistic",
-  "pack": "nvidia-simready",
   "maxBytes": 2000000,
   "slots": [
     {

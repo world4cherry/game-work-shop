@@ -21,6 +21,8 @@ node tools/level.mjs environment
 
 ## 选型和新建
 
+先列出镜头里要看到、要操作的物件。完整工坊先在解压根按 `art-resources/README.md` 查 `art-resources/catalog.json`，记录与需求相关的候选及可用方式，再回到作者目录核实[原生模型和部件](ASSETS.md)。单独作者包仅支持内置查询。即使查不到，也要保留用户的场景需求，说明范围和缺口。
+
 ```sh
 node tools/level.mjs capabilities scene
 node tools/level.mjs author search scene 取景

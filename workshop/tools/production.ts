@@ -11,6 +11,7 @@ import {validateArt} from '../contracts/art'
 import type {Level} from '../engine/types'
 import suites from './suites.json'
 import {approvedCatalog} from './intake-assets'
+import type {ProjectAssets} from './project-assets/project'
 
 // Only the operator supports the legacy suite-specific defaults. In the
 // author bundle every completed draft needs its own capture and manifest.
@@ -76,7 +77,7 @@ function checkLocation(dir:string,level:Level,hasModels:boolean){
 }
 
 export type DeliveryBudget=Partial<Record<'level'|'installation'|'collection',number>>
-type Verification={catalog?:string,draft?:boolean,budget?:DeliveryBudget,installationBytes?:number}
+type Verification={catalog?:string,draft?:boolean,budget?:DeliveryBudget,installationBytes?:number,project?:ProjectAssets}
 function checkCover(b:Buffer){
   const invalid=()=>fail('E_COVER','preview.webp','expected WebP screenshot from release player')
   if(b.length<30||b.toString('latin1',0,4)!=='RIFF'||b.toString('latin1',8,12)!=='WEBP'||
@@ -146,7 +147,9 @@ function snapshot(dir:string,options?:Verification){
   for(const [i,c] of acceptance.cases.entries())
     check('acceptance.json',()=>checkRaw(c.expected.raw,'/cases/'+i+'/expected/raw'))
   const models=new Map<string,Buffer>()
-  const externalAssets:ReturnType<ReturnType<typeof approvedCatalog>['verify']>[]=[]
+  const project=typeof __AUTHOR_KIT__!=='undefined'&&__AUTHOR_KIT__?options?.project:undefined
+  type Installed=ReturnType<ReturnType<typeof approvedCatalog>['verify']>
+  const externalAssets:(Installed|ProjectAssets['entries'][number])[]=[]
   let parts=0
   if(level.scene.art){
     const art=json('art.json')
@@ -161,7 +164,7 @@ function snapshot(dir:string,options?:Verification){
       const catalog=approvedCatalog(resolve(options?.catalog||process.env.CATALOG||(typeof __AUTHOR_KIT__!=='undefined'&&__AUTHOR_KIT__?'catalog':'../art-review/catalog')))
       for(const [i,asset] of assets.entries()){
         check('art.json/assets/'+i+' '+asset.id,()=>externalAssets.push({
-          ...catalog.verify(asset),...(asset.parts?{parts:asset.parts}:{})
+          ...(project&&asset.id.startsWith('project/')?project:catalog).verify(asset),...(asset.parts?{parts:asset.parts}:{})
         }))
         const name=asset.sha256+'.glb',model=bytes(resolve(dir,'../../../models',name))
         if(model.length!==asset.bytes||sha(model)!==asset.sha256)fail('E_HASH','models/'+name,asset.id)
@@ -175,7 +178,9 @@ function snapshot(dir:string,options?:Verification){
   // mesh as a per-level external model.
   const embedded=!level.scene.art&&level.objects.some(o=>o.physics.collider?.shape!=='cylinder'||o.prefab==='book@1')
   const resources={schemaVersion:1,levelId:level.id,revision:level.revision,seed:level.seed,
-    source:externalAssets.length?'catalog/assets.json':embedded?'Grab3D Cozy · 播放器内置网格（catalog/assets.json）':'工坊原创程序化几何',
+    ...(project?.lockHash?{projectLock:project.lockHash}:{}),
+    source:externalAssets.some(a=>a.id.startsWith('project/'))?'catalog/assets.json + project/lock':
+      externalAssets.length?'catalog/assets.json':embedded?'Grab3D Cozy · 播放器内置网格（catalog/assets.json）':'工坊原创程序化几何',
     license:externalAssets.length?[...new Set(externalAssets.map(a=>a.license))].sort().join(' AND '):
       embedded?'CC0-1.0':'LicenseRef-Workshop-Internal',externalAssets,
     unit:'m',axes:'XYZ, +Y up',origin:'world or bound body center',colliders:'level.json',parts,

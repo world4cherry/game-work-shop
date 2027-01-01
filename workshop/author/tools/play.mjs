@@ -1,4 +1,5 @@
 import {createHash} from 'node:crypto'
+import {createRequire} from 'node:module'
 import {isDeepStrictEqual} from 'node:util'
 import {lstatSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, realpathSync, renameSync, writeFileSync} from 'node:fs'
 import {basename, dirname, join, resolve} from 'node:path'
@@ -50,7 +51,7 @@ function player(root) {
 // The author launcher checks runtime-manifest.json before dispatch. Recheck
 // the selected source evidence here so neither layout.credit nor a hand-edited
 // art table can grant a licence or alter the actual notices in the output.
-function approvedNotices(root, assets) {
+function approvedNotices(root, assets, project) {
   if (!assets.length) return []
   const dir=resolve(root,'runtime/catalog')
   const pins=parse(regular(join(dir,'pins.json')))
@@ -65,6 +66,7 @@ function approvedNotices(root, assets) {
   }
   const rows=evidence('assets.json').assets
   return assets.map(asset=>{
+    if(project&&asset.id.startsWith('project/'))return project.verify(asset)
     const row=rows.find(r=>r.id===asset.id)
     if(!row || row.sha256!==asset.sha256 || row.bytes!==asset.bytes || row.license!==asset.license ||
        !/^[0-9a-f]{64}$/.test(asset.sha256) || !row.id.endsWith('@'+row.version) ||
@@ -163,6 +165,12 @@ function sceneFiles(p, proposal) {
   }
   const level = load('level.json')
   if (level.id !== p.id || level.revision !== p.revision) throw Error('E_KEY 请核对 level.json 中的 id 和 revision')
+  const work=dirname(p.data)
+  const project=exists(join(work,'assets','locks',p.revision+'.json'))?
+    createRequire(import.meta.url)('../runtime/tools/project-assets.mjs').projectAssets(work,p.id,p.revision):undefined
+  const manifest=records.get('resources.json')
+  if(proposal&&(manifest?parse(manifest).projectLock:undefined)!==project?.lockHash)
+    throw Error('E_STALE 项目资源已变更，请重新执行 cover 和 check')
   let notices=[]
   if (level.scene.art) {
     if (!exists(join(p.levelDir,'art.json'))) throw Error('E_MISSING 缺少 art.json，请运行 compose '+p.key)
@@ -170,7 +178,7 @@ function sceneFiles(p, proposal) {
     const {assets:_, ...layout}=art
     if (!isDeepStrictEqual(parse(records.get('layout.json') ?? take('layout.json')),layout))
       throw Error('E_STALE 模型布局已更改，请运行 compose '+p.key)
-    notices=approvedNotices(p.root,art.assets)
+    notices=approvedNotices(p.root,art.assets,project)
     for (const asset of art.assets) {
       const path = 'models/'+asset.sha256+'.glb'
       const data = scene.get(path) ?? regular(join(p.data,path))

@@ -21,13 +21,79 @@ def digest(data):
     return hashlib.sha256(data).hexdigest()
 
 
-# Release expectations for this inventory. Validate the shipped ZIP, never
-# import the builder or rely on its reported asset and part counts.
-WORKBOOKS = {
-    "artvip": ("AV", 563), "grab3d-cozy": ("CZ", 625),
-    "marso-simready": ("MS", 91), "neoworld-10k": ("NW", 1324),
-    "nvidia-simready": ("SR", 3285), "robocasa365-glb": ("RC", 1576),
-}
+# Read only issuer-side expectations, never data from the ZIP as its own oracle.
+HERE = Path(__file__).resolve().parent
+EXPECTED = json.loads((HERE / "art-inventory.json").read_bytes())
+CONTRACT = json.loads((HERE.parents[1] / "qa/workshop/plan.json").read_bytes())
+WORKBOOKS = EXPECTED["sources"]
+
+
+def check_glbs(full, items, sources):
+    modes, budgets = Counter(), Counter()
+    probes, conflicts = EXPECTED["reductions"], EXPECTED["conflicts"]
+    runtime = full.read("author/runtime/tools/project-assets.mjs")
+    approved = set(re.findall(rb"[a-f0-9]{64}", runtime))
+    catalogue = digest(full.read("art-resources/catalog.json")).encode()
+    reducer = full.read("author/runtime/tools/project-reducer.mjs")
+    require(catalogue in runtime and catalogue not in reducer and b"project-reducer.mjs" in runtime,
+            "E_PROJECT_CATALOG")
+    require(set(probes) | set(conflicts) <= items.keys(), "E_MISSING_PROBE")
+    for key, row in items.items():
+        if row["status"] != "external-glb":
+            require("intake" not in row, "E_INTAKE_SCOPE " + key)
+            continue
+        file, source = row["intake"], sources[row["source"]]
+        rule = WORKBOOKS[row["source"]]
+        route, admission = file["route"], rule.get("admission", "catalog")
+        require(file["workbook"] == source["sha256"], "E_WORKBOOK " + key)
+        modes[route] += 1
+        if admission == "catalog":
+            require(route == "catalog-only" and set(file) == {"route", "workbook"}, "E_CATALOG_ONLY " + key)
+            continue
+        size, sha = file["bytes"], file["sha256"]
+        require(type(size) == int and size > 0, "E_SIZE " + key)
+        require(sha is None or re.fullmatch("[a-f0-9]{64}", sha), "E_MODEL_DIGEST " + key)
+        budgets["large" if size > 12000000 else "missing" if sha is None else "fits"] += 1
+        require(file["declaration"].endswith(rule["declaration"]), "E_DECLARATION " + key)
+        if admission == "exact":
+            require((size, sha) == (row["sourceBytes"], row["modelSha256"]) and sha
+                    and route == ("source-changed" if key in conflicts else "exact-match"), "E_EXACT " + key)
+            if key in conflicts:
+                require([file["observed"]["bytes"], file["observed"]["sha256"]] == conflicts[key],
+                        "E_SOURCE_CHANGED " + key)
+        else:
+            rev = source["upstream"].split("/")[-1]
+            require(file["revision"] == rev and re.fullmatch("[a-f0-9]{40}", rev) and
+                    row["downloadUrl"].startswith(source["upstream"].replace("/tree/", "/resolve/") + "/")
+                    and row["downloadUrl"].endswith(".glb?download=true"), "E_UPSTREAM " + key)
+            if admission == "hold":
+                require(route == "license-review" and "license" not in file and
+                        "/" + rule["directory"] + "/" in row["downloadUrl"], "E_HOLD " + key)
+            else:
+                expected = ("digest-review" if not sha else "original" if size <= 12000000 else
+                            "optimize" if key in probes else "source-limit" if size > 67108864 else "needs-optimization")
+                require(admission == "file" and route == expected, "E_FILE " + key)
+        if admission in {"exact", "file"}:
+            require(file["license"] == rule["license"] and file["author"] == rule["author"] and
+                    row["license"] == rule["license"].replace("CC-BY-4.0", "CC BY 4.0"), "E_CREDIT " + key)
+        if key in probes:
+            out = file["reduced"]
+            require([size, sha, out["bytes"], out["sha256"]] == probes[key] and
+                    out["inputSha256"] == sha and out["recipe"] == "png-data-2048-v1", "E_RECIPE " + key)
+        else:
+            require("reduced" not in file, "E_UNREVIEWED " + key)
+        # Only the workbook container is outside the per-object commitment.
+        record = dict(row, intake={k: v for k, v in file.items() if k != "workbook"})
+        fingerprint = digest(json.dumps(record, ensure_ascii=False, separators=(",", ":")).encode()).encode()
+        eligible = route in {"original", "exact-match", "optimize"}
+        require((fingerprint in approved) == eligible, "E_PROJECT_PROOF " + key)
+        if eligible:
+            require(file.get("reduced", file)["sha256"].encode() in approved, "E_PROJECT_OUTPUT " + key)
+    require(modes == EXPECTED["modes"], "E_GLB_CLASS")
+    require(budgets == EXPECTED["budgets"], "E_GLB_BUDGET")
+    for key, size in EXPECTED["bytes"].items():
+        require(items[key]["intake"]["bytes"] == size, "E_GLB_FILE_SIZE " + key)
+    print("intake", dict(modes), dict(budgets))
 
 
 def check_art(full):
@@ -36,16 +102,22 @@ def check_art(full):
     require({n[len(prefix):] for n in full.namelist() if n.startswith(prefix)} == allowed, "E_ART_SCOPE")
     index = json.loads(full.read(prefix + "catalog.json"))
     sources = {s["id"]: s for s in index["sources"]}
-    require(sources.keys() == WORKBOOKS.keys() and len(index["sources"]) == 6, "E_ART_LIBRARIES")
+    source_bytes = (HERE.parent / "art-resources/sources.json").read_bytes()
+    require(digest(source_bytes) == CONTRACT["sources"]["reference-library/art-resources/sources.json"]
+            and index["sources"] == json.loads(source_bytes), "E_ART_SOURCES")
+    scope = CONTRACT["inventory"]["art"]
+    require(sources.keys() == WORKBOOKS.keys() and len(index["sources"]) == scope["sources"], "E_ART_LIBRARIES")
     items = {r["id"]: r for r in index["items"]}
-    require(len(items) == len(index["items"]) == 7464, "E_ART_ITEMS")
+    require(len(items) == len(index["items"]) == scope["items"], "E_ART_ITEMS")
     assets = json.loads(full.read("author/runtime/catalog/assets.json"))["assets"]
-    by_hash = {a["sha256"]: a for a in assets if a["pack"] != "nvidia-simready"}
-    by_url = {a["source"]: a for a in assets if a["pack"] == "nvidia-simready"}
+    page_packs = {rule["pack"] for rule in WORKBOOKS.values() if rule.get("match") == "page"}
+    by_hash = {a["sha256"]: a for a in assets if a["pack"] not in page_packs}
+    by_url = {a["source"]: a for a in assets if a["pack"] in page_packs}
+    require(len(by_hash) + len(by_url) == len(assets), "E_ART_DUPLICATE")
     counts = Counter()
-    for lib, (code, count) in WORKBOOKS.items():
-        src = sources[lib]
-        book = lib + "/catalog.xls"
+    for lib, rule in WORKBOOKS.items():
+        code, count = rule["prefix"], sum(rule["statuses"].values())
+        src, book, observed = sources[lib], lib + "/catalog.xls", Counter()
         require(src["file"] == book and src["prefix"] == code and src["count"] == count, "E_ART_BOOK")
         require(digest(full.read(prefix + book)) == src["sha256"], "E_ART_DIGEST")
         for number in range(1, count + 1):
@@ -54,12 +126,12 @@ def check_art(full):
             require(row["source"] == lib and row["row"] == number + 1, "E_ART_POSITION " + key)
             require(all(row[k].startswith("https://") for k in ("sourceUrl", "downloadUrl")), "E_ART_LINK")
             asset = None
-            if code == "CZ":
+            if rule.get("match") == "digest":
                 asset = by_hash.pop(row["modelSha256"], None)
-            elif code == "SR":
+            elif rule.get("match") == "page":
                 asset = by_url.pop(row["sourceUrl"], None)
-            status = "external-glb" if code in {"CZ", "RC", "NW"} else "convert"
-            if "待核实" in row["license"]:
+            status = "external-glb" if "GLB" in row["format"].split("、") else "convert"
+            if row["license"] not in ("CC0-1.0", "CC BY 4.0", "Apache 2.0"):
                 status = "review"
                 require(asset is None, "E_ART_PERMISSION " + key)
             info = row["builtIn"]
@@ -78,10 +150,13 @@ def check_art(full):
             else:
                 require(info is None, "E_ART_EXTERNAL " + key)
             require(row["status"] == status, "E_ART_STATUS " + key)
-            counts[status] += 1
+            observed[status] += 1
+        require(observed == rule["statuses"], "E_ART_DISTRIBUTION " + lib)
+        counts.update(observed)
     require(not by_hash and not by_url, "E_ART_ORPHAN")
-    require(counts == {"installed": 515, "convert": 3697, "external-glb": 3026, "review": 226,
-                       "calibrated": 11, "parts": 37, "drivable": 32}, "E_ART_TOTALS")
+    totals = {k: v for k, v in scope.items() if k not in ("items", "sources")}
+    require(counts == {**totals, **EXPECTED["mechanics"]}, "E_ART_TOTALS")
+    check_glbs(full, items, sources)
     print("art", dict(counts))
 
 

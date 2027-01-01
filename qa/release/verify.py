@@ -34,7 +34,7 @@ STATIC = {'.gitattributes', '.gitignore', 'README.md', 'AGENTS.md', 'tests/autho
 SCOPE = STATIC | {'CONTENTS.sha256', 'runtime-manifest.json', 'package.json', 'package-lock.json',
                   'runtime/package.json', 'runtime/kit.json', 'runtime/tools/hash.mjs',
                   'runtime/dist.tsv', 'runtime/dist-test.tsv',
-                  *('runtime/' + f + '.mjs' for f in 'contracts/author contracts/cli tools/serve tools/compose tools/kit tools/replay'.split()),
+                  *('runtime/' + f + '.mjs' for f in 'contracts/author contracts/cli tools/serve tools/compose tools/kit tools/replay tools/project-assets tools/project-reducer'.split()),
                   *('runtime/contracts/' + f for f in [*SCHEMAS, 'registry.json']),
                   *('runtime/catalog/' + f for f in 'assets.json approved.json grab3d.json simready.json CC-BY-4.0.txt choose.mjs pins.json'.split())}
 

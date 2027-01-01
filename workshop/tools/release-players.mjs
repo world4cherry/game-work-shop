@@ -2,6 +2,7 @@ import {build as vite} from 'vite'
 import {build as esbuild} from 'esbuild'
 import {resolve} from 'node:path'
 import {existsSync,readdirSync} from 'node:fs'
+import {playerData} from './project-assets/release.mjs'
 
 // Only invoke from the workshop source directory with a fresh runtime stage.
 // Both targets share the player, but the author shell has no history or lab links.
@@ -14,7 +15,7 @@ export async function buildPlayers(out){
   }
   for(const [mode,name] of targets){
     const outDir=resolve(out,name)
-    await vite({mode,define,root:resolve('author-player'),publicDir:false,
+    await vite({mode,define,root:resolve('author-player'),publicDir:false,plugins:[playerData],
       configFile:false,envDir:false,build:{
         outDir,emptyOutDir:false,cssCodeSplit:false,modulePreload:false,
         rollupOptions:{output:{inlineDynamicImports:true}}

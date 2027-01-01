@@ -88,7 +88,7 @@ async function assemble(root,version){
     expected.add('runtime/catalog/objects/'+row.sha256+'.glb')
   await buildPlayers(runtime)
   await buildTools(runtime)
-  for(const f of ['tools/serve','tools/compose','tools/kit','tools/replay','contracts/author','contracts/cli'])
+  for(const f of ['tools/serve','tools/compose','tools/kit','tools/replay','tools/project-assets','tools/project-reducer','contracts/author','contracts/cli'])
     expected.add('runtime/'+f+'.mjs')
   function player(dir){
     const assets=tree(join(runtime,dir))

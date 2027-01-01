@@ -14,7 +14,7 @@ import {fitMaterials,visualPlan} from './visual-quality-plan'
 
 type Reader={
   version:string,players:Record<string,string>,toolHash:string,installationBytes:number,
-  defaultBudget:DeliveryBudget,catalog:string,
+  defaultBudget:DeliveryBudget,fitRows:(choice:Choice)=>unknown,
   activate:(kitHash:string,budget:DeliveryBudget)=>void,
   verify:(choice:Choice,draft?:boolean)=>Doc,
   verifyCapture:(choice:Choice,doc:Doc)=>{capture:any,observation:unknown},
@@ -272,7 +272,7 @@ export function authorReview(s:Choice,current:string,reader:Reader){
   }
   if(configs.fit){
     try{
-      const fit=fitMaterials(json(join(reader.catalog,'assets.json')),config('.',key,'fit').value)
+      const fit=fitMaterials(reader.fitRows(s),config('.',key,'fit').value)
       raw.fit=fit
       sections.visual.fit={status:fit.candidates.length?'current':'review',evidence:'static',
         candidates:fit.candidates.length,path:rawPath+'#/fit',next:fit.next}

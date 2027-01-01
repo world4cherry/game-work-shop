@@ -8,6 +8,7 @@ import {validate} from '../contracts/validate'
 import {validateArt} from '../contracts/art'
 import {withPartDigests} from '../contracts/parts'
 import {approvedCatalog} from './intake-assets'
+import {createRequire as requireFromAuthor} from 'node:module'
 import {composeDraft} from './kit-compose'
 const json=(p:string)=>JSON.parse(readFileSync(p,'utf8').replace(/^\uFEFF/,''))
 const [dir,mode,...extra]=process.argv.slice(2)
@@ -26,12 +27,19 @@ const ids=new Set<string>(layout.placements.map((p:any,i:number)=>{
  return p.asset
 })),assets=[]
 const files=new Map<string,Buffer>()
+// The operator package does not ship the optional author intake module.
+const extension:typeof import('./project-assets/cli')|undefined=typeof __AUTHOR_KIT__!=='undefined'&&__AUTHOR_KIT__&&
+ resolve(dir)===resolve('data/levels',level.id,String(level.revision))&&[...ids].some(id=>id.startsWith('project/'))?
+ requireFromAuthor(import.meta.url)('./project-assets.mjs'):undefined
+const project=extension?.projectAssets(process.cwd(),level.id,level.revision)
 for(const id of ids){
- const entry=index.find((x:any)=>x.id===id)
+ const local=id.startsWith('project/')?project:undefined
+ const entry=(local?.entries??index).find(x=>x.id===id)
  if(!entry)throw Error('E_UNKNOWN_ASSET '+id)
  const {sha256,bytes,license}=entry
- verify(entry)
- const data=readFileSync(`${root}/objects/${sha256}.glb`)
+ if(local)local.verify(entry)
+ else verify(entry)
+ const data=readFileSync(local?extension!.fileFor(process.cwd(),sha256):join(root,'objects',sha256+'.glb'))
  if(createHash('sha256').update(data).digest('hex')!==sha256||bytes!==data.length)throw Error('E_HASH '+id)
  assets.push({id,sha256,bytes,license});files.set(sha256,data)
 }

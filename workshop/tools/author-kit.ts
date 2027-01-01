@@ -11,6 +11,7 @@ import {selection,preflight,captureViews,type Choice,type Doc} from './author-ca
 import {capabilityReferences} from '../contracts/validate'
 import {deliveryUsage,verifyDelivery} from './production'
 import {digest} from './intake-assets'
+import {projectAssets} from './project-assets/project'
 import {config,settings,measure,subjects} from './author-quality'
 import {visualPicks} from './visual-picks'
 import {fitMaterials} from './visual-quality-plan'
@@ -29,7 +30,10 @@ const installationBytes=Number(process.env.KIT_BYTES)
 let budget=process.env.LEVEL_BUDGET===undefined?meta.budget:JSON.parse(process.env.LEVEL_BUDGET)
 const attempt=process.env.ATTEMPT!
 function verify(s:Choice,draft=false){
-  return verifyDelivery(s.dir,{draft,catalog,budget,installationBytes})
+  return verifyDelivery(s.dir,{draft,catalog,budget,installationBytes,project:projectAssets(process.cwd(),s.id,s.revision)})
+}
+function fitRows(s:Choice){
+  return [...read(join(catalog,'assets.json')).assets,...projectAssets(process.cwd(),s.id,s.revision).entries]
 }
 async function capture(s:Choice,doc:Doc){
   const result=await captureViews(s,doc,verify,{touch:plan.touch,viewports})
@@ -194,7 +198,7 @@ async function main(){
   if(op==='diagnose'&&args.length===2&&args[1]==='--review'){
     const result=authorReview(selection(args[0]),basename(attempt),{
       version:read(join(kit,'package.json')).version,toolHash:process.env.KIT_HASH,
-      defaultBudget:meta.budget,installationBytes,catalog,players:meta.players,
+      defaultBudget:meta.budget,installationBytes,fitRows,players:meta.players,
       // Only this short-lived reader defers the normal budget binding until
       // history has been recovered. Reuse the same capture and check guards.
       activate(hash,limits){process.env.KIT_HASH=hash;budget=limits},
@@ -213,7 +217,7 @@ async function main(){
   if(op==='fit'){
     const query=config('.',s.key,'fit')
     if(!query.hash)throw Error('E_FIT 请先填写 selfcheck/'+s.key+'.fit.json')
-    const result=fitMaterials(read(join(catalog,'assets.json')),query.value)
+    const result=fitMaterials(fitRows(s),query.value)
     save(join(attempt,'fit.json'),result)
     return result
   }

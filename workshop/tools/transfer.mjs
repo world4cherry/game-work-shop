@@ -95,6 +95,8 @@ function names(p){
 }
 function snapshot(work,p){
   regular(work,true)
+  if(lstatSync(join(work,'assets','locks',p.revision+'.json'),{throwIfNoEntry:false}))
+    fail('E_TRANSFER_ASSET','本修订已锁定项目模型。v1 只移交源 JSON，请保留原项目。')
   const dir=join(work,sourceDir(p))
   regular(resolve(dir),true)
   for(const name of readdirSync(dir)){
@@ -151,6 +153,8 @@ function packet(kit,key,sources){
     [level,solution,acceptance].some(d=>d.schemaVersion!==1||d.revision!==p.revision||d.seed!==seed))
     fail('E_IDENTITY','源文件编号、协议、修订或种子不一致')
   if(!!level.scene?.art!==Object.hasOwn(docs,base+'layout.json'))fail('E_LAYOUT','核对 scene.art 与 layout.json')
+  if(docs[base+'layout.json']?.placements?.some(row=>String(row?.asset).startsWith('project/')))
+    fail('E_TRANSFER_ASSET','v1 只移交源 JSON，无法携带项目模型。请保留原项目，向玩家交付 export 作品。')
   const cases=acceptance.cases
   if(!Array.isArray(cases)||!cases.length||cases.length>4096||
      cases.some(c=>c?.source!=='author'||typeof c.id!=='string'||!/^[A-Za-z0-9][A-Za-z0-9_.-]{0,95}$/.test(c.id))||

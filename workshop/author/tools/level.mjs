@@ -13,7 +13,10 @@ const help=[
   'doctor [--static] | create <id> [seed] | revise <id>@<revision> | list',
   'environment [--static] | transfer create <id>@<revision> <out.json> | transfer verify|receive <file.json> <sha256>',
   'batch plan <plan.json> | batch run|resume|status|feedback <plan.json> <sha256> <out> [limit]  见 docs/TRANSFER.md',
-  'capabilities [category] | choose <file.json>',
+  'capabilities [category] | choose <file.json> [--project <id>@<revision>]',
+  'assets 摄影三脚架 --workshop .. [--page 1]  完整包跨库选材。只查已安装可省略 --workshop ..',
+  'asset add <id>@<revision> <编号> --workshop .. [--optimize] [--offline]  仅此动作可能联网',
+  'assets <关键词> --project <id>@<revision> [--page 1]  已安装及本修订核验过的整物',
   'author list [category] [term] | author search <category|*> <term> （跨类别请写 author search "*" <term>）',
   'author assets [keyword] [--action <action>] [--drivable]  可简写为 assets，至少提供一项',
   '按动作查模型可用 assets 按钮 --action press@1，动作也可写 press 或 按压。详见 docs/ASSETS.md。',
@@ -50,7 +53,17 @@ function create(parent,id,seed){
   store(join(dir,'acceptance.json'),{...base,cases:[]})
   return {key:id+'@1',path:relative(root,dir),next:'空白草稿。填写玩法、场景、解法和反例后运行 draft。详见 docs/LEVEL-FORMAT.md'}
 }
-function revise(p,all){
+function projectTarget(key){
+  const {id,revision}=identity(key)
+  expect(revision,'项目素材必须指定项目和修订，如 my-game@1')
+  const work=normal(join(root,'projects',id),true)
+  walk(work,()=>{})
+  const level=json(normal(join(work,'data','levels',id,String(revision),'level.json')))
+  expect(level?.id===id&&level?.revision===revision,'项目与关卡修订不一致')
+  return {root,work,id,revision}
+}
+const assetTools=()=>import('../runtime/tools/project-assets.mjs')
+async function revise(p,all){
   const {work,id,revision}=p
   const next=all.at(-1)+1
   expect(next<=2147483647,'修订号超出范围')
@@ -64,6 +77,11 @@ function revise(p,all){
   const tmp=mkdtempSync(join(work,'selfcheck','revision-'))
   for(const [name,data] of docs)store(join(tmp,name+'.json'),data)
   const settings=[]
+  if(existsSync(join(work,'assets','locks',revision+'.json'))){
+    const {projectAssets,lockFor,lockText}=await assetTools()
+    const {assets}=projectAssets(work,id,revision)
+    settings.push({dest:lockFor(work,next),data:JSON.parse(lockText(id,next,assets))})
+  }
   for(const suffix of ['visual','input','fit']){
     const source=join(work,'selfcheck',p.key+'.'+suffix+'.json')
     if(!existsSync(source))continue
@@ -147,6 +165,25 @@ async function main(){
     return
   }
   const kit=verify()
+  if(op==='asset'){
+    expect(args[0]==='add')
+    return say(await (await assetTools()).add(projectTarget(args[1]),args.slice(2)))
+  }
+  if(op==='choose'&&args.length===3&&args[1]==='--project'){
+    const {work,id,revision}=projectTarget(args[2])
+    const {approvedCatalog,projectAssets}=await assetTools()
+    const {selectModels}=await import('../runtime/catalog/choose.mjs')
+    const builtin=approvedCatalog(join(runtime,'catalog')),project=projectAssets(work,id,revision)
+    const result=selectModels(json(normal(resolve(args[0]))),[...builtin.entries,...project.entries])
+    for(const row of result.items)(row.id.startsWith('project/')?project:builtin).verify(row)
+    return say(result)
+  }
+  if((op==='assets'||op==='author'&&args[0]==='assets')&&args.some(a=>['--project','--workshop'].includes(a))){
+    const params=op==='assets'?args:args.slice(1)
+    const i=params.indexOf('--project')
+    const project=i<0?undefined:projectTarget(params[i+1])
+    return say((await assetTools()).query(root,params,project))
+  }
   if(op==='transfer')return say(await (await import('./transfer.mjs')).transferCLI(args,root))
   if(op==='batch'){
     const result=await (await import('./batch.mjs')).batchCLI(args,root)
@@ -202,7 +239,7 @@ async function main(){
   expect(all.includes(revision)&&revision<=2147483647,'未找到修订，请使用 list')
   const key=id+'@'+revision
   const p={root,id,revision,key,work}
-  if(op==='revise')return say(revise(p,all))
+  if(op==='revise')return say(await revise(p,all))
   if(op==='preview'){
     const port=Number(args[1]??0)
     expect(port===0||Number.isInteger(port)&&port>=1024&&port<=65535,'端口应为 0 或 1024–65535')

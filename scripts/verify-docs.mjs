@@ -55,6 +55,27 @@ const example=data.replaceAll('\r','').split('## 最小关卡示例\n')[1]?.spli
 assert.equal(example,read('workshop/contracts/examples/level.json').replaceAll('\r',''),'protocol example differs')
 for(const schema of schemas)assert(data.includes('contracts/'+schema+')'),'missing '+schema)
 const scripts=json('package.json').scripts
+// The first source recipe for game authors must yield the catalogue it asks
+// them to search. The stand-alone author component has no outer library.
+const intro=read('README.md')
+const recipe=intro.match(/^.*--candidate --version (\S+) --out (\S+)$/m)
+assert(recipe?.[0].startsWith('node reference-library/delivery/build.mjs '),
+  'The default game recipe must build the complete workshop')
+const archive=recipe[2]+'/AI-Workshop-v'+recipe[1]+'.zip'
+const unpack=intro.indexOf('Expand-Archive -LiteralPath '+archive+' ')
+const search=intro.indexOf("require('./art-resources/catalog.json')")
+assert(unpack>recipe.index&&search>unpack&&search<intro.indexOf('node tools/level.mjs assets '),
+  'Open the outer ZIP and search its catalogue before checking installed assets')
+for(const entry of ['AGENTS.md','reference-library/delivery/AGENTS.md.template',
+  'reference-library/delivery/README.md.template','workshop/author/AGENTS.md.template',
+  'workshop/author/README.md','workshop/author/docs/QUICKSTART.md','workshop/author/docs/ASSETS.md']){
+  assert(read(entry).includes('art-resources/catalog.json'),'Missing cross-library selection path in '+entry)
+}
+// A copied introductory plan must not silently hard-code a style or supplier.
+const examples=read('workshop/author/docs/ASSETS.md').matchAll(/^\x60{3}json\n([\s\S]*?)^\x60{3}/gm)
+const choice=Array.from(examples,match=>JSON.parse(match[1])).find(example=>Array.isArray(example.slots))
+assert(choice?.slots.length&&!('style' in choice)&&!('pack' in choice),
+  'Keep the first choose example open to all installed sources')
 for(const id of ['setup','check','build','test','test:acceptance','verify:author','release:author',
                  'release:workshop','verify:workshop','workbench','preview']){
   assert(scripts[id]&&read('README.md').includes('npm '+(id==='test'?'':'run ')+id),'missing command '+id)

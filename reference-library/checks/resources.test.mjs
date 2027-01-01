@@ -8,14 +8,13 @@ import {workbookFiles,classify,installedParts,connect} from '../delivery/resourc
 const assets=JSON.parse(file(resolve(root,'../art-review/catalog'),'assets.json')).assets
 const byId=id=>assets.find(a=>a.id===id)
 
-test('选材只使用本次登记的六份原表，覆盖两类模板',()=>{
+test('选材只使用本次独立登记的原表，按来源核对编号和数量',()=>{
   const workbooks=workbookFiles()
   const sources=JSON.parse(file(root,'art-resources/sources.json'))
-  assert.equal(workbooks.size,6)
-  assert.deepEqual(Object.fromEntries(sources.map(s=>[s.id,s.count])),{
-    artvip:563,'grab3d-cozy':625,'marso-simready':91,'neoworld-10k':1324,
-    'nvidia-simready':3285,'robocasa365-glb':1576
-  })
+  const {sources:expected}=JSON.parse(file(root,'checks/art-inventory.json'))
+  assert.equal(workbooks.size,Object.keys(expected).length)
+  assert.deepEqual(Object.fromEntries(sources.map(s=>[s.id,[s.prefix,s.count]])),
+    Object.fromEntries(Object.entries(expected).map(([id,r])=>[id,[r.prefix,Object.values(r.statuses).reduce((a,b)=>a+b,0)]])))
   for(const s of sources){
     const data=workbooks.get(s.file)
     assert.equal(data.subarray(0,8).toString('hex'),'d0cf11e0a1b11ae1')

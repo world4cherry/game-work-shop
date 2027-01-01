@@ -6,12 +6,13 @@ import {createRequire} from 'node:module'
 import {join,resolve} from 'node:path'
 import {root} from '../catalog.mjs'
 import {file,sha} from './files.mjs'
+import {attachFiles,verifyPins} from './intake.mjs'
+import {books as sources,registry,label} from './sources.mjs'
 
 const folder=join(root,'art-resources')
 const workshop=resolve(root,'../workshop')
 const {require:load}=createRequire(join(workshop,'package.json'))('tsx/cjs/api')
 const {queryParts}=load(join(workshop,'contracts/parts.ts'),import.meta.url)
-const sources=JSON.parse(file(folder,'sources.json'))
 const prefix='art-resources/'
 const inventory='author/runtime/catalog/assets.json'
 const reader=join(import.meta.dirname,'read-catalogs.py')
@@ -45,26 +46,34 @@ export function classify(row,asset){
   return row.format.split('、').includes('GLB')?'external-glb':'convert'
 }
 
-const identity=a=>a.pack==='nvidia-simready'?a.source:a.sha256
-const lookup=row=>row.source==='grab3d-cozy'?row.modelSha256:row.source==='nvidia-simready'?row.sourceUrl:null
-
-export function connect(rows,assets){
-  const available=new Map(assets.map(a=>[identity(a),a]))
-  assert.equal(available.size,assets.length,'E_ART_DUPLICATE')
+// Link only a registered inventory strategy to an installed identity.
+export function connect(rows,assets,registered=registry){
+  const available=new Set(assets)
+  const indexes={digest:new Map(),page:new Map()}
+  for(const asset of assets){
+    for(const [key,value] of [['digest',asset.sha256],['page',asset.source]]){
+      // A source page may carry multiple individually hashed parts.
+      indexes[key].set(value,indexes[key].has(value)?null:asset)
+    }
+  }
   const seen=new Set()
   const items=rows.map(row=>{
-    const key=lookup(row)
-    const asset=available.get(key)
+    const profile=registered.get(row.source)
+    assert(profile,'E_ART_SOURCE '+row.source)
+    const {match}=profile
+    const key=match==='digest'?row.modelSha256:match==='page'?row.sourceUrl:null
+    const asset=key?indexes[match].get(key):undefined
     assert(!seen.has(key),'E_ART_AMBIGUOUS '+row.id)
+    assert(asset!==null&&(!asset||available.has(asset)),'E_ART_DUPLICATE '+row.id)
     if(key)seen.add(key)
     const status=classify(row,asset)
     if(!asset)return {...row,status,builtIn:null}
     const {id,bytes,sha256,style,tags,roles}=asset
     assert(asset.source===row.sourceUrl&&
-      (row.source==='grab3d-cozy'?asset.license===row.license&&row.sourceBytes===bytes:
-        row.license==='CC BY 4.0'&&asset.license==='CC-BY-4.0'&&asset.source.endsWith('/'+row.directory)),
+      label(asset.license)===row.license&&
+      (match==='digest'?row.sourceBytes===bytes:asset.source.endsWith('/'+row.directory)),
       'E_ART_IDENTITY '+row.id)
-    available.delete(key)
+    available.delete(asset)
     const record=queryParts(assets,id)
     const builtIn={id,bytes,sha256,style,tags,roles,partStatus:record.status,parts:installedParts(record)}
     return {...row,status,builtIn}
@@ -73,27 +82,34 @@ export function connect(rows,assets){
   return items
 }
 
-export function resources(files){
-  const inputs=workbookFiles()
+export function catalogBytes(assets){
   const rows=JSON.parse(execFileSync(process.env.WORKSHOP_PYTHON||'python',
     ['-I','-B','-X','utf8',reader],{maxBuffer:64*1024*1024}))
-  const {assets}=JSON.parse(files.get(inventory))
-  const items=connect(rows,assets)
+  const items=attachFiles(connect(rows,assets))
   // One line per item also permits streaming text searches without a new CLI.
   const lines=items.map(item=>JSON.stringify(item)).join(',\n')
   const catalog='{\n"sources":'+JSON.stringify(sources)+',\n"items":[\n'+lines+'\n]}\n'
-  inputs.set('catalog.json',Buffer.from(catalog))
+  return Buffer.from(catalog)
+}
+
+export function resources(files){
+  const inputs=workbookFiles()
+  const catalog=catalogBytes(JSON.parse(files.get(inventory)).assets)
+  verifyPins(catalog)
+  inputs.set('catalog.json',catalog)
   inputs.set('README.md',file(folder,'README.md'))
   for(const [key,value] of inputs)files.set(prefix+key,value)
 }
 
 export function auditResources(get){
   get(prefix+'README.md')
-  const {sources:actual,items}=JSON.parse(get(prefix+'catalog.json'))
+  const catalog=get(prefix+'catalog.json')
+  verifyPins(catalog)
+  const {sources:actual,items}=JSON.parse(catalog)
   assert.deepEqual(actual,sources,'E_ART_SOURCES')
   const {assets}=JSON.parse(get(inventory))
-  const rows=items.map(({builtIn,status,...row})=>row)
-  assert.deepEqual(items,connect(rows,assets),'E_ART_INVENTORY')
+  const rows=items.map(({builtIn,status,intake,...row})=>row)
+  assert.deepEqual(items,attachFiles(connect(rows,assets)),'E_ART_INVENTORY')
   let n=0
   const counts={installed:0,'external-glb':0,convert:0,review:0}
   for(const src of sources){

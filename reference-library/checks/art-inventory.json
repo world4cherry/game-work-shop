@@ -1,0 +1,19 @@
+{
+  "sources": {
+    "artvip": {"prefix":"AV","statuses":{"review":226,"convert":337}},
+    "grab3d-cozy": {"prefix":"CZ","statuses":{"installed":499,"external-glb":126},"match":"digest","admission":"exact","license":"CC0-1.0","author":"Grab3D","declaration":"/license/"},
+    "marso-simready": {"prefix":"MS","statuses":{"convert":91}},
+    "neoworld-10k": {"prefix":"NW","statuses":{"external-glb":1324},"admission":"file","license":"CC-BY-4.0","author":"Doxi-AI / NeoWorld-10K · Zijian Niu, Jiajun Ma, Jinghui Zhong, Ning He, Sijia Li, Haoran Zhao","declaration":"/LICENSE"},
+    "nvidia-simready": {"prefix":"SR","statuses":{"convert":3269,"installed":16},"match":"page","pack":"nvidia-simready"},
+    "robocasa365-glb": {"prefix":"RC","statuses":{"external-glb":1576},"admission":"hold","directory":"engine","declaration":"/LICENSES.md"}
+  },
+  "mechanics": {"calibrated":11,"parts":37,"drivable":32},
+  "modes": {"original":321,"exact-match":125,"source-changed":1,"optimize":2,"needs-optimization":999,"source-limit":2,"license-review":1576},
+  "budgets": {"large":1003,"fits":1910,"missing":113},
+  "conflicts": {"CZ-0500":[1522996,"13730075ba44796f8d3c2604b095b58ae07d495ce5f2f287a7befd404d8b0cc8"]},
+  "bytes": {"NW-1060":2104220,"NW-1194":37734312},
+  "reductions": {
+    "NW-1193": [27801776,"a1ac3f7a0b9f10936938028a0eabdc5c0153ad7c8768d9c2a424f6eb3fd047a7",8015660,"5a35fffe49b2e19718be98a2647b100811b3eaff67b3bbfa750c107b83639715"],
+    "NW-1199": [28992328,"bc3be6da81034df4cb2b7ff1f7c239fe369cee6f512d82fb9ec9f9189c107f0d",9117188,"970bfd82b614cef37ed8064c7e6a37bce03bdf3e985971f65244bb703fce2f3a"]
+  }
+}

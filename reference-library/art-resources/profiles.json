@@ -1,0 +1,26 @@
+{
+  "grab3d-cozy": {
+    "template": "measured",
+    "match": "digest",
+    "style": "cozy",
+    "intake": "workbook",
+    "author": "Grab3D",
+    "license": "CC0-1.0",
+    "declaration": "https://grab3d.com/license/"
+  },
+  "nvidia-simready": {
+    "match": "page"
+  },
+  "neoworld-10k": {
+    "intake": "manifest",
+    "path": "objects/{directory}/object.glb",
+    "author": "Doxi-AI / NeoWorld-10K · Zijian Niu, Jiajun Ma, Jinghui Zhong, Ning He, Sijia Li, Haoran Zhao",
+    "license": "CC-BY-4.0",
+    "declaration": "LICENSE"
+  },
+  "robocasa365-glb": {
+    "intake": "review",
+    "folder": "engine",
+    "declaration": "LICENSES.md"
+  }
+}

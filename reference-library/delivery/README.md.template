@@ -2,8 +2,9 @@
 
 先核对发行版本和从可信渠道取得的 ZIP 摘要。保留原包，解压到空白可写的短路径。需要 Node.js 24。图形操作需要兼容浏览器、中文字体和 WebGL 2。无需 Git 或联网安装。
 
-- **开始制作**　进入 [author](author/README.md) 目录，遵循[作者约定](author/AGENTS.md)。所有 `node tools/level.mjs` 命令在该目录运行。首次 `list` 为空。
-- **确定美术**　先画出需要的场景，再读[选材说明和六份原表](art-resources/README.md)。在[资源索引](art-resources/catalog.json)查 7,464 条记录，515 件随工具离线提供。核对实物和本版部件后再选用。原生工具只识别内置目录。允许联网制作时可为自制应用按需下载已核准素材，保留来源、版本、许可、摘要和变更。
+- **先按目标画面选材**　在[六库资源索引](art-resources/catalog.json)的 7,464 条记录里查主体、环境和交互物。见[查询示例和状态说明](art-resources/README.md#离线查找)。515 件已安装，其中 16 件来自 NVIDIA。写实场景可以从所有来源挑选，按实际画面判断。
+- **选择接入方式**　原生布局用已安装模型。允许联网制作时，可为自制应用按需获取已核准的外部素材，保留来源、版本、许可、摘要和变更。外部模型需要自行加载和离线验证。标准导出只覆盖原生作品。
+- **开始制作**　进入 [author](author/README.md) 目录，遵循[作者约定](author/AGENTS.md)。所有 `node tools/level.mjs` 命令在该目录运行。首次 `list` 为空。`assets` 只查已安装模型，`author parts` 用来核对内置部件和动作。
 - **参考玩法**　按[玩家需求](reference-library/README.md)或[能力对照](reference-library/CAPABILITIES.md)选例。也可搜索[案例索引](reference-library/case-index.json)。按实际修订读规则、布局、正解和验收。旧版见[对比教材](reference-library/VARIANTS.md)。补充变体有独立的四份输入。
 - **判断边界**　工坊可用能力以[同版说明](author/docs/CAPABILITIES.md)及工具查询为准。先看单关的目标、配置路径和反例。要做相似玩法，请按自己的需求重查模型、部件、阈值和手势，并重写测试。
 

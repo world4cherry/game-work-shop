@@ -6,9 +6,34 @@ AI 和关卡设计者可以用这套工坊制作在浏览器里运行的 3D 互�
 
 | 你手上有什么 | 下一步 |
 | --- | --- |
-| 工坊源码 | 按下方步骤安装并打开工作台，查看引擎、资源和回归场景 |
-| 解压好的 AI 作者包 | 从包内 `README.md` 和 `AGENTS.md` 开始，按[首次制作指南](workshop/author/docs/QUICKSTART.md)操作 |
+| 从 GitHub 检出源码，要制作游戏 | [从源码开始制作游戏](README.md#从源码开始制作游戏)，装配包含六库索引和教学案例的 `AI-Workshop` |
+| 完整工坊 `AI-Workshop` | 从解压根读 `AGENTS.md`，先查 `art-resources/catalog.json`，再进入 `author/` 操作 |
+| 单独的 `AI-Level-Authoring` | 按包内 `AGENTS.md` 和[首次制作指南](workshop/author/docs/QUICKSTART.md)使用原生工具。这个包只有内置模型，未附六库和教材 |
+| 工坊源码，要查看引擎或试玩回归场景 | [从源码试玩](README.md#从源码试玩)，打开工作台 |
 | 导出的作品 | 双击 `game.html`，或按[试玩交付说明](workshop/author/docs/EXPORT.md)启动随附站点 |
+
+## 从源码开始制作游戏
+
+**先按需求选场景，再按交付方式选模型。** [六份资源清单](reference-library/art-resources/README.md)共 7,464 条，含 3,285 条 NVIDIA SimReady 记录。原生工具可直接摆放其中已安装的模型。写实是对画面的要求，不限定品牌。仅在用户要求只用内置原件时才把库存当作选材范围。
+
+已拿到完整工坊时跳过装配。只有 Git 检出时，在仓库根用 Node.js 24、npm 11 和装有 `xlrd==2.0.2` 的 Python 3 运行以下 PowerShell 命令。详见[装配前提](docs/07-构建与发布规范.md#带教学案例的工程候选)。示例编号用于本地试作，每次使用新的输出和解压目录。
+
+```powershell
+npm run setup
+New-Item -ItemType Directory -Path .cache -Force | Out-Null
+node reference-library/delivery/build.mjs --candidate --version 0.0.0-rc.1 --out .cache/teaching-01
+Get-FileHash -Algorithm SHA256 .cache/teaching-01/AI-Workshop-v0.0.0-rc.1.zip
+```
+
+核对 `build.json` 的候选状态、版本和摘要。向其他作者提供外层 `AI-Workshop-v*.zip` 及可信摘要，保留整个目录结构。本机试作时可以这样进入解压根，用本次需求的关键词替换示例。
+
+```powershell
+Expand-Archive -LiteralPath .cache/teaching-01/AI-Workshop-v0.0.0-rc.1.zip -DestinationPath .cache/game-01
+Set-Location -LiteralPath .cache/game-01
+node -e "const {items}=require('./art-resources/catalog.json');console.table(items.filter(x=>/摄影三脚架|背景布支架|即时成像相机/.test(x.name)).map(x=>[x.id,x.name,x.source,x.status,x.builtIn?.id]))"
+```
+
+在 [选材说明](reference-library/art-resources/README.md) 中查各状态对应的用法。比如查到摄影三脚架 `NW-1193` 时，先核对比例、授权和文件格式。它是外部 GLB 候选，不能把该编号直接填入原生布局。允许联网制作时可按需获取，在自制应用中本地加载并断网验收。原生工具的 `assets` 和 `parts` 用于复核内置模型和部件。若只交原生作品，说明无法接入的部分及替代对画面的影响。
 
 ## 从源码试玩
 
@@ -40,7 +65,7 @@ npm run workbench -- --local
 | 机械操作 | `press` 按压、`toggle` 切换、`rotate` 旋转、`slide` 滑动、`hinge` 开合。可配真实手势、刻度表、保持键组和两段锁扣 | 对照模型的轴、支点、端点和刻度，检查方向、限位、松手状态、联动和中断恢复 |
 | 多步骤机关 | 用信号与 `link` 联动控件、指示器和声音，用 `state`、`all`、`hold` 等组合条件 | 测试顺序错误、短暂经过目标和缺少最后一步，确认玩家能看懂反馈并重试 |
 
-[模型库](art-review/catalog/README.md)有 **515 件 GLB**，包括 499 件 Grab3D 模型和 16 件 [NVIDIA SimReady 模型](art-review/simready/README.md)。两组分别使用 CC0 和 CC BY 4.0，使用时保留[所需署名](workshop/author/licenses/ASSETS.md)。
+[内置模型库](art-review/catalog/README.md)有 **515 件 GLB**，包括 499 件 Grab3D 模型和 16 件 [NVIDIA SimReady 模型](art-review/simready/README.md)。这里统计的是已安装数量。选题和查找外部素材请查[六库清单](reference-library/art-resources/README.md)。内置两组分别使用 CC0 和 CC BY 4.0，使用时保留[所需署名](workshop/author/licenses/ASSETS.md)。
 
 其中 **11 件模型**有[部件记录](workshop/contracts/parts/records.ts)，共 37 个部件，其中 **32 个**已验证且可驱动。选材时分别核对外观、物理碰撞体和可动部件。
 
@@ -60,7 +85,7 @@ npm --prefix art-review/catalog run view
 
 作者包提供模型、命令行工具、配置规范和播放器。你使用的 AI 负责理解需求、设计玩法和编写配置。包内不含大语言模型服务或账号。
 
-需要让 AI 参照现有玩法时，可[装配带教材的候选包](docs/07-构建与发布规范.md#带教学案例的工程候选)。交付一个 ZIP 及可信摘要，解压后打开整个目录。`author/` 是原版空白作者包，`reference-library/` 是同版的 [A 至 F 系列参考库](reference-library/README.md)。`art-resources/` 附[六份原始美术清单和选材说明](reference-library/art-resources/README.md)，装配时生成可检索的 `catalog.json`。先按目标画面选材，再核实安装状态与可驱动部件。制作时可按授权按需联网获取，玩家作品须独立离线运行。从总入口查案例，在 `author/` 中创作。系列应用已装成可修改的本地网页，按各系列说明从 `demo/` 运行 `node start.mjs`。标准单关导出不包含这些网页。
+从[完整工坊](README.md#从源码开始制作游戏)的 `art-resources/` 查素材，从 `reference-library/` 查同版的 [A 至 F 系列参考库](reference-library/README.md)，在 `author/` 创建空白项目。系列应用已装成可修改的本地网页，按各系列说明从 `demo/` 运行 `node start.mjs`。标准单关导出不包含这些网页。
 
 按[能力对照表](reference-library/CAPABILITIES.md)查 A 系列的选站、追蝶，B 系列的上架、收纳、堆叠，C 系列的收录机多部件联动，D 系列的双表调谐、压杆锁扣和货箱放稳出线，E 系列的开关接线、喷瓶按压时机和击槌推球，F 系列的横纵轨道互挡、移除支撑后按层验色和分档调火。[参考库维护与校验](reference-library/README.md#维护清单和验证范围)覆盖案例、应用和兼容变体。教材与项目隔离，作者包仍从空项目开始。
 
@@ -74,13 +99,13 @@ npm --prefix art-review/catalog run view
 
 ### 从源码装配空白作者包
 
-已拿到完整作者包可跳过这一步。研发人员在 `main` 上完成 `setup` 后，从仓库根目录运行下面的 PowerShell 命令。`0.0.0-rc.1` 只作本地演练编号。重复装配要换一个尚不存在的输出目录。
+仅在单独研发、测试或交付原生工具组件时使用。制作游戏请按[完整工坊入口](README.md#从源码开始制作游戏)操作，完整工坊已含此组件。研发人员在 `main` 上完成 `setup` 后，从仓库根目录运行下面的 PowerShell 命令。`0.0.0-rc.1` 只作本地演练编号。重复装配要换一个尚不存在的输出目录。
 
 ```powershell
 npm --prefix workshop run release:author -- --candidate --version 0.0.0-rc.1 --out ../.cache/author-probe
 ```
 
-输出在仓库的 `.cache/author-probe/`，包含 ZIP、`SHA256SUMS` 和 `build.json`。确认 `state` 为 `engineering-candidate`。交给 AI 试用时提供完整 ZIP、可信摘要和玩法需求，保留包内依赖与隐藏文件。正式发行另有验收流程。
+输出在仓库的 `.cache/author-probe/`，包含 `AI-Level-Authoring-v*.zip`、`SHA256SUMS` 和 `build.json`。确认 `state` 为 `engineering-candidate`。该组件不含六库清单和教材。正式发行另有验收流程。
 
 ### 在作者包里查部件、建草稿
 

@@ -4,9 +4,14 @@
 
 ## 离线查找
 
+用物件名称和用途查六库，再判断候选能否满足画面与操作。比如拍摄场景可分别查“摄影三脚架”“背景布支架”“即时成像相机”。写实需求不限定品牌。在本版 NVIDIA 的 3,285 条记录里，16 件已安装，其余 3,269 件需要转换。其他来源也有可选实物。
+
+完整工坊解压后，进入 `art-resources/` 运行下面的查询。若手上的源码目录只有原表和来源登记，可先查下方六份工作簿的“资源清单”页，完整装配时才会生成总表和本版安装状态。单独的原生作者包不带六库总表。
+
 本目录的 `catalog.json` 是六份原表的同版快照，可直接读文本。`sources` 列出来源、版本地址、署名线索、原文件名及工作簿摘要。`items` 每行一件，`source` 对应来源，`row` 对应原表「资源清单」页的行号。按中文名称、类别、细分品类、资源包、用途、动作或目录名搜索。也可在本目录用 Node.js 试查，先找外形，再核实能否操作。
 
 ```sh
+node -e "const {items}=require('./catalog.json');console.table(items.filter(x=>/摄影三脚架|背景布支架|即时成像相机/.test(x.name)).map(x=>[x.id,x.name,x.source,x.status,x.builtIn?.id]))"
 node -e "const {items}=require('./catalog.json'); console.table(items.filter(x=>/窗户|百叶窗/.test([x.name,x.category,x.subcategory].join(' '))).slice(0,12).map(x=>[x.id,x.name,x.status,x.format,x.jointCount]))"
 node -e "const {items}=require('./catalog.json'); for(const x of items)for(const p of x.builtIn?.parts||[])if(p.actions.includes('slide@1'))console.log(x.id,x.builtIn.id,p.partId,p.actions)"
 ```
@@ -35,6 +40,6 @@ node -e "const {items}=require('./catalog.json'); for(const x of items)for(const
 
 ## 从选材到交付
 
-1. 用户限定只用内置原件时，只用已装模型。没有这种限制时，原生场景可按布局规范用程序模型补结构。写实要求需在实际镜头下复核轮廓、比例、质感、支撑与光照。不要用占位灰盒冒充成品。
+1. 把关键物件的检索词、候选编号、状态和选择理由写入已有的设计依据。例如“摄影三脚架”能找到 NeoWorld 的 `NW-1193` 和 `NW-1194`。两件都是 `external-glb`，要逐件核对材质、尺寸、许可与接入成本。即使内置命令没有命中，也不能据此断言六库缺少三脚架。用户限定内置原件时只能用已装模型。允许程序建模时，说明需要补哪部分结构以及对画面的影响，在实际镜头下复核。
 2. 允许联网制作时，AI 可按需取得已核实授权的外部素材。只在新作品的隔离工作目录处理，记录来源、版本、文件摘要、依赖和变更。保留固定工具、模型目录和教材。当前标准命令不导入外部模型。自制应用需自行实现本地加载、交互与交付，原生 `compose` 和 `export` 不代办。若只交原生版且无法满足要求，说明具体缺口。
 3. 交付只带作品实际使用的本地模型、贴图、字体、音频、代码及必要许可。移除远程加载、外链回退和制作机路径。在没有工具包和缓存的目录断网复开，检查初次加载、交互、结算与重开。不得把本目录、整套教材或下载缓存塞进玩家包。

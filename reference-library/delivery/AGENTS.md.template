@@ -2,7 +2,7 @@
 
 新游戏先在解压根按目标画面和玩家操作查[完整资源目录](art-resources/catalog.json)。按[选材示例](art-resources/README.md#离线查找)检索主体、道具、支撑面和环境。写实需求按外形、比例、材质和镜头判断。用户限定只用内置原件时，筛选 `installed`。
 
-进入 `author/`，按[作者约定](author/AGENTS.md)和[首次制作](author/README.md)操作。先运行 `node tools/level.mjs assets 摄影三脚架 --workshop ..`，换成所需物件的关键词。普通 `assets` 只查内置。记录关键候选、状态和取舍。先比较实物及接入条件，再决定是否程序建模。
+进入 `author/`，按[作者约定](author/AGENTS.md)和[首次制作](author/README.md)操作。先运行 `node tools/level.mjs assets 收纳 --workshop ..`，换成所需物件的关键词。普通 `assets` 只查内置。记录关键候选、状态和取舍。先比较实物及接入条件，再决定是否程序建模。
 
 允许联网制作且制作机可做图形验收时，仅为选中的候选按[项目接入步骤](author/docs/ASSETS.md#把外部整物加入当前作品)执行 `asset add`。内置用已安装 ID，项目件用命令核验后返回的 ID。要操作快门等部件，另查本版标定，关节提示不能充当动作。固定工具、公共目录和教材保留原样。最终作品须脱离工具、缓存和网络独立运行。自制应用另验。
 

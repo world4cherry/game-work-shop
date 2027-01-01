@@ -6,7 +6,7 @@
 
 ## 先确认手里的包
 
-完整工坊的作者根是 `author/`。先在这里运行 `node tools/level.mjs assets 摄影三脚架 --workshop ..`，用需求中的物件和用途查同版外层 `art-resources/catalog.json`。普通 `assets` 只查内置。按[选材步骤](docs/ASSETS.md)加入项目后，`assets 关键词 --project 项目@修订` 查看可用整物。单独作者包的作者根是解压根，未附外层目录和案例。可用内置件制作，或复验同版已锁定且文件齐全的项目。`asset add` 即使带 `--offline` 也需要同版完整工坊。
+完整工坊的作者根是 `author/`。先在这里运行 `node tools/level.mjs assets 手机 --workshop ..`，用需求中的物件和用途查同版外层 `art-resources/catalog.json`。普通 `assets` 只查内置。按[选材步骤](docs/ASSETS.md)加入项目后，`assets 关键词 --project 项目@修订` 查看可用整物。单独作者包的作者根是解压根，未附外层目录和案例。可用内置件制作，或复验同版已锁定且文件齐全的项目。`asset add` 即使带 `--offline` 也需要同版完整工坊。
 
 通过独立可信渠道核对发行 ZIP 的 SHA-256 和版本，解压到可写普通目录，保留原 ZIP、隐藏文件和依赖。以下所有命令从作者根运行。准备 Node.js 24，核对 `package.json`、全量清单 `CONTENTS.sha256` 和实物。不要修改固定文件。换包时使用另一个空目录。
 

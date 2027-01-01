@@ -3,7 +3,7 @@
 先核对发行版本和从可信渠道取得的 ZIP 摘要。保留原包，解压到空白可写的短路径。需要 Node.js 24。图形操作需要兼容浏览器、中文字体和 WebGL 2。无需 Git 或联网安装。
 
 - **先按目标画面选材**　在[完整资源目录](art-resources/catalog.json)中查主体、环境和交互物。见[查询示例和状态说明](art-resources/README.md#离线查找)。按本包 `sources`、`items` 核对来源与数量。已安装的模型只占其中一部分。写实场景可以从所有来源挑选，按实际画面判断。
-- **选择接入方式**　进入 [author/](author/README.md)，运行 `node tools/level.mjs assets 摄影三脚架 --workshop ..`。换词查询全部来源，按 `nextPage` 翻页。同名项按编号、外形、预算和许可逐个比较。内置直接取 `asset`，外部 GLB 看 `route`。允许联网制作、返回 `add` 且本机图形检查通过后，按[作者操作示例](author/docs/ASSETS.md#把外部整物加入当前作品)取件。仅使用成功返回的项目模型 ID。
+- **选择接入方式**　进入 [author/](author/README.md)，运行 `node tools/level.mjs assets 杯 --workshop ..`。换词查询全部来源，按 `nextPage` 翻页。同名项按编号、外形、预算和许可逐个比较。内置直接取 `asset`，外部 GLB 看 `route`。允许联网制作、返回 `add` 且本机图形检查通过后，按[作者操作示例](author/docs/ASSETS.md#把外部整物加入当前作品)取件。仅使用成功返回的项目模型 ID。
 - **开始制作**　遵循[作者约定](author/AGENTS.md)。所有 `node tools/level.mjs` 命令在 `author/` 运行。首次 `list` 为空。普通 `assets` 只查内置，带 `--project 项目@修订` 查本修订可用模型。`author parts` 核对内置部件和动作。外部整物可绑定刚体，来源关节未作部件标定。
 
 - **区分交付对象**　原生玩家作品用 [export](author/docs/EXPORT.md)。可信作者保留同版工具和完整项目备份。v1 移交只适用于未锁定、未引用项目件的修订。有外部件时在制作机完成图形验收。

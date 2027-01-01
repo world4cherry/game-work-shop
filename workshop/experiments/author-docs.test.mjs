@@ -1,8 +1,8 @@
 import {expect,it} from 'vitest'
-import {readFileSync} from 'node:fs'
+import {documents} from '../../art-review/author/edition.mjs'
 import {inspectGuides,publicNames,publicSource,verifySnippets} from './author-docs.mjs'
 
-const catalogue=()=>JSON.parse(readFileSync('../art-review/catalog/assets.json','utf8'))
+const catalogue=()=>JSON.parse(documents.get('assets.json'))
 
 it('checks both entry routes and the actual catalogue, protocol and geometry fragments',()=>{
   const r=inspectGuides(publicSource,publicNames)

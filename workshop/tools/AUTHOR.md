@@ -2,7 +2,9 @@
 
 | 输入 | 先读什么 | 操作方式 |
 | --- | --- | --- |
-| 完整的通用 AI 作者 ZIP | 包内 [README](../author/README.md) 和 `AGENTS.md` | 在解压根运行 `node tools/level.mjs`。工程侧装配见[构建规范](../../docs/07-构建与发布规范.md) |
+| 完整工坊 `AI-Workshop` | 解压根 `AGENTS.md` 和 `README.md` | 进入 `author/` 运行 `node tools/level.mjs`。资源清单与可复建案例在同级目录 |
+| 作者组件 `AI-Level-Authoring` | 包内 [README](../author/README.md) 和 `AGENTS.md` | 在解压根运行 `node tools/level.mjs`。组件不带六库清单和案例。装配见[构建规范](../../docs/07-构建与发布规范.md) |
+| 玩家作品 | 导出说明与许可 | 直接打开 `game.html` 或独立部署完整 `site/`，无需作者工具 |
 | A07 独立操作包 | [操作员说明](OPERATOR.md) | 在 `workshop` 下无参数运行 `node tools/operator-kit.mjs`。从打印的 `author` 目录读 `README.md`，用 `npm run workshop --` 操作 `lab@1` |
 | M1 兼容演练 | [交付说明](DELIVERY.md)的兼容章节 | 在 `workshop` 下无参数运行 `node tools/handoff.mjs`。进入打印目录下的 `author`，使用 `public/DELIVERY.md` 和 `public/author-run.mjs` |
 | E03 限定样例包 | [交付说明](DELIVERY.md) | 给装配工具传入新目录，不带 `--task`。只演练 `lab@1` 和 `gallery@1`，下发时截取适用章节，按包内 `DELIVERY.md` 操作 |

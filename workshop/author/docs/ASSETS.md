@@ -6,7 +6,7 @@
 
 | 目标 | 命令 | 如何读结果 |
 |---|---|---|
-| 选题、找写实物件 | `node tools/level.mjs assets 摄影三脚架 --workshop ..` | 查同版完整工坊，读 `matched`、`counts`、`sources` 和 `nextPage`。用 `--page 2` 翻页。可按中文名称或目录关键词换词查 |
+| 选题、找写实物件 | `node tools/level.mjs assets 手机 --workshop ..` | 查同版完整工坊，读 `matched`、`counts`、`sources` 和 `nextPage`。用 `--page 2` 翻页。可按中文名称或目录关键词换词查 |
 | 只查已装件 | `node tools/level.mjs assets 按钮 --action press` | 查 [NVIDIA 原件](#按操作选择-nvidia-原件)及其他内置模型。`author assets` 也可用。单独作者包不含外层资源目录 |
 | 查询项目已有物件 | `node tools/level.mjs assets 支架 --project my-game@1` | 内置加本修订。`projectMatches` 只计项目件。`--action` 和 `--drivable` 只返回确实有标定的内置部件 |
 
@@ -17,12 +17,15 @@
 - `--project my-game@1` 读 `projectMatches` 和 `results[].id`，项目整物的 `state` 为 `whole-object`，`parts` 为空。复查完整 ID 与项目修订，两者的版本号彼此独立。
 - 带范围的两种查询均先检查退出码。合法查询没有命中时的结果为 `matched: 0` 与 `results: []`，换名称、用途或来源再查。无效动作以非零退出，在标准错误中返回 `E_ACTION_UNAVAILABLE`。不要套用普通命令的顶层 `status` 和 `code`。
 
+检索按编号、名称、目录和标签等匹配程度排序。名称和细分类都吻合时优先展示，例如查“手机”时翻盖手机排在干手机之前。条件相同时，内置和有 `add` 的候选同级，优先呈现不同来源，再列同来源的变体。先看 `手机` 的不同外形。直板手机 `NW-0365` 可直接用 `neoworld-10k/nw-0365@1`。翻盖手机 `NW-0351` 可按返回的 `add` 尝试加入。两者都没有已标定的翻盖动作。需要别的外形时继续查同义词、材料和用途，勿用 `status === 'installed'` 预先筛掉项目候选。
+
 ## 把外部整物加入当前作品
 
 在完整工坊的 `author/` 目录操作。先检索再决定取哪件。下面用背景支架做原件示例，三脚架展示减量，按需要分别执行。已建项时跳过 `create`，换成确切的项目与修订。仅用户允许联网制作且许可与交付用途匹配时执行在线取件。
 
 ```sh
 node tools/level.mjs assets 背景布支架 --workshop ..
+node tools/level.mjs assets 摄影三脚架 --workshop ..
 node tools/level.mjs create my-game 42
 node tools/level.mjs asset add my-game@1 NW-1060 --workshop ..
 node tools/level.mjs asset add my-game@1 NW-1193 --workshop .. --optimize
@@ -37,12 +40,24 @@ node tools/level.mjs assets 支架 --project my-game@1
 - 给可动物件配置 `bind`、刚体和行为。`fit`、`compose`、`preview`、`cover`、`check`、`verified`、`usage` 与 `export` 读取同一修订。核对碰撞、可见面、实际抓取、误放、复原和松手。项目的 `assets/objects`、`proofs`、`locks` 随完整项目保留。增补后重跑组合、采集与自检。导出后用 `revise my-game@1` 继承原修订引用，旧证据不继承。v1 单修订移交不支持项目件。
 - 用户限定内置原件时只取已装模型。允许程序建模时比较实物后可用 `models` 补结构。需要自制应用的额外行为、加载和交付另验。
 
+### 自制应用怎样使用项目件
+
+先按本修订完成取件和组合。应用可以从已核验的 `art.json` 逐项读取实际引用的 ID 和 SHA-256，把对应的 `projects/<项目>/data/models/<sha256>.glb` 复制到作品中，核对摘要和字节数。此处已经选定原件或减量成品。勿改动原项目或从下载缓存挑选更大的原件。项目引用和内置引用都要保留来源、作者、许可全文和修改说明，可对照原生导出的“素材署名”复核。应用自行加载、交互和离线复测，工坊的原生回放不覆盖这些代码。
+
+### 复用旧项目
+
+保留原工具包和完整项目备份。将项目副本放入本版 `projects/`，包括 `data/models/` 和 `assets/`（如有）。已有的 `project/…` ID 和锁沿用，不能把它们替换为同名预装件。本版不再预装的 470 件 Cozy 在 `runtime/catalog/legacy.json` 中保留原 ID、大小和摘要。
+
+- 若已组合，优先读取项目中同摘要的 GLB。若只有布局，从原作者包的 `runtime/catalog/objects/` 按摘要取原文件，或用同版可选离线包。将所需的 `optional-models/<sha256>.glb` 放在作者目录下，和 `projects/` 同级。不要写入运行目录。
+- 在原布局保留版本化 ID。用 `assets 关键词 --project 项目@修订` 复查。需要选型时给 `choose` 带同一 `--project`。缺件会阻止组合，摘要不符时从可信备份恢复，不能以母件或近似物替换。普通内置查询和完整清单不会因恢复文件而改变。
+- 按原有修订规则执行组合、自检和导出。旧版验收记录仅供追溯。玩家只拿导出物，既不需要整个可选包，也不需要项目锁。
+
 ## 1. 搜索名称和标签
 
 ```sh
 node tools/level.mjs assets 给皂器
-node tools/level.mjs assets 家具
-node tools/level.mjs assets chair
+node tools/level.mjs assets 量勺
+node tools/level.mjs assets keyboard
 node tools/level.mjs assets nvidia-simready
 ```
 
@@ -70,30 +85,15 @@ node tools/level.mjs assets --drivable
 
 ### 按模型包查看
 
-| 包 | 件数 | 内容 |
+| 内置来源 | 件数 | 示例 |
 |---|---:|---|
-| cozy-home | 46 | 家居 |
-| cozy-kids-room-toys | 39 | 儿童房玩具 |
-| cozy-bathroom | 28 | 卫浴 |
-| cozy-kitchen-food | 51 | 厨房食品 |
-| cozy-cafe | 30 | 咖啡烘焙 |
-| grab3d | 1 | 独立作品 |
-| cozy-cars | 30 | 汽车 |
-| cozy-vehicles | 36 | 车辆 |
-| cozy-retro-cars | 30 | 复古汽车 |
-| cozy-downtown-city | 30 | 城市街区 |
-| cozy-mechanical-parts | 30 | 机械零件 |
-| cozy-factory-automation | 30 | 工厂自动化 |
-| cozy-alchemy | 30 | 魔法炼金 |
-| cozy-animals | 30 | 动物 |
-| cozy-fairy-village | 30 | 童话村庄 |
-| cozy-japanese-garden | 9 | 日式庭院 |
-| cozy-parts | 19 | 拆分部件 |
-| nvidia-simready | 16 | 写实电器、卫浴、桌面物件、食品、仓储和运动物品，CC BY 4.0 |
+| Grab3D Cozy，含拆分件 | 29 | 积木、书、蜡笔、车辆、恒温器 |
+| NVIDIA SimReady | 24 | 电器、餐具、果蔬、蛋糕、货架 |
+| NeoWorld-10K | 12 | 手机、量勺、闹钟、咖啡机、平板、键盘 |
 
-Grab3D 的 499 件使用 `cozy` 风格，NVIDIA 的 16 件使用 `realistic` 风格。515 个运行模型共 371,155,016 字节。标签只用于检索，仍需看实物和碰撞图。不同来源按件核验，作品内的“素材署名”根据目录生成。各包作者和许可见[素材许可](../licenses/ASSETS.md)。
+65 件 GLB 共 85,771,544 字节。不同来源按件核验，原生导出按实际引用生成“素材署名”。参见[许可和来源](../licenses/ASSETS.md)。
 
-**先分清模型数和部件数。** 本版的部件记录覆盖 11 件模型，其中 6 件来自 NVIDIA，5 件来自 Grab3D。共 37 条部件记录，32 条已经核准且可驱动。其余 10 件 NVIDIA 模型仍可用作整物，整件模型没有部件表时，`author parts` 返回 `pending` 和非零退出码。顶层 `verified` 的模型也可能含有待标定或只读的部件。实际制作时按完整 ID 查看[部件状态和动作](PARTS.md#判断可用范围)，不能把整件入库当成所有部件可操作。
+**先分清模型数和部件数。** 本版的部件记录覆盖 11 件模型，其中 6 件来自 NVIDIA，5 件来自 Grab3D。共 37 条部件记录，32 条已经核准且可驱动。其余 18 件 NVIDIA 模型和 12 件 NeoWorld 模型可用作整物，整件模型没有部件表时，`author parts` 返回 `pending` 和非零退出码。顶层 `verified` 的模型也可能含有待标定或只读的部件。实际制作时按完整 ID 查看[部件状态和动作](PARTS.md#判断可用范围)，不能把整件入库当成所有部件可操作。
 
 ### 按操作选择 NVIDIA 原件
 
@@ -113,7 +113,7 @@ Grab3D 的 499 件使用 `cozy` 风格，NVIDIA 的 16 件使用 `realistic` 风
 
 ## 2. 在预算内选型
 
-`style` 和 `pack` 都是精确过滤条件。在内置库中，`style: realistic` 或 `pack: nvidia-simready` 只会找到 16 件。NeoWorld 的项目件是 `unclassified`，仍可有写实外观。按目标镜头判断，除非用户限定，先不设这两项。
+`style` 和 `pack` 都是精确过滤条件。内置库的 `style: realistic` 覆盖 36 件，其中 `pack: nvidia-simready` 24 件，`pack: neoworld-10k` 12 件。外部项目件原有的 `unclassified` 保持不变，仍可能有写实外观。按目标镜头判断，除非用户限定，先不设这两项。
 
 在已创建项目的 `selfcheck/choose.json` 写入需求。下例按物件及用途找一个装饰槽位，保留所有内置来源。实际使用时重新设计关键词、坐标、尺寸和预算。
 

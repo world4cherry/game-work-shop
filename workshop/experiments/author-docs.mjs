@@ -35,11 +35,11 @@ const direct=new Set(['doctor','doctor --static','environment','environment --st
   'author search interaction 平移','author search interaction 聚焦','author search interaction 预设视角','author search interaction 恢复视角',
   'author search link 联动','author inspect press@1 toggle@1','author inspect link@1 state@1 indicator@1 signalAudio@1',
   'author search "*" 旋转视角','author inspect studio@1 orbit@1','author search "*" 开关',
-  'author list behavior drag@1','author inspect drag@1 snap@1','assets 家具','assets chair','assets 厨房',
+  'author list behavior drag@1','author inspect drag@1 snap@1','assets 量勺','assets keyboard','assets 马克杯',
   'assets nvidia-simready','assets 给皂器','assets 按钮 --action press'])
 // A standalone package has no outer inventory. Check the explicit error in
 // that case. Never turn a guide example into a network-dependent test.
-const searches=['assets 摄影三脚架 --workshop ..','assets 背景布支架 --workshop ..']
+const searches=['assets 摄影三脚架 --workshop ..','assets 背景布支架 --workshop ..','assets 手机 --workshop ..','assets 闹钟 --workshop ..']
 const intake=['asset add my-game@1 NW-1060 --workshop ..','asset add my-game@1 NW-1193 --workshop .. --optimize']
 const scoped=['assets 支架 --project my-game@1','choose projects/my-game/selfcheck/choose.json --project my-game@1']
 const rejects=new Set(['author search scene natural@1','author inspect art@1'])
@@ -327,6 +327,17 @@ export function exercise(root,out,fingerprint){
           page=run([...query,'--page',String(page.nextPage)])
         }
         assert.equal(rows.length,total)
+        if(query[1]==='闹钟'){
+          assert.equal(rows.find(r=>r.id==='NW-1098')?.asset,'neoworld-10k/nw-1098@1')
+          continue
+        }
+        if(query[1]==='手机'){
+          const phone=rows.find(r=>r.id==='NW-0365'),flip=rows.find(r=>r.id==='NW-0351')
+          assert.equal(phone.asset,'neoworld-10k/nw-0365@1')
+          assert(!phone.add&&!phone.drivable.length)
+          assert(flip.add&&flip.route==='original'&&!flip.asset&&!flip.drivable.length)
+          continue
+        }
         for(const [id,route] of (index?[['NW-1060','original']]:[['NW-1193','optimize'],['NW-1194','needs-optimization']])){
           const item=rows.find(r=>r.id===id)
           assert(item&&item.route===route&&item.asset===null&&item.drivable.length===0)

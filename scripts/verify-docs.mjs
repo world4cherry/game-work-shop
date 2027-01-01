@@ -15,7 +15,7 @@ const indices=n=>Array.from({length:n},(_,i)=>String(i+1).padStart(2,'0'))
 // Author-package links target its assembled directory and are checked there.
 const files=['README.md','AGENTS.md',...docs.map(x=>'docs/'+x),
   ...['qa/trials','qa/author','qa/camera','qa/dual','qa/foundation','qa/foundation/bench',
-      'art-review/catalog','art-review/simready','workshop/workbench','workshop/workbench/catalog',
+      'art-review/catalog','art-review/author','art-review/simready','workshop/workbench','workshop/workbench/catalog',
       'workshop/contracts','workshop/tools'].flatMap(dir=>
     readdirSync(resolve(root,dir)).filter(name=>name.endsWith('.md')).map(name=>dir+'/'+name))]
 const base=realpathSync.native(root)

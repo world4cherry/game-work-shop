@@ -32,11 +32,11 @@ Expand-Archive -LiteralPath .cache/teaching-01/AI-Workshop-v0.0.0-rc.1.zip -Dest
 Set-Location -LiteralPath .cache/game-01
 node -e "const {sources,items}=require('./art-resources/catalog.json');console.log('来源数',sources.length,'候选数',items.length)"
 Set-Location -LiteralPath author
-node tools/level.mjs assets 摄影三脚架 --workshop ..
-node tools/level.mjs assets 背景布支架 --workshop ..
+node tools/level.mjs assets 手机 --workshop ..
+node tools/level.mjs assets 收纳 --workshop ..
 ```
 
-先看[完整目录选材说明](reference-library/art-resources/README.md)。同为三脚架，`NW-1193` 有经核验的减量方案，`NW-1194` 暂不能加入。选中后按[作者操作示例](workshop/author/docs/ASSETS.md#把外部整物加入当前作品)建项，允许制作期联网时用 `asset add` 按需取件，使用返回的项目模型 ID 继续原生布局和导出。普通 `assets` 查内置，`--project` 查内置和该修订。外部关节未标定，不能推断快门或锁扣能动。玩家作品需在无工坊、无缓存、无外网条件下验证。
+按[完整目录选材说明](reference-library/art-resources/README.md)比较外形、交互、接入成本和许可。例如直板手机 `NW-0365` 已装，可用 `asset`。翻盖手机 `NW-0351` 是可试取的整物，不能直接翻盖。允许制作期联网时按[作者操作示例](workshop/author/docs/ASSETS.md#把外部整物加入当前作品)执行返回的 `add`，使用成功返回的项目模型 ID。普通 `assets` 查内置，`--project` 查内置和该修订。玩家作品需在无工坊、无缓存、无外网条件下验证。
 
 ## 从源码试玩
 
@@ -68,7 +68,7 @@ npm run workbench -- --local
 | 机械操作 | `press` 按压、`toggle` 切换、`rotate` 旋转、`slide` 滑动、`hinge` 开合。可配真实手势、刻度表、保持键组和两段锁扣 | 对照模型的轴、支点、端点和刻度，检查方向、限位、松手状态、联动和中断恢复 |
 | 多步骤机关 | 用信号与 `link` 联动控件、指示器和声音，用 `state`、`all`、`hold` 等组合条件 | 测试顺序错误、短暂经过目标和缺少最后一步，确认玩家能看懂反馈并重试 |
 
-[内置模型库](art-review/catalog/README.md)有 **515 件 GLB**，包括 499 件 Grab3D 模型和 16 件 [NVIDIA SimReady 模型](art-review/simready/README.md)。这里统计的是已安装数量。选题和查找外部素材请查[完整资源清单](reference-library/art-resources/README.md)。内置两组分别使用 CC0 和 CC BY 4.0，使用时保留[所需署名](workshop/author/licenses/ASSETS.md)。
+[作者版](art-review/author/README.md)默认安装 **65 件**，其中 Grab3D Cozy 29 件、NVIDIA SimReady 24 件、NeoWorld 12 件。制作时从[完整资源清单](reference-library/art-resources/README.md)选材，按[许可要求](workshop/author/licenses/ASSETS.md)署名。[研发基线](art-review/catalog/README.md)保留 515 件旧模型，作者版复用其中 45 件并增补 20 件。其余 470 件沿用原 ID 和原文件，可从已组合项目或[可选离线包](art-review/author/README.md#旧项目)恢复。
 
 其中 **11 件模型**有[部件记录](workshop/contracts/parts/records.ts)，共 37 个部件，其中 **32 个**已验证且可驱动。选材时分别核对外观、物理碰撞体和可动部件。
 

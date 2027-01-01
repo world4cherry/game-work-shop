@@ -21,7 +21,7 @@ node tools/level.mjs environment
 
 ## 选型和新建
 
-先列出镜头里要看到、要操作的物件。完整工坊在作者目录执行 `node tools/level.mjs assets 摄影三脚架 --workshop ..`，换词查外层 `art-resources/catalog.json`，记录与需求相关的候选及接入条件。单独作者包不带完整资源目录。查看[原生选材与部件](ASSETS.md)，查不到时仍要保留用户的场景需求，说明范围和缺口。
+先列出镜头里要看到、要操作的物件。完整工坊在作者目录执行 `node tools/level.mjs assets 闹钟 --workshop ..`，换词查外层 `art-resources/catalog.json`，记录与需求相关的候选及接入条件。单独作者包不带完整资源目录。查看[原生选材与部件](ASSETS.md)，查不到时仍要保留用户的场景需求，说明范围和缺口。
 
 ```sh
 node tools/level.mjs capabilities scene

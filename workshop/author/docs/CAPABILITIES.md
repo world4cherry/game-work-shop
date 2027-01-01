@@ -32,7 +32,7 @@ node tools/level.mjs author inspect drag@1 press@1
 node tools/level.mjs author search link 联动
 node tools/level.mjs author inspect press@1 toggle@1
 node tools/level.mjs author inspect link@1 state@1 indicator@1 signalAudio@1
-node tools/level.mjs assets 厨房
+node tools/level.mjs assets 马克杯
 ```
 
 ## 公共能力

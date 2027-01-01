@@ -34,9 +34,14 @@ switch (task) {
   case 'check':
     verify()
     node(root, 'scripts/verify-docs.mjs')
+    // These checks need real unpacked projects for execution. Always parse
+    // their entry points even when a source check has no package to inspect.
+    node(root, '--check', 'qa/author/project-assets.mjs')
+    node(workshop, '--check', 'experiments/author-docs.mjs')
     node(root, 'reference-library/checks/library.mjs')
     node(root, '--test', 'reference-library/checks/catalog.test.mjs', 'reference-library/checks/delivery.test.mjs',
       'reference-library/checks/resources.test.mjs')
+    node(workshop, '--import', 'tsx', '--test', '../qa/author/project-assets.test.mjs', '../qa/author/library-extension.test.mjs')
     worker('check')
     run(art, 'check')
     node(root, 'production/gallery.mjs')

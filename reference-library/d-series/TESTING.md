@@ -26,12 +26,12 @@ npm test
 npm run test:integration
 npm run verify:docs
 node workshop/node_modules/typescript/bin/tsc -p reference-library/d-series/tsconfig.json
-node reference-library/d-series/checks/library.mjs
+node reference-library/checks/library.mjs
 node reference-library/d-series/checks/rules.mjs
 node reference-library/d-series/play.mjs --check
 ```
 
-[索引检查](checks/library.mjs)从当前源文件反查注册能力、模型、部件、教学路径、反例和应用入口，对照 A、B、C 的主关和保留修订，分别比较关卡配置、正解与验收中的显式取点和切镜步骤。[固定步测试](checks/rules.mjs)可追加 `d2`、`d3` 或 `d1`，直接使用引擎和控件，不读取作者解法与验收预期。用例名标有“构造”的场景通过手设位置、速度或规则快照查边界。真实浏览器操作另验。三组共 48 项（D1、D2 各 14 项，D3 共 20 项，含应用调度检查），和作者包的 46 条回放分开计数。
+[索引检查](../checks/library.mjs)从当前源文件反查注册能力、模型、部件、教学路径、反例和应用入口，对照 A、B、C 的主关和保留修订，分别比较关卡配置、正解与验收中的显式取点和切镜步骤。[固定步测试](checks/rules.mjs)可追加 `d2`、`d3` 或 `d1`，直接使用引擎和控件，不读取作者解法与验收预期。用例名标有“构造”的场景通过手设位置、速度或规则快照查边界。真实浏览器操作另验。三组共 48 项（D1、D2 各 14 项，D3 共 20 项，含应用调度检查），和作者包的 46 条回放分开计数。
 
 <!-- /source -->
 

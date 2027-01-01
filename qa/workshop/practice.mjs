@@ -4,12 +4,23 @@ import assert from 'node:assert/strict'
 import {spawnSync} from 'node:child_process'
 import {createHash} from 'node:crypto'
 import {readFileSync,writeFileSync,existsSync} from 'node:fs'
-import {resolve,join} from 'node:path'
+import {resolve,join,sep} from 'node:path'
 
 const kit=resolve(process.argv[2]),author=join(kit,'author')
 const id='ws-switch-check',seed=9311,project=join(author,'projects',id)
-const example=join(kit,'reference-library','c3-radio','example')
 const read=p=>JSON.parse(readFileSync(p))
+const library=join(kit,'reference-library')
+const matches=read(join(library,'case-index.json')).examples.filter(e=>e.code==='C3')
+assert.equal(matches.length,1,'practice requires C3')
+const [entry]=matches
+assert.deepEqual([entry.id,entry.revision,entry.seed],['c3-radio',1,4303])
+function input(name){
+  const file=resolve(library,entry[name])
+  assert(file.startsWith(library+sep),'practice input outside library')
+  return read(file)
+}
+const rig=input('level'),layout=input('layout')
+assert.deepEqual([rig.id,rig.revision,rig.seed],[entry.id,entry.revision,entry.seed])
 const sha=p=>createHash('sha256').update(readFileSync(p)).digest('hex')
 function run(...args){
   const ret=spawnSync(process.execPath,['tools/level.mjs',...args.map(String)],{
@@ -21,8 +32,7 @@ function run(...args){
 }
 assert(!existsSync(project))
 run('create',id,seed)
-const {scene,objects}=read(join(example,'level.json'))
-const layout=read(join(example,'layout.json'))
+const {scene,objects}=rig
 const inputs=['level','layout','solution','acceptance']
 const dir=r=>join(project,'data','levels',id,String(r))
 const hashes=()=>inputs.map(n=>sha(join(dir(1),n+'.json')))

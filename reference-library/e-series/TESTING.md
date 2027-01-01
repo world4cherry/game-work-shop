@@ -58,13 +58,13 @@ npm test
 npm run test:integration
 npm run verify:docs
 node workshop/node_modules/typescript/bin/tsc -p reference-library/e-series/tsconfig.json
-node reference-library/d-series/checks/library.mjs
+node reference-library/checks/library.mjs
 node reference-library/e-series/checks/native.mjs
 node reference-library/e-series/checks/match.mjs
 node reference-library/e-series/play.mjs --check
 ```
 
-[检索检查](../d-series/checks/library.mjs)逐项对照原生能力、使用方式、回放步骤、模型、部件、验收案例与应用源码。保留 A 至 D 的 31 种配置用法和 5 种回放选项，再核 E 系列新增的 11 种和 1 种。`byReplayUsage` 只统计显式回放选项。合并每关的 `teaching[].paths` 后，E 系列的已列信号必须能找到每个上游 `sources`，输出和条件写入也能追到相应信号。`wander+input.x` 必须来自同一物体，`physics.translations=XZ` 必须对应真实轴向约束。
+[检索检查](../checks/library.mjs)逐项对照原生能力、使用方式、回放步骤、模型、部件、验收案例与应用源码。保留 A 至 D 的 31 种配置用法和 5 种回放选项，再核 E 系列新增的 11 种和 1 种。`byReplayUsage` 只统计显式回放选项。合并每关的 `teaching[].paths` 后，E 系列的已列信号必须能找到每个上游 `sources`，输出和条件写入也能追到相应信号。`wander+input.x` 必须来自同一物体，`physics.translations=XZ` 必须对应真实轴向约束。
 
 [固定步检查](checks/native.mjs)可追加 `e3`、`e2` 或 `e1` 单跑。共 28 项，使用当前工坊引擎和原生关卡，不读作者正解和验收预期。标有“构造”的场景直接提供位置、初速或对象快照，隔离某项边界。真实屏幕取点由浏览器另验。
 

@@ -6,6 +6,8 @@
 
 [生产入口](run.mjs)先检查生产清单。当前 `current` 与 `history` 都为空，`focus` 为 `null`。`npm run qa:dual` 及各阶段、[正式时钟对照](clock-compare.mjs)均应因 `E_NO_PRODUCTION` 停止。安装依赖和新建输出目录不能代替登记。
 
+当前判据是 [rules.v3.json](registration/rules.v3.json)，配套输入仍是 [batch.v2.json](registration/batch.v2.json) 和同名摘要。批次和判据分别编号。[rules.v2.json](registration/rules.v2.json) 只对应早期记录，按原位封存保留，不能据此重建当前结论。
+
 ### 机械交互演练
 
 在仓根执行 `npm run test:mechanical`。默认重建播放器并新建受控构建。若已执行 `npm run build`，可用 `npm run test:mechanical -- <受控构建绝对路径>` 搭配同轮 `workshop/dist-test`。每次在 `workshop/evidence/mechanical-*` 新建结果目录。先看 `suite.json`，再查受控的 `summary.json`、实时的 `realtime.json` 和各会话的原始记录。用同一场景分别对照三件事。

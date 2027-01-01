@@ -4,23 +4,23 @@
 
 ## 先选工作路径
 
-先读 [快速开始](docs/QUICKSTART.md)，从解压根执行命令。按 [README](README.md) 核对可信 ZIP 摘要、工具版本和清单。`node tools/level.mjs list` 核实当前作品，只使用指定作品或空白草稿。静态依赖不完整先停下恢复。
+先读 [快速开始](docs/QUICKSTART.md)，再看[工具包说明](README.md)。本文的根目录指含 `package.json` 和 `tools/level.mjs` 的作者目录。完整工坊先进入 `author/`，单独作者包就在解压根。用 Node.js 24。`node tools/level.mjs list` 核实当前作品，只使用指定作品或空白草稿。静态依赖不完整先停下恢复。
 
 把玩家动作、物理结果和判胜条件分开查。先看[玩法索引](docs/CAPABILITIES.md#按玩法查能力)，用 `node tools/level.mjs capabilities` 列出本包装配，再查关键词和字段。重力、摩擦等是参数，掉落、受力转动等要组合验证。先查 `fieldHints` 和 `related`，核对适用的模型、碰撞体和手势，再判断是否存在[能力缺口](docs/LIMITATIONS.md)。不要把关键词或字段名写成能力 ID。
 
 - **本机制作**　运行 `node tools/level.mjs doctor` 和 `node tools/level.mjs environment`，确认可实际绘制再做图形验证。
-- **无图形制作**　先运行 `node tools/level.mjs environment --static` 和 `node tools/level.mjs doctor --static`，只做静态工作。按[跨机续验](docs/TRANSFER.md)交给有图形的接验方。图形、实操和设备证据另验。
+- **无图形制作**　先运行 `node tools/level.mjs environment --static` 和 `node tools/level.mjs doctor --static`。未锁定且未引用项目件的修订可按[跨机续验](docs/TRANSFER.md)走 v1。项目件无法随 v1 携带，首次 `asset add` 前须确认本机图形可用。不能绘制时只做静态工作，不声明已验收。
 - **接手修订**　核对作品、种子与明确的父修订。按[修订与换包](docs/QUICKSTART.md#修订与换包)处理。已交件用 `revise` 另开新修订，保留父版和首败。缺少可信来源或版本有冲突时不要覆盖。
 
 ## 选择原件和学习样例
 
 在 `create` 之前先写清玩家要观察的线索、要做的选择、动作和可见结果。列一个确实碰到了目标却仍会失败的情形，以及玩家可以怎样纠正。参考[设计练习](docs/LEVEL-DESIGN.md#相邻开关练习)。检查空等、随手一点、略过关键动作能否意外完成。单动作任务若只要求操作示范，按原要求设计并说明验证范围。
 
-先按需求确定场景、主体、材质、尺度、操作部位和取景。使用完整工坊时，先按物件名称和用途查工坊根目录的 `art-resources/catalog.json`，再查[内置模型](docs/ASSETS.md)。在已有设计依据中简记关键物件的候选编号、安装状态和取舍。只拿到独立作者包时说明检索范围，内置查询无结果不能代表其他来源没有合适素材。
+先按需求确定主体、材质、尺度、操作部位和取景。完整工坊在本目录先运行 `node tools/level.mjs assets 摄影三脚架 --workshop ..`，按物件名称和用途查外层 `art-resources/catalog.json`。在已有设计依据中简记候选、接入条件和取舍。只有单独作者包时说明范围，内置查询无结果不能代表其他来源没有合适素材。
 
 写实要求须在实际镜头中验证，不能只按品牌选型。用户限定只用内置原件时，用内置 `placements` 并省略 `layout.models`。允许程序建模时，先评估实物候选与接入条件，再决定如何补结构。列明缺口与替代影响，保留用户指定的场景和玩法。
 
-通过 `author parts` 核对标定、可驱动状态、动作、方向和端点。外部关节不能当成本版控件。允许联网制作时，可按需下载已核实授权的素材，记录来源与改动，仅供自制应用独立接入。不要修改公共目录或把外部编号填入原生布局。最终交付须离开工具包和网络独立运行，另验自制应用及其本地依赖。
+按[选材指南](docs/ASSETS.md)查接入方式。允许联网制作且返回 `add` 时可按需取件，核对准确项目和修订。使用成功返回的项目模型 ID，保留 `assets/` 及来源变更记录。减量后要对照画面。通过 `author parts` 核对内置部件、动作和端点。外部整物可绑定刚体，来源关节不能当成本版控件。不要改公共目录。玩家交付须离开工坊和网络独立运行，另验自制应用及其本地依赖。
 
 按[实物操作](docs/PARTS.md#从实物选择操作)逐项核对 `status=verified`、`access=drive` 和 `supports` 与 `installed` 共有的动作版本。逐个辨认刻度和标签。通过 `author inspect` 查实际装配的可选功能。拧旋钮核实绕心轨迹，拉杆核实沿轴运动。按住保持、再次压入脱扣和自动回位要区分机械位置与逻辑状态。换设备用[复用步骤](docs/PARTS.md#把机构用到其他设备)重绑，别照搬别的模型的端点。真实拆装等缺口要明确说明。
 

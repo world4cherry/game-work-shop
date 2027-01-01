@@ -6,15 +6,15 @@ AI 和关卡设计者可以用这套工坊制作在浏览器里运行的 3D 互�
 
 | 你手上有什么 | 下一步 |
 | --- | --- |
-| 从 GitHub 检出源码，要制作游戏 | [从源码开始制作游戏](README.md#从源码开始制作游戏)，装配包含六库索引和教学案例的 `AI-Workshop` |
+| 从 GitHub 检出源码，要制作游戏 | [从源码开始制作游戏](README.md#从源码开始制作游戏)，装配包含资源索引和教学案例的 `AI-Workshop` |
 | 完整工坊 `AI-Workshop` | 从解压根读 `AGENTS.md`，先查 `art-resources/catalog.json`，再进入 `author/` 操作 |
-| 单独的 `AI-Level-Authoring` | 按包内 `AGENTS.md` 和[首次制作指南](workshop/author/docs/QUICKSTART.md)使用原生工具。这个包只有内置模型，未附六库和教材 |
+| 单独的 `AI-Level-Authoring` | 按包内 `AGENTS.md` 和[首次制作指南](workshop/author/docs/QUICKSTART.md)使用原生工具。这个包只有内置模型，未附外层资源目录和教材 |
 | 工坊源码，要查看引擎或试玩回归场景 | [从源码试玩](README.md#从源码试玩)，打开工作台 |
 | 导出的作品 | 双击 `game.html`，或按[试玩交付说明](workshop/author/docs/EXPORT.md)启动随附站点 |
 
 ## 从源码开始制作游戏
 
-**先按需求选场景，再按交付方式选模型。** [六份资源清单](reference-library/art-resources/README.md)共 7,464 条，含 3,285 条 NVIDIA SimReady 记录。原生工具可直接摆放其中已安装的模型。写实是对画面的要求，不限定品牌。仅在用户要求只用内置原件时才把库存当作选材范围。
+**先按需求选场景，再按交付方式选模型。** [完整美术资源目录](reference-library/art-resources/README.md)按版本登记多个来源，解压后用下方命令核对实际范围。原生工具可直接摆放其中已安装的模型。写实是对画面的要求，不限定品牌。仅在用户要求只用内置原件时才把库存当作选材范围。
 
 已拿到完整工坊时跳过装配。只有 Git 检出时，在仓库根用 Node.js 24、npm 11 和装有 `xlrd==2.0.2` 的 Python 3 运行以下 PowerShell 命令。详见[装配前提](docs/07-构建与发布规范.md#带教学案例的工程候选)。示例编号用于本地试作，每次使用新的输出和解压目录。
 
@@ -30,10 +30,13 @@ Get-FileHash -Algorithm SHA256 .cache/teaching-01/AI-Workshop-v0.0.0-rc.1.zip
 ```powershell
 Expand-Archive -LiteralPath .cache/teaching-01/AI-Workshop-v0.0.0-rc.1.zip -DestinationPath .cache/game-01
 Set-Location -LiteralPath .cache/game-01
-node -e "const {items}=require('./art-resources/catalog.json');console.table(items.filter(x=>/摄影三脚架|背景布支架|即时成像相机/.test(x.name)).map(x=>[x.id,x.name,x.source,x.status,x.builtIn?.id]))"
+node -e "const {sources,items}=require('./art-resources/catalog.json');console.log('来源数',sources.length,'候选数',items.length)"
+Set-Location -LiteralPath author
+node tools/level.mjs assets 摄影三脚架 --workshop ..
+node tools/level.mjs assets 背景布支架 --workshop ..
 ```
 
-在 [选材说明](reference-library/art-resources/README.md) 中查各状态对应的用法。比如查到摄影三脚架 `NW-1193` 时，先核对比例、授权和文件格式。它是外部 GLB 候选，不能把该编号直接填入原生布局。允许联网制作时可按需获取，在自制应用中本地加载并断网验收。原生工具的 `assets` 和 `parts` 用于复核内置模型和部件。若只交原生作品，说明无法接入的部分及替代对画面的影响。
+先看[完整目录选材说明](reference-library/art-resources/README.md)。同为三脚架，`NW-1193` 有经核验的减量方案，`NW-1194` 暂不能加入。选中后按[作者操作示例](workshop/author/docs/ASSETS.md#把外部整物加入当前作品)建项，允许制作期联网时用 `asset add` 按需取件，使用返回的项目模型 ID 继续原生布局和导出。普通 `assets` 查内置，`--project` 查内置和该修订。外部关节未标定，不能推断快门或锁扣能动。玩家作品需在无工坊、无缓存、无外网条件下验证。
 
 ## 从源码试玩
 
@@ -65,7 +68,7 @@ npm run workbench -- --local
 | 机械操作 | `press` 按压、`toggle` 切换、`rotate` 旋转、`slide` 滑动、`hinge` 开合。可配真实手势、刻度表、保持键组和两段锁扣 | 对照模型的轴、支点、端点和刻度，检查方向、限位、松手状态、联动和中断恢复 |
 | 多步骤机关 | 用信号与 `link` 联动控件、指示器和声音，用 `state`、`all`、`hold` 等组合条件 | 测试顺序错误、短暂经过目标和缺少最后一步，确认玩家能看懂反馈并重试 |
 
-[内置模型库](art-review/catalog/README.md)有 **515 件 GLB**，包括 499 件 Grab3D 模型和 16 件 [NVIDIA SimReady 模型](art-review/simready/README.md)。这里统计的是已安装数量。选题和查找外部素材请查[六库清单](reference-library/art-resources/README.md)。内置两组分别使用 CC0 和 CC BY 4.0，使用时保留[所需署名](workshop/author/licenses/ASSETS.md)。
+[内置模型库](art-review/catalog/README.md)有 **515 件 GLB**，包括 499 件 Grab3D 模型和 16 件 [NVIDIA SimReady 模型](art-review/simready/README.md)。这里统计的是已安装数量。选题和查找外部素材请查[完整资源清单](reference-library/art-resources/README.md)。内置两组分别使用 CC0 和 CC BY 4.0，使用时保留[所需署名](workshop/author/licenses/ASSETS.md)。
 
 其中 **11 件模型**有[部件记录](workshop/contracts/parts/records.ts)，共 37 个部件，其中 **32 个**已验证且可驱动。选材时分别核对外观、物理碰撞体和可动部件。
 
@@ -105,7 +108,7 @@ npm --prefix art-review/catalog run view
 npm --prefix workshop run release:author -- --candidate --version 0.0.0-rc.1 --out ../.cache/author-probe
 ```
 
-输出在仓库的 `.cache/author-probe/`，包含 `AI-Level-Authoring-v*.zip`、`SHA256SUMS` 和 `build.json`。确认 `state` 为 `engineering-candidate`。该组件不含六库清单和教材。正式发行另有验收流程。
+输出在仓库的 `.cache/author-probe/`，包含 `AI-Level-Authoring-v*.zip`、`SHA256SUMS` 和 `build.json`。确认 `state` 为 `engineering-candidate`。该组件不含外层资源目录清单和教材。正式发行另有验收流程。
 
 ### 在作者包里查部件、建草稿
 

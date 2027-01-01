@@ -66,16 +66,37 @@ const unpack=intro.indexOf('Expand-Archive -LiteralPath '+archive+' ')
 const search=intro.indexOf("require('./art-resources/catalog.json')")
 assert(unpack>recipe.index&&search>unpack&&search<intro.indexOf('node tools/level.mjs assets '),
   'Open the outer ZIP and search its catalogue before checking installed assets')
-for(const entry of ['AGENTS.md','reference-library/delivery/AGENTS.md.template',
+for(const entry of ['README.md','AGENTS.md','reference-library/delivery/AGENTS.md.template',
   'reference-library/delivery/README.md.template','workshop/author/AGENTS.md.template',
   'workshop/author/README.md','workshop/author/docs/QUICKSTART.md','workshop/author/docs/ASSETS.md']){
   assert(read(entry).includes('art-resources/catalog.json'),'Missing cross-library selection path in '+entry)
+  assert(!/六库|六份资源清单|7,464|\b7464\b/.test(read(entry)),'Use the packaged catalogue for scope in '+entry)
+  const first=read(entry).match(/node tools\/level\.mjs assets [^`\n]+/)
+  assert(first&&first[0].includes(' --workshop ..'),'First asset command must search the full workshop in '+entry)
 }
 // A copied introductory plan must not silently hard-code a style or supplier.
 const examples=read('workshop/author/docs/ASSETS.md').matchAll(/^\x60{3}json\n([\s\S]*?)^\x60{3}/gm)
-const choice=Array.from(examples,match=>JSON.parse(match[1])).find(example=>Array.isArray(example.slots))
+const plans=Array.from(examples,match=>JSON.parse(match[1]))
+const choice=plans.find(example=>Array.isArray(example.slots))
 assert(choice?.slots.length&&!('style' in choice)&&!('pack' in choice),
   'Keep the first choose example open to all installed sources')
+const project=plans.find(p=>p.slots?.some(slot=>slot.keywords?.[0]?.startsWith('project/')))
+assert(project&&project.slots.length===2&&project.slots.every(s=>s.exact)&&
+  project.maxBytes>=10119880&&!project.style&&!project.pack&&project.slots[1].bind==='tripod','External selection example')
+for(const [file,terms] of Object.entries({
+  'reference-library/art-resources/README.md':['catalog-only','results[0]','GAME@1','upstreamJointHints','runtimeBytes','sources[].file'],
+  'reference-library/delivery/README.md.template':['author/','图形','v1','备份'],
+  'workshop/author/AGENTS.md.template':['author/','单独作者包','v1','图形'],
+  'workshop/author/README.md':['author/','单独作者包','--offline','v1'],
+  'workshop/author/docs/QUICKSTART.md':['author/','--project my-game@1','E_LOCK','v1'],
+  'workshop/author/docs/ASSETS.md':['--workshop ..','--project my-game@1','projectMatches','whole-object','E_ACTION_UNAVAILABLE','标准错误','matched: 0','catalog-only','unclassified'],
+  'workshop/author/docs/VISUAL-QUALITY.md':['processorSha256','reduction.recipe','同机位','assets/objects','project/nw-1193@1'],
+  'workshop/author/docs/EXPORT.md':['E_TRANSFER_ASSET','assets/locks','单文件','回环','外网请求','重开','成品'],
+  'workshop/author/docs/TROUBLESHOOTING.md':['E_WORKSHOP','E_OFFLINE','E_APPROVAL','E_RECIPE','E_LOCK','E_NO_MATCH','E_TRANSFER_ASSET','E_ORIGIN']
+})){
+  const doc=read(file)
+  for(const term of terms)assert(doc.includes(term),'Missing '+term+' in '+file)
+}
 for(const id of ['setup','check','build','test','test:acceptance','verify:author','release:author',
                  'release:workshop','verify:workshop','workbench','preview']){
   assert(scripts[id]&&read('README.md').includes('npm '+(id==='test'?'':'run ')+id),'missing command '+id)

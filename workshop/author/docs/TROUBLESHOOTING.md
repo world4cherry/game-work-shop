@@ -33,14 +33,32 @@ node tools/level.mjs doctor
 | framing-outside | 声明范围可能未覆盖已知姿态，按[量法](LAYOUT.md#活动范围量法)区分碰撞和外观、实际和建议。成功命令也可能包含此提示 |
 | 画面看似压扁 | 按[选材](ASSETS.md)核对原始与装配比例、轴向及绑定，再看正侧斜图、投影、画布和裁切。不要用拉长模型抵消视角 |
 | 无失败但作品不对 | 运行 `node tools/level.mjs diagnose my-game@1 --review`，按[证据](TESTING.md#风险复核)检查过期、缺失、未归属和首错 |
-| E_BUDGET | 核对项目预算，复用或精简模型，收敛场景范围。需要提高上限时先征得用户同意 |
-| E_COMPOSE、E_HASH、E_MISSING | 检查素材 ID、引用和布局。数据修改后先重新 `compose`，或直接 `cover`。不要修改派生清单 |
+| E_BUDGET | 先区分单件限制与可调的选型、作品预算，见[项目资源排错](#项目资源排错)。只在用户同意后调整作品预算 |
+| E_COMPOSE | 核对模型 ID、关卡、引用和布局。修正源文件后重新 `compose` 和 `cover`，不要手改派生清单。原件、成品或证明报错时先按下表处理 |
 | E_STALE、预览刷新失败 | 新布局尚未组合或证据过期。重新组合后刷新网页，完整重跑 `cover`、`check` |
 | E_LAYOUT、E_FONT、E_BROWSER | 检查四尺寸观测、字体和实际页面错误。画面没有加载完成时不能用空截图交付 |
 | E_REPLAY、E_REPORT | 执行 `diagnose`，核对首次失败用例的期望、实收事件和状态。跨尺寸点偏时优先使用对象或世界坐标 |
-| E_BROWSER_MISSING、图形不可用 | 读 `environment` 的 `firstFailure`，静态完整时走[移交](TRANSFER.md)，保留未绘制、未验收的说明 |
+| E_BROWSER_MISSING、图形不可用 | 读 `environment` 的 `firstFailure`。只有无项目件且静态检查通过时可走 [v1 移交](TRANSFER.md)。其余保留未绘制、未验收的说明，先恢复本机图形环境 |
 | E_PLAN_CHANGED | 指定原计划及对应摘要继续，或另立新计划、新目录和可信摘要。不得替换旧记录 |
 | E_EXISTS | 保留已有输出。使用 `revise` 建新版本，或把旧导出完整备份到别处 |
+
+## 项目资源排错
+
+记录命令、实际项目修订、完整模型 ID 或候选编号、错误码和第一个失败阶段。保留原目录与原包。先核对同版[选材流程](ASSETS.md)，不要靠重试覆盖原因。
+
+| 现象 | 处理 |
+|---|---|
+| E_WORKSHOP、目录 E_HASH | 从完整工坊的 `author/` 执行，确认 `--workshop ..` 指向同版外层。恢复可信完整包。单独组件、拼接版本或自行复制目录都不能替代 |
+| matched 为 0、E_ACTION_UNAVAILABLE | 换成物件名、用途或确切编号，必要时分词、翻页。按动作查只命中已标定内置部件。检查退出码和查询范围 |
+| E_APPROVAL、E_UNKNOWN_ASSET | 查编号和 `route`。仅索引、许可待核、来源变化、缺摘要、待转换和未登记的减量分别保留原因。未核准就换候选，不能手填 URL、改登记或借用其他物件的许可 |
+| E_OFFLINE | 同项目没有核验过的原件。允许联网且在完整工坊时去掉 `--offline` 重新取件，否则恢复可信完整项目备份或选内置模型 |
+| E_DOWNLOAD、E_PROXY、E_ORIGIN | 核对上游可用性和无凭据的 `HTTPS_PROXY`。只对临时网络故障重试。地址或跳转被拒绝时停止，不自行换源或关闭检查 |
+| E_BUDGET、E_LIMIT | 原件上限 64 MiB，成品上限 12,000,000 字节。只在返回 `optimize` 且许可和需求允许时显式加 `--optimize`。还要检查修订总件数、原件和像素上限。精简项目或换件。提高选型 `maxBytes` 无法解除单件和修订硬限制 |
+| E_RECIPE、E_GLB、E_TEXTURE | 核对是否误加了减量选项、运行版本、配方和支持的贴图类型。成品不符或结构不受支持时停止，不能用未登记的处理结果替代 |
+| E_HASH、E_PROOF、E_MISSING、E_LOCK | 停止写入，核对原包、锁、原件、成品和证明。换包失败先在旧版可信副本复查，保留首错。不得修改哈希、删除锁或靠 `cover` 重新授权 |
+| E_NO_MATCH | 检查完整 `--project 项目@修订`、已加入的 `asset` 和 `exact`。移除无关的 `style`、`pack`。别把资源目录编号用作布局模型 ID |
+| E_IMMUTABLE、E_CHANGED、E_BUSY | 已导出就先 `revise`。另有写入时等对方结束，再核对该修订。异常中断按[项目接入说明](ASSETS.md#把外部整物加入当前作品)恢复 |
+| E_TRANSFER_ASSET | v1 不携带项目件。在制作机验收，可信备份保留完整项目。玩家用[离线导出](EXPORT.md) |
 
 ## 能运行但操作不对
 

@@ -2,9 +2,11 @@
 
 先核对发行版本和从可信渠道取得的 ZIP 摘要。保留原包，解压到空白可写的短路径。需要 Node.js 24。图形操作需要兼容浏览器、中文字体和 WebGL 2。无需 Git 或联网安装。
 
-- **先按目标画面选材**　在[六库资源索引](art-resources/catalog.json)的 7,464 条记录里查主体、环境和交互物。见[查询示例和状态说明](art-resources/README.md#离线查找)。515 件已安装，其中 16 件来自 NVIDIA。写实场景可以从所有来源挑选，按实际画面判断。
-- **选择接入方式**　原生布局用已安装模型。允许联网制作时，可为自制应用按需获取已核准的外部素材，保留来源、版本、许可、摘要和变更。外部模型需要自行加载和离线验证。标准导出只覆盖原生作品。
-- **开始制作**　进入 [author](author/README.md) 目录，遵循[作者约定](author/AGENTS.md)。所有 `node tools/level.mjs` 命令在该目录运行。首次 `list` 为空。`assets` 只查已安装模型，`author parts` 用来核对内置部件和动作。
+- **先按目标画面选材**　在[完整资源目录](art-resources/catalog.json)中查主体、环境和交互物。见[查询示例和状态说明](art-resources/README.md#离线查找)。按本包 `sources`、`items` 核对来源与数量。已安装的模型只占其中一部分。写实场景可以从所有来源挑选，按实际画面判断。
+- **选择接入方式**　进入 [author/](author/README.md)，运行 `node tools/level.mjs assets 摄影三脚架 --workshop ..`。换词查询全部来源，按 `nextPage` 翻页。同名项按编号、外形、预算和许可逐个比较。内置直接取 `asset`，外部 GLB 看 `route`。允许联网制作、返回 `add` 且本机图形检查通过后，按[作者操作示例](author/docs/ASSETS.md#把外部整物加入当前作品)取件。仅使用成功返回的项目模型 ID。
+- **开始制作**　遵循[作者约定](author/AGENTS.md)。所有 `node tools/level.mjs` 命令在 `author/` 运行。首次 `list` 为空。普通 `assets` 只查内置，带 `--project 项目@修订` 查本修订可用模型。`author parts` 核对内置部件和动作。外部整物可绑定刚体，来源关节未作部件标定。
+
+- **区分交付对象**　原生玩家作品用 [export](author/docs/EXPORT.md)。可信作者保留同版工具和完整项目备份。v1 移交只适用于未锁定、未引用项目件的修订。有外部件时在制作机完成图形验收。
 - **参考玩法**　按[玩家需求](reference-library/README.md)或[能力对照](reference-library/CAPABILITIES.md)选例。也可搜索[案例索引](reference-library/case-index.json)。按实际修订读规则、布局、正解和验收。旧版见[对比教材](reference-library/VARIANTS.md)。补充变体有独立的四份输入。
 - **判断边界**　工坊可用能力以[同版说明](author/docs/CAPABILITIES.md)及工具查询为准。先看单关的目标、配置路径和反例。要做相似玩法，请按自己的需求重查模型、部件、阈值和手势，并重写测试。
 
@@ -21,6 +23,6 @@
 
 ## 交付与备份
 
-玩家作品要能独立离线运行。将用到的模型、材质、贴图、字体、音频、脚本与授权随作品交付。在新目录无缓存、禁外网条件下复测加载、游玩、结算和重开。外部模型与自制网页不会自动进入标准 `export`。不要依赖本包、下载目录或在线回退。
+玩家作品要能独立离线运行。标准 `export` 只带原生作品实际用到的成品、署名及必要许可。自制网页要另备依赖。两个入口分别在新目录无缓存、禁外网条件下复测加载、游玩、结算和重开。不要依赖本包、下载目录或在线回退。
 
 保留工具、清单和教材原件。这个目录的 `CONTENTS.sha256` 覆盖固定文件，`author/CONTENTS.sha256` 单独核对工具。标准作者包内的 `npm run pack` 只重打空白工具。需要转交整套教材时使用原始完整 ZIP。自制作品独立备份。按[原生作品交付](author/docs/EXPORT.md)与[跨机移交](author/docs/TRANSFER.md)区分玩家、接验者与可信作者。移交 JSON 不承载脚本。

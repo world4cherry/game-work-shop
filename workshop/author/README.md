@@ -6,9 +6,9 @@
 
 ## 先确认手里的包
 
-使用完整工坊时，先在工坊根目录按 `art-resources/README.md` 查 `art-resources/catalog.json`，再进入本目录。这里的 `assets` 只列原生工具已安装的模型。单独收到本作者包时，可以独立制作原生作品，六库清单和案例不随这个组件提供。详见[选材范围](docs/ASSETS.md)。
+完整工坊的作者根是 `author/`。先在这里运行 `node tools/level.mjs assets 摄影三脚架 --workshop ..`，用需求中的物件和用途查同版外层 `art-resources/catalog.json`。普通 `assets` 只查内置。按[选材步骤](docs/ASSETS.md)加入项目后，`assets 关键词 --project 项目@修订` 查看可用整物。单独作者包的作者根是解压根，未附外层目录和案例。可用内置件制作，或复验同版已锁定且文件齐全的项目。`asset add` 即使带 `--offline` 也需要同版完整工坊。
 
-通过独立可信渠道核对发行 ZIP 的 SHA-256 及版本。把完整包解压到一个可写的普通目录，保留隐藏文件、随包依赖和原 ZIP。进入解压根，准备 Node.js 24。核对 `package.json`、全量清单 `CONTENTS.sha256` 和实物。不要修改固定文件。换包时使用另一个空目录。
+通过独立可信渠道核对发行 ZIP 的 SHA-256 和版本，解压到可写普通目录，保留原 ZIP、隐藏文件和依赖。以下所有命令从作者根运行。准备 Node.js 24，核对 `package.json`、全量清单 `CONTENTS.sha256` 和实物。不要修改固定文件。换包时使用另一个空目录。
 
 ```sh
 node --version
@@ -23,7 +23,7 @@ node tools/level.mjs list
 | 当前情形 | 直接下一步 | 何时停下 |
 |---|---|---|
 | 本机有 Edge 或兼容 Chromium 和中文字体 | 运行 `node tools/level.mjs doctor`、`node tools/level.mjs environment`。按[首次制作](docs/QUICKSTART.md)分解玩法与验证 | 读 `graphicsReady` 和首个失败阶段。不能实际绘制时转静态路线 |
-| 没有 WebGL、浏览器或图形桌面 | 查能力、写项目、静态检查，再按[跨机续验](docs/TRANSFER.md)移交 | 不声称已出图、可玩、已验真机或已签收 |
+| 没有 WebGL、浏览器或图形桌面 | 做静态检查。无项目件的修订可按 [v1 跨机续验](docs/TRANSFER.md)移交 | 含项目件时暂停图形验收。首次取件前先确认制作机能绘制。不声称已出图、可玩或已签收 |
 | 接手续修或异机验收 | 对照 `list` 核对项目与父版。移交 JSON 先[核验并接收](docs/TRANSFER.md)。已交作品按[修订说明](docs/QUICKSTART.md#修订与换包)另开版本 | 同名、摘要不符或来源不明时保留原件，不能覆盖 |
 
 ## 先找能力，再决定做法

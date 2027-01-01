@@ -13,6 +13,8 @@ import {solveLayout} from '../tools/layout-solver.ts'
 import {validate} from '../contracts/validate.ts'
 import {validateArt} from '../contracts/art.ts'
 import {partRecord,withPartDigests} from '../contracts/parts.ts'
+import {selectModels} from '../../art-review/catalog/choose.mjs'
+import {authorProvenance} from '../tools/project-assets/release.mjs'
 
 const docs=['README.md','AGENTS.md',...('ASSETS CAPABILITIES EXPORT INTERACTION LAYOUT LEVEL-DESIGN '+
   'LEVEL-FORMAT LIMITATIONS PARTS QUICKSTART TESTING TRANSFER TROUBLESHOOTING VISUAL-QUALITY')
@@ -34,7 +36,12 @@ const direct=new Set(['doctor','doctor --static','environment','environment --st
   'author search link 联动','author inspect press@1 toggle@1','author inspect link@1 state@1 indicator@1 signalAudio@1',
   'author search "*" 旋转视角','author inspect studio@1 orbit@1','author search "*" 开关',
   'author list behavior drag@1','author inspect drag@1 snap@1','assets 家具','assets chair','assets 厨房',
-  'assets nvidia-simready','assets 给皂器'])
+  'assets nvidia-simready','assets 给皂器','assets 按钮 --action press'])
+// A standalone package has no outer inventory. Check the explicit error in
+// that case. Never turn a guide example into a network-dependent test.
+const searches=['assets 摄影三脚架 --workshop ..','assets 背景布支架 --workshop ..']
+const intake=['asset add my-game@1 NW-1060 --workshop ..','asset add my-game@1 NW-1193 --workshop .. --optimize']
+const scoped=['assets 支架 --project my-game@1','choose projects/my-game/selfcheck/choose.json --project my-game@1']
 const rejects=new Set(['author search scene natural@1','author inspect art@1'])
 // Deliberately explicit. Unknown examples have to acquire an owner and a check.
 function classify(line){
@@ -47,6 +54,7 @@ function classify(line){
   const args=line.slice('node tools/level.mjs '.length)
   if(rejects.has(args))return 'expected-rejection'
   if(direct.has(args))return 'direct'
+  if(searches.includes(args)||intake.includes(args)||scoped.includes(args))return 'project-assets'
   if(/^(?:diagnose my-game@1(?: --review)?|create my-game 42|(?:compose|draft|layout|inputs|cover|check|usage|verified|visual|views|review-art|export|revise|fit|preview) my-game@1)$/.test(args))return 'project'
   if(/^(?:author refs|validate Level) projects\/my-game\/data\/levels\/my-game\/1\/level\.json$/.test(args)||
     /^(?:choose projects\/my-game\/selfcheck\/choose|author assess projects\/my-game\/selfcheck\/design)\.json$/.test(args))return 'project-file'
@@ -112,8 +120,8 @@ export function inspectGuides(get,names){
   assert.deepEqual(refs.sort(),registry.map(c=>c.category+'/'+c.id+'@'+c.version).sort(),'E_GUIDE_CAPABILITIES')
   assert.equal(examples.filter(x=>x.kind==='expected-rejection').length,2)
   assert.deepEqual(Object.fromEntries(Object.entries(samples).map(([k,v])=>[k,v.length])),{
-    'docs/ASSETS.md':1,'docs/LAYOUT.md#inline':6,'docs/LEVEL-FORMAT.md':4,'docs/LEVEL-FORMAT.md#inline':1,
-    'docs/PARTS.md':8,'docs/TRANSFER.md':1,'docs/VISUAL-QUALITY.md':2,'docs/VISUAL-QUALITY.md#inline':4
+    'docs/ASSETS.md':2,'docs/LAYOUT.md#inline':6,'docs/LEVEL-FORMAT.md':4,'docs/LEVEL-FORMAT.md#inline':1,
+    'docs/PARTS.md':8,'docs/TRANSFER.md':1,'docs/VISUAL-QUALITY.md':3,'docs/VISUAL-QUALITY.md#inline':4
   },'unreviewed JSON example')
   return {routes,links,examples,samples,documents:delivery,capabilities:refs}
 }
@@ -179,8 +187,33 @@ export function verifySnippets(samples,assets){
   verifyArt(bench,assets,bindings)
   assert.deepEqual(transport.pressGroups[0].modes.find(mode=>mode.key==='rec').also,['play'])
   assert.deepEqual(choice.pressGroups[0].modes.map(m=>[m.key,m.repeat]),[['a','release'],['b','release']])
-  const [fit,plan]=samples['docs/VISUAL-QUALITY.md']
+  const [fit,tripod,plan]=samples['docs/VISUAL-QUALITY.md']
   assert(fitMaterials(assets,fit).candidates.length)
+  // Keep examples executable offline, including the two distinct reasons a
+  // quoted plan can fail. Live package QA verifies these figures separately.
+  const [ordinary,project]=samples['docs/ASSETS.md']
+  const example=(id,bytes,size,triangles)=>{
+    const row=JSON.parse(authorProvenance).find(p=>p.id==='project/'+id+'@1')
+    assert(row&&row.license==='CC-BY-4.0'&&row.bytes===bytes)
+    return {...row,tags:[id],roles:['prop'],size,style:'unclassified',triangles}
+  }
+  const models=[example('nw-1060',2104220,[3.75,2.76,1.49],1000),
+    example('nw-1193',8015660,[.3182564,.3237045,.2803544],31572)]
+  assert(project.slots.every(s=>s.exact===true)&&!('style' in project)&&!('pack' in project))
+  const selection=selectModels(project,models)
+  assert.equal(selection.bytes,10119880)
+  assert.deepEqual(selection.placements.map(p=>[p.asset,p.bind]),[[models[0].id,undefined],[models[1].id,'tripod']])
+  assert.throws(()=>selectModels({...project,maxBytes:ordinary.maxBytes},models),/E_BUDGET/)
+  assert.throws(()=>selectModels({...project,style:'realistic'},models),/E_NO_MATCH/)
+  // The source player intentionally lacks author-only identities. Check the
+  // released identity above and the three-axis fit independently here.
+  assert(tripod.exact===true&&!tripod.style&&tripod.category===models[1].id&&
+    tripod.maxBytes>=models[1].bytes&&tripod.tolerance>0&&tripod.tolerance<=.06&&!tripod.yaw)
+  const scale=selection.placements[1].extent/Math.max(...models[1].size)
+  for(const [i,axis] of models[1].size.entries()){
+    const size=axis*scale
+    assert(size<=tripod.space[i]&&Math.abs(size/tripod.size[i]-1)<=tripod.tolerance,'E_GUIDE_FIT')
+  }
   assert.equal(visualPlan({id:'my-game',revision:1},plan).stage,'sample')
   const [part,spacing,joint,exception]=samples['docs/VISUAL-QUALITY.md#inline']
   const extended=structuredClone(plan)
@@ -280,6 +313,41 @@ export function exercise(root,out,fingerprint){
     save(join(self,'my-game@1.fit.json'),report.samples['docs/VISUAL-QUALITY.md'][0])
     const choice=run(['choose','projects/my-game/selfcheck/choose.json'])
     assert(choice.bytes>0)
+    const full=existsSync(join(root,'../art-resources/catalog.json'))
+    for(const [index,args] of searches.entries()){
+      if(!full)run(args.split(' '),1,/E_WORKSHOP/)
+      else {
+        const query=args.split(' '),rows=[]
+        let page=run(query)
+        const total=page.matched
+        for(;;){
+          rows.push(...page.results)
+          if(!page.nextPage)break
+          assert(page.nextPage>page.page&&rows.length<total)
+          page=run([...query,'--page',String(page.nextPage)])
+        }
+        assert.equal(rows.length,total)
+        for(const [id,route] of (index?[['NW-1060','original']]:[['NW-1193','optimize'],['NW-1194','needs-optimization']])){
+          const item=rows.find(r=>r.id===id)
+          assert(item&&item.route===route&&item.asset===null&&item.drivable.length===0)
+          assert.equal(!!item.add,route!=='needs-optimization')
+        }
+      }
+    }
+    for(const args of intake)run([...args.split(' '),'--offline'],1,full?/E_OFFLINE/:/E_WORKSHOP/)
+    assert.equal(run(scoped[0].split(' ')).projectMatches,0)
+    assert.deepEqual(run(scoped[1].split(' ')),choice)
+    const invalid=['assets','--action','unsupported@77']
+    assert.equal(run(invalid).code,'E_ACTION_UNAVAILABLE')
+    for(const flags of [['--project',first.key],...(full?[['--workshop','..']]:[])]){
+      run([...invalid,...flags],1,/E_ACTION_UNAVAILABLE/)
+      const empty=run(['assets','__absent_workshop_example__',...flags])
+      assert.equal(empty.matched,0)
+      assert.deepEqual(empty.results,[])
+      assert(!('code' in empty)&&!('status' in empty))
+    }
+    save(join(self,'external.json'),report.samples['docs/ASSETS.md'][1])
+    run(['choose','projects/my-game/selfcheck/external.json','--project',first.key],1,/E_NO_MATCH/)
     assert(run(['fit',first.key]).candidates.length)
     save(join(self,'fragment.json'),level)
     assert.equal(run(['validate','Level','projects/my-game/selfcheck/fragment.json']).trim(),

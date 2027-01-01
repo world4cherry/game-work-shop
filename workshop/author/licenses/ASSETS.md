@@ -2,7 +2,9 @@
 
 本版作者工具包的运行目录有 515 件模型，含 NVIDIA SimReady 16 件和 Grab3D 499 件。以下保留原始来源、所用版本和加工说明。检索时使用目录中的模型 ID，来源链接中的大小写以原站为准。
 
-交付前复开实际作品。按使用的模型逐项检查“素材署名”中的来源及变更记录。使用 NVIDIA 模型时，导出器会把 CC BY 4.0 许可全文放入 `game.html` 和 `site/index.html`。分发静态站点时保持目录结构完整。
+交付前复开实际作品。按使用的模型逐项检查“素材署名”中的来源及变更记录。使用 CC BY 4.0 模型时，导出器会把许可全文放入 `game.html` 和 `site/index.html`。分发静态站点时保持目录结构完整。
+
+按需加入的 [NeoWorld-10K](https://huggingface.co/datasets/Doxi-AI/NeoWorld-10K/tree/2ce0608fac64c3f35b084447deaf395f1a1a9b66) 整物来自 Doxi-AI，组织者 Zijian Niu，贡献者 Jiajun Ma、Jinghui Zhong、Ning He、Sijia Li、Haoran Zhao。见[该版许可](https://huggingface.co/datasets/Doxi-AI/NeoWorld-10K/blob/2ce0608fac64c3f35b084447deaf395f1a1a9b66/LICENSE)。模型按单件记录来源和处理方式，未随作者工具预装。按需取得的 Grab3D 候选只有与已登记原件身份完全一致时才可使用。
 
 ## NVIDIA SimReady
 

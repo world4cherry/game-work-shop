@@ -2,9 +2,40 @@
 
 先按画面列出主体、配景、运动部位、尺度和材质。完整工坊先查解压根的 `art-resources/catalog.json`，用 `art-resources/README.md` 中的例子按名称、类别和用途找候选。在设计依据中说明选用或放弃的原因。写实程度要看实际模型和镜头效果，不能只看品牌。
 
-以下命令在作者工具包根目录运行，只查已安装的 [NVIDIA SimReady 原件](#按操作选择-nvidia-原件)及其他内置模型。单独的作者包仅提供这个范围。离线查询无需访问来源网站。原生布局只填本版内置模型 ID，部件和动作单独复核。风格标签和来源关节数不能证明可驱动。
+在本作者目录运行。先确定要查哪个范围。离线检索不会下载模型。
 
-用户限定只用内置原件时不自行生成模型。允许程序建模时，比较候选后可按布局规范用 `models` 补结构。基础预制体可用于非渲染物理体，按[关卡格式](LEVEL-FORMAT.md)编写。外部模型的取得、转换、本地加载、授权和复测由自制应用负责。下载文件不会注册模型或新增部件，`choose`、`fit`、`compose` 和标准导出仍按本包目录工作。
+| 目标 | 命令 | 如何读结果 |
+|---|---|---|
+| 选题、找写实物件 | `node tools/level.mjs assets 摄影三脚架 --workshop ..` | 查同版完整工坊，读 `matched`、`counts`、`sources` 和 `nextPage`。用 `--page 2` 翻页。可按中文名称或目录关键词换词查 |
+| 只查已装件 | `node tools/level.mjs assets 按钮 --action press` | 查 [NVIDIA 原件](#按操作选择-nvidia-原件)及其他内置模型。`author assets` 也可用。单独作者包不含外层资源目录 |
+| 查询项目已有物件 | `node tools/level.mjs assets 支架 --project my-game@1` | 内置加本修订。`projectMatches` 只计项目件。`--action` 和 `--drivable` 只返回确实有标定的内置部件 |
+
+`--workshop ..` 和 `--project` 二选一。两者都可用 `--page 2` 等页码。两者都省略时，`assets` 和 `choose` 只查内置。按命令区分返回字段。
+
+- 普通 `assets` 读 `status`、`code` 和 `results[].parts`，最多展示 12 件。无结果或未知动作也可能正常退出，见下方错误表。
+- `--workshop ..` 读各条 `id`、`source`、`status`、`route`、`next` 和 `drivable`。目录编号用于检索与取件，只有内置的 `asset` 非空。`listedBytes` 可能是整目录，`fileBytes` 是单件，`runtimeBytes` 是登记的成品。未知值不等于零。`upstreamJointHints` 和 `upstreamMotion` 仅是上游线索。`catalog-only` 只供选材，没有 `add` 时不能自行下载加入。
+- `--project my-game@1` 读 `projectMatches` 和 `results[].id`，项目整物的 `state` 为 `whole-object`，`parts` 为空。复查完整 ID 与项目修订，两者的版本号彼此独立。
+- 带范围的两种查询均先检查退出码。合法查询没有命中时的结果为 `matched: 0` 与 `results: []`，换名称、用途或来源再查。无效动作以非零退出，在标准错误中返回 `E_ACTION_UNAVAILABLE`。不要套用普通命令的顶层 `status` 和 `code`。
+
+## 把外部整物加入当前作品
+
+在完整工坊的 `author/` 目录操作。先检索再决定取哪件。下面用背景支架做原件示例，三脚架展示减量，按需要分别执行。已建项时跳过 `create`，换成确切的项目与修订。仅用户允许联网制作且许可与交付用途匹配时执行在线取件。
+
+```sh
+node tools/level.mjs assets 背景布支架 --workshop ..
+node tools/level.mjs create my-game 42
+node tools/level.mjs asset add my-game@1 NW-1060 --workshop ..
+node tools/level.mjs asset add my-game@1 NW-1193 --workshop .. --optimize
+node tools/level.mjs assets 支架 --project my-game@1
+```
+
+- `original` 与 `exact-match` 只接收已登记字节。`optimize` 须显式指定 `--optimize`。`NW-1193` 和 `NW-1199` 是两份已核定的减量示例，保持几何与材质，把三张数据贴图缩到 2048。近看握把、镜筒或拉丝细纹会变软。要求原件时不要减量。没有核定成品的超限件仍不可用。
+- 作者命令只读取同版记录，使用固定的 HTTPS 来源。网络需要代理时使用无凭据的 `HTTPS_PROXY`，代理支持要求 Node 24.5 以上。追加 `--offline` 只复用同一项目经核验的原件，新项目无缓存会停止。已加入件重复执行会核验、复用并返回同一模型。原件、证据或成品摘要不符时恢复可信的同版备份，不手改摘要。
+- 成功后按修订锁定用途、来源、原件和成品摘要，减量件还记录配方与作者处理程序的摘要。下载中断可重试。写入冲突 `E_BUSY` 时等另一条命令结束。若异常退出后仍被阻止，先备份整个项目，确认没有其他写入者且锁与原件可核验，再移走遗留的空目录 `assets/.write`。不要手工补锁或移动 `objects/`、`proofs/` 内的文件。
+- 单原件上限 64 MiB，单成品上限 12,000,000 字节。一个修订最多 80 个项目件，原件共 384 MiB、成品贴图共 128 × 1024² 像素。再核对 `usage` 与真实设备开销。原始动画不播放。外部整物不能用 `partBindings`，如要按快门须另评估操作方案。
+- 使用成功结果中的 `asset`，例如 `project/nw-1060@1`。`@1` 是模型版本。按 `entry.size`、`center`、支点和实际朝向复查。按[双件选型](#原件和减量件一起选型)组合，或直接填 `placements[].asset`。不能填写资源目录编号、网址或文件路径。
+- 给可动物件配置 `bind`、刚体和行为。`fit`、`compose`、`preview`、`cover`、`check`、`verified`、`usage` 与 `export` 读取同一修订。核对碰撞、可见面、实际抓取、误放、复原和松手。项目的 `assets/objects`、`proofs`、`locks` 随完整项目保留。增补后重跑组合、采集与自检。导出后用 `revise my-game@1` 继承原修订引用，旧证据不继承。v1 单修订移交不支持项目件。
+- 用户限定内置原件时只取已装模型。允许程序建模时比较实物后可用 `models` 补结构。需要自制应用的额外行为、加载和交付另验。
 
 ## 1. 搜索名称和标签
 
@@ -30,6 +61,8 @@ node tools/level.mjs assets --drivable
 多个词放在同一对引号里。例如 `assets "收音机 旋钮" --action rotate` 要求模型是收音机，且**同一个部件**既是旋钮又支持旋转。收音机另有可按压的按钮，不能据此把旋钮当成按钮。
 
 普通关键词同时检索模型名称和动作，例如 `press` 也能找到冲压机。只查能按压的部件时用 `--action press`。若 `via` 含 `unbound`，说明只有模型字段命中，没有对应的可绑定部件。同一部件的多个可用动作供选型时比较，一个角色只能绑定一个控件。
+
+下面三步用于普通 `assets` 的返回值。外层目录按上方 `drivable` 数组读，按模型和部件复查，不用外部关节数代替标定。
 
 1. **看范围。** `action` 是筛选的动作版本，未指定时为 `null`。顶层 `drivable` 表示是否筛选可驱动部件。`matched` 和 `restricted` 分别是命中与受限的模型数，`partCount` 和 `drivableCount` 分别是全部命中部件数和其中可驱动的数量。`results` 最多显示前 12 件模型，每件只列匹配的部件。
 2. **核对部件。** 看 `via` 了解命中依据，再看 `parts` 中的 `partId`、`state`、`actions`、行程 `range` 和单位 `unit`。例如恒温器 `cozy-home/thermostat@1` 的旋钮是 `dial`。跟随 `partsCommand` 用 `author parts` 核验整机、轴向和端点。有 `profiles` 时再核对档案、取点与刻度。详见[判断可用范围](PARTS.md#判断可用范围)。
@@ -80,7 +113,7 @@ Grab3D 的 499 件使用 `cozy` 风格，NVIDIA 的 16 件使用 `realistic` 风
 
 ## 2. 在预算内选型
 
-`style` 和 `pack` 都是精确过滤条件。只有明确限定目录标签或来源时才填写。本版填 `style` 为 `realistic` 或 `pack` 为 `nvidia-simready`，都会把初始候选缩小到 16 件。用户要求画面写实时，先按物件检索六库，再按实际效果和交付要求筛选。省略过滤条件也只能在本包已安装的模型中执行 `choose`。
+`style` 和 `pack` 都是精确过滤条件。在内置库中，`style: realistic` 或 `pack: nvidia-simready` 只会找到 16 件。NeoWorld 的项目件是 `unclassified`，仍可有写实外观。按目标镜头判断，除非用户限定，先不设这两项。
 
 在已创建项目的 `selfcheck/choose.json` 写入需求。下例按物件及用途找一个装饰槽位，保留所有内置来源。实际使用时重新设计关键词、坐标、尺寸和预算。
 
@@ -106,6 +139,55 @@ node tools/level.mjs choose projects/my-game/selfcheck/choose.json
 ```
 
 省略 `style` 或 `pack` 就不限制该项。每次允许 1–32 个槽位，`maxBytes` 为正整数字节。单槽内的关键词须全部匹配，优先考虑匹配完整 ID、标签或角色较多的模型，随后按字节数、面数排序。工具逐槽选择，重复使用同一摘要只计一次，不会替后续槽位预留预算。输出 `bytes` 只计模型。最终还要核对完整关卡用量。
+
+### 原件和减量件一起选型
+
+以下用前面成功加入的背景布支架和摄影三脚架。在同一修订的 `projects/my-game/selfcheck/choose.json` 改用下例。只选原件时保留第一个槽位。第一个例子的 2,000,000 字节连支架原件都放不下。这里两件合计 2,104,220 + 8,015,660 = 10,119,880 字节。12,000,000 是本示例的组合预算，恰好与单件硬上限相同，两者分别检查。
+
+```json
+{
+  "maxBytes": 12000000,
+  "slots": [
+    {
+      "keywords": [
+        "project/nw-1060@1"
+      ],
+      "exact": true,
+      "position": [
+        0,
+        0,
+        -1.85
+      ],
+      "extent": 3.83,
+      "yaw": 0,
+      "pivot": "base"
+    },
+    {
+      "keywords": [
+        "project/nw-1193@1"
+      ],
+      "exact": true,
+      "position": [
+        0,
+        0,
+        0
+      ],
+      "extent": 1.64,
+      "yaw": 0,
+      "pivot": "center",
+      "bind": "tripod"
+    }
+  ]
+}
+```
+
+```sh
+node tools/level.mjs choose projects/my-game/selfcheck/choose.json --project my-game@1
+```
+
+按 `bytes` 和 `matches` 确认是这两件。把返回的 `placements` 放到本修订 `layout.json` 的同名数组，`level.json` 的 `scene.art` 设为 `art@1`。第一个槽位只作布景。第二个槽位的 `bind` 指向 `level.json` 中 ID 为 `tripod` 的刚体。为它定义位置、尺寸、碰撞体和可用的拖动行为。按中心对齐，复核轴向、支脚接触和抓取点。不能把项目整物写为 `partBindings`。见[布局](LAYOUT.md)和[单件适配](VISUAL-QUALITY.md)。
+
+遇到 `E_NO_MATCH` 先核对 `--project`、项目修订、完整模型 ID 和额外筛选。遇到 `E_BUDGET` 先区分选型总额与单件上限。选型成功仍需组合、采图、测试和导出。
 
 **从部件查询转入选型。** `choose` 和 `fit` 只在模型 ID、标签和角色中匹配关键词。将 `assets` 结果中的 `choose` 片段合入槽位，保留其完整 ID 和 `exact: true`，另填位置、尺寸和预算。用 `fit` 复查空间时，将完整 ID 填入 `category`。仅复制“旋钮”一词可能漏掉恒温器或选到其他模型。
 
@@ -135,7 +217,7 @@ node tools/level.mjs choose projects/my-game/selfcheck/choose.json
 | `E_HASH`、`E_LICENSE`、`E_PROOF` | 停止使用相关资源，核对完整安装来源和对应版本，保留失败记录 |
 | `E_REF`、`E_MISSING` | 检查 `bind`、模型 ID、重复绑定和漏绑的交互对象 |
 
-`assets` 遇到表中前三种情况仍正常退出，读取 `status`、`code` 和 `results` 判断是否可继续。若没有同款，先查可独立使用的同风格近似物件和拆分部件，确认替代后同步修改文案。保留交互提示和碰撞调试，仍有缺口时注明需要补充的素材。不要编辑公共目录、原模型、许可或校验摘要。
+仅普通 `assets` 遇到表中前三种情况仍正常退出，读取 `status`、`code` 和 `results`。带范围命令按本页开头的退出码和字段处理。没有同款时先查同风格近似物件和独立拆分件，确认替代后同步修改文案。保留交互提示和碰撞调试，仍有缺口时注明需补充的素材。不要编辑公共目录、原模型、许可或校验摘要。
 
 ## 从素材转入实物验证
 

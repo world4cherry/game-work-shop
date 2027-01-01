@@ -1,9 +1,9 @@
 # AI 工坊工作目录
 
-新游戏先在解压根按目标画面和玩家操作查[六库清单](art-resources/catalog.json)。按[选材示例](art-resources/README.md#离线查找)检索主体、道具、支撑面和环境。写实需求按外形、比例、材质和镜头判断。用户限定只用内置原件时，筛选 `installed`。
+新游戏先在解压根按目标画面和玩家操作查[完整资源目录](art-resources/catalog.json)。按[选材示例](art-resources/README.md#离线查找)检索主体、道具、支撑面和环境。写实需求按外形、比例、材质和镜头判断。用户限定只用内置原件时，筛选 `installed`。
 
-在设计依据中简记关键物件的检索词、候选编号、状态和选择理由。没有合适候选时说明缺口和替代影响。先比较实物与接入条件，再决定是否程序建模。进入 `author/` 按[作者约定](author/AGENTS.md)和[首次制作](author/README.md)操作。`assets` 只查内置模型。原生摆放用 `builtIn.id`，动作另查本版部件。
+进入 `author/`，按[作者约定](author/AGENTS.md)和[首次制作](author/README.md)操作。先运行 `node tools/level.mjs assets 摄影三脚架 --workshop ..`，换成所需物件的关键词。普通 `assets` 只查内置。记录关键候选、状态和取舍。先比较实物及接入条件，再决定是否程序建模。
 
-允许联网制作时可按需下载已核实授权的素材，保留来源和变更。外部资源由自制应用本地加载并单独验证。固定工具、公共目录和教材保留原样。最终作品必须脱离工具、缓存和网络独立运行。
+允许联网制作且制作机可做图形验收时，仅为选中的候选按[项目接入步骤](author/docs/ASSETS.md#把外部整物加入当前作品)执行 `asset add`。内置用已安装 ID，项目件用命令核验后返回的 ID。要操作快门等部件，另查本版标定，关节提示不能充当动作。固定工具、公共目录和教材保留原样。最终作品须脱离工具、缓存和网络独立运行。自制应用另验。
 
 制作前可查[实战教材](reference-library/README.md)、[能力对照表](reference-library/CAPABILITIES.md)和[案例索引](reference-library/case-index.json)。选与需求相关的部分阅读，区分工坊原生配置和[额外应用效果](README.md#复用应用效果)。给新作品另定目标、正解和反例，分别验证原生作品与应用行为。
